@@ -492,11 +492,6 @@ def live : ℕ → ℕ → Bool
   | 0, _ => true
   | k+1, x => live k x && decide (5*(k+1) < 8*oddCount (k+1) x+3)
 
-private theorem invariantLive (k x d : ℕ) : live k (x+2^k*d) = live k x := by
-  induction k generalizing d with
-  | zero => rfl
-  | succ k ih => rw [live,live,(shift (k+1) x d).1,pow_succ,mul_assoc,ih]
-
 private theorem retained {x k : ℕ} (big : 4 < x)
     (bad : ∀ j ≤ (13*k)/8, x ≤ citer j x) : live k x = true := by
   induction k with
@@ -509,34 +504,49 @@ private theorem retained {x k : ℕ} (big : 4 < x)
     rw [w.standard.1] at b
     exact (not_lt.mpr b) (strict_budget w big (by omega))
 
-/-- Encode surviving counts as base-B digits, truncating at each prefix. -/
-def packed (B : ℕ) : ℕ → ℕ
-  | 0 => 1
-  | k+1 => packed B k * (1+B) % B^((3*(k+1)+10)/8)
 
-def term (B k x : ℕ) := if live k x then B^(k-oddCount k x) else 0
+namespace Cut
+
+/-- No prefix has yet met the sufficient descent budget. -/
+def live (cut : ℕ → ℕ) : ℕ → ℕ → Bool
+  | 0, _ => true
+  | k+1, x => live cut k x && decide (k+1-oddCount (k+1) x < cut (k+1))
+
+variable (cut : ℕ → ℕ)
+
+private theorem invariantLive (k x d : ℕ) : live cut k (x+2^k*d) = live cut k x := by
+  induction k generalizing d with
+  | zero => rfl
+  | succ k ih => rw [live,live,(shift (k+1) x d).1,pow_succ,mul_assoc,ih]
+
+/-- Encode surviving counts as base-B digits, truncating at each prefix. -/
+def packed (cut : ℕ → ℕ) (B : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k+1 => packed cut B k * (1+B) % B^(cut (k+1))
+
+def term (cut : ℕ → ℕ) (B k x : ℕ) := if live cut k x then B^(k-oddCount k x) else 0
 
 private theorem branch (B k x d : ℕ) (hd : d%2=1) :
-    (term B (k+1) x + term B (k+1) (x+2^k*d)) % B^((3*(k+1)+10)/8) =
-    (term B k x*(1+B)) % B^((3*(k+1)+10)/8) := by
+    (term cut B (k+1) x + term cut B (k+1) (x+2^k*d)) % B^(cut (k+1)) =
+    (term cut B k x*(1+B)) % B^(cut (k+1)) := by
   have le : oddCount k x ≤ k := by obtain ⟨_,_,e⟩ := accel_walk k x; omega
   obtain ⟨h,b⟩ := shift k x d
   have o : 3^oddCount k x*d%2=1 := by rw [Nat.mul_mod,Nat.pow_mod,hd];simp
-  let M := B^((3*(k+1)+10)/8)
-  have aux (z : ℕ) : term B (k+1) z % M =
-      (if live k z then B^(k+1-oddCount (k+1) z) else 0) % M := by
+  let M := B^(cut (k+1))
+  have aux (z : ℕ) : term cut B (k+1) z % M =
+      (if live cut k z then B^(k+1-oddCount (k+1) z) else 0) % M := by
     unfold term
     rw [live]
-    by_cases l : live k z = true
+    by_cases l : live cut k z = true
     · simp only [l,Bool.true_and,decide_eq_true_eq,ite_true]
       split
       · rfl
-      · rw [Nat.zero_mod,Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow B (by omega : (3*(k+1)+10)/8 ≤ k+1-oddCount (k+1) z))]
+      · rw [Nat.zero_mod,Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow B (by omega : cut (k+1) ≤ k+1-oddCount (k+1) z))]
     · simp [l]
   change (_ + _) % M = _ % M
   rw [Nat.add_mod,aux,aux,← Nat.add_mod,invariantLive,oddCount_succ,oddCount_succ,h,b]
   unfold term
-  by_cases l : live k x = true
+  by_cases l : live cut k x = true
   · simp only [l,ite_true]
     split_ifs <;> try omega
     all_goals rw [show k+1-(oddCount k x+0)=k-oddCount k x+1 by omega,
@@ -552,7 +562,7 @@ private theorem modsum {n : ℕ} {s : Finset ℕ} (f g : ℕ → ℕ)
       ih (fun i hi => h i (by simp [hi]))]
 
 private theorem smallTerm {B k x : ℕ} (hb : 1 < B) :
-    term B k x ≤ B^((3*k+10)/8-1) := by
+    term cut B k x ≤ B^(cut k-1) := by
   unfold term
   split
   · next l =>
@@ -562,18 +572,18 @@ private theorem smallTerm {B k x : ℕ} (hb : 1 < B) :
       | succ k => simp only [live,Bool.and_eq_true,decide_eq_true_eq] at l;omega
   · omega
 
-theorem packed_sum (k a d B : ℕ) (hd : d%2=1) (hb : 2^k < B) :
-    (∑ i ∈ range (2^k), term B k (a+d*i)) = packed B k := by
+theorem packed_sum (pos : ∀ j, 0 < cut (j+1)) (k a d B : ℕ) (hd : d%2=1) (hb : 2^k < B) :
+    (∑ i ∈ range (2^k), term cut B k (a+d*i)) = packed cut B k := by
   induction k with
   | zero => simp [term,live,packed,oddCount]
   | succ k ih =>
     have one : 1 < B := lt_of_le_of_lt (by exact Nat.one_le_pow _ _ (by decide)) hb
-    let m := (3*(k+1)+10)/8
-    have bound : (∑ i ∈ range (2^(k+1)), term B (k+1) (a+d*i)) < B^m := by
-      apply lt_of_le_of_lt (sum_le_sum (fun i _ => smallTerm (k:=k+1) (x:=a+d*i) one))
+    let m := cut (k+1)
+    have bound : (∑ i ∈ range (2^(k+1)), term cut B (k+1) (a+d*i)) < B^m := by
+      apply lt_of_le_of_lt (sum_le_sum (fun i _ => smallTerm cut (k:=k+1) (x:=a+d*i) one))
       rw [sum_const,card_range,smul_eq_mul]
       change 2^(k+1) * B^(m-1) < B^m
-      have hm : m-1+1=m := by unfold m; omega
+      have hm : m-1+1=m := by unfold m; have := pos k; omega
       exact (Nat.mul_lt_mul_of_pos_right hb (by positivity : 0 < B^(m-1))).trans_eq
         (by rw [← pow_succ',hm])
     rw [← Nat.mod_eq_of_lt bound,packed,← ih (by rw [pow_succ] at hb;omega),sum_mul]
@@ -581,11 +591,11 @@ theorem packed_sum (k a d B : ℕ) (hd : d%2=1) (hb : 2^k < B) :
     apply modsum
     intro i _
     rw [show a+d*(2^k+i)=a+d*i+2^k*d by ring]
-    exact branch B k _ _ hd
+    exact branch cut B k _ _ hd
 #print axioms packed_sum
 
-theorem path_count (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
-    ((range (2^k)).filter fun i => live k (a+d*i)).card = packed B k % (B-1) := by
+theorem path_count (pos : ∀ j, 0 < cut (j+1)) (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => live cut k (a+d*i)).card = packed cut B k % (B-1) := by
   have one : 1 < B-1 := by
     have : 0 < 2^k := by positivity
     omega
@@ -593,11 +603,11 @@ theorem path_count (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
     calc
       _ = (1+(B-1)*1) % (B-1) := by congr 1;omega
       _ = 1 := by rw [Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt one]
-  rw [← packed_sum k a d B hd (by omega)]
-  have e : ((range (2^k)).filter fun i => live k (a+d*i)).card < B-1 := by
+  rw [← packed_sum cut pos k a d B hd (by omega)]
+  have e : ((range (2^k)).filter fun i => live cut k (a+d*i)).card < B-1 := by
     apply lt_of_le_of_lt (card_filter_le _ _)
     rw [card_range];omega
-  rw [← Nat.mod_eq_of_lt e,← Nat.cast_id ((range (2^k)).filter fun i => live k (a+d*i)).card,
+  rw [← Nat.mod_eq_of_lt e,← Nat.cast_id ((range (2^k)).filter fun i => live cut k (a+d*i)).card,
     ← sum_boole]
   apply modsum
   intro i _
@@ -605,6 +615,37 @@ theorem path_count (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
   split
   · rw [Nat.pow_mod,modB,one_pow]
   · rfl
+
+
+end Cut
+
+def oldCut (k : ℕ) := (3*k+10)/8
+
+private theorem link (k x : ℕ) : live k x = Cut.live oldCut k x := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [live,Cut.live,ih]
+    obtain ⟨s,_,eq⟩ := accel_walk (k+1) x
+    unfold oldCut
+    by_cases h : 5*(k+1) < 8*oddCount (k+1) x+3
+    · simp [h,show k+1-oddCount (k+1) x < (3*(k+1)+10)/8 by omega]
+    · simp [h,show ¬ k+1-oddCount (k+1) x < (3*(k+1)+10)/8 by omega]
+
+def packed (B k : ℕ) := Cut.packed oldCut B k
+
+def term (B k x : ℕ) := if live k x then B^(k-oddCount k x) else 0
+
+theorem packed_sum (k a d B : ℕ) (hd : d%2=1) (hb : 2^k < B) :
+    (∑ i ∈ range (2^k), term B k (a+d*i)) = packed B k := by
+  simp only [term,link]
+  exact Cut.packed_sum oldCut (by intro j; unfold oldCut;omega) k a d B hd hb
+#print axioms packed_sum
+
+theorem path_count (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => live k (a+d*i)).card = packed B k % (B-1) := by
+  simp only [link]
+  exact Cut.path_count oldCut (by intro j;unfold oldCut;omega) k a d B hd hb
 
 set_option maxRecDepth 8192 in
 private theorem packed319 : 10^9 * (packed (2^320) 319 % (2^320-1)) < 131*2^319 := by
@@ -641,4 +682,168 @@ theorem path518 (a d : ℕ) (big : 1 < a) (hd : d%2=1) :
     (by decide) (by decide +kernel))) packed319
 #print axioms path_sieve
 #print axioms path518
+
+namespace Slope
+
+private theorem lower_ratio {x o s y M : ℕ} (w : Walk x o s y)
+    (high : ∀ i ≤ 2*o+s, M ≤ citer i x) :
+    (2^(o+s)*M^o)*y ≤ (3*M+1)^o*x := by
+  induction w with
+  | done => simp
+  | @even x o s y even _ ih =>
+    have e : citer 1 x = x/2 := by rw [citer,show citer 0 x = x by rfl,collatz_even even]
+    have r := ih (fun i hi => by rw [← e,Accelerated.citer_add];exact high _ (by omega))
+    rw [← Nat.add_assoc,pow_succ']
+    calc
+      _ = 2*(2^(o+s)*M^o*y) := by ring
+      _ ≤ 2*((3*M+1)^o*(x/2)) := Nat.mul_le_mul_left _ r
+      _ = _ := by rw [mul_left_comm,show 2*(x/2)=x by omega]
+  | @odd x o s y odd _ ih =>
+    have e : citer 2 x = (3*x+1)/2 := by simp [citer,collatz,show x%2 ≠ 0 by omega,show (3*x+1)%2=0 by omega]
+    have r := ih (fun i hi => by rw [← e,Accelerated.citer_add];exact high _ (by omega))
+    have h : M ≤ x := high 0 (by omega)
+    have u : 2*M*((3*x+1)/2) ≤ (3*M+1)*x := by
+      rw [show 2*M*((3*x+1)/2) = M*(2*((3*x+1)/2)) by ring,show 2*((3*x+1)/2)=3*x+1 by omega]
+      nlinarith
+    rw [Nat.succ_add,pow_succ 2,pow_succ M,pow_succ (3*M+1)]
+    calc
+      _ = 2*M*(2^(o+s)*M^o*y) := by ring
+      _ ≤ 2*M*((3*M+1)^o*((3*x+1)/2)) := Nat.mul_le_mul_left _ r
+      _ = (3*M+1)^o*(2*M*((3*x+1)/2)) := by ring
+      _ ≤ _ := by rw [mul_assoc ((3*M+1)^o) (3*M+1) x];exact Nat.mul_le_mul_left _ u
+
+set_option exponentiation.threshold 1024 in
+private theorem gap (k o : ℕ) (hk : 0 < k) (h : 317*o ≤ 200*k) :
+    60001^o < 2^k * 20000^o := by
+  have base : 60001^200 < 2^317*20000^200 := by decide +kernel
+  apply (Nat.pow_lt_pow_iff_left (by decide : 317 ≠ 0)).mp
+  rw [mul_pow,← pow_mul,← pow_mul,← pow_mul]
+  apply Nat.lt_of_mul_lt_mul_right (a:=20000^(200*k-o*317))
+  calc
+    _ ≤ 60001^(o*317) * 60001^(200*k-o*317) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide) _)
+    _ = (60001^200)^k := by rw [← pow_add,show o*317+(200*k-o*317)=200*k by omega,pow_mul]
+    _ < (2^317*20000^200)^k := Nat.pow_lt_pow_left base hk.ne'
+    _ = _ := by rw [mul_pow,← pow_mul,← pow_mul,mul_assoc,← pow_add,show o*317+(200*k-o*317)=200*k by omega,mul_comm k 317]
+
+def cut (j : ℕ) := (117*j+316)/317
+
+private theorem keep {k x : ℕ} (big : 20000 ≤ x)
+    (bad : ∀ j ≤ 517*k/317, x ≤ citer j x) : Cut.live cut k x = true := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Cut.live,ih (fun j h => bad j (by omega)),Bool.true_and,decide_eq_true_eq]
+    unfold cut
+    by_contra! h
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    have le : 2*oddCount (k+1) x+s ≤ 517*(k+1)/317 := by omega
+    have u := lower_ratio w (M:=20000) (fun i hi => big.trans (bad i (hi.trans le)))
+    have b := bad _ le
+    rw [w.standard.1] at b
+    rw [e] at u
+    have g := gap (k+1) (oddCount (k+1) x) (by omega) (by omega)
+    have v := Nat.mul_lt_mul_of_pos_right g (by omega : 0 < x)
+    exact (not_lt.mpr ((Nat.mul_le_mul_left _ b).trans u)) v
+
+set_option maxRecDepth 8192 in
+private theorem numeric : 10^9 * (Cut.packed cut (2^318) 317 % (2^318-1) + 20000) < 28*2^317 := by
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+open Classical in
+theorem path517 (a d : ℕ) (hd : d%2=1) :
+    10^9 * ((range (2^317)).filter fun i => ∀ j ∈ range (517*317/317+1), a+d*i ≤ citer j (a+d*i)).card <
+      28*2^317 := by
+  have sub : ((range (2^317)).filter fun i => ∀ j ∈ range (517*317/317+1), a+d*i ≤ citer j (a+d*i)) ⊆
+      ((range (2^317)).filter fun i => Cut.live cut 317 (a+d*i)) ∪ range 20000 := by
+    intro i hi
+    simp only [mem_filter,mem_range] at hi
+    by_cases h : i < 20000
+    · exact mem_union_right _ (mem_range.mpr h)
+    · apply mem_union_left
+      have g : i ≤ d*i := by simpa using Nat.mul_le_mul_right i (by omega : 1 ≤ d)
+      exact mem_filter.mpr ⟨mem_range.mpr hi.1,keep (by omega) (fun j hj => hi.2 j (by omega))⟩
+  have h := (card_le_card sub).trans (card_union_le _ _)
+  rw [Cut.path_count cut (by intro j;unfold cut;omega) 317 a d (2^318) hd (by decide +kernel),card_range] at h
+  exact (Nat.mul_le_mul_left _ h).trans_lt numeric
+#print axioms path517
+
+private theorem accel_high (k x M : ℕ) (all : ∀ j ≤ k, M ≤ TcIter j x) :
+    2^k*M^oddCount k x * TcIter k x ≤ (3*M+1)^oddCount k x*x := by
+  induction k with
+  | zero => simp [TcIter,oddCount]
+  | succ k ih =>
+    have r := ih (fun j hj => all j (by omega))
+    have h := all k (by omega)
+    rw [TcIter_succ,oddCount_succ,Tc,pow_succ 2]
+    split
+    · simp only [add_zero]; nlinarith only [r, Nat.mul_le_mul_left (2^k*M^oddCount k x) (show 2*(TcIter k x/2) ≤ TcIter k x by omega)]
+    · rw [pow_succ M,pow_succ (3*M+1)]
+      have v : 2*M*((3*TcIter k x+1)/2) ≤ (3*M+1)*TcIter k x := by
+        have u := Nat.mul_le_mul_left M (show 2*((3*TcIter k x+1)/2) ≤ 3*TcIter k x+1 by omega)
+        nlinarith only [u,h]
+      nlinarith only [Nat.mul_le_mul_left (2^k*M^oddCount k x) v,Nat.mul_le_mul_left (3*M+1) r]
+
+private theorem gain {o k : ℕ} (h : 200*k < 317*o) (hk : k ≤ 317) : 2^k < 3^o := by
+  have ratio : 53*k ≤ 84*o := by omega
+  apply (Nat.pow_lt_pow_iff_left (by decide : 84 ≠ 0)).mp
+  rw [← pow_mul,← pow_mul,mul_comm k 84,mul_comm o 84]
+  by_cases z : k=0
+  · subst k; simp; exact Nat.one_lt_pow (by omega) (by decide)
+  calc
+    _ = (2^84)^k := pow_mul _ _ _
+    _ < (3^53)^k := Nat.pow_lt_pow_left (by decide +kernel) z
+    _ ≤ _ := by rw [← pow_mul]; exact Nat.pow_le_pow_right (by decide) ratio
+
+private theorem mult {x o s y : ℕ} (w : Walk x o s y) : 3^o*x ≤ 2^(o+s)*y := by
+  induction w with
+  | done => simp
+  | @odd x o s y odd w ih =>
+    rw [show o+1+s=o+s+1 by omega,pow_succ,pow_succ]
+    have h := Nat.mul_le_mul_left (3^o) (by omega : 3*x ≤ 2*((3*x+1)/2))
+    nlinarith only [ih,h]
+  | @even x o s y even w ih =>
+    rw [← add_assoc,pow_succ]
+    have e := congrArg (fun a => 3^o*a) (show x=2*(x/2) by omega)
+    nlinarith only [ih,e]
+
+theorem exact_prefix {k x : ℕ} (hk : k ≤ 317) (big : 20000 ≤ x) :
+    Cut.live cut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
+  induction k with
+  | zero => simp [Cut.live,TcIter]
+  | succ k ih =>
+    rw [Cut.live,Bool.and_eq_true,decide_eq_true_eq,ih (by omega)]
+    unfold cut
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    constructor
+    · rintro ⟨prev,flag⟩ j hj
+      by_cases lo : j ≤ k
+      · exact prev j lo
+      have g := gain (o:=oddCount (k+1) x) (by omega) hk
+      have m := mult w
+      rw [e] at m
+      have h := (Nat.mul_le_mul_right x g.le).trans m
+      rw [show j=k+1 by omega]
+      exact Nat.le_of_mul_le_mul_left h (by positivity)
+    · intro all
+      refine ⟨fun j hj => all j (by omega),?_⟩
+      by_contra! h
+      have u := accel_high (k+1) x 20000 (fun j hj => big.trans (all j hj))
+      have g := gap (k+1) (oddCount (k+1) x) (by omega) (by omega)
+      have v := Nat.mul_lt_mul_of_pos_right g (by omega : 0 < x)
+      exact (not_lt.mpr ((Nat.mul_le_mul_left _ (all _ le_rfl)).trans u)) v
+
+#print axioms exact_prefix
+
+open Classical in
+theorem exact_block (a d k B : ℕ) (big : 20000 ≤ a) (hd : d%2=1)
+    (hk : k ≤ 317) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (k+1), a+d*i ≤ TcIter j (a+d*i)).card =
+      Cut.packed cut B k % (B-1) := by
+  rw [← Cut.path_count cut (by intro j;unfold cut;omega) k a d B hd hb]
+  congr 1
+  ext i
+  simp only [mem_filter,mem_range,exact_prefix hk (show 20000 ≤ a+d*i by omega),Nat.lt_succ_iff]
+#print axioms exact_block
+end Slope
 end OrbitMass.MultiExit
