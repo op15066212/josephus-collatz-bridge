@@ -1,6 +1,6 @@
 import OrbitMass
 
-/-! Public entry points. Inspect hypotheses as well as axiom dependencies. -/
+/-! 公开核验入口。请同时检查定理假设和公理依赖。 -/
 #check OrbitMass.index_balance
 #print axioms OrbitMass.index_balance
 #check OrbitMass.reset_floor

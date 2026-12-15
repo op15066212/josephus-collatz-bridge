@@ -209,7 +209,7 @@ def josephus_step_collatz_two_iterate : Nat → Nat → Nat
   | 0, n => n
   | k + 1, n => Josephus32.step (collatz (collatz (josephus_step_collatz_two_iterate k n)))
 
-/-- Iterating the compressed map from the left equals iterating from its first image. -/
+/-- 从左端展开压缩映射的迭代，等价于从第一次映射的结果继续迭代。 -/
 theorem josephus_step_collatz_two_iterate_succ_right (k n : Nat) :
     josephus_step_collatz_two_iterate (k + 1) n =
       josephus_step_collatz_two_iterate k
@@ -220,7 +220,7 @@ theorem josephus_step_collatz_two_iterate_succ_right (k n : Nat) :
     simp only [josephus_step_collatz_two_iterate]
     exact congrArg (fun x => Josephus32.step (collatz (collatz x))) ih
 
-/-- Every compressed orbit reaches zero or a nonzero residue modulo four. -/
+/-- 每条压缩轨道都会到达零或一个模四非零的值。 -/
 theorem josephus_step_collatz_two_iterate_reaches_stable (n : Nat) :
     ∃ k, josephus_step_collatz_two_iterate k n = 0 ∨
       josephus_step_collatz_two_iterate k n % 4 ≠ 0 := by
@@ -961,7 +961,7 @@ theorem jiter_expand (k x : Nat) : 2 ^ k * jiter k x = 3 ^ k * x + lost k x := b
     ac_rfl
 
 
-/-- Every Josephus iterate step has a constructive odd/even Collatz branch. -/
+/-- 每个约瑟夫迭代步都可构造出对应的考拉兹奇偶分支。 -/
 theorem jiter_succ_branch (k x : Nat) :
     jiter (k + 1) x =
       if jiter k x % 2 = 1 then collatz (collatz (jiter k x))
@@ -981,7 +981,7 @@ private theorem jiter_shift (i x : Nat) : jiter i (jnext x) = jiter (i + 1) x :=
     change jnext (jiter i (jnext x)) = jnext (jiter (i + 1) x)
     rw [ih]
 
-/-- The first k Josephus inputs are odd exactly on the residue class -1 modulo 2^k. -/
+/-- 前 k 个约瑟夫输入全为奇数，当且仅当起点模 2^k 余 −1。 -/
 theorem jiter_odd_prefix_iff (k x : Nat) :
     (∀ i < k, jiter i x % 2 = 1) ↔ 2 ^ k ∣ x + 1 := by
   induction k generalizing x with
@@ -1014,7 +1014,7 @@ theorem jiter_odd_prefix_iff (k x : Nat) :
       rw [heq ho, ← pow_succ']
       exact dvd_trans hx (Nat.dvd_mul_left _ _)
 
-/-- On the full odd-prefix residue class, each Josephus step matches two ordinary Collatz steps. -/
+/-- 在全奇前缀对应的剩余类上，每个约瑟夫步对应两个标准考拉兹步。 -/
 theorem jiter_eq_citer_two_mul_of_dvd (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     jiter k x = citer (2 * k) x := by
   induction k with
@@ -1027,7 +1027,7 @@ theorem jiter_eq_citer_two_mul_of_dvd (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     have ho := (jiter_odd_prefix_iff (k + 1) x).mpr h k (by omega)
     rw [jnext_odd _ ho, ih hs]
 
-/-- Josephus orbit parity word in chronological order; `true` means odd, unlike `pattern`. -/
+/-- 按时间排列的约瑟夫奇偶字。与 `pattern` 不同，`true` 表示奇数。 -/
 def josephusPattern : Nat → Nat → List Bool
   | 0, _ => []
   | k + 1, x => josephusPattern k x ++ [jiter k x % 2 == 1]
@@ -1046,7 +1046,7 @@ private theorem josephusPattern_cons (k x : Nat) : josephusPattern (k + 1) x =
     rw [josephusPattern, ih, josephusPattern, jiter_shift, List.cons_append]
 
 
-/-- The Josephus parity word is all odd on the full residue class -1 modulo 2^k. -/
+/-- 模 2^k 余 −1 的整个剩余类都产生全奇约瑟夫字。 -/
 theorem josephusPattern_odd_prefix_iff (k x : Nat) :
     josephusPattern k x = List.replicate k true ↔ 2 ^ k ∣ x + 1 := by
   induction k generalizing x with
@@ -1100,14 +1100,14 @@ private theorem jnext_modEq_step (k x y : Nat) (hp : x % 2 = y % 2) :
   · intro h
     exact (h.mul_left 3).add_right _
 
-/-- The ordinary Collatz parity word does not encode the residue modulo `2^k`: inputs `1` and `3` share two Collatz bits but are distinct modulo `4`. -/
+/-- 标准考拉兹奇偶字不能确定模 `2^k` 的余数：`1` 和 `3` 的前两位相同，模 `4` 却不同。 -/
 theorem collatzPattern_not_modEq (_k : Nat) :
     CollatzIterate.pattern 2 1 = CollatzIterate.pattern 2 3 ∧
       ¬ (1 ≡ 3 [MOD 4]) ∧
       josephusPattern 2 1 ≠ josephusPattern 2 3 := by
   decide
 
-/-- Two starts have the same k-bit Josephus parity word exactly when equal modulo 2^k. -/
+/-- 两起点的 k 位约瑟夫奇偶字相同，当且仅当它们模 2^k 同余。 -/
 theorem josephusPattern_eq_iff_modEq (k x y : Nat) :
     josephusPattern k x = josephusPattern k y ↔ x ≡ y [MOD 2 ^ k] := by
   induction k generalizing x y with
@@ -1138,7 +1138,7 @@ theorem josephusPattern_eq_iff_modEq (k x y : Nat) :
       exact ⟨by rw [hp], (jnext_modEq_step k x y hp).mpr h⟩
 
 
-/-- Equal pointwise parity on the first `k` iterates gives the same finite word. -/
+/-- 前 `k` 次迭代逐位奇偶性相同，就得到相同的有限字。 -/
 private theorem josephusPattern_eq_of_parity (k x y : Nat)
     (h : ∀ i < k, jiter i x % 2 = jiter i y % 2) :
     josephusPattern k x = josephusPattern k y := by
@@ -1147,7 +1147,7 @@ private theorem josephusPattern_eq_of_parity (k x y : Nat)
   | succ k ih =>
     rw [josephusPattern, josephusPattern, ih (fun i hi => h i (by omega)), h k (by omega)]
 
-/-- All Josephus parity bits determine the natural-number start. -/
+/-- 全部约瑟夫奇偶位唯一确定自然数起点。 -/
 theorem eq_of_forall_jiter_parity_eq {x y : Nat}
     (h : ∀ i, jiter i x % 2 = jiter i y % 2) : x = y := by
   let k := max x y
@@ -1158,7 +1158,7 @@ theorem eq_of_forall_jiter_parity_eq {x y : Nat}
   change x % (2 ^ k) = y % (2 ^ k) at hmod
   rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hmod
 
-/-- Applying `d` steps and then `i` steps adds the two lengths. -/
+/-- 先走 `d` 步再走 `i` 步，总步数相加。 -/
 theorem jiter_add_steps (i d x : Nat) : jiter i (jiter d x) = jiter (d + i) x := by
   induction i with
   | zero => rfl
@@ -1178,7 +1178,7 @@ theorem jiter_ge_start (i x : Nat) : x ≤ jiter i x := by
     change x ≤ jnext (jiter i x)
     omega
 
-/-- No tail of a positive Josephus orbit has a positive parity period. -/
+/-- 正整数约瑟夫轨道的任何尾部都不存在正的奇偶周期。 -/
 theorem jiter_parity_not_periodic_after {x : Nat} (hx : 0 < x) (s d : Nat) (hd : 0 < d) :
     ¬ ∀ i, jiter (s + i) x % 2 = jiter (s + d + i) x % 2 := by
   intro h
@@ -1195,15 +1195,15 @@ theorem jiter_parity_not_periodic_after {x : Nat} (hx : 0 < x) (s d : Nat) (hd :
     omega
 
 
-/-- One Josephus parity bit as an exact finite Collatz block. -/
+/-- 用一个精确的有限考拉兹步块表示一位约瑟夫奇偶信息。 -/
 def mixedCollatzStep (b : Bool) (x : Nat) : Nat :=
   if b then citer 2 x else 3 * citer 1 x
 
-/-- Execute a finite Josephus parity word from left to right. -/
+/-- 从左到右执行有限约瑟夫奇偶字。 -/
 def mixedCollatzWord (w : List Bool) (x : Nat) : Nat :=
   w.foldl (fun y b => mixedCollatzStep b y) x
 
-/-- The bit selected by the current Josephus state reproduces its exact Josephus step. -/
+/-- 由当前约瑟夫状态选出的位恰好复现该步。 -/
 theorem mixedCollatzStep_eq_jnext (b : Bool) (x : Nat)
     (h : b = (x % 2 == 1)) : mixedCollatzStep b x = jnext x := by
   by_cases ho : x % 2 = 1
@@ -1215,12 +1215,12 @@ theorem mixedCollatzStep_eq_jnext (b : Bool) (x : Nat)
     rw [jnext_even x he]
     simp [mixedCollatzStep, hb, citer]
 
-/-- Appending word `v` means executing it after the prefix `u`. -/
+/-- 拼接字 `v` 意味着在前缀 `u` 之后执行它。 -/
 theorem mixedCollatzWord_append (u v : List Bool) (x : Nat) :
     mixedCollatzWord (u ++ v) x = mixedCollatzWord v (mixedCollatzWord u x) := by
   simp [mixedCollatzWord, List.foldl_append]
 
-/-- Every finite Josephus parity word is interpreted by its exact Collatz blocks. -/
+/-- 每个有限约瑟夫奇偶字都能由对应的考拉兹步块精确解释。 -/
 theorem jiter_eq_mixedCollatzWord (k x : Nat) :
     jiter k x = mixedCollatzWord (josephusPattern k x) x := by
   induction k with
@@ -1231,7 +1231,7 @@ theorem jiter_eq_mixedCollatzWord (k x : Nat) :
     rw [ih]
     exact (mixedCollatzStep_eq_jnext _ _ rfl).symm
 
-/-- The correction term satisfies an exact prefix/suffix cocycle law. -/
+/-- 修正项满足精确的前后缀上循环恒等式。 -/
 theorem lost_add_cocycle (k d x : Nat) :
     lost (k + d) x = 3 ^ d * lost k x + 2 ^ k * lost d (jiter k x) := by
   have hkd := jiter_expand (k + d) x
@@ -1261,7 +1261,7 @@ theorem lost_add_cocycle (k d x : Nat) :
 
 
 
-/-- The Josephus parity word splits into a prefix and the word from its endpoint. -/
+/-- 约瑟夫奇偶字可拆成前缀和从前缀终点出发的字。 -/
 theorem josephusPattern_add (k d x : Nat) :
     josephusPattern (k + d) x =
       josephusPattern k x ++ josephusPattern d (jiter k x) := by
@@ -1273,7 +1273,7 @@ theorem josephusPattern_add (k d x : Nat) :
     rw [jiter_add_steps]
     simp
 
-/-- A mixed Collatz block over the suffix starts at the Josephus prefix endpoint. -/
+/-- 后缀对应的混合考拉兹步块从约瑟夫前缀的终点开始。 -/
 theorem mixedCollatzWord_jiter_add (k d x : Nat) :
     jiter (k + d) x =
       mixedCollatzWord (josephusPattern d (jiter k x)) (jiter k x) := by
@@ -1281,7 +1281,7 @@ theorem mixedCollatzWord_jiter_add (k d x : Nat) :
   rw [mixedCollatzWord_append]
   rw [jiter_eq_mixedCollatzWord]
 
-/-- A finite Josephus--Collatz bridge state records one exact segment. -/
+/-- 有限约瑟夫与考拉兹桥的状态精确记录一个区段。 -/
 structure BridgeState (steps start : Nat) where
   endpoint : Nat
   correction : Nat
@@ -1291,7 +1291,7 @@ structure BridgeState (steps start : Nat) where
   word_eq : word = josephusPattern steps start
   affine_eq : 2 ^ steps * endpoint = 3 ^ steps * start + correction
 
-/-- The canonical exact bridge state for a finite segment. -/
+/-- 有限区段的标准精确桥状态。 -/
 def bridgeState (steps start : Nat) : BridgeState steps start :=
   { endpoint := jiter steps start
     correction := lost steps start
@@ -1301,7 +1301,7 @@ def bridgeState (steps start : Nat) : BridgeState steps start :=
     word_eq := rfl
     affine_eq := jiter_expand steps start }
 
-/-- Prefix and suffix segments compose in all four bridge coordinates. -/
+/-- 前后缀在桥的四个坐标上均可复合。 -/
 theorem bridgeState_composition (k d x : Nat) :
     (bridgeState (k + d) x).endpoint =
         (bridgeState d (jiter k x)).endpoint ∧
@@ -1322,11 +1322,11 @@ theorem bridgeState_composition (k d x : Nat) :
   · exact josephusPattern_add k d x
   · exact jiter_expand (k + d) x
 
-/-- The set of odd positions in the first k Josephus iterates. -/
+/-- 前 k 次约瑟夫迭代中的奇数位置集合。 -/
 def josephusOddPositions (k x : Nat) : Finset Nat :=
   (Finset.range k).filter fun t => jiter t x % 2 = 1
 
-/-- Equal odd-position sets determine equal Josephus parity words. -/
+/-- 奇数位置集合相同，则约瑟夫奇偶字相同。 -/
 private theorem josephusPattern_eq_of_oddPositions (k x y : Nat)
     (h : josephusOddPositions k x = josephusOddPositions k y) :
     josephusPattern k x = josephusPattern k y := by
@@ -1380,7 +1380,7 @@ private theorem josephusPattern_eq_of_oddPositions (k x y : Nat)
           simpa [jiter_shift] using hi.2
       rw [josephusPattern_cons, josephusPattern_cons, hbit, ih _ _ htail]
 
-/-- Every set of odd positions below k is realized by a bounded Josephus start. -/
+/-- 小于 k 的任意奇数位置集合都能由有界范围内的约瑟夫起点实现。 -/
 theorem josephus_parity_pattern_realized (k : Nat) (S : Finset Nat)
     (hS : S ⊆ Finset.range k) : ∃ r < 2 ^ k, josephusOddPositions k r = S := by
   have hsurj : Set.SurjOn (josephusOddPositions k)
@@ -1397,7 +1397,7 @@ theorem josephus_parity_pattern_realized (k : Nat) (S : Finset Nat)
   have hSmem : S ∈ (Finset.range k).powerset := Finset.mem_powerset.mpr hS
   obtain ⟨r, hr, hEq⟩ := hsurj hSmem
   exact ⟨r, Finset.mem_range.mp hr, hEq⟩
-/-- A bounded start is uniquely determined by its odd-position set. -/
+/-- 给定范围内的起点由其奇数位置集合唯一确定。 -/
 theorem josephus_parity_pattern_unique (k r s : Nat)
     (hr : r < 2 ^ k) (hs : s < 2 ^ k)
     (h : josephusOddPositions k r = josephusOddPositions k s) : r = s := by
@@ -1406,15 +1406,15 @@ theorem josephus_parity_pattern_unique (k r s : Nat)
   exact Nat.ModEq.eq_of_lt_of_lt hmod hr hs
 
 
-/-- Interpret a Boolean parity bit as its natural-number value. -/
+/-- 把布尔奇偶位解释为自然数。 -/
 def boolWeight (b : Bool) : Nat := if b then 1 else 0
 
-/-- Weight a parity word by powers of two, starting at position `i`. -/
+/-- 从位置 `i` 开始按二的幂为奇偶字加权。 -/
 def weightedParityFrom : Nat → List Bool → List Nat
   | _, [] => []
   | i, b :: bs => 2 ^ i * boolWeight b :: weightedParityFrom (i + 1) bs
 
-/-- Appending a parity bit adds its contribution at the next position. -/
+/-- 追加一位奇偶信息会加上它在下一位置的贡献。 -/
 theorem weightedParityFrom_append (i : Nat) (xs : List Bool) (b : Bool) :
     weightedParityFrom i (xs ++ [b]) =
       weightedParityFrom i xs ++ [2 ^ (i + xs.length) * boolWeight b] := by
@@ -1445,7 +1445,7 @@ theorem parityTerms_eq_weighted (k x : Nat) :
       rw [josephusPattern_length]
       simp [boolWeight_parity]
 
-/-- Evaluate a finite contribution word using the recurrence of `lost`. -/
+/-- 按 `lost` 的递推式计算有限贡献字的值。 -/
 def horner3 (xs : List Nat) : Nat :=
   xs.foldl (fun acc bit => 3 * acc + bit) 0
 
@@ -1488,21 +1488,21 @@ theorem josephusOddEvenCount_add (k x : Nat) :
   rw [bool_counts_add, josephusPattern_length]
 
 
-/-- Odd branch counts compose over a Josephus prefix and suffix. -/
+/-- 约瑟夫前后缀的奇数分支次数相加。 -/
 theorem josephusOddCount_add (k d x : Nat) :
     josephusOddCount (k + d) x =
       josephusOddCount k x + josephusOddCount d (jiter k x) := by
   unfold josephusOddCount
   rw [josephusPattern_add, List.countP_append]
 
-/-- Even branch counts compose over a Josephus prefix and suffix. -/
+/-- 约瑟夫前后缀的偶数分支次数相加。 -/
 theorem josephusEvenCount_add (k d x : Nat) :
     josephusEvenCount (k + d) x =
       josephusEvenCount k x + josephusEvenCount d (jiter k x) := by
   unfold josephusEvenCount
   rw [josephusPattern_add, List.countP_append]
 
-/-- `lost` is exactly the Horner value of the weighted parity word. -/
+/-- `lost` 恰等于加权奇偶字按霍纳法计算的值。 -/
 theorem lost_eq_horner3 (k x : Nat) : lost k x = horner3 (parityTerms k x) := by
   induction k with
   | zero => rfl
@@ -1510,18 +1510,18 @@ theorem lost_eq_horner3 (k x : Nat) : lost k x = horner3 (parityTerms k x) := by
     rw [parityTerms_succ, horner3_append]
     rw [show lost (k + 1) x = 3 * lost k x + 2 ^ k * (jiter k x % 2) by rfl, ih]
 
-/-- The arbitrary-step Josephus expansion with its correction evaluated from the parity word. -/
+/-- 任意步数的约瑟夫展开式，其中修正项由奇偶字计算。 -/
 theorem jiter_expand_parityWord (k x : Nat) :
     2 ^ k * jiter k x = 3 ^ k * x + horner3 (parityTerms k x) := by
   rw [← lost_eq_horner3 k x]
   exact jiter_expand k x
 
-/-- The correction is constant on each residue class modulo `2^k`. -/
+/-- 修正项在模 `2^k` 的每个剩余类上为常数。 -/
 theorem lost_eq_of_modEq (k x y : Nat) (h : x ≡ y [MOD 2 ^ k]) : lost k x = lost k y := by
   rw [lost_eq_horner3, lost_eq_horner3, parityTerms_eq_weighted, parityTerms_eq_weighted,
     (josephusPattern_eq_iff_modEq k x y).mpr h]
 
-/-- Within a fixed residue class, each lift has the same correction and a known slope. -/
+/-- 固定剩余类内的每个提升都具有相同的修正项和已知斜率。 -/
 theorem jiter_add_modulus_mul (k x q : Nat) :
     jiter k (2 ^ k * q + x) = 3 ^ k * q + jiter k x := by
   have hl := lost_eq_of_modEq k (2 ^ k * q + x) x Nat.ModEq.modulus_mul_add
@@ -1584,7 +1584,7 @@ theorem jiter_lt (k x : Nat) : 2 ^ k * jiter k x < 3 ^ k * (x + 1) := by
   exact Nat.add_lt_add_left hlt _
 
 
-/-- An all-odd Josephus prefix attains the exact finite loss bound. -/
+/-- 全奇约瑟夫前缀达到有限损失的精确上界。 -/
 theorem lost_max_of_odd_prefix (k x : Nat)
     (h : ∀ i < k, jiter i x % 2 = 1) :
     lost k x + 2 ^ k = 3 ^ k := by
@@ -1602,14 +1602,14 @@ theorem lost_max_of_odd_prefix (k x : Nat)
       hb] at *
     omega
 
-/-- The odd residue class therefore attains the loss bound. -/
+/-- 因此全奇剩余类达到损失上界。 -/
 theorem lost_max_of_modulus (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     lost k x + 2 ^ k = 3 ^ k := by
   apply lost_max_of_odd_prefix k x
   exact (jiter_odd_prefix_iff k x).mpr h
 
 
-/-- The finite loss bound is sharp exactly on the all-odd residue class. -/
+/-- 有限损失界恰在全奇剩余类上取等。 -/
 theorem lost_max_iff_odd_prefix (k x : Nat) :
     lost k x + 2 ^ k = 3 ^ k ↔ ∀ i < k, jiter i x % 2 = 1 := by
   induction k generalizing x with
@@ -1645,12 +1645,12 @@ theorem lost_max_iff_odd_prefix (k x : Nat) :
         intro i hi
         exact h i (by omega))
 
-/-- Equality in the loss bound characterizes the -1 residue class modulo 2^k. -/
+/-- 损失界取等刻画模 2^k 余 −1 的剩余类。 -/
 theorem lost_max_iff_modulus (k x : Nat) :
     lost k x + 2 ^ k = 3 ^ k ↔ 2 ^ k ∣ x + 1 := by
   rw [lost_max_iff_odd_prefix, jiter_odd_prefix_iff]
 
-/-- On the sharp odd residue class, the Josephus iterate has an exact affine form. -/
+/-- 在取等的全奇剩余类上，约瑟夫迭代具有精确的仿射形式。 -/
 theorem odd_residue_affine (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     2 ^ k * (jiter k x + 1) = 3 ^ k * (x + 1) := by
   have he := jiter_expand k x
@@ -1659,7 +1659,7 @@ theorem odd_residue_affine (k x : Nat) (h : 2 ^ k ∣ x + 1) :
   omega
 
 
-/-- If `x+1` is represented by the sharp residue quotient, the iterate is explicit. -/
+/-- 用取等剩余类对应的商表示 `x+1` 时，可显式写出迭代值。 -/
 theorem odd_residue_quotient (k x q : Nat)
     (hdiv : 2 ^ k ∣ x + 1) (hq : x + 1 = 2 ^ k * q) :
     jiter k x + 1 = 3 ^ k * q := by
@@ -1670,7 +1670,7 @@ theorem odd_residue_quotient (k x q : Nat)
     2 ^ k * (jiter k x + 1) = 3 ^ k * (x + 1) := ha
     _ = 2 ^ k * (3 ^ k * q) := by rw [hq]; ac_rfl
 
-/-- On the sharp residue class, ordinary Collatz iteration has an exact endpoint. -/
+/-- 在取等剩余类上，标准考拉兹迭代有精确的终点公式。 -/
 theorem citer_two_mul_odd_residue_quotient (k x q : Nat)
     (hdiv : 2 ^ k ∣ x + 1) (hq : x + 1 = 2 ^ k * q) :
     citer (2 * k) x + 1 = 3 ^ k * q := by

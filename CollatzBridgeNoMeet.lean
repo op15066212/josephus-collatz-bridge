@@ -463,7 +463,7 @@ theorem no_uniform_descent_last_residue (m B : Nat) (hm : 0 < m) :
     rw [Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt (by omega : m - 1 < m)]
   exact ⟨x, hx, hr, fun s hs => prefix_ge (B + 2) x s (by omega) hd (by omega)⟩
 
-/-- The entire last dyadic class stays above or at its start through time 2K. -/
+/-- 最后一个二进剩余类中的轨道在第 2K 步及以前均不低于起点。 -/
 theorem last_dyadic_prefix (K x t : Nat) (hx : 0 < x)
     (hr : x % 2 ^ K = 2 ^ K - 1) (ht : t ≤ 2 * K) : x ≤ citer t x := by
   apply prefix_ge K x t hx _ ht
@@ -473,7 +473,7 @@ theorem last_dyadic_prefix (K x t : Nat) (hx : 0 < x)
   rw [Nat.mul_add, Nat.mul_one]
   omega
 
-/-- Even doubling the time allowance cannot make the finite cover exhaustive. -/
+/-- 即使把步数上限加倍，有限覆盖仍有遗漏。 -/
 theorem no_finite_dyadic_cover (K : Nat) (hK : 2 ≤ K) :
     ¬ (∀ r, 1 < r → r < 2 ^ K → ∃ t, t ≤ 2 * K ∧ citer t r < r) := by
   intro H
@@ -1069,7 +1069,7 @@ theorem reaches_one_iff_combined_residue_filter_with_merges (m fuel : Nat) :
     · exact restricted_merge_mod256_63 x h)
   simpa only [Q, decide_eq_false_iff_not, not_or, and_imp] using h
 
-/-- The class 511 modulo 6912 can delay its first strict descent past any bound. -/
+/-- 模 6912 余 511 的起点可将首次严格下降推迟到任意给定界之后。 -/
 theorem no_uniform_descent_mod6912_511 (B : Nat) :
     ∃ x : Nat, 1 < x ∧ x % 6912 = 511 ∧ ∀ t ≤ B, x ≤ citer t x := by
   have hpow : ∀ b : Nat, (2 : Nat) ^ (18 * b + 9) % 6912 = 512 := by
@@ -1088,7 +1088,7 @@ theorem no_uniform_descent_mod6912_511 (B : Nat) :
   exact ⟨x, by omega, by omega,
     fun t ht => prefix_ge k x t (by omega) (hx ▸ dvd_refl _) (by dsimp [k]; omega)⟩
 
-/-- All lifts of this class survive the combined filter at any descent budget. -/
+/-- 无论给定多少下降步数，这一类的所有提升都能通过联合筛选。 -/
 theorem combined_filter_residual_mod6912_511 (x fuel : Nat) (hr : x % 6912 = 511) :
     x % 3 ≠ 0 ∧ wordCheck 6912 (x % 6912) fuel = false ∧
       x % 9 ≠ 2 ∧ x % 9 ≠ 8 ∧ x % 27 ≠ 13 ∧ x % 27 ≠ 22 ∧
@@ -4762,7 +4762,7 @@ private theorem reaches_one_of_remaining_after_merges
     exact same_288_181 (x / 288)
   exact h x hx hm hr h108 h324 hr72 hr108 hr324 hr288
 
-/-- Four further residue classes reach a common iterate with a smaller marked start. -/
+/-- 另有四个剩余类与较小的标记起点到达同一迭代值。 -/
 theorem reaches_one_iff_lower_return_remaining_with_merges :
     (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) ↔
     (∀ x : Nat, 1 < x → (x % 12 = 1 ∨ x % 12 = 5) →
@@ -4819,7 +4819,7 @@ private theorem reaches_one_of_remaining_after_more_merges
     exact same_288_277 (x / 288)
   exact h x hx hm hr h108 h324 hr72 hr108 hr324 hr288 hr53 hr85 hr277
 
-/-- Three further classes have a common iterate with a smaller marked start. -/
+/-- 另有三个剩余类与较小的标记起点到达同一迭代值。 -/
 theorem reaches_one_iff_lower_return_remaining_with_more_merges :
     (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) ↔
     (∀ x : Nat, 1 < x → (x % 12 = 1 ∨ x % 12 = 5) →
@@ -4877,7 +4877,7 @@ private theorem same_2048_1545 (u : Nat) :
   simp (disch := omega) only [citer, collatz_even, collatz_odd]
   omega
 
-/-- Splitting modulo 2048 eliminates the entire class 521 modulo 1024. -/
+/-- 按模 2048 细分可排除整个模 1024 余 521 的类。 -/
 theorem reaches_one_iff_lower_return_remaining_with_mod1024_521 :
     (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) ↔
     (∀ x : Nat, 1 < x → (x % 12 = 1 ∨ x % 12 = 5) →
@@ -5054,7 +5054,7 @@ end CollatzBridgeNoMeet
 namespace CollatzBridgeNoMeet
 open CollatzIterate
 
-/-- The exact first return value grows at least exponentially relative to its start. -/
+/-- 首次返回值与起点的比至少呈指数增长。 -/
 theorem slow_first_return_height_bound (B : Nat) :
     2^B * (48*gap48Param B+41) < citer (12*B+11) (48*gap48Param B+41) := by
   have hmain (b : Nat) : 2^(b+1) * (48*gap48Param b+41) ≤ 2 * 3^(6*b+4) := by
@@ -5207,7 +5207,7 @@ private theorem slow_return_pow_residue (B : Nat) : (2 * 3^(6*B+4) : Nat) % 16 =
     rw [show 6*(b+1)+4 = (6*b+4)+6 by omega, pow_add, ← Nat.mul_assoc, Nat.mul_mod, ih]
     decide
 
-/-- The arbitrarily late and high first return itself lands in the three-step descent class. -/
+/-- 首次返回可以任意晚、任意高，而返回点本身属于三步下降类。 -/
 theorem fixed_residue_late_high_return_hits_easy_class (W H : Nat) :
     ∃ x t : Nat, x % 1536 = 1193 ∧ W < t ∧ H*x < citer t x ∧
       (citer t x % 12 = 1 ∨ citer t x % 12 = 5) ∧ citer t x % 16 = 1 ∧

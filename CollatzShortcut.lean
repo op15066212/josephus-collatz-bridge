@@ -167,7 +167,7 @@ example : minCoefficient [true, true, false, false] = 5 := by decide
 example : coefficient [true, false, true, false] ≠
     CollatzC.cSum [false, true, false, true] := by decide
 
-/-- The accelerated encoding can be decoded uniquely from its ordinary parity expansion. -/
+/-- 加速编码可由其标准奇偶展开唯一解码。 -/
 theorem expand_injective : Function.Injective expand := by
   intro u v h
   induction u generalizing v with
@@ -196,15 +196,15 @@ theorem expand_injective : Function.Injective expand := by
                   simp only [expand, List.cons.injEq] at h
                   exact congrArg (List.cons true) (ih h.2.2)
 
-/-- On a matching ordinary parity pattern, its correction coefficient is the
-accelerated-word coefficient. The pattern equality remains an explicit premise. -/
+/-- 标准奇偶模式匹配时，
+  修正系数等于加速字的系数。模式相等仍是显式前提。 -/
 theorem cOf_eq_coefficient_of_expanded_pattern (w : List Bool) (n : Nat)
     (h : CollatzIterate.pattern (expand w).length n = expand w) :
     CollatzC.cOf (expand w).length n = coefficient w := by
   rw [CollatzC.cOf_eq_cSum, h, ← coefficient_eq_cSum]
 
-/-- For every odd start, one Josephus step is exactly two Collatz steps; the two
-ordinary parity bits are the expansion of one accelerated odd step. -/
+/-- 对每个奇数起点，
+  一个约瑟夫步恰等于两个考拉兹步；这两位奇偶信息是一个加速奇数步的展开。 -/
 theorem odd_step_accelerated_block (x : Nat) (h : x % 2 = 1) :
     JnextC.jiter 1 x = CollatzIterate.citer 2 x ∧
     CollatzIterate.pattern 2 x = expand [true] ∧
@@ -235,7 +235,7 @@ private theorem pattern_two_step (n x : Nat) :
         CollatzIterate.pattern n (CollatzIterate.collatz (CollatzIterate.collatz x)) := by
   cases n <;> rfl
 
-/-- A Josephus prefix of k odd states expands to k ordinary odd-even Collatz blocks. -/
+/-- 含 k 个奇数状态的约瑟夫前缀展开为 k 个标准考拉兹奇偶步块。 -/
 theorem collatz_pattern_odd_prefix (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     CollatzIterate.pattern (2 * k) x = expand (List.replicate k true) := by
   induction k generalizing x with
@@ -260,7 +260,7 @@ theorem collatz_pattern_odd_prefix (k x : Nat) (h : 2 ^ k ∣ x + 1) :
       rw [ih (JosephusW.jnext x) hj]
       simp [expand, List.replicate_succ]
 
-/-- The correction on a full odd Josephus prefix is the accelerated-word coefficient. -/
+/-- 全奇约瑟夫前缀的修正项就是加速字的系数。 -/
 theorem cOf_odd_prefix (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     CollatzC.cOf (2 * k) x = coefficient (List.replicate k true) := by
   have hpat := collatz_pattern_odd_prefix k x h
@@ -272,7 +272,7 @@ theorem cOf_odd_prefix (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     exact hpat)
   simpa [hlen] using hc
 
-/-- On the full odd prefix, the Josephus word, orbit value, and Collatz word agree. -/
+/-- 在全奇前缀上，约瑟夫字、轨道值和考拉兹字相符。 -/
 theorem odd_prefix_exchange (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     JnextC.josephusPattern k x = List.replicate k true ∧
       JnextC.jiter k x = CollatzIterate.citer (2 * k) x ∧
@@ -285,7 +285,7 @@ section ParityObstruction
 
 open JnextC CollatzIterate JosephusW
 
-/-- Two Collatz steps on an odd input and one on an even input. -/
+/-- 奇数输入走两步考拉兹，偶数输入走一步。 -/
 def step (x : Nat) : Nat :=
   if x % 2 = 1 then citer 2 x else citer 1 x
 
@@ -433,7 +433,7 @@ theorem stepOddCount_succ_shift (k n : Nat) :
     rw [show stepOddCount (k + 1) (step n) = stepOddCount k (step n) + (if (step^[k]) (step n) % 2 = 1 then 1 else 0) from rfl]
     rw [ih n, hiter]
     ac_rfl
-/-- The accelerated Collatz and Josephus iterates agree as long as each input is odd. -/
+/-- 只要每次输入都是奇数，加速考拉兹迭代与约瑟夫迭代就一致。 -/
 theorem step_iterate_eq_jiter_of_odd_prefix (k x : Nat)
     (h : ∀ i < k, jiter i x % 2 = 1) : (step^[k]) x = jiter k x := by
   induction k with
@@ -445,9 +445,9 @@ theorem step_iterate_eq_jiter_of_odd_prefix (k x : Nat)
     rw [step, ite_eq_left ho, jnext_odd _ ho]
     rfl
 
-/-- For a positive common start, the first even state ends agreement.
-The split index is characterized by the exact power of `2` dividing `x + 1`.
-At the next index the Josephus value is three times the accelerated Collatz value. -/
+/-- 从同一个正整数出发，首个偶数状态终止一致性。
+  分叉下标由 `x + 1` 的二进赋值确定。
+  下一项约瑟夫值是加速考拉兹值的三倍。 -/
 theorem exists_first_orbit_split {x : Nat} (hx : 0 < x) :
     ∃ k, (2 ^ k ∣ x + 1) ∧ ¬(2 ^ (k + 1) ∣ x + 1) ∧
       (∀ i < k, jiter i x % 2 = 1) ∧ jiter k x % 2 = 0 ∧
@@ -500,7 +500,7 @@ theorem exists_first_orbit_split {x : Nat} (hx : 0 < x) :
   have hp := hpos k
   omega
 
-/-- On each lift of a full odd Josephus prefix, the ordinary Collatz iterate has slope `3^k`. -/
+/-- 全奇约瑟夫前缀的每个提升上，标准考拉兹迭代的斜率为 `3^k`。 -/
 theorem collatz_iterate_add_odd_prefix_lift (k x q : Nat)
     (h : 2 ^ k ∣ x + 1) :
     CollatzIterate.citer (2 * k) (2 ^ k * q + x) =
@@ -514,7 +514,7 @@ theorem collatz_iterate_add_odd_prefix_lift (k x q : Nat)
   rw [← JnextC.jiter_eq_citer_two_mul_of_dvd k x h]
   exact JnextC.jiter_add_modulus_mul k x q
 
-/-- Equal Collatz parity words force the same affine correction and lift slope. -/
+/-- 相同的考拉兹奇偶字决定相同的仿射修正项和提升斜率。 -/
 theorem collatz_same_pattern_affine_lift (k n q : Nat)
     (hpat : CollatzIterate.pattern k (n + 2 ^ CollatzIterate.countEven k n * q) =
       CollatzIterate.pattern k n) :
@@ -554,7 +554,7 @@ theorem collatz_same_pattern_affine_lift (k n q : Nat)
             rw [Nat.mul_add, hn]
   exact Nat.mul_left_cancel (Nat.two_pow_pos _) hmul
 
-/-- A full `2^k` input lift has an affine Collatz iterate with the residual even-count factor. -/
+/-- 按 `2^k` 整体提升输入时，考拉兹迭代呈仿射形式，并保留偶数步数对应的因子。 -/
 theorem collatz_same_pattern_power_lift (k n q : Nat) :
     CollatzIterate.citer k (n + 2 ^ k * q) =
       CollatzIterate.citer k n +
@@ -578,7 +578,7 @@ theorem collatz_same_pattern_power_lift (k n q : Nat) :
         simpa [hpow] using CollatzIterate.pattern_eq_of_add_pow_lift k n q)
   simpa [hpow, Nat.mul_assoc] using hp
 
-/-- A coefficient bound turns one finite descent into descent for every power-of-two lift. -/
+/-- 系数界可将一次有限下降推广到所有二的幂次提升。 -/
 theorem citer_lt_of_power_lift (k r : Nat)
     (hbase : CollatzIterate.citer k r < r)
     (hcoef : 3 ^ CollatzIterate.countOdd k r *
@@ -598,7 +598,7 @@ theorem citer_lt_of_power_lift (k r : Nat)
           2 ^ k * t := by
       simpa [Nat.mul_assoc] using hcoef'
     omega
-/-- After the first even split state, the scaled Josephus state has an exact parity split. -/
+/-- 首次偶数分叉后，缩放的约瑟夫状态按奇偶性精确分成两类。 -/
 theorem jnext_scaled_state (y : Nat) :
     jnext (3 * y) =
       if y % 2 = 0 then 9 * (y / 2) else (9 * y + 1) / 2 := by
@@ -612,8 +612,8 @@ theorem jnext_scaled_state (y : Nat) :
       omega
     rw [hodd, collatz_even (by omega)]
 
-/-- The first scaled transition has a one-bit defect relative to the accelerated map.
-    Even multipliers preserve the factor three; odd multipliers lose one unit. -/
+/-- 相对于加速映射，
+  首次缩放转移有一位偏差。偶数乘子保留三倍关系，奇数乘子少一个单位。 -/
 theorem scaled_step_defect (y : Nat) :
     jnext (3 * y) + (y % 2) =
       if y % 2 = 0 then 9 * step y else 3 * step y := by
@@ -637,8 +637,8 @@ theorem scaled_step_defect (y : Nat) :
     simp [ho, step, hstep]
     omega
 
-/-- A map from accelerated Collatz states to Josephus states cannot preserve both
-    the next state and its parity, already on the positive cycle 1 → 2 → 1. -/
+/-- 从加速考拉兹状态到约瑟夫状态的映射不能同时保持下一状态及其奇偶性，
+  正周期 1 → 2 → 1 已足以说明。 -/
 theorem no_parity_preserving_semiconj (f : Nat → Nat)
     (hstep : Function.Semiconj f step jnext)
     (hparity : ∀ x, f x % 2 = x % 2) : False := by
@@ -653,8 +653,8 @@ theorem no_parity_preserving_semiconj (f : Nat → Nat)
     simp only [Nat.zero_add]
     rw [← jiter_add_steps, hcycle])
 
-/-- The accelerated Collatz parity sequence from `1` is absent from all
-    positive Josephus orbits. -/
+/-- 从 `1` 出发的加速考拉兹奇偶序列
+  不会出现在任何正整数约瑟夫轨道上。 -/
 theorem no_matching_parity_from_one {x : Nat} (hx : 0 < x) :
     ¬ ∀ i, jiter i x % 2 = (step^[i]) 1 % 2 := by
   intro h
@@ -719,7 +719,7 @@ theorem shortcut_iterate_eq_iff (k x : Nat) (hx : 0 < x) :
   · intro hd
     exact step_iterate_eq_jiter_of_odd_prefix k x ((JnextC.jiter_odd_prefix_iff k x).2 hd)
 
-/-- A nonnegative constant cannot hide failure of strict slope contraction. -/
+/-- 非负常数无法掩盖斜率未严格收缩的事实。 -/
 theorem nat_mul_coeff_lt {a b r c : Nat} (_hr : 0 < r) (_hc : 0 ≤ c)
     (h : 3 ^ b * r + c < 2 ^ a * r) : 3 ^ b < 2 ^ a := by
   by_contra hnot
@@ -737,7 +737,7 @@ theorem descent_implies_power_contract (k r : Nat) (h : citer k r < r) :
   have hc : 0 ≤ CollatzC.cOf k r := Nat.zero_le _
   exact nat_mul_coeff_lt hr hc hmul
 
-/-- Descent at the least representative propagates at the very same time. -/
+/-- 最小代表元的下降在完全相同的时刻传递到提升。 -/
 theorem descent_of_power_residue {n K k : Nat} (hk : k ≤ K)
     (h : citer k (n % 2 ^ K) < n % 2 ^ K) : citer k n < n := by
   let r := n % 2 ^ K
@@ -752,7 +752,7 @@ theorem descent_of_power_residue {n K k : Nat} (hk : k ≤ K)
   rw [he]
   exact hl
 
-/-- The bounded certificate is conditional: it fails at the last residue for K ≥ 2. -/
+/-- 有界证书带有条件：K ≥ 2 时，最后一个剩余类不满足该条件。 -/
 theorem finite_power_residue_descent_lift_of_drop (K : Nat) (_hK : 0 < K)
     (H : ∀ r, 1 < r → r < 2 ^ K → ∃ k, k ≤ K ∧ citer k r < r) :
     ∀ n, n > 0 →
@@ -765,7 +765,7 @@ theorem finite_power_residue_descent_lift_of_drop (K : Nat) (_hK : 0 < K)
   obtain ⟨k, hk, hd⟩ := H (n % 2 ^ K) (by omega) (Nat.mod_lt _ (Nat.pow_pos (by decide)))
   exact Or.inr (Or.inr ⟨k, descent_of_power_residue hk hd⟩)
 
-/-- Compatibility with certificates that carry an explicit slope bound. -/
+/-- 与含显式斜率界的证书兼容。 -/
 theorem finite_power_residue_descent_lift (K : Nat) (_hK : 0 < K)
     (H : ∀ r, 1 < r → r < 2 ^ K → ∃ k, k ≤ K ∧ citer k r < r ∧
       3 ^ countOdd k r * 2 ^ (k - countEven k r) < 2 ^ k) :

@@ -2,8 +2,8 @@ import JOW
 import CollatzBridgeNoMeet
 import ModFourDescent
 
-/-! Minimal-counterexample lemmas needed by the merge tests. The presentation
-uses the standard Collatz clock. See REFERENCES.md for related approaches. -/
+/-! 路径汇合检验所需的最小反例引理。这里按标准考拉兹步数计时。
+相关方法见 REFERENCES.md。 -/
 namespace LeastCounterexample
 
 open CollatzIterate

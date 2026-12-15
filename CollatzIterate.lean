@@ -288,7 +288,7 @@ theorem pattern_length (n : Nat) : ∀ k, (pattern k n).length = k
       show ((n % 2 == 0) :: pattern k (collatz n)).length = k + 1
       simp [pattern_length (collatz n) k]
 
-/-- The first k parity bits depend only on the input modulo 2^k. -/
+/-- 前 k 位奇偶信息只由输入模 2^k 的余数决定。 -/
 theorem pattern_eq_of_add_pow_lift (k n q : Nat) :
     pattern k (n + 2 ^ k * q) = pattern k n := by
   induction k generalizing n q with
@@ -404,14 +404,14 @@ theorem cycle_two_pow_gt (n p : Nat) (hn : 0 < n) (hp : 0 < p) (h : citer p n = 
     have hz := two_pow_ne_three_pow h3
     omega
 
-/-- A direct calculation for one odd-even block. -/
+/-- 直接计算一个奇偶步块。 -/
 private theorem odd_block_value (m : Nat) (hm : 0 < m) :
     collatz (2*m-1) = 2*(3*m-1) ∧ collatz (collatz (2*m-1)) = 3*m-1 := by
   have ho : (2*m-1)%2 = 1 := by omega
   have h : collatz (2*m-1) = 2*(3*m-1) := by rw [collatz_odd ho]; omega
   exact ⟨h, by rw [h, collatz_even (by omega)]; omega⟩
 
-/-- Exact endpoint after an odd-even prefix of the ordinary Collatz orbit. -/
+/-- 标准考拉兹轨道经过奇偶前缀后的精确终点。 -/
 theorem citer_odd_blocks (i j q : Nat) (hq : 0 < q) :
     citer (2*i) (2^(j+i)*q-1) = 2^j*3^i*q-1 := by
   induction i generalizing j with
@@ -425,7 +425,7 @@ theorem citer_odd_blocks (i j q : Nat) (hq : 0 < q) :
     have hh : 2^(j+1)*3^i*q = 2*(2^j*3^i*q) := by rw [Nat.pow_succ']; ac_rfl
     rw [hh, (odd_block_value _ (Nat.mul_pos (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))) hq)).2]
     rw [Nat.pow_succ']; ac_rfl
-/-- For any finite window a concrete input in residue 31 mod 32 does not descend. -/
+/-- 对任意有限窗口，都能给出模 32 余 31 且在窗口内不下降的具体输入。 -/
 theorem mod31_no_descent_window (b : Nat) :
     ∃ n, 1 < n ∧ n % 32 = 31 ∧ ∀ t ≤ b, n ≤ citer t n := by
   let K := max 5 (b+1)
@@ -461,7 +461,7 @@ theorem mod31_no_descent_window (b : Nat) :
     have hm : 0 < 2^(K-i-1)*3^i := Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))
     omega
 
-/-- The residue class 31 mod 32 cannot have a uniform bound on first descent. -/
+/-- 模 32 余 31 的剩余类不存在统一的首次下降步数上界。 -/
 theorem no_uniform_descent_mod31 :
     ¬ ∃ b, ∀ n, 1 < n → n % 32 = 31 → ∃ t ≤ b, citer t n < n := by
   rintro ⟨b, hb⟩
@@ -469,7 +469,7 @@ theorem no_uniform_descent_mod31 :
   obtain ⟨t, ht, hlt⟩ := hb n hn hr
   exact Nat.not_lt_of_ge (hwindow t ht) hlt
 
-/-- The odd prefix ends at an even point when its remaining factor is odd. -/
+/-- 剩余因子为奇数时，奇数前缀在偶数点结束。 -/
 theorem odd_prefix_exit (k q : Nat) (hq : q % 2 = 1) :
     citer (2 * k) (2 ^ k * q - 1) = 3 ^ k * q - 1 ∧
     citer (2 * k) (2 ^ k * q - 1) % 2 = 0 ∧
@@ -484,7 +484,7 @@ theorem odd_prefix_exit (k q : Nat) (hq : q % 2 = 1) :
   have he : (3 ^ k * q - 1) % 2 = 0 := by omega
   exact ⟨h, h ▸ he, by rw [citer, h, collatz_even he]⟩
 
-/-- For at least two odd-even blocks, the first extra division still does not descend. -/
+/-- 至少有两个奇偶步块时，第一次额外折半后仍未下降。 -/
 theorem odd_prefix_first_even_step_no_descent (k q : Nat) (hk : 2 ≤ k)
     (hq : q % 2 = 1) :
     2 ^ k * q - 1 ≤ citer (2 * k + 1) (2 ^ k * q - 1) := by
@@ -506,10 +506,10 @@ theorem odd_prefix_first_even_step_no_descent (k q : Nat) (hk : 2 ≤ k)
   rw [Nat.mul_assoc] at hh
   omega
 
--- One block is not enough: 5 -> 16 -> 8 -> 4.
+-- 只有一个步块不够：5 → 16 → 8 → 4。
 example : citer 3 5 < 5 := by decide
 
-/-- Transport a factored even suffix after any already traversed prefix. -/
+/-- 在任意已走过的前缀后接上已分解出因子的偶数后缀。 -/
 theorem citer_even_suffix (n b a z : Nat) (h : citer b n = 2 ^ a * z) :
     citer (b + a) n = z := by
   induction a generalizing z with
@@ -521,7 +521,7 @@ theorem citer_even_suffix (n b a z : Nat) (h : citer b n = 2 ^ a * z) :
     rw [ih (2 * z) h, collatz_even (by omega)]
     omega
 
-/-- The end of the exact halving run and its strict descent test. -/
+/-- 连续折半恰好结束的位置及其严格下降判据。 -/
 theorem odd_prefix_halving_run (k q a z : Nat) (hq : q % 2 = 1)
     (hz : z % 2 = 1) (h : 3 ^ k * q - 1 = 2 ^ a * z) :
     citer (2 * k + a) (2 ^ k * q - 1) = z ∧
@@ -542,7 +542,7 @@ theorem odd_prefix_halving_run (k q a z : Nat) (hq : q % 2 = 1)
 example : citer (2 * 5 + 4) 351 = 167 ∧ 167 < 351 := by decide
 example : citer (2 * 5 + 1) 31 = 121 ∧ 31 ≤ 121 := by decide
 
-/-- Lift a certified Josephus odd prefix and a halving suffix across all higher bits. -/
+/-- 将已核验的约瑟夫全奇前缀和折半后缀提升至所有更高位。 -/
 theorem odd_prefix_halving_lift (k q a z t : Nat) (hq : q % 2 = 1) (ha : 0 < a)
     (h : 3 ^ k * q - 1 = 2 ^ a * z) :
     citer (2 * k + a) (2 ^ (k + a) * t + (2 ^ k * q - 1)) = 3 ^ k * t + z := by
@@ -563,7 +563,7 @@ theorem odd_prefix_halving_lift (k q a z t : Nat) (hq : q % 2 = 1) (ha : 0 < a)
   rw [← hi]
   exact citer_even_suffix _ _ _ _ ((odd_prefix_exit k (q + 2 ^ a * t) hodd).1.trans hj)
 
-/-- The lifted class descends at this checkpoint exactly when both tests pass. -/
+/-- 在该检查点，提升类下降当且仅当两项检验均通过。 -/
 theorem odd_prefix_halving_lift_descends_iff (k q a z : Nat) (hq : q % 2 = 1) (ha : 0 < a)
     (h : 3 ^ k * q - 1 = 2 ^ a * z) :
     (∀ t, citer (2 * k + a) (2 ^ (k + a) * t + (2 ^ k * q - 1)) <
@@ -589,33 +589,33 @@ theorem odd_prefix_halving_lift_descends_iff (k q a z : Nat) (hq : q % 2 = 1) (h
     have hm := Nat.mul_le_mul_right t hs
     omega
 
-/-- This covers all eight lifts of 95 modulo 256 to modulus 2048. -/
+/-- 这覆盖模 256 余 95 的类在模 2048 下的全部八个提升。 -/
 theorem citer_thirteen_lt_of_mod256_ninetyFive (n : Nat) (hn : n % 256 = 95) :
     citer 13 n < n := by
   obtain ⟨t, rfl⟩ : ∃ t, n = 256 * t + 95 := ⟨n / 256, by omega⟩
   exact (odd_prefix_halving_lift_descends_iff 5 3 3 91 (by decide) (by decide) (by decide)).mpr
     ⟨by decide, by decide⟩ t
 
-/-- Six initial odd blocks, then four halvings. -/
+/-- 先走六个奇数步块，再折半四次。 -/
 theorem citer_sixteen_lt_of_mod1024_fiveSeventyFive (n : Nat) (hn : n % 1024 = 575) :
     citer 16 n < n := by
   obtain ⟨t, rfl⟩ : ∃ t, n = 1024 * t + 575 := ⟨n / 1024, by omega⟩
   exact (odd_prefix_halving_lift_descends_iff 6 9 4 410 (by decide) (by decide) (by decide)).mpr
     ⟨by decide, by decide⟩ t
 
-/-- Seven initial odd blocks, then five halvings. -/
+/-- 先走七个奇数步块，再折半五次。 -/
 theorem citer_nineteen_lt_of_mod4096_threeEightyThree (n : Nat) (hn : n % 4096 = 383) :
     citer 19 n < n := by
   obtain ⟨t, rfl⟩ : ∃ t, n = 4096 * t + 383 := ⟨n / 4096, by omega⟩
   exact (odd_prefix_halving_lift_descends_iff 7 3 5 205 (by decide) (by decide) (by decide)).mpr
     ⟨by decide, by decide⟩ t
 
-/-- A whole expanding class at the same checkpoint, not just one bad seed. -/
+/-- 在同一检查点扩张的是整个类，而不只是一个反例起点。 -/
 theorem citer_eleven_eq_of_mod64_thirtyOne (t : Nat) :
     citer 11 (64 * t + 31) = 243 * t + 121 :=
   odd_prefix_halving_lift 5 1 1 121 t (by decide) (by decide) (by decide)
 
-/-- The three certified, pairwise disjoint subfamilies can be removed from the 31 class. -/
+/-- 可从余 31 的类中去掉三个已核验且两两不交的子族。 -/
 theorem mod31_descent_iff_remaining_after_halving :
     (∀ n, n % 32 = 31 → ∃ j, citer j n < n) ↔
     (∀ n, n % 32 = 31 → n % 256 ≠ 95 → n % 1024 ≠ 575 →
@@ -635,7 +635,7 @@ example (t : Nat) : 64 * t + 31 ≤ citer 11 (64 * t + 31) := by
   rw [citer_eleven_eq_of_mod64_thirtyOne]
   omega
 
-/-- A lift which grows on the first block, then descends after the next odd step. -/
+/-- 这个提升在首个步块中增长，经过下一奇数步后下降。 -/
 theorem citer_sixteen_eq_mod1024_twoEightySeven (u : Nat) :
     citer 16 (1024 * u + 287) = 729 * u + 205 := by
   let n := 1024 * u + 287
@@ -650,14 +650,14 @@ theorem citer_sixteen_eq_mod1024_twoEightySeven (u : Nat) :
     omega
   exact citer_even_suffix n 12 4 _ h12
 
-/-- A strict descent certificate for the entire two-block class. -/
+/-- 整个双步块类的严格下降证书。 -/
 theorem citer_sixteen_lt_of_mod1024_twoEightySeven (n : Nat) (hn : n % 1024 = 287) :
     citer 16 n < n := by
   obtain ⟨u, rfl⟩ : ∃ u, n = 1024 * u + 287 := ⟨n / 1024, by omega⟩
   rw [citer_sixteen_eq_mod1024_twoEightySeven]
   omega
 
-/-- Remove the two-block class in addition to the initial three classes. -/
+/-- 除最初三类外再排除双步块类。 -/
 theorem mod31_descent_iff_remaining_after_two_blocks :
     (∀ n, n % 32 = 31 → ∃ j, citer j n < n) ↔
     (∀ n, n % 32 = 31 → n % 256 ≠ 95 → n % 1024 ≠ 575 →
@@ -671,7 +671,7 @@ theorem mod31_descent_iff_remaining_after_two_blocks :
     · exact ⟨16, citer_sixteen_lt_of_mod1024_twoEightySeven n h287⟩
     · exact h n hr h95 h575 h383 h287
 
-/-- A failed uniform check either needs more fuel or must split the residue class. -/
+/-- 统一检验失败时，需要增加步数预算或拆分剩余类。 -/
 inductive AffineCheckResult where
   | descent (step : Nat)
   | split (step : Nat)
@@ -682,7 +682,7 @@ def AffineCheckResult.witness : AffineCheckResult → Option Nat
   | .descent step => some step
   | _ => none
 
-/-- Stop at the first descent or parity split, even at the fuel boundary. -/
+/-- 遇到首次下降或奇偶分叉就停止，即使恰好耗尽预算也一样。 -/
 def affineDescentTrace (m r : Nat) : Nat → Nat → Nat → Nat → AffineCheckResult
   | 0, i, a, b =>
     if a ≤ m ∧ b < r then .descent i else if a % 2 = 0 then .exhausted i else .split i
@@ -696,7 +696,7 @@ def affineDescentTrace (m r : Nat) : Nat → Nat → Nat → Nat → AffineCheck
 def affineDescentCheck (m r fuel i a b : Nat) : Option Nat :=
   (affineDescentTrace m r fuel i a b).witness
 
-/-- Once a trace has found a witness or a split, more fuel cannot change its result. -/
+/-- 一旦找到见证或分叉，增加预算不会改变结果。 -/
 theorem affineDescentTrace_stable (m r fuel extra i a b : Nat)
     (h : ∀ step, affineDescentTrace m r fuel i a b ≠ .exhausted step) :
     affineDescentTrace m r (fuel + extra) i a b = affineDescentTrace m r fuel i a b := by
@@ -720,7 +720,7 @@ theorem affineDescentTrace_stable (m r fuel extra i a b : Nat)
           exact ih _ _ _ h
       · simp [affineDescentTrace, hd, ha]
 
-/-- A successful check supplies one step count that works for every lift. -/
+/-- 检验成功时会给出适用于所有提升的同一步数。 -/
 theorem affineDescentCheck_sound (m r fuel i a b j : Nat)
     (h : affineDescentCheck m r fuel i a b = some j)
     (haff : ∀ t, citer i (m * t + r) = a * t + b) :
@@ -768,7 +768,7 @@ theorem affineDescentCheck_sound (m r fuel i a b j : Nat)
           omega
       next => simp [AffineCheckResult.witness] at h
 
-/-- Start at the bridge endpoint after five odd-even blocks on a lifted class. -/
+/-- 从提升类经过五个奇偶步块后的桥接终点出发。 -/
 def mod31LiftCheckAt (width fuel j : Nat) : Option Nat :=
   affineDescentCheck (32 * width) (32 * j + 31) fuel 10 (243 * width) (243 * j + 242)
 
@@ -787,14 +787,14 @@ theorem mod31LiftCheckAt_sound (width fuel j k : Nat)
   rw [show 32 * u + (32 * j + 31) = 32 * (u + j + 1) - 1 by omega, he]
   omega
 
-/-- The original comparison baseline: modulus 4096 and up to nine extra steps. -/
+/-- 原比较基准：模 4096，最多再走九步。 -/
 def mod31LiftCheck (j : Nat) : Option Nat := mod31LiftCheckAt 128 9 j
 
 theorem mod31LiftCheck_sound (j k : Nat) (h : mod31LiftCheck j = some k) :
     ∀ t, citer k (4096 * t + (32 * j + 31)) < 4096 * t + (32 * j + 31) :=
   mod31LiftCheckAt_sound 128 9 j k h
 
-/-- Successful finite checks eliminate whole modulo-4096 classes. -/
+/-- 有限检验成功即可排除整个模 4096 剩余类。 -/
 theorem mod31_descent_iff_unchecked_lifts :
     (∀ n, n % 32 = 31 → ∃ k, citer k n < n) ↔
     (∀ j < 128, mod31LiftCheck j = none → ∀ t,
@@ -812,11 +812,11 @@ theorem mod31_descent_iff_unchecked_lifts :
     | none => exact h j hj hc _
     | some k => exact ⟨k, mod31LiftCheck_sound j k hc _⟩
 
-/-- Kernel-checked count of certified residue classes, not a density claim about convergence. -/
+/-- 内核核验的是已认证的剩余类数，不是收敛密度。 -/
 theorem mod31LiftCheck_coverage :
     ((List.range 128).filter fun j => (mod31LiftCheck j).isSome).length = 37 := by decide
 
-/-- The checker retains every fine class in the four earlier certificates. -/
+/-- 检验器保留此前四份证书覆盖的每个细分类。 -/
 theorem mod31LiftCheck_retains_previous :
     ((List.range 128).filter fun j =>
       let r := 32 * j + 31
@@ -825,10 +825,10 @@ theorem mod31LiftCheck_retains_previous :
 example : mod31LiftCheck 0 = none := by decide
 example : mod31LiftCheck 8 = some 16 := by decide
 
-/-- Reading one more bit gives modulus 8192; allow checks up to step 21. -/
+/-- 多读一位得到模 8192，允许检验至第 21 步。 -/
 def mod31LiftCheckFine (j : Nat) : Option Nat := mod31LiftCheckAt 256 11 j
 
-/-- Only the children for which the new check finds no witness remain obligations. -/
+/-- 只有新检验未找到见证的子类仍待证明。 -/
 theorem mod31_descent_iff_unchecked_fine_lifts :
     (∀ n, n % 32 = 31 → ∃ k, citer k n < n) ↔
     (∀ j < 256, mod31LiftCheckFine j = none → ∀ t,
@@ -847,19 +847,19 @@ theorem mod31_descent_iff_unchecked_fine_lifts :
     | some k => exact ⟨k, mod31LiftCheckAt_sound 256 11 j k hc _⟩
 
 set_option maxRecDepth 1024 in
-/-- All comparisons use the same 256 fine classes. Neither change alone adds coverage. -/
+/-- 所有比较使用相同的 256 个细分类。单独做任一改动都不能扩大覆盖。 -/
 theorem mod31LiftCheckFine_comparison :
     let count (width fuel : Nat) :=
       ((List.range 256).filter fun j => (mod31LiftCheckAt width fuel (j % width)).isSome).length
     count 128 9 = 74 ∧ count 256 9 = 74 ∧ count 128 11 = 74 ∧ count 256 11 = 102 := by decide
 
 set_option maxRecDepth 1024 in
-/-- Every previously certified parent retains both children. -/
+/-- 此前已核验的每个父类均保留两个子类。 -/
 theorem mod31LiftCheckFine_retains_previous :
     (List.range 256).all (fun j =>
       !(mod31LiftCheck (j % 128)).isSome || (mod31LiftCheckFine j).isSome) = true := by decide
 
-/-- Of the previously open parents, 28 gain exactly one child and 63 gain neither. -/
+/-- 此前未解决的父类中，28 个恰好新增一个已证子类，63 个没有新增。 -/
 theorem mod31LiftCheckFine_split_counts :
     let count (children : Nat) :=
       ((List.range 128).filter fun j => (mod31LiftCheck j).isNone &&
@@ -867,11 +867,11 @@ theorem mod31LiftCheckFine_split_counts :
           (if (mod31LiftCheckFine (j + 128)).isSome then 1 else 0)) == children).length
     count 0 = 63 ∧ count 1 = 28 ∧ count 2 = 0 := by decide
 
-/-- A coarse class can remain open even though one child descends uniformly. -/
+/-- 即使一个子类统一下降，粗分类仍可能未解决。 -/
 example : mod31LiftCheck 5 = none ∧ mod31LiftCheckFine 5 = some 21 ∧
     mod31LiftCheckFine 133 = none := by decide
 
-/-- The diagnostic run follows the same bridge endpoint and checks the same lifts. -/
+/-- 诊断运行从相同的桥接终点出发，检查同一批提升。 -/
 def mod31FineTrace (fuel j : Nat) : AffineCheckResult :=
   affineDescentTrace 8192 (32 * j + 31) fuel 10 62208 (243 * j + 242)
 
@@ -883,7 +883,7 @@ set_option maxRecDepth 1024 in
 private theorem mod31FineTrace_terminal_table :
     (List.range 256).all (fun j => (mod31FineTrace 16 j).isTerminal) = true := by decide
 
-/-- By step 26 every lift has met a witness or its first necessary parity split. -/
+/-- 至第 26 步，每个提升都已找到见证或遇到首次必要的奇偶分叉。 -/
 theorem mod31FineTrace_stable (j extra : Nat) (hj : j < 256) :
     mod31FineTrace (16 + extra) j = mod31FineTrace 16 j := by
   apply affineDescentTrace_stable
@@ -893,26 +893,26 @@ theorem mod31FineTrace_stable (j extra : Nat) (hj : j < 256) :
   simp [hs, AffineCheckResult.isTerminal] at ht
 
 set_option maxRecDepth 1024 in
-/-- Histogram of first parity splits, by original Collatz step number. -/
+/-- 按原考拉兹步号统计首次奇偶分叉的频数。 -/
 theorem mod31FineTrace_split_counts :
     let count (k : Nat) := ((List.range 256).filter fun j =>
       decide (mod31FineTrace 16 j = .split k)).length
     count 22 = 62 ∧ count 23 = 55 ∧ count 24 = 28 ∧ count 25 = 8 ∧ count 26 = 1 := by decide
 
 set_option maxRecDepth 1024 in
-/-- Reaching the first parity split leaves the exact certified set unchanged. -/
+/-- 走到首次奇偶分叉不会改变已认证集合。 -/
 theorem mod31FineTrace_preserves_witnesses :
     (List.range 256).all (fun j =>
       decide ((mod31FineTrace 16 j).witness = mod31LiftCheckFine j)) = true := by decide
 
-/-- More fuel alone cannot add witnesses at modulus 8192. -/
+/-- 在模 8192 下，仅增加预算不能增加见证。 -/
 theorem mod31FineTrace_no_new_witness (j extra : Nat) (hj : j < 256) :
     (mod31FineTrace (16 + extra) j).witness = mod31LiftCheckFine j := by
   rw [mod31FineTrace_stable j extra hj]
   exact List.all_eq_true.mp mod31FineTrace_preserves_witnesses j (List.mem_range.mpr hj) |> of_decide_eq_true
 
 
-/-- At a parity split, each child keeps the affine endpoint and fixes its parity. -/
+/-- 奇偶分叉时，每个子类保留仿射终点并确定其奇偶性。 -/
 theorem citer_affine_split (m r i a b : Nat) (ha : a % 2 = 1)
     (h : ∀ t, citer i (m * t + r) = a * t + b) (u e : Nat) :
     citer i ((2 * m) * u + (m * e + r)) = (2 * a) * u + (a * e + b) ∧
@@ -925,7 +925,7 @@ theorem citer_affine_split (m r i a b : Nat) (ha : a % 2 = 1)
   rw [he, Nat.mul_assoc, Nat.add_mod, Nat.mul_mod, Nat.add_mod (a * e) b, Nat.mul_mod a e, ha]
   simp
 
-/-- No start is lost when both parity children carry descent witnesses. -/
+/-- 若两个奇偶子类都有下降见证，就不会遗漏起点。 -/
 theorem affine_descent_split_iff (m r : Nat) :
     (∀ t, ∃ k, citer k (m * t + r) < m * t + r) ↔
       (∀ e < 2, ∀ u, ∃ k, citer k ((2 * m) * u + (m * e + r)) < (2 * m) * u + (m * e + r)) := by
@@ -940,7 +940,7 @@ theorem affine_descent_split_iff (m r : Nat) :
     rw [← lift, Nat.div_add_mod] at he
     exact he
 
-/-- This reduction does not depend on a particular modulus or fuel setting. -/
+/-- 此归约不依赖具体模数或预算设置。 -/
 theorem mod31_descent_iff_unchecked_at (width fuel : Nat) (hw : 0 < width) :
     (∀ n, n % 32 = 31 → ∃ k, citer k n < n) ↔
     (∀ j < width, mod31LiftCheckAt width fuel j = none → ∀ t,
@@ -965,11 +965,11 @@ theorem mod31_descent_iff_unchecked_at (width fuel : Nat) (hw : 0 < width) :
     | none => exact h j hj hc _
     | some k => exact ⟨k, mod31LiftCheckAt_sound width fuel j k hc _⟩
 
-/-- Counting in 128-element batches keeps kernel reduction bounded. -/
+/-- 每批计数 128 项，以限制内核归约的规模。 -/
 def mod31LiftBatchCount (width fuel start : Nat) : Nat :=
   ((List.range 128).filter fun i => (mod31LiftCheckAt width fuel (start + i)).isSome).length
 
-/-- With one more bit, following the checker through step 28 retains exactly the old witnesses. -/
+/-- 多读一位并让检验器运行至第 28 步，恰好保留原有见证。 -/
 theorem mod31LiftCheck_one_bit_same (j : Nat) (hj : j < 512) :
     mod31LiftCheckAt 512 18 j = mod31LiftCheckFine (j % 256) := by
   have hi : j % 128 < 128 := Nat.mod_lt _ (by decide)
@@ -983,7 +983,7 @@ theorem mod31LiftCheck_one_bit_same (j : Nat) (hj : j < 512) :
   rw [Nat.div_add_mod] at ht
   exact of_decide_eq_true ht
 
-/-- The eight disjoint batches of size 128 cover the full modulus-32768 comparison. -/
+/-- 八个互不相交的批次各含 128 项，覆盖模 32768 下的完整比较。 -/
 theorem mod31LiftCheck_two_bits_batches :
     List.map (mod31LiftBatchCount 1024 14) [0, 128, 256, 384, 512, 640, 768, 896] =
       [65, 55, 63, 56, 60, 59, 61, 51] := by decide
@@ -1072,7 +1072,7 @@ theorem DescentNode.obligation_split (s : DescentNode) (limit : Nat) :
       rw [← lift, hq] at he
       exact he
 
-/-- Only an odd slope triggers a split. A split costs fuel but not an orbit step. -/
+/-- 仅奇数斜率触发分叉。分叉消耗预算，但不算轨道步。 -/
 def descentFrontier : Nat → DescentNode → List DescentNode
   | 0, s => if s.a ≤ s.m ∧ s.b < s.r then [] else [s]
   | fuel+1, s =>
@@ -1080,7 +1080,7 @@ def descentFrontier : Nat → DescentNode → List DescentNode
     else if s.a % 2 = 0 then descentFrontier fuel s.next
     else descentFrontier fuel (s.child 0) ++ descentFrontier fuel (s.child 1)
 
-/-- The frontier retains precisely the outstanding bounded descent obligations. -/
+/-- 前沿恰好保留尚待证明的有界下降命题。 -/
 theorem descentFrontier_iff (fuel limit : Nat) (s : DescentNode) (hs : s.Valid)
     (hbudget : s.step + fuel ≤ limit) :
     s.Obligation limit ↔ ∀ q ∈ descentFrontier fuel s, q.Obligation limit := by
@@ -1122,7 +1122,7 @@ theorem descentFrontier_iff (fuel limit : Nat) (s : DescentNode) (hs : s.Valid)
           exact ⟨h0.mpr (fun q hq => h q (List.mem_append.mpr (Or.inl hq))),
             h1.mpr (fun q hq => h q (List.mem_append.mpr (Or.inr hq)))⟩
 
-/-- The root for the whole residue class starts after five odd-even blocks. -/
+/-- 整个剩余类的根节点从五个奇偶步块之后开始。 -/
 def mod31DescentRoot : DescentNode := ⟨32, 31, 10, 243, 242⟩
 
 theorem mod31DescentRoot_valid : mod31DescentRoot.Valid := by
@@ -1133,7 +1133,7 @@ theorem mod31DescentRoot_valid : mod31DescentRoot.Valid := by
   rw [show 32 * t + 31 = 32 * (t + 1) - 1 by omega, he]
   omega
 
-/-- No finite exhaustion of this root can certify descent for the whole class. -/
+/-- 对该根节点进行任何有限穷举，都不能证明整类下降。 -/
 theorem mod31DescentFrontier_ne_nil (fuel : Nat) :
     descentFrontier fuel mod31DescentRoot ≠ [] := by
   intro hempty
@@ -1146,7 +1146,7 @@ theorem mod31DescentFrontier_ne_nil (fuel : Nat) :
   rw [he] at hlt
   exact Nat.not_lt_of_ge (hn k hk) hlt
 
-/-- A local root used to verify both closure and open-frontier examples. -/
+/-- 用于核验闭合与前沿未闭合两类例子的局部根节点。 -/
 private def mod31LiftDescentRoot (j : Nat) : DescentNode :=
   ⟨8192, 32 * j + 31, 10, 62208, 243 * j + 242⟩
 
@@ -1156,7 +1156,7 @@ example : descentFrontier 16 (mod31LiftDescentRoot 3) =
    ⟨32768, 8319, 24, 118098, 29987⟩,
    ⟨32768, 24703, 24, 118098, 89036⟩] := by decide
 
-/-- Select the unique child of a concrete parameter, then advance one raw step. -/
+/-- 选出具体参数对应的唯一子类，再走一个原始步。 -/
 def DescentNode.pointStep (s : DescentNode) (t : Nat) : DescentNode × Nat :=
   if s.a % 2 = 0 then (s.next, t)
   else ((s.child (t % 2)).next, t / 2)
@@ -1177,14 +1177,14 @@ theorem DescentNode.pointStep_spec (s : DescentNode) (t : Nat) (h : s.Valid) :
     change (2 * s.m) * (t / 2) + (s.m * (t % 2) + s.r) = _
     rw [Nat.mul_comm 2 s.m, Nat.mul_assoc, ← Nat.add_assoc, ← Nat.mul_add, Nat.div_add_mod]
 
-/-- Search this point's branch, testing the current endpoint before advancing. -/
+/-- 沿该点所在分支搜索，前进之前先检验当前终点。 -/
 def pointDescent : Nat → DescentNode → Nat → Bool
   | 0, s, t => decide (s.a * t + s.b < s.m * t + s.r)
   | fuel + 1, s, t =>
     let (q, u) := s.pointStep t
     decide (s.a * t + s.b < s.m * t + s.r) || pointDescent fuel q u
 
-/-- Unlike a uniform certificate, the point check detects every descent in its window. -/
+/-- 与统一证书不同，逐点检验能发现窗口内的每一次下降。 -/
 theorem pointDescent_eq_true_iff (fuel : Nat) (s : DescentNode) (t : Nat) (hs : s.Valid) :
     pointDescent fuel s t = true ↔
       ∃ d ≤ fuel, citer (s.step + d) (s.m * t + s.r) < s.m * t + s.r := by
@@ -1208,7 +1208,7 @@ theorem pointDescent_eq_true_iff (fuel : Nat) (s : DescentNode) (t : Nat) (hs : 
         | succ d => right; exact ⟨d, by omega, by rwa [show s.step+(d+1)=s.step+1+d by omega] at h⟩
 
 
-/-- First ten raw steps in this class cannot descend; the fifth block is the bridge endpoint. -/
+/-- 该类的前十个原始步不可能下降，第五个步块结束处即桥接终点。 -/
 private theorem mod31_prefix_no_descent (t k : Nat) (hk : k < 10) :
     32 * t + 31 ≤ citer k (32 * t + 31) := by
   have hcases : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨
@@ -1228,7 +1228,7 @@ private theorem mod31_prefix_no_descent (t k : Nat) (hk : k < 10) :
       rw [h4]; omega | rw [h5]; omega | rw [h6]; omega | rw [h7]; omega |
       rw [h8]; omega | rw [h9]; omega
 
-/-- A pointwise witness at arbitrary fuel is equivalent to strict descent in the raw orbit. -/
+/-- 存在某个预算使逐点检验找到见证，等价于原始轨道存在严格下降。 -/
 theorem mod31_pointDescent_iff (t : Nat) :
     (∃ fuel, pointDescent fuel mod31DescentRoot t = true) ↔
       ∃ k, citer k (32*t+31) < 32*t+31 := by
@@ -1281,7 +1281,7 @@ private theorem three_pow_add_two_pow_le_four_pow (k : Nat) (hk : 2 ≤ k) :
   rw [show k = k-2+2 by omega]
   exact gap (k-2)
 
-/-- One full residue class for each odd-prefix length at least two descends by step 3*k. The certificate only asserts divisibility by `2^k`, so the prefix may continue beyond k odd steps. -/
+/-- 每个至少为二的奇数前缀长度 k 都对应一个在第 3*k 步前或当步下降的完整剩余类。证书只断言 `2^k` 的整除性，奇数前缀可能超过 k 步。 -/
 theorem descent_class_of_odd_prefix_length (k : Nat) (hk : 2 ≤ k) :
     ∃ q z : Nat, q % 2 = 1 ∧ q < 2^k ∧ 3^k * q = 2^k * z + 1 ∧
       ∀ t, citer (3*k) (2^(k+k)*t + (2^k*q-1)) < 2^(k+k)*t + (2^k*q-1) := by
@@ -1311,7 +1311,7 @@ theorem descent_class_of_odd_prefix_length (k : Nat) (hk : 2 ≤ k) :
   rw [show 3*k = 2*k+k by omega]
   exact (odd_prefix_halving_lift_descends_iff k q k z hq (by omega) (by omega)).mpr ⟨hb, hs⟩
 
-/-- After the lifted odd prefix, the next endpoint is odd exactly on one parity branch. -/
+/-- 提升奇数前缀之后，恰有一个奇偶分支的下一终点为奇数。 -/
 theorem odd_prefix_halving_lift_endpoint_odd_iff (k q z t : Nat)
     (hq : q % 2 = 1) (hk : 0 < k)
     (h : 3 ^ k * q - 1 = 2 ^ k * z) :
@@ -1321,7 +1321,7 @@ theorem odd_prefix_halving_lift_endpoint_odd_iff (k q z t : Nat)
   simp [Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
   omega
 
-/-- The lifted class lies in the exact two-adic layer indexed by k. -/
+/-- 提升类位于由 k 标记的精确二进赋值层中。 -/
 theorem exact_two_adic_layer (k q t : Nat) (hq : q % 2 = 1) (hk : 0 < k) :
     (2^(k+k)*t + (2^k*q-1) + 1) % 2^(k+1) = 2^k := by
   have hq1 : 1 ≤ q := by omega
@@ -1345,7 +1345,7 @@ theorem exact_two_adic_layer (k q t : Nat) (hq : q % 2 = 1) (hk : 0 < k) :
   rw [hpow, Nat.mul_mod_mul_left]
   simp
 
-/-- A dependent certificate package bundling descent, branch parity, and layer location. -/
+/-- 把下降、分支奇偶性和所在层打包成依赖类型证书。 -/
 theorem descent_class_bridge (k : Nat) (hk : 2 ≤ k) :
     ∃ q z : Nat,
       q % 2 = 1 ∧ q < 2^k ∧ 3^k*q = 2^k*z+1 ∧
@@ -1365,7 +1365,7 @@ theorem descent_class_bridge (k : Nat) (hk : 2 ≤ k) :
   · intro t
     exact exact_two_adic_layer k q t hq (by omega)
 
-/-- Distinct exact two-adic layers cannot contain the same starting point. -/
+/-- 不同的精确二进赋值层不可能包含同一起点。 -/
 theorem exact_two_adic_layer_disjoint (k₁ k₂ q₁ q₂ t₁ t₂ : Nat)
     (hk₁ : 0 < k₁) (hk₂ : 0 < k₂)
     (hq₁ : q₁ % 2 = 1) (hq₂ : q₂ % 2 = 1)
@@ -1392,7 +1392,7 @@ theorem exact_two_adic_layer_disjoint (k₁ k₂ q₁ q₂ t₁ t₂ : Nat)
   have hpos : 0 < 2^k₁ := Nat.pow_pos (by decide : 0 < 2) (n := k₁)
   omega
 
-/-- The bounded odd residue witnessing a fixed layer is unique. -/
+/-- 见证固定层的有界奇数余数是唯一的。 -/
 theorem odd_prefix_layer_q_unique (k q₁ q₂ z₁ z₂ : Nat)
     (hq₁ : q₁ < 2^k) (hq₂ : q₂ < 2^k)
     (h₁ : 3^k*q₁ = 2^k*z₁+1) (h₂ : 3^k*q₂ = 2^k*z₂+1) :
@@ -1447,7 +1447,7 @@ theorem odd_prefix_layer_q_unique (k q₁ q₂ z₁ z₂ : Nat)
     dsimp [d] at hzero
     omega
 
-/-- Each odd-prefix descent class has a canonical bounded residue q. -/
+/-- 每个奇数前缀下降类都有一个标准的有界余数 q。 -/
 theorem descent_class_q_exists_unique (k : Nat) (hk : 2 ≤ k) :
     ∃ q : Nat, (q % 2 = 1 ∧ q < 2^k ∧ ∃ z : Nat, 3^k*q = 2^k*z+1) ∧
       ∀ y : Nat, (y % 2 = 1 ∧ y < 2^k ∧ ∃ w : Nat, 3^k*y = 2^k*w+1) → y = q := by

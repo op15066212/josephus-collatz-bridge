@@ -76,7 +76,7 @@ theorem iterate_cOf (n : Nat) : ∀ k,
 所以必须加 hgt。而第三环说「环 => 存在 2^a > 3^b」，正向时 hgt 可从环得到。
 -/
 
-/-- A positive returning orbit of nonzero length has a positive actual count denominator. -/
+/-- 正整数轨道经过非零步数返回时，实际计数公式的分母为正。 -/
 theorem cycle_count_pow_gt (n p : Nat) (hn : 0 < n) (hp : 0 < p)
     (h : citer p n = n) : 3 ^ countOdd p n < 2 ^ countEven p n := by
   have key := iterate_cOf n p
