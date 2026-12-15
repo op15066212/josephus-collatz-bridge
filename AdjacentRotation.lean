@@ -1,0 +1,96 @@
+import OrbitMass
+
+namespace OrbitMass
+open MixedGap CollatzIterate
+
+private theorem evenTail (s x : ℕ) : Walk (2^s*x) 0 s x := by
+  induction s with
+  | zero => simpa using Walk.done x
+  | succ s ih =>
+    rw [pow_succ',mul_assoc]
+    exact .even (by omega) (by rw [show 2*(2^s*x)/2 = 2^s*x by omega]; exact ih)
+
+private theorem jumpTail (k s v x y : ℕ) (e : x+1=2^k*v) (h : 3^k*v=2^s*y+1) :
+    Walk x k s y := by
+  induction k generalizing v x with
+  | zero =>
+    simp only [pow_zero,one_mul] at e h
+    rw [show x=2^s*y by omega]
+    exact evenTail s y
+  | succ k ih =>
+    rw [pow_succ',mul_assoc] at e
+    rw [pow_succ,mul_assoc] at h
+    refine .odd (by omega) (ih (3*v) _ ?_ h)
+    rw [mul_left_comm]; omega
+
+private theorem liftOne (n : ℕ) : ∃ a : ℕ, 3^(2^n) = 2^n*a+1 := by
+  induction n with
+  | zero => exact ⟨2, by norm_num⟩
+  | succ n ih =>
+    obtain ⟨a,ha⟩ := ih
+    cases n with
+    | zero => exact ⟨4, by norm_num⟩
+    | succ n =>
+      refine ⟨a+2^n*a^2, ?_⟩
+      rw [pow_succ 2 (n+1),pow_mul,ha,pow_succ 2 n]; ring
+
+private theorem ratioPow (n : ℕ) : (n+1)*2^(2*n) ≤ 3^(2*n) := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    rw [Nat.mul_succ,pow_add,pow_add]
+    have H := Nat.mul_le_mul_right (2^(2*n)) (show (n+1+1)*4 ≤ (n+1)*9 by omega)
+    linarith only [H,ih]
+
+/-- 任意旋转前缀，在相邻起点上同时实现纯折半和任意倍增长。 -/
+theorem adjacent_rotation_growth (N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    ∃ x ≥ L, 0 < x ∧ RotationRun x N α ∧ RotationRun (x+1) N α ∧
+    ∃ k ≥ N, ∀ s ≤ N, ∃ u v, Walk x k s u ∧ Walk (x+1) 0 s v ∧
+      resets (k+s) x = resets s (x+1) ∧ B*x < u ∧ (0 < s → v < x+1) := by
+  let n := 2^N*(B+1)
+  let k := 2*n
+  have hn : N < n := (Nat.lt_two_pow_self).trans_le (Nat.le_mul_of_pos_right _ (by omega))
+  have kn : N ≤ k := by unfold k; omega
+  let M := 2^(k+N)
+  have mp : 0 < M := by unfold M; positivity
+  have hr : 2^k ≤ M := Nat.pow_le_pow_right (by decide) (by omega : k ≤ k+N)
+  obtain ⟨x,xl,xp,xr,band⟩ := rotation_band N M (2^k-1) L 1 mp (by omega) ha hb
+  have rx := band x (by omega) (by omega)
+  have ry := band (x+1) (by omega) (by omega)
+  let v := 1+2^N*(x/M)
+  have ex : x+1 = 2^k*v := by
+    have eq := Nat.mod_add_div x M
+    rw [xr] at eq
+    have ep : 0 < 2^k := by positivity
+    unfold v; rw [mul_add,mul_one,← mul_assoc,← pow_add]; unfold M at *; omega
+  have m3 : 3^k % 2^N = 1 % 2^N := by
+    obtain ⟨a,h⟩ := liftOne N
+    rw [show k=2^N*(2*(B+1)) by unfold k n; ring,pow_mul,h]
+    exact (show 2^N*a+1 ≡ 1 [MOD 2^N] from by simp [Nat.ModEq, Nat.add_mod]).pow (2*(B+1)) |>.trans (by simp [Nat.ModEq])
+  have ev : 3^k*v ≡ 1 [MOD 2^N] := by
+    have hh : v ≡ 1 [MOD 2^N] := by unfold v; simp [Nat.ModEq, Nat.add_mod]
+    simpa only [mul_one] using (show 3^k ≡ 1 [MOD 2^N] from m3).mul hh
+  refine ⟨x,xl,by omega,rx,ry,k,kn,?_⟩
+  intro s hs
+  have vp : 0 < v := by unfold v; omega
+  have hv : 1 ≤ 3^k*v := Nat.succ_le_of_lt (by positivity)
+  have hd : 2^s ∣ 3^k*v-1 := dvd_trans (pow_dvd_pow 2 hs) ((Nat.modEq_iff_dvd' hv).mp ev.symm)
+  obtain ⟨u,hu⟩ := hd
+  have h : 3^k*v=2^s*u+1 := by omega
+  have p := jumpTail k s v x u ex h
+  let w := 2^(k-s)*v
+  have hw : x+1=2^s*w := by unfold w;rw [← mul_assoc,← pow_add,Nat.add_sub_of_le (hs.trans kn),ex]
+  have q : Walk (x+1) 0 s w := hw.symm ▸ evenTail s w
+  refine ⟨u,w,p,q,by simpa only [zero_add] using (rx s hs k u p).trans (ry s hs 0 w q).symm,?_,?_⟩
+  · have h1 : 2^s*(B+1) < n+1 := Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) hs))
+    have h2 := Nat.mul_lt_mul_of_pos_right h1 (by omega : 0 < x+1)
+    have h3 : (n+1)*(x+1) ≤ 3^k*v := by rw [ex,← mul_assoc]; exact Nat.mul_le_mul_right _ (ratioPow n)
+    have h4 := h2.trans_le h3
+    rw [h,mul_assoc] at h4
+    have h5 := Nat.le_of_mul_le_mul_left (by omega : 2^s*((B+1)*(x+1)) ≤ 2^s*u) (by positivity)
+    nlinarith
+  · intro pos
+    rw [hw];exact lt_mul_of_one_lt_left (by unfold w; positivity) (one_lt_pow₀ (by decide) pos.ne')
+#print axioms adjacent_rotation_growth
+
+end OrbitMass
