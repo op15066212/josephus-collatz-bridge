@@ -29,6 +29,14 @@
 
     y > x  ⇔  3^o > 2^(o+s)  ⇔  I(x)+R ≤ I(y)+⌊ρs⌋
 
+## 折半记录能在窄区间里停留多久？
+
+以下五篇是数学推导，**尚未用 Lean 形式化**。各篇附 Python 复算脚本，检验范围见文中说明。脚本通过不等于渐近定理已由机器证明。
+
+- [精确的 37 项上限](docs/StripSharp.md)：单独折半后的值连续留在 [Y, 1.6Y] 内，若 100000 ≤ Y ≤ 2^85，最多可有 37 项。全文给出达到上限的实例和双向穷举方法。
+- [旋转提升与同余排斥](docs/StripEntropy.md)解释如何计数；[带外比例](docs/StripDensity.md)允许轨道反复进出，并限制长段的高度分布。
+- [周期包络](docs/CycleEnvelope.md)与[加权计数](docs/CyclePressure.md)把高度分布接回约瑟夫重置次数。后者在段长假设下给出渐近改进，不能代替无条件的有限界。
+
 ## 复现与限制
 
 安装 Git、[elan](https://github.com/leanprover/elan) 和 Python 3.10 以上版本。克隆仓库后在根目录运行：
