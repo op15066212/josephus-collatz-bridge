@@ -1,0 +1,6 @@
+/.lake/
+*.olean
+*.ilean
+*.trace
+*.exe
+.DS_Store

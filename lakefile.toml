@@ -1,0 +1,11 @@
+name = "josephus"
+defaultTargets = ["Bridge"]
+
+[[lean_lib]]
+name = "Bridge"
+roots = ["AcceleratedBridge", "AcceleratedIter", "CollatzBoundedOrbit", "CollatzBridgeDvd", "CollatzBridgeK1", "CollatzBridgeK2", "CollatzBridgeNecessity", "CollatzBridgeNoMeet", "CollatzBridgeSuff", "CollatzC", "CollatzIterate", "CollatzLeastCounterexample", "CollatzShortcut", "CycleMinimal", "CycleMod3", "EvenLoss", "JOW", "JnextC", "JosephusBridge", "JosephusStep", "LeastCounterexample", "ModFourDescent", "ModSixteenDescent", "OW", "OrbitMass", "PeriodBridge", "TailBridge"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
