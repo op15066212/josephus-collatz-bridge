@@ -1023,5 +1023,241 @@ theorem exact5754 {k x : ℕ} (hk : k ≤ 5754) (big : 1166400 ≤ x) :
   exact_any clear5754 (by decide) big hk
 #print axioms all_lengths
 #print axioms exact5754
+
+
+private def scanDrop (x : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
+  | 0, _, _, _ => false
+  | n+1, y, p, q =>
+    let z := Tc y
+    let a := if y%2=0 then p else 3*p
+    if a < 2*q then decide (z < x) else scanDrop x n z a (2*q)
+
+private def verify (x : ℕ) := scanDrop x 224 x 1 1
+
+private def scanBatch (a : ℕ) : ℕ → Bool
+  | 0 => verify a
+  | k+1 => scanBatch a k && verify (a+k+1)
+
+private def scanBlocks (a : ℕ) : ℕ → Bool
+  | 0 => scanBatch a 1023
+  | k+1 => scanBlocks a k && scanBatch (a+1024*(k+1)) 1023
+
+private theorem scanBatch_ok {a n x : ℕ} (h : scanBatch a n = true) (lo : a ≤ x) (hi : x ≤ a+n) : verify x = true := by
+  induction n with
+  | zero => rw [show x=a by omega];exact h
+  | succ n ih =>
+    rw [scanBatch,Bool.and_eq_true] at h
+    by_cases e : x=a+n+1
+    · rw [e];exact h.2
+    exact ih h.1 (by omega)
+
+private theorem scanBlocks_ok {a n x : ℕ} (h : scanBlocks a n = true) (lo : a ≤ x)
+    (hi : x < a+1024*(n+1)) : verify x = true := by
+  induction n with
+  | zero => exact scanBatch_ok (a:=a) (n:=1023) h lo (by omega)
+  | succ n ih =>
+    rw [scanBlocks,Bool.and_eq_true] at h
+    by_cases e : x < a+1024*(n+1)
+    · exact ih h.1 e
+    exact scanBatch_ok h.2 (by omega) (by omega)
+
+private theorem scan_ok {x k : ℕ} (n i : ℕ)
+    (h : scanDrop x n (TcIter i x) (3^oddCount i x) (2^i) = true)
+    (all : ∀ j ≤ k, x ≤ TcIter j x) :
+    ∀ j, i < j → j ≤ k → 2^j ≤ 3^oddCount j x := by
+  induction n generalizing i with
+  | zero => simp [scanDrop] at h
+  | succ n ih =>
+    have e : 3^oddCount (i+1) x = if TcIter i x%2=0 then 3^oddCount i x else 3*3^oddCount i x := by
+      rw [oddCount_succ];split <;> simp [pow_succ']
+    rw [scanDrop] at h
+    rw [← e,← pow_succ',← TcIter_succ] at h
+    intro j lo hi
+    split at h
+    · have r := all (i+1) (by omega)
+      exact False.elim ((not_lt.mpr r) (of_decide_eq_true h))
+    · next ge =>
+      by_cases eq : j=i+1
+      · rw [eq];omega
+      exact ih (i+1) h j (by omega) hi
+
+private theorem via_scan {k x : ℕ} (ok : verify x = true) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
+  induction k with
+  | zero => simp [Cut.live,TcIter]
+  | succ k ih =>
+    rw [Cut.live,Bool.and_eq_true,decide_eq_true_eq,ih]
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    rw [below (by omega : k+1-oddCount (k+1) x ≤ k+1),
+      show k+1-(k+1-oddCount (k+1) x)=oddCount (k+1) x by omega]
+    constructor
+    · rintro ⟨prev,g⟩ j hj
+      by_cases lo : j ≤ k
+      · exact prev j lo
+      have m := mult w
+      rw [e] at m
+      rw [show j=k+1 by omega]
+      exact Nat.le_of_mul_le_mul_left ((Nat.mul_le_mul_right x g).trans m) (by positivity)
+    · intro all
+      exact ⟨fun j hj => all j (by omega),scan_ok 224 0 ok all _ (by omega) le_rfl⟩
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 8192 in
+private theorem smallScan : scanBlocks 2 12 = true := by decide +kernel
+
+private theorem clear400 : Clears 12825 400 := by
+  apply farey (p:=200) (q:=317) (u:=53) (v:=84) <;> decide +kernel
+
+theorem unconditional400 {k x : ℕ} (hk : k ≤ 400) (big : 1 < x) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
+  by_cases h : 12825 ≤ x
+  · exact exact_any clear400 (by decide) h hk
+  exact via_scan (scanBlocks_ok smallScan big (by omega))
+#print axioms unconditional400
+
+
+private def halt (x : ℕ) : ℕ → ℕ → Bool
+  | 0, _ => false
+  | n+1, y => let z := Tc y; decide (z < x) || halt x n z
+
+private def row (x y d : ℕ) : ℕ → Bool
+  | 0 => halt x 210 y
+  | k+1 => row x y d k && halt (x+16384*(k+1)) 210 (y+d*(k+1))
+
+private def test (x : ℕ) := halt x 14 x || row x (TcIter 14 x) (3^oddCount 14 x) 71
+private def batch (a : ℕ) : ℕ → Bool
+  | 0 => test a
+  | k+1 => batch a k && test (a+k+1)
+
+private def blocks (a : ℕ) : ℕ → Bool
+  | 0 => batch a 1023
+  | k+1 => blocks a k && batch (a+1024*(k+1)) 1023
+
+private theorem batch_ok {a n x : ℕ} (h : batch a n = true) (lo : a ≤ x) (hi : x ≤ a+n) : test x = true := by
+  induction n with
+  | zero => rw [show x=a by omega];exact h
+  | succ n ih =>
+    rw [batch,Bool.and_eq_true] at h
+    by_cases e : x=a+n+1
+    · rw [e];exact h.2
+    exact ih h.1 (by omega)
+
+private theorem blocks_ok {a n x : ℕ} (h : blocks a n = true) (lo : a ≤ x)
+    (hi : x < a+1024*(n+1)) : test x = true := by
+  induction n with
+  | zero => exact batch_ok (a:=a) (n:=1023) h lo (by omega)
+  | succ n ih =>
+    rw [blocks,Bool.and_eq_true] at h
+    by_cases e : x < a+1024*(n+1)
+    · exact ih h.1 e
+    exact batch_ok h.2 (by omega) (by omega)
+
+private theorem halt_ok {x y n i : ℕ} (e : TcIter i x = y) (h : halt x n y = true) :
+    ∃ j ≤ i+n, TcIter j x < x := by
+  induction n generalizing y i with
+  | zero => simp [halt] at h
+  | succ n ih =>
+    rw [halt] at h
+    have a : TcIter (i+1) x = Tc y := by rw [TcIter_succ,e]
+    rcases Bool.or_eq_true_iff.mp h with l|r
+    · exact ⟨i+1,by omega,by rw [a]; exact of_decide_eq_true l⟩
+    obtain ⟨j,u,v⟩ := ih a r
+    exact ⟨j,by omega,v⟩
+
+private theorem row_ok {x y d n i : ℕ} (h : row x y d n = true) (hi : i ≤ n) :
+    halt (x+16384*i) 210 (y+d*i) = true := by
+  induction n with
+  | zero => simpa [row,show i=0 by omega] using h
+  | succ n ih =>
+    rw [row,Bool.and_eq_true] at h
+    by_cases e : i=n+1
+    · rw [e];exact h.2
+    exact ih h.1 (by omega)
+
+private theorem smallRange (certificate : blocks 2 15 = true) {x : ℕ}
+    (lo : 1 < x) (hi : x < 1166400) : ∃ j ≤ 224, TcIter j x < x := by
+  let r := (x-2)%16384+2
+  let i := (x-2)/16384
+  have e : x=r+16384*i := by unfold r i;omega
+  have l : 1 < r := by unfold r;omega
+  have u : r ≤ 16385 := by unfold r;omega
+  have h := blocks_ok certificate l (by omega : r < 2+1024*(15+1))
+  rw [test,Bool.or_eq_true] at h
+  rcases h with fast|rest
+  · obtain ⟨j,hj,d⟩ := halt_ok (i:=0) rfl fast
+    have a := (unconditional400 (by omega : j ≤ 400) l).mp
+    have no : Cut.live powerCut j r ≠ true := fun g => (not_le.mpr d) (a g j le_rfl)
+    have b : 2^j ∣ 16384 := Nat.pow_dvd_pow 2 (by omega : j ≤ 14)
+    obtain ⟨m,hm⟩ := b
+    have z : Cut.live powerCut j x ≠ true := by
+      rw [e,hm,mul_assoc,Cut.invariantLive];exact no
+    have f := mt (unconditional400 (by omega : j ≤ 400) lo).mpr z
+    push Not at f
+    obtain ⟨t,ht,q⟩ := f
+    exact ⟨t,by omega,q⟩
+  · have b := row_ok rest (by omega : i ≤ 71)
+    have z := (shift 14 r i).2
+    rw [e]
+    exact halt_ok z b
+
+private theorem byCertificate (certificate : blocks 2 15 = true) {k x : ℕ}
+    (hk : k ≤ 5754) (big : 1 < x) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
+  by_cases short : k ≤ 400
+  · exact unconditional400 short big
+  by_cases h : 1166400 ≤ x
+  · exact exact5754 hk h
+  obtain ⟨j,hj,d⟩ := smallRange certificate big (by omega)
+  have no : Cut.live powerCut j x ≠ true := fun g => (not_le.mpr d)
+    ((unconditional400 (by omega : j ≤ 400) big).mp g j le_rfl)
+  have mono : ∀ i ≥ j, Cut.live powerCut i x ≠ true := by
+    intro i h
+    induction i,h using Nat.le_induction with
+    | base => exact no
+    | succ i _ ih => rw [Cut.live];exact fun h => ih (Bool.and_eq_true_iff.mp h).1
+  exact iff_of_false (mono _ (by omega)) (fun h => (not_le.mpr d) (h j (by omega)))
+
+set_option maxHeartbeats 16000000 in
+set_option maxRecDepth 8192 in
+private theorem fullScan : blocks 2 15 = true := by decide +kernel
+
+/-- All starts except 0 and 1, without a height qualification. -/
+theorem unconditional5754 {k x : ℕ} (hk : k ≤ 5754) (big : 1 < x) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x :=
+  byCertificate fullScan hk big
+
+open Classical in
+theorem full_count {k a d B : ℕ} (hk : k ≤ 5754) (big : 1 < a)
+    (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (k+1), a+d*i ≤ TcIter j (a+d*i)).card =
+      Cut.packed powerCut B k % (B-1) := by
+  rw [← Cut.path_count powerCut cut_pos k a d B hd hb]
+  congr 1
+  ext i
+  simp only [mem_filter,mem_range,unconditional5754 hk (show 1 < a+d*i by omega),Nat.lt_succ_iff]
+#print axioms unconditional5754
+#print axioms full_count
+
+/-- The first strict decrease and the first multiplier below one agree
+    through the certified horizon. -/
+theorem stopping5754 {k x : ℕ} (hk : k ≤ 5754) (big : 1 < x) :
+    (∀ j ≤ k, x ≤ TcIter j x) ↔ ∀ j ≤ k, 2^j ≤ 3^oddCount j x := by
+  rw [← unconditional5754 hk big]
+  clear hk big
+  induction k with
+  | zero => simp [Cut.live,oddCount]
+  | succ k ih =>
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    rw [Cut.live,Bool.and_eq_true,decide_eq_true_eq,ih,
+      below (by omega : k+1-oddCount (k+1) x ≤ k+1),
+      show k+1-(k+1-oddCount (k+1) x)=oddCount (k+1) x by omega]
+    constructor
+    · rintro ⟨prev,last⟩ j hj
+      by_cases h : j=k+1
+      · rw [h];exact last
+      exact prev j (by omega)
+    · intro h
+      exact ⟨fun j hj => h j (by omega),h _ le_rfl⟩
+#print axioms stopping5754
 end Slope
 end OrbitMass.MultiExit

@@ -35,3 +35,25 @@ for j in range(1, 5755):
         digits = n * scale // 2**j
         assert digits == (2728352 if j == 317 else 5111610)
         print(j, digits, '<= count *', scale, '/ block size <', digits+1)
+
+# No residue grouping: compare both first drops directly.
+longest = 0
+witness = 0
+for x in range(2, 1166400):
+    y, num, den = x, 1, 1
+    for j in range(1, 225):
+        if y % 2:
+            num *= 3
+            y = (3*y+1)//2
+        else:
+            y //= 2
+        den *= 2
+        assert (num < den) == (y < x), (x, j)
+        if y < x:
+            if j > longest:
+                longest, witness = j, x
+            break
+    else:
+        raise AssertionError(x)
+assert (longest, witness) == (224, 1126015)
+print('small-start maximum:', longest, witness)
