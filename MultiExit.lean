@@ -1259,5 +1259,186 @@ theorem stopping5754 {k x : ℕ} (hk : k ≤ 5754) (big : 1 < x) :
     · intro h
       exact ⟨fun j hj => h j (by omega),h _ le_rfl⟩
 #print axioms stopping5754
+
+/-- No strict drop through the k-th accelerated step. -/
+def Holds (k x : ℕ) : Prop := ∀ j ≤ k, x ≤ TcIter j x
+
+/-- Within a fixed binary class, survival is an initial segment. -/
+theorem initial {k x u v : ℕ} (le : u ≤ v) (h : Holds k (x+2^k*v)) :
+    Holds k (x+2^k*u) := by
+  intro j hj
+  obtain ⟨m,hm⟩ := Nat.pow_dvd_pow 2 hj
+  have r := h j hj
+  rw [hm,mul_assoc,(shift j x (m*v)).2] at r
+  rw [hm,mul_assoc,(shift j x (m*u)).2]
+  by_cases strong : 2^j ≤ 3^oddCount j x
+  · obtain ⟨s,w,eq⟩ := accel_walk j x
+    have mlt := mult w
+    rw [eq] at mlt
+    have e := Nat.le_of_mul_le_mul_left ((Nat.mul_le_mul_right x strong).trans mlt)
+      (by positivity : 0 < 2^j)
+    exact Nat.add_le_add e (Nat.mul_le_mul_right _ strong)
+  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le le
+  rw [mul_add,mul_add,mul_add] at r
+  have := Nat.mul_le_mul_right (m*d) (le_of_not_ge strong)
+  omega
+
+theorem live_holds {k x : ℕ} (l : Cut.live powerCut k x = true) : Holds k x := by
+  let y := x+2^k*(k+1)
+  have high : k*2^k < 3*y := by
+    unfold y
+    rw [mul_comm (2^k),Nat.succ_mul k]
+    have : 0 < 2^k := by positivity
+    omega
+  have hy := (exact_any (elementary high) (by omega) le_rfl le_rfl).mp
+    ((Cut.invariantLive powerCut k x (k+1)).trans l)
+  simpa using initial (k:=k) (x:=x) (v:=k+1) (u:=0) (by omega) hy
+
+/-- Above this offset all survivors are already accounted for by the coefficient test. -/
+theorem stable {k x u : ℕ} (p : 0 < x) (height : k ≤ 3*u) :
+    Holds k (x+2^k*u) ↔ Cut.live powerCut k x = true := by
+  have big : k*2^k < 3*(x+2^k*u) := by
+    have := Nat.mul_le_mul_right (2^k) height
+    rw [mul_add,mul_left_comm 3,mul_comm (2^k)]
+    omega
+  rw [← Cut.invariantLive powerCut k x u]
+  exact (exact_any (elementary big) (by omega) le_rfl le_rfl).symm
+
+open Classical in
+noncomputable def extra (k x : ℕ) : ℕ :=
+  ((range ((k+2)/3)).filter fun u => Holds k (x+2^k*u) ∧ Cut.live powerCut k x = false).card
+
+open Classical in
+theorem classify {k x : ℕ} (p : 0 < x) (u : ℕ) :
+    Holds k (x+2^k*u) ↔ Cut.live powerCut k x = true ∨ u < extra k x := by
+  by_cases l : Cut.live powerCut k x = true
+  · exact iff_of_true (live_holds ((Cut.invariantLive powerCut k x u).trans l)) (Or.inl l)
+  rw [or_iff_right l]
+  have e : Cut.live powerCut k x = false := Bool.eq_false_iff.mpr l
+  unfold extra
+  constructor
+  · intro h
+    have small : 3*u < k := by
+      by_contra! b
+      exact l ((stable p b).mp h)
+    apply lt_of_lt_of_le (show u < (range (u+1)).card by simp)
+    apply card_le_card
+    intro i hi
+    have := mem_range.mp hi
+    exact mem_filter.mpr ⟨mem_range.mpr (by omega),initial (by omega : i ≤ u) h,e⟩
+  · intro h
+    by_contra bad
+    apply (not_le.mpr h)
+    rw [← card_range u]
+    apply card_le_card
+    intro i hi
+    obtain ⟨_,surv,_⟩ := mem_filter.mp hi
+    apply mem_range.mpr
+    by_contra! le
+    exact bad (initial le surv)
+#print axioms classify
+
+private theorem growth {k : ℕ} (hk : 151 ≤ k) : 10^13*k^15 < 3*2^k := by
+  induction k, hk using Nat.le_induction with
+  | base => decide +kernel
+  | succ k hk ih =>
+    have le : 151*(k+1) ≤ 152*k := by omega
+    have step : (k+1)^15 ≤ 2*k^15 := by
+      have r := Nat.pow_le_pow_left le 15
+      rw [mul_pow,mul_pow] at r
+      have q := Nat.mul_le_mul_right (k^15) (by decide +kernel : 152^15 ≤ 151^15*2)
+      rw [mul_assoc] at q
+      exact Nat.le_of_mul_le_mul_left (r.trans q) (by positivity)
+    calc
+      _ ≤ 10^13*(2*k^15) := Nat.mul_le_mul_left _ step
+      _ = (10^13*k^15)*2 := by ring
+      _ < _ := by rw [pow_succ 2,← mul_assoc];exact Nat.mul_lt_mul_of_pos_right ih (by decide)
+
+/-- With LogGap14, only the first representative can need correction. -/
+theorem single (bound : OrbitMass.LogGap14) {k x u : ℕ} (p : 0 < x) (hu : 0 < u) :
+    Holds k (x+2^k*u) ↔ Cut.live powerCut k x = true := by
+  rw [← Cut.invariantLive powerCut k x u]
+  have one : 2^k ≤ 2^k*u := by simpa using Nat.mul_le_mul_left (2^k) hu
+  have pos : 0 < 2^k := by positivity
+  by_cases low : k ≤ 5754
+  · exact (unconditional5754 low (by omega)).symm
+  have h := growth (by omega : 151 ≤ k)
+  exact (exact_any (polynomial bound (M:=x+2^k*u) (by omega : 10^13*k^15 < 3*(x+2^k*u)))
+    (by omega) le_rfl le_rfl).symm
+
+/-- The possible failure of exactness is confined to a single complete block. -/
+theorem unique_extra (bound : OrbitMass.LogGap14) {k x : ℕ} (p : 0 < x) : extra k x ≤ 1 := by
+  by_contra! h
+  have r := (classify p 1).mpr (Or.inr h)
+  have l := (single bound p (by decide : 0 < 1)).mp r
+  simp [extra,l] at h
+#print axioms unique_extra
+
+open Classical in
+theorem corrected_count {k a d B : ℕ} (p : 0 < a) (hd : d%2=1) (hb : 2^k+1 < B) (u : ℕ) :
+    ((range (2^k)).filter fun i => Holds k (a+d*(i+2^k*u))).card =
+      Cut.packed powerCut B k % (B-1) +
+      ((range (2^k)).filter fun i => d*u < extra k (a+d*i)).card := by
+  rw [← Cut.path_count powerCut cut_pos k a d B hd hb]
+  have card (P : ℕ → Prop) [DecidablePred P] :
+      ((range (2^k)).filter P).card = ∑ i ∈ range (2^k), if P i then 1 else 0 := by
+    rw [sum_boole,Nat.cast_id]
+  rw [card,card,card,← sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  rw [show a+d*(i+2^k*u)=a+d*i+2^k*(d*u) by ring]
+  have eq := classify (k:=k) (by omega : 0 < a+d*i) (d*u)
+  by_cases l : Cut.live powerCut k (a+d*i) = true
+  · have e : extra k (a+d*i) = 0 := by simp [extra,l]
+    simp [eq,l,e]
+  · simp [eq,l]
+#print axioms corrected_count
+
+theorem zero_short {k x : ℕ} (p : 1 < x) (h : k ≤ 5754) : extra k x = 0 := by
+  by_contra! bad
+  have r := (classify (by omega : 0 < x) 0).mpr (Or.inr (by omega : 0 < extra k x))
+  simp only [mul_zero,add_zero] at r
+  have l := (unconditional5754 h p).mpr r
+  simp [extra,l] at bad
+
+theorem genuine_boundary (k : ℕ) (h : 2 ≤ k) : 0 < extra k 1 := by
+  have no : Cut.live powerCut k 1 ≠ true := by
+    have e : Cut.live powerCut 2 1 ≠ true := by
+      intro g
+      rw [Cut.live,Bool.and_eq_true,decide_eq_true_eq] at g
+      have le : powerCut 2 ≤ 1 := by
+        unfold powerCut
+        apply Nat.find_min'
+        decide
+      have f : 2 - oddCount 2 1 < powerCut 2 := g.2
+      have u : oddCount 2 1 = 1 := by decide
+      omega
+    induction k,h using Nat.le_induction with
+    | base => exact e
+    | succ i _ ih => rw [Cut.live];exact fun g => ih (Bool.and_eq_true_iff.mp g).1
+  have a : Holds k (1+2^k*0) := by
+    simp only [mul_zero,add_zero]
+    intro j hj
+    clear hj
+    induction j with
+    | zero => exact le_rfl
+    | succ j ih =>
+      rw [TcIter_succ,Tc]
+      split <;> omega
+  exact ((classify (by decide : 0 < 1) 0).mp a).resolve_left no
+#print axioms zero_short
+theorem one_extra (k : ℕ) (h : 2 ≤ k) : extra k 1 = 1 := by
+  have pos := genuine_boundary k h
+  by_contra! ne
+  have a := (classify (by decide : 0 < 1) 1).mpr (Or.inr (by omega : 1 < extra k 1))
+  have b := a 2 h
+  have p : 0 < 2^(k-2) := by positivity
+  have eq : 2^k = 4*2^(k-2) := by
+    rw [show (4:ℕ) = 2^2 by decide,← pow_add,show 2+(k-2)=k by omega]
+  rw [eq,mul_one] at b
+  norm_num [TcIter,Tc,show (1+4*2^(k-2))%2 ≠ 0 by omega] at b
+  split_ifs at b <;> omega
+#print axioms one_extra
+
 end Slope
 end OrbitMass.MultiExit
