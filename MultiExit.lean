@@ -356,4 +356,134 @@ theorem descent_unscaled {y a : ℕ → ℕ} {n : ℕ} (hn : 6 ≤ n) (w : Trace
 #print axioms endpoint
 #print axioms low_or_drop
 #print axioms descent_unscaled
+open Accelerated
+private theorem shift (k x u : ℕ) :
+    oddCount k (x+2^k*u) = oddCount k x ∧
+    TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u := by
+  induction k generalizing u with
+  | zero => simp [oddCount,TcIter]
+  | succ k ih =>
+    rw [pow_succ,mul_assoc]
+    obtain ⟨a,b⟩ := ih (2*u)
+    rw [oddCount_succ,oddCount_succ,TcIter_succ,TcIter_succ,a,b]
+    have e : 3^oddCount k x * (2*u) = 2*(3^oddCount k x*u) := by ring
+    rw [e,show (TcIter k x+2*(3^oddCount k x*u))%2=TcIter k x%2 by omega]
+    refine ⟨rfl,?_⟩
+    unfold Tc
+    split <;> split <;> simp only [pow_add,pow_one,pow_zero,mul_one] <;>
+      try omega
+    all_goals rw [mul_comm _ 3,mul_assoc]; omega
+private theorem pair (k x d t : ℕ) (hd : d%2=1) :
+    (if k+1 < oddCount (k+1) x + (t+1) then 1 else 0) +
+    (if k+1 < oddCount (k+1) (x+2^k*d) + (t+1) then 1 else 0) =
+    (if k < oddCount k x + (t+1) then 1 else 0) +
+    (if k < oddCount k x + t then 1 else 0) := by
+  obtain ⟨h,b⟩ := shift k x d
+  have o : 3^oddCount k x*d%2=1 := by rw [Nat.mul_mod,Nat.pow_mod,hd];simp
+  rw [oddCount_succ,oddCount_succ,h,b]
+  split_ifs <;> omega
+
+private theorem pascal (k t : ℕ) :
+    (∑ j ∈ range (t+1), (k+1).choose j) =
+    (∑ j ∈ range (t+1), k.choose j) + ∑ j ∈ range t, k.choose j := by
+  rw [sum_range_succ',sum_range_succ']
+  simp only [Nat.choose_zero_right,Nat.choose_succ_succ,sum_add_distrib,Nat.succ_eq_add_one]
+  omega
+
+/-- Exact number of prefixes with fewer than t unpaired halvings. -/
+theorem short_count (k a d t : ℕ) (hd : d%2=1) :
+    (∑ i ∈ range (2^k), if k < oddCount k (a+d*i)+t then 1 else 0) =
+    ∑ j ∈ range t, k.choose j := by
+  induction k generalizing t with
+  | zero =>
+    cases t with
+    | zero => simp [oddCount]
+    | succ t => rw [sum_range_succ']; simp [oddCount]
+  | succ k ih =>
+    cases t with
+    | zero =>
+      have le (j x : ℕ) : oddCount j x ≤ j := by
+        induction j with
+        | zero => simp [oddCount]
+        | succ j ih => rw [oddCount_succ];split <;> omega
+      simp [not_lt.mpr (le _ _)]
+    | succ t =>
+      rw [pascal,← ih (t+1),← ih t,pow_succ,mul_two,sum_range_add,
+        ← sum_add_distrib,← sum_add_distrib]
+      apply sum_congr rfl
+      intro i _
+      rw [show a+d*(2^k+i)=a+d*i+2^k*d by ring]
+      exact pair k _ _ _ hd
+
+private theorem accel_walk (k x : ℕ) : ∃ s, Walk x (oddCount k x) s (TcIter k x) ∧ oddCount k x+s=k := by
+  induction k with
+  | zero => exact ⟨0,.done _,rfl⟩
+  | succ k ih =>
+    obtain ⟨s,w,e⟩ := ih
+    rw [oddCount_succ,TcIter_succ,Tc]
+    split
+    · next h => exact ⟨s+1,joinWalk w (.even h (.done _)),by omega⟩
+    · next h => exact ⟨s,joinWalk w (.odd (by omega) (.done _)),by omega⟩
+
+private theorem actual {x k t : ℕ} (big : 1 < x) (ht : 3 ≤ t) (budget : 3*k+3 ≤ 8*t)
+    (enough : oddCount k x + t ≤ k) : ∃ j ≤ 2*k-t, citer j x < x := by
+  obtain ⟨s,w,e⟩ := accel_walk k x
+  by_cases h : 4 < x
+  · refine ⟨2*oddCount k x+s,by omega,?_⟩
+    rw [w.standard.1]
+    exact strict_budget w h (by omega)
+  have bound : 3 ≤ 2*k-t := by omega
+  interval_cases x
+  · exact ⟨1,by omega,by decide⟩
+  · by_cases p : 6 ≤ 2*k-t
+    · exact ⟨6,p,by decide⟩
+    have : k ≤ 5 := by omega
+    interval_cases k <;> norm_num [oddCount,TcIter,Tc] at enough <;> omega
+  · exact ⟨1,by omega,by decide⟩
+
+open Classical in
+/-- The binomial tail bounds actual non-descent, not just growth factors. -/
+theorem endpoint_sieve (a d k t : ℕ) (big : 1 < a) (hd : d%2=1)
+    (ht : 3 ≤ t) (budget : 3*k+3 ≤ 8*t) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (2*k-t+1), a+d*i ≤ citer j (a+d*i)).card ≤
+      ∑ j ∈ range t, k.choose j := by
+  rw [← short_count k a d t hd, sum_boole,Nat.cast_id]
+  apply card_le_card
+  intro i hi
+  simp only [mem_filter] at hi
+  obtain ⟨small,bad⟩ := hi
+  refine mem_filter.mpr ⟨small,?_⟩
+  by_contra! h
+  obtain ⟨j,bj,dj⟩ := actual (x:=a+d*i) (by omega) ht budget h
+  exact (not_le.mpr dj) (bad j (mem_range.mpr (by omega)))
+#print axioms short_count
+#print axioms endpoint_sieve
+
+/-- A linear-length kernel calculation, avoiding Pascal's full recursion tree. -/
+private def scan (k : ℕ) : ℕ → ℕ × ℕ
+  | 0 => (1,0)
+  | j+1 => let p := scan k j; (p.1*(k-j)/(j+1), p.2+p.1)
+
+private theorem scan_spec (k t : ℕ) :
+    scan k t = (k.choose t, ∑ j ∈ range t, k.choose j) := by
+  induction t with
+  | zero => simp [scan]
+  | succ t ih =>
+    rw [scan,ih,sum_range_succ,← Nat.choose_succ_right_eq]
+    simp
+
+set_option maxRecDepth 4096 in
+private theorem bound518 : 10^9 * (∑ j ∈ range 120, Nat.choose 319 j) < 3367*2^319 := by
+  have e := congrArg Prod.snd (scan_spec 319 120)
+  change (scan 319 120).2 = _ at e
+  rw [← show (scan 319 120).2 = ∑ j ∈ range 120, Nat.choose 319 j from e]
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+open Classical in
+theorem sieve518 (a d : ℕ) (big : 1 < a) (hd : d%2=1) :
+    10^9 * ((range (2^319)).filter fun i => ∀ j ∈ range (2*319-120+1), a+d*i ≤ citer j (a+d*i)).card <
+      3367*2^319 := by
+  exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (endpoint_sieve a d 319 120 big hd (by decide) (by decide))) bound518
+#print axioms sieve518
 end OrbitMass.MultiExit
