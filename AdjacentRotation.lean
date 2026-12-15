@@ -174,4 +174,92 @@ theorem adjacent_rotation_growth (N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : 
   simpa using delayed_rotation_growth 0 N B L ha hb
 #print axioms adjacent_rotation_growth
 
+
+open CollatzIterate CollatzC
+
+/-- 给定真实奇偶字、旋转截距与任意有限重数，可同时实现整段等间距起点。 -/
+theorem rotation_grid (p z N H L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    ∃ x ≥ L, 0 < x ∧ ∀ i ≤ H,
+      pattern p z = pattern p (x + i * 2^bits p z) ∧
+      RotationRun (x + i * 2^bits p z) N α := by
+  let m := 2^bits p z
+  have hm : 0 < m := by unfold m; positivity
+  obtain ⟨x,hx,hp,hr,band⟩ := rotation_band N m (z%m) L (H*m) hm (Nat.mod_lt _ hm) ha hb
+  refine ⟨x,hx,by omega,?_⟩
+  intro i hi
+  constructor
+  · rw [pattern_iff_bits]
+    change z%m = (x+i*m)%m
+    rw [Nat.add_mul_mod_self_right,hr]
+  · exact band _ (by omega) (Nat.add_le_add_left (Nat.mul_le_mul_right m hi) x)
+
+/-- 同一真实奇偶字：额外指定任意有限旋转前缀，不改变最短碰撞间距。 -/
+theorem rotation_collision_iff (p z N W L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    (∃ x ≥ L, 0 < x ∧ ∃ y > x, y-x ≤ W ∧ pattern p z = pattern p x ∧
+      pattern p z = pattern p y ∧ RotationRun x N α ∧ RotationRun y N α) ↔
+    2^bits p z ≤ W := by
+  constructor
+  · rintro ⟨x,_,_,y,hxy,hw,hx,hy,_,_⟩
+    have h := ((pattern_iff_bits _ _ _).mp hx).symm.trans ((pattern_iff_bits _ _ _).mp hy)
+    exact (Nat.le_of_dvd (by omega : 0 < y-x) ((Nat.modEq_iff_dvd' hxy.le).mp h)).trans hw
+  · intro h
+    obtain ⟨x,xl,xp,g⟩ := rotation_grid p z N 1 L ha hb
+    have a := g 0 (by decide)
+    have b := g 1 le_rfl
+    simp only [zero_mul,add_zero] at a
+    simp only [one_mul] at b
+    have : 0 < 2^bits p z := by positivity
+    exact ⟨x,xl,xp,_,by omega,by omega,a.1,b.1,a.2,b.2⟩
+
+/-- 对全部长度 p 的奇偶字取最坏情形，界限同样可达。 -/
+theorem rotation_worst_iff (p N W L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    (∃ x ≥ L, 0 < x ∧ ∃ y > x, y-x ≤ W ∧ pattern p x = pattern p y ∧
+      RotationRun x N α ∧ RotationRun y N α) ↔ 2^((p+1)/2) ≤ W := by
+  constructor
+  · rintro ⟨x,_,_,y,hxy,hw,h,_,_⟩
+    exact (word_separation hxy h).trans hw
+  · intro h
+    obtain ⟨z,_,lt,pat,dist⟩ := sharp_word p
+    have hd := (Nat.modEq_iff_dvd' lt.le).mp ((pattern_iff_bits _ _ _).mp pat)
+    have bound := (Nat.le_of_dvd (by omega : 0 < citer 2 z-z) hd).trans (dist.le.trans h)
+    obtain ⟨x,xl,xp,y,xy,w,px,py,rx,ry⟩ := (rotation_collision_iff p z N W L ha hb).mpr bound
+    exact ⟨x,xl,xp,y,xy,w,px.symm.trans py,rx,ry⟩
+
+/-- 观测窗口宽 W（端点差），可容纳 H+1 个同读数起点的精确判据。 -/
+theorem rotation_pack_iff (p z N H W L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    (∃ f : ℕ → ℕ, StrictMono f ∧ L ≤ f 0 ∧ 0 < f 0 ∧ f H - f 0 ≤ W ∧
+      ∀ i ≤ H, pattern p z = pattern p (f i) ∧ RotationRun (f i) N α) ↔
+    H * 2^bits p z ≤ W := by
+  let m := 2^bits p z
+  have mp : 0 < m := by unfold m; positivity
+  constructor
+  · rintro ⟨f,mono,_,_,w,h⟩
+    have sep : ∀ i ≤ H, f 0 + i*m ≤ f i := by
+      intro i
+      induction i with
+      | zero => simp
+      | succ i ih =>
+        intro hi
+        have lt : f i < f (i+1) := mono (Nat.lt_succ_self i)
+        have a := (pattern_iff_bits _ _ _).mp (h i (by omega)).1
+        have b := (pattern_iff_bits _ _ _).mp (h (i+1) hi).1
+        have dv : m ∣ f (i+1)-f i := (Nat.modEq_iff_dvd' lt.le).mp (a.symm.trans b)
+        have step := Nat.le_of_dvd (by omega : 0 < f (i+1)-f i) dv
+        have := ih (by omega)
+        rw [Nat.succ_mul]; exact (by omega : f 0 + (i*m + m) ≤ f (i+1))
+    have := sep H le_rfl
+    change H*m ≤ W
+    omega
+  · intro h
+    obtain ⟨x,xl,xp,g⟩ := rotation_grid p z N H L ha hb
+    refine ⟨fun i => x+i*m, ?_, by simpa using xl, by simpa using xp, ?_, g⟩
+    · intro i j lt
+      exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right lt mp) x
+    · simpa [m] using h
+
+#print axioms rotation_pack_iff
+#print axioms rotation_grid
+#print axioms rotation_collision_iff
+#print axioms rotation_worst_iff
+
 end OrbitMass
