@@ -845,5 +845,183 @@ theorem exact_block (a d k B : ℕ) (big : 20000 ≤ a) (hd : d%2=1)
   ext i
   simp only [mem_filter,mem_range,exact_prefix hk (show 20000 ≤ a+d*i by omega),Nat.lt_succ_iff]
 #print axioms exact_block
+
+/-- First number of even steps that forces a coefficient below one. -/
+private theorem existsCut (j : ℕ) : ∃ s : ℕ, 3^(j-s) < 2^j ∨ j < s :=
+  ⟨j+1, Or.inr (by omega)⟩
+
+def powerCut (j : ℕ) := Nat.find (existsCut j)
+
+private theorem below {j s : ℕ} (h : s ≤ j) :
+    s < powerCut j ↔ 2^j ≤ 3^(j-s) := by
+  unfold powerCut
+  constructor
+  · intro lo
+    exact le_of_not_gt (fun gap => Nat.find_min (existsCut j) lo (.inl gap))
+  · intro e
+    by_contra! le
+    rcases Nat.find_spec (existsCut j) with g|g
+    · have u := Nat.pow_le_pow_right (by decide : 0 < 3) (Nat.sub_le_sub_left le j)
+      omega
+    · omega
+
+private theorem cut_pos (j : ℕ) : 0 < powerCut (j+1) := by
+  apply (below (Nat.zero_le _)).mpr
+  rw [Nat.sub_zero]
+  exact Nat.pow_le_pow_left (by decide) _
+
+/-- Only the near misses below unit slope need a finite check. -/
+def Clears (M K : ℕ) : Prop := ∀ j ≤ K, ∀ o ≤ j,
+  3^o < 2^j → (3*M+1)^o < 2^j*M^o
+
+theorem exact_any {M K k x : ℕ} (c : Clears M K) (mp : 0 < M) (big : M ≤ x) (hk : k ≤ K) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
+  induction k with
+  | zero => simp [Cut.live,TcIter]
+  | succ k ih =>
+    rw [Cut.live,Bool.and_eq_true,decide_eq_true_eq,ih (by omega)]
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    rw [below (by omega : k+1-oddCount (k+1) x ≤ k+1),
+      show k+1-(k+1-oddCount (k+1) x)=oddCount (k+1) x by omega]
+    constructor
+    · rintro ⟨prev,g⟩ j hj
+      by_cases lo : j ≤ k
+      · exact prev j lo
+      have m := mult w
+      rw [e] at m
+      rw [show j=k+1 by omega]
+      exact Nat.le_of_mul_le_mul_left ((Nat.mul_le_mul_right x g).trans m) (by positivity)
+    · intro all
+      refine ⟨fun j hj => all j (by omega),?_⟩
+      by_contra! h
+      have u := accel_high (k+1) x M (fun j hj => big.trans (all j hj))
+      have g := c _ hk _ (by omega) h
+      have v := Nat.mul_lt_mul_of_pos_right g (by omega : 0 < x)
+      exact (not_lt.mpr ((Nat.mul_le_mul_left _ (all _ le_rfl)).trans u)) v
+
+open Classical in
+theorem count_any {M k a d B : ℕ} (c : Clears M k) (mp : 0 < M) (big : M ≤ a)
+    (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (k+1), a+d*i ≤ TcIter j (a+d*i)).card =
+      Cut.packed powerCut B k % (B-1) := by
+  rw [← Cut.path_count powerCut cut_pos k a d B hd hb]
+  congr 1
+  ext i
+  simp only [mem_filter,mem_range,exact_any c mp (show M ≤ a+d*i by omega) le_rfl,Nat.lt_succ_iff]
+#print axioms count_any
+
+open Real in
+private theorem near {M j o : ℕ} (mp : 0 < M) (gap : 3^o < 2^j)
+    (fail : 2^j*M^o ≤ (3*M+1)^o) :
+    0 < (j:ℝ)*log 2 - o*log 3 ∧ ((j:ℝ)*log 2 - o*log 3)*(3*M) ≤ o := by
+  have h := log_lt_log (by positivity) (show (3:ℝ)^o < 2^j by exact_mod_cast gap)
+  rw [log_pow,log_pow] at h
+  have f := log_le_log (by positivity)
+    (show (2:ℝ)^j*M^o ≤ (3*(M:ℝ)+1)^o by exact_mod_cast fail)
+  rw [log_mul (by positivity) (by positivity),log_pow,log_pow,log_pow] at f
+  have u := log_le_sub_one_of_pos (show 0 < (3*(M:ℝ)+1)/(3*M) by positivity)
+  rw [log_div (by positivity) (by positivity),log_mul (by norm_num) (by positivity)] at u
+  have v : (log (3*(M:ℝ)+1) - (log 3 + log M)) * (3*M) ≤ 1 := by
+    have z := mul_le_mul_of_nonneg_right u (by positivity : (0:ℝ) ≤ 3*M)
+    rw [sub_mul,sub_mul,div_mul_cancel₀ _ (by positivity)] at z
+    linarith
+  refine ⟨by linarith,?_⟩
+  nlinarith only [mul_le_mul_of_nonneg_left v (Nat.cast_nonneg o),
+    mul_le_mul_of_nonneg_right f (by positivity : (0:ℝ) ≤ 3*M)]
+
+open Real in
+theorem polynomial (bound : LogGap14) {M k : ℕ} (big : 10^13*k^15 < 3*M) : Clears M k := by
+  intro j hj o ho gap
+  by_contra! fail
+  have mp : 0 < M := by omega
+  obtain ⟨pos,le⟩ := near mp gap fail
+  have op : 0 < o := by
+    by_contra! h
+    rw [show o=0 by omega,Nat.cast_zero] at le
+    exact (not_le.mpr (mul_pos (by simpa [show o=0 by omega] using pos) (by positivity))) le
+  have r := bound o j op (by omega) (by linarith)
+  have b : (10:ℝ)^13*(o:ℝ)^15 < 3*M := by
+    exact_mod_cast (Nat.mul_le_mul_left (10^13) (Nat.pow_le_pow_left (ho.trans hj) 15)).trans_lt big
+  rw [pow_succ (o:ℝ)] at b
+  nlinarith only [b,mul_le_mul_of_nonneg_right r (by positivity : (0:ℝ) ≤ 3*M),
+    mul_le_mul_of_nonneg_right le (by positivity : (0:ℝ) ≤ 10^13*(o:ℝ)^14)]
+#print axioms polynomial
+
+open Real in
+theorem elementary {M k : ℕ} (big : k*2^k < 3*M) : Clears M k := by
+  intro j hj o ho gap
+  by_contra! fail
+  have mp : 0 < M := by omega
+  obtain ⟨pos,le⟩ := near mp gap fail
+  have b : (o:ℝ)*2^j < 3*M := by
+    exact_mod_cast (Nat.mul_le_mul (ho.trans hj) (Nat.pow_le_pow_right (by decide : 0 < 2) hj)).trans_lt big
+  have g : (3:ℝ)^o + 1 ≤ 2^j := by exact_mod_cast gap
+  have u := log_le_sub_one_of_pos (show (0:ℝ) < 3^o/2^j by positivity)
+  rw [log_div (by positivity) (by positivity),log_pow,log_pow] at u
+  have z := mul_le_mul_of_nonneg_right u (by positivity : (0:ℝ) ≤ 2^j)
+  rw [sub_mul,sub_mul,div_mul_cancel₀ _ (by positivity)] at z
+  have h : 1 ≤ ((j:ℝ)*log 2 - o*log 3)*2^j := by linarith
+  nlinarith only [b,mul_le_mul_of_nonneg_right h (by positivity : (0:ℝ) ≤ 3*M),
+    mul_le_mul_of_nonneg_right le (by positivity : (0:ℝ) ≤ 2^j)]
+#print axioms elementary
+
+/-- Adjacent fractions p/q and u/v certify a whole range of lengths. -/
+theorem farey {p q u v M K : ℕ} (hq : 0 < q) (hv : 0 < v)
+    (adj : u*q = p*v+1) (span : K < q+v) (top : 2^v ≤ 3^u)
+    (bot : (3*M+1)^p < 2^q*M^p) : Clears M K := by
+  intro j hj o ho g
+  have jp : 0 < j := by
+    by_contra! h
+    simp [show j=0 by omega,show o=0 by omega] at g
+  have lt : v*o < u*j := by
+    by_contra! e
+    have a := Nat.pow_lt_pow_left g hv.ne'
+    rw [← pow_mul,← pow_mul,mul_comm o v,mul_comm j v] at a
+    have b := Nat.pow_le_pow_left top j
+    rw [← pow_mul,← pow_mul] at b
+    exact (not_lt.mpr (b.trans (Nat.pow_le_pow_right (by decide) e))) a
+  have h : q*o ≤ p*j := by
+    by_contra! e
+    have z : q*(u*j)+v*(q*o) = j+q*(v*o)+v*(p*j) := by
+      calc
+        _ = (u*q)*j+v*(q*o) := by ring
+        _ = _ := by rw [adj];ring
+    have a := Nat.mul_le_mul_left q lt
+    have b := Nat.mul_le_mul_left v e
+    rw [Nat.mul_succ] at a b
+    omega
+  apply (Nat.pow_lt_pow_iff_left hq.ne').mp
+  rw [mul_pow,← pow_mul,← pow_mul,← pow_mul]
+  apply Nat.lt_of_mul_lt_mul_right (a:=M^(p*j-o*q))
+  calc
+    _ ≤ (3*M+1)^(o*q)*(3*M+1)^(p*j-o*q) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+    _ = ((3*M+1)^p)^j := by rw [← pow_add,show o*q+(p*j-o*q)=p*j by rw [mul_comm o q];omega,pow_mul]
+    _ < (2^q*M^p)^j := Nat.pow_lt_pow_left bot jp.ne'
+    _ = _ := by rw [mul_pow,← pow_mul,← pow_mul,mul_assoc,← pow_add,show o*q+(p*j-o*q)=p*j by rw [mul_comm o q];omega,mul_comm j q]
+
+set_option exponentiation.threshold 6000 in
+theorem clear5754 : Clears 1166400 5754 := by
+  apply farey (p:=2966) (q:=4701) (u:=665) (v:=1054) <;> decide +kernel
+
+set_option exponentiation.threshold 6000 in
+theorem tight5754 : ¬ Clears 1166399 5754 := by
+  intro h
+  exact (show ¬ ((3*1166399+1)^2966 < 2^4701*1166399^2966) by decide +kernel)
+    (h 4701 (by decide) 2966 (by decide) (by decide +kernel))
+#print axioms clear5754
+#print axioms tight5754
+
+open Classical in
+/-- Unconditional exact count for every finite length, above an explicit threshold. -/
+theorem all_lengths (k a d B : ℕ) (big : k*2^k < 3*a) (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (k+1), a+d*i ≤ TcIter j (a+d*i)).card =
+      Cut.packed powerCut B k % (B-1) := by
+  exact count_any (elementary big) (by omega) le_rfl hd hb
+
+theorem exact5754 {k x : ℕ} (hk : k ≤ 5754) (big : 1166400 ≤ x) :
+    Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x :=
+  exact_any clear5754 (by decide) big hk
+#print axioms all_lengths
+#print axioms exact5754
 end Slope
 end OrbitMass.MultiExit
