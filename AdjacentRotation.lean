@@ -42,35 +42,50 @@ private theorem ratioPow (n : ℕ) : (n+1)*2^(2*n) ≤ 3^(2*n) := by
     have H := Nat.mul_le_mul_right (2^(2*n)) (show (n+1+1)*4 ≤ (n+1)*9 by omega)
     linarith only [H,ih]
 
-/-- 任意旋转前缀，在相邻起点上同时实现纯折半和任意倍增长。 -/
-theorem adjacent_rotation_growth (N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
-    ∃ x ≥ L, 0 < x ∧ RotationRun x N α ∧ RotationRun (x+1) N α ∧
-    ∃ k ≥ N, ∀ s ≤ N, ∃ u v, Walk x k s u ∧ Walk (x+1) 0 s v ∧
-      resets (k+s) x = resets s (x+1) ∧ B*x < u ∧ (0 < s → v < x+1) := by
-  let n := 2^N*(B+1)
+private theorem prependHalves {x o s y : ℕ} (w : Walk x o s y) (d : ℕ) :
+    Walk (2^d*x) o (d+s) y := by
+  induction d with
+  | zero => simpa using w
+  | succ d ih =>
+    rw [pow_succ',mul_assoc,Nat.succ_add]
+    exact .even (by omega) (by rw [show 2*(2^d*x)/2=2^d*x by omega];exact ih)
+
+/-- 即使同时给定 d 位低位和任意旋转前缀，仍可在共同折半 d 次后分叉。 -/
+theorem delayed_rotation_growth (d N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    ∃ x ≥ L, 0 < x ∧ 2^d ∣ x ∧ RotationRun x (d+N) α ∧ RotationRun (x+2^d) (d+N) α ∧
+    ∃ k ≥ N, ∀ s ≤ N, ∃ u v, Walk x k (d+s) u ∧ Walk (x+2^d) 0 (d+s) v ∧
+      resets (k+(d+s)) x = resets (d+s) (x+2^d) ∧ B*x < u ∧ (0 < d+s → v < x+2^d) := by
+  let n := 2^N*(B*2^d+1)
   let k := 2*n
   have hn : N < n := (Nat.lt_two_pow_self).trans_le (Nat.le_mul_of_pos_right _ (by omega))
   have kn : N ≤ k := by unfold k; omega
   let M := 2^(k+N)
   have mp : 0 < M := by unfold M; positivity
   have hr : 2^k ≤ M := Nat.pow_le_pow_right (by decide) (by omega : k ≤ k+N)
-  obtain ⟨x,xl,xp,xr,band⟩ := rotation_band N M (2^k-1) L 1 mp (by omega) ha hb
-  have rx := band x (by omega) (by omega)
-  have ry := band (x+1) (by omega) (by omega)
-  let v := 1+2^N*(x/M)
+  let D := 2^d
+  have dp : 0<D := by unfold D; positivity
+  have small : 2^k-1 < M := by omega
+  obtain ⟨z,zl,zp,zr,band⟩ := rotation_band (d+N) (D*M) (D*(2^k-1)) L D
+    (by positivity) (Nat.mul_lt_mul_of_pos_left small dp) ha hb
+  let x := (2^k-1) + M*(z/(D*M))
+  have zx : z=D*x := by
+    have eq := Nat.mod_add_div z (D*M)
+    rw [zr,mul_assoc,← mul_add] at eq
+    exact eq.symm
+  have rx := band z (by omega) (by omega)
+  have ry := band (z+D) (by omega) (by omega)
+  let v := 1+2^N*(z/(D*M))
   have ex : x+1 = 2^k*v := by
-    have eq := Nat.mod_add_div x M
-    rw [xr] at eq
     have ep : 0 < 2^k := by positivity
-    unfold v; rw [mul_add,mul_one,← mul_assoc,← pow_add]; unfold M at *; omega
+    unfold v; rw [mul_add,mul_one,← mul_assoc,← pow_add]; unfold x M; omega
   have m3 : 3^k % 2^N = 1 % 2^N := by
     obtain ⟨a,h⟩ := liftOne N
-    rw [show k=2^N*(2*(B+1)) by unfold k n; ring,pow_mul,h]
-    exact (show 2^N*a+1 ≡ 1 [MOD 2^N] from by simp [Nat.ModEq, Nat.add_mod]).pow (2*(B+1)) |>.trans (by simp [Nat.ModEq])
+    rw [show k=2^N*(2*(B*2^d+1)) by unfold k n; ring,pow_mul,h]
+    exact (show 2^N*a+1 ≡ 1 [MOD 2^N] from by simp [Nat.ModEq, Nat.add_mod]).pow (2*(B*2^d+1)) |>.trans (by simp [Nat.ModEq])
   have ev : 3^k*v ≡ 1 [MOD 2^N] := by
     have hh : v ≡ 1 [MOD 2^N] := by unfold v; simp [Nat.ModEq, Nat.add_mod]
     simpa only [mul_one] using (show 3^k ≡ 1 [MOD 2^N] from m3).mul hh
-  refine ⟨x,xl,by omega,rx,ry,k,kn,?_⟩
+  refine ⟨z,zl,by omega,⟨x,zx⟩,rx,ry,k,kn,?_⟩
   intro s hs
   have vp : 0 < v := by unfold v; omega
   have hv : 1 ≤ 3^k*v := Nat.succ_le_of_lt (by positivity)
@@ -81,16 +96,27 @@ theorem adjacent_rotation_growth (N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : 
   let w := 2^(k-s)*v
   have hw : x+1=2^s*w := by unfold w;rw [← mul_assoc,← pow_add,Nat.add_sub_of_le (hs.trans kn),ex]
   have q : Walk (x+1) 0 s w := hw.symm ▸ evenTail s w
-  refine ⟨u,w,p,q,by simpa only [zero_add] using (rx s hs k u p).trans (ry s hs 0 w q).symm,?_,?_⟩
-  · have h1 : 2^s*(B+1) < n+1 := Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) hs))
+  have P : Walk z k (d+s) u := by rw [zx];exact prependHalves p d
+  have Q : Walk (z+D) 0 (d+s) w := by rw [zx,← mul_add_one];exact prependHalves q d
+  refine ⟨u,w,P,Q,by simpa only [zero_add] using (rx (d+s) (by omega) k u P).trans (ry (d+s) (by omega) 0 w Q).symm,?_,?_⟩
+  · have h1 : 2^s*(B*2^d+1) < n+1 := Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) hs))
     have h2 := Nat.mul_lt_mul_of_pos_right h1 (by omega : 0 < x+1)
     have h3 : (n+1)*(x+1) ≤ 3^k*v := by rw [ex,← mul_assoc]; exact Nat.mul_le_mul_right _ (ratioPow n)
     have h4 := h2.trans_le h3
     rw [h,mul_assoc] at h4
-    have h5 := Nat.le_of_mul_le_mul_left (by omega : 2^s*((B+1)*(x+1)) ≤ 2^s*u) (by positivity)
-    nlinarith
+    have h5 := Nat.le_of_mul_le_mul_left (by omega : 2^s*((B*2^d+1)*(x+1)) ≤ 2^s*u) (by positivity)
+    rw [zx,← mul_assoc];unfold D; nlinarith
   · intro pos
-    rw [hw];exact lt_mul_of_one_lt_left (by unfold w; positivity) (one_lt_pow₀ (by decide) pos.ne')
+    rw [zx,← mul_add_one,hw,← mul_assoc];unfold D;rw [← pow_add];exact lt_mul_of_one_lt_left (by unfold w; positivity) (one_lt_pow₀ (by decide) pos.ne')
+
+#print axioms delayed_rotation_growth
+
+/-- 任意旋转前缀，在相邻起点上同时实现纯折半和任意倍增长。 -/
+theorem adjacent_rotation_growth (N B L : ℕ) {α : ℝ} (ha : 0 ≤ α) (hb : α < 1) :
+    ∃ x ≥ L, 0 < x ∧ RotationRun x N α ∧ RotationRun (x+1) N α ∧
+    ∃ k ≥ N, ∀ s ≤ N, ∃ u v, Walk x k s u ∧ Walk (x+1) 0 s v ∧
+      resets (k+s) x = resets s (x+1) ∧ B*x < u ∧ (0 < s → v < x+1) := by
+  simpa using delayed_rotation_growth 0 N B L ha hb
 #print axioms adjacent_rotation_growth
 
 end OrbitMass
