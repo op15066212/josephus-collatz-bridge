@@ -189,4 +189,171 @@ theorem descent {y a : ℕ → ℕ} {n : ℕ} (hn : 6 ≤ n) (w : Trace y a (2*n
 #print axioms descent
 #print axioms drop
 #print axioms many
+private theorem joinWalk {x o s y a b z : ℕ} (w : Walk x o s y) (v : Walk y a b z) :
+    Walk x (o+a) (s+b) z := by
+  induction w with
+  | done => simpa using v
+  | odd h _ ih => rw [Nat.succ_add]; exact .odd h (ih v)
+  | even h _ ih => rw [Nat.succ_add]; exact .even h (ih v)
+
+theorem traceWalk {y a : ℕ → ℕ} {m : ℕ} (w : Trace y a m) (t : ℕ) (ht : t ≤ m) :
+    Walk (y 0) (∑ i ∈ range t, a i) t (y t) := by
+  induction t with
+  | zero => simpa using Walk.done (y 0)
+  | succ t ih =>
+    rw [sum_range_succ]
+    have e : Walk (2*y (t+1)) 0 1 (y (t+1)) :=
+      .even (by omega) (by rw [show 2*y (t+1)/2=y (t+1) by omega];exact .done _)
+    exact joinWalk (ih (by omega)) (joinWalk (w t ht) e)
+
+private theorem small {x o s z : ℕ} (w : Walk x o s z) (pos : 0 < x)
+    (peak : s+3 ≤ 3*resets (o+s) x) : z ≤ 4 := by
+  by_cases h : ∃ t ≤ 2*o+s, citer t x = 1
+  · obtain ⟨t,le,hit⟩ := h
+    obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le le
+    have e := w.standard.1
+    rw [hd,Nat.add_comm t d,← Accelerated.citer_add,hit] at e
+    have tri : ∀ k, citer k 1 = 1 ∨ citer k 1 = 4 ∨ citer k 1 = 2 := by
+      intro k
+      induction k with
+      | zero => exact Or.inl rfl
+      | succ k ih => rw [citer];rcases ih with a|a|a <;> rw [a] <;> decide
+    have := tri d
+    omega
+  push Not at h
+  exact (boundary_four w pos h peak).1.le
+
+/-- No exponential height hypothesis. An endpoint above four must exhibit a level drop. -/
+theorem low_or_drop {x o s z : ℕ} (w : Walk x o s z) (pos : 0 < x)
+    (few : 2*o ≤ 3*s) : z ≤ 4 ∨ level z + s/6 ≤ level x := by
+  by_cases h : s+3 ≤ 3*resets (o+s) x
+  · exact .inl (small w pos h)
+  have := index_balance w pos
+  unfold level
+  omega
+
+private theorem deterministic {x a b y z : ℕ} (p : Walk x a 0 (2*y)) (q : Walk x b 0 (2*z)) :
+    a = b ∧ y = z := by
+  generalize ey : 2*y = v at p
+  generalize e : 0 = s at p
+  induction p generalizing b with
+  | done => cases q <;> omega
+  | odd h _ ih =>
+    cases q with
+    | done => omega
+    | odd _ q => obtain ⟨rfl,rfl⟩ := ih q ey e; exact ⟨rfl,rfl⟩
+  | even => omega
+
+private theorem tiny {x z k : ℕ} (p : 0 < x) (h : x ≤ 4) (w : Walk x k 0 (2*z)) :
+    z ≤ 4 ∧ (x=3 ∨ z ≤ 2) ∧ (x=3 ∨ x=4 ∨ z=1) ∧ (x≠3 ∨ z=4) := by
+  interval_cases x
+  · have q := deterministic w (show Walk 1 1 0 (2*1) from .odd (by decide) (.done _))
+    omega
+  · have q := deterministic w (show Walk 2 0 0 (2*1) from .done _)
+    omega
+  · have q := deterministic w (show Walk 3 2 0 (2*4) from .odd (by decide) (.odd (by decide) (.done _)))
+    omega
+  · have q := deterministic w (show Walk 4 0 0 (2*2) from .done _)
+    omega
+
+private theorem positive {y a : ℕ → ℕ} {m : ℕ} (w : Trace y a m) (big : 1 < y 0) : ∀ i ≤ m, 0 < y i := by
+    intro i hi
+    induction i with
+    | zero => omega
+    | succ i ih =>
+      have b := ih (by omega)
+      have := (pure (w i hi) b).1
+      omega
+
+/-- Sufficient descent certificate in the standard clock. -/
+theorem strict_budget {x o t z : ℕ} (w : Walk x o t z) (big : 4 < x)
+    (budget : 3*o+3 ≤ 5*t) : z < x := by
+  by_cases r : t+3 ≤ 3*resets (o+t) x
+  · have := small w (by omega) r; omega
+  have h := index_balance w (by omega)
+  have u := dfind_min 3 (2*x) (dfind 3 (2*z)) (by omega)
+  have v := dfind_spec 3 (2*z) (by decide)
+  omega
+
+/-- A single prefix suffices, without any assumption on the number of exits. -/
+theorem endpoint {y a : ℕ → ℕ} {m t : ℕ} (w : Trace y a m) (big : 1 < y 0)
+    (lo : 3 ≤ t) (hi : t ≤ m) (h : 3*(∑ i ∈ range t, a i)+3 ≤ 5*t) :
+    y t < y 0 := by
+  by_cases bound : 4 < y 0
+  · exact strict_budget (traceWalk w t hi) bound h
+  · have j : 0 < y 0 := by omega
+    have pos := positive w big
+    have h1 := tiny j (by omega) (w 0 (by omega))
+    have h2 := tiny (pos 1 (by omega)) h1.1 (w 1 (by omega))
+    have h3 := tiny (pos 2 (by omega)) h2.1 (w 2 (by omega))
+    have base3 : y 3 = 1 := by
+      have a1 : y 1 ≠ 3 := by
+        rcases h1.2.1 with eq|le
+        · have a4 : y 1 = 4 := h1.2.2.2.resolve_left (not_not.mpr eq)
+          rw [a4]; decide
+        · exact Nat.ne_of_lt (Nat.lt_succ_of_le le)
+      have a2 : y 2 ≤ 2 := h2.2.1.resolve_left a1
+      exact (h3.2.2.1.resolve_left (by omega)).resolve_left (by omega)
+    have tail : ∀ i, 3 ≤ i → i ≤ m → y i = 1 := by
+      intro i start finish
+      induction i, start using Nat.le_induction with
+      | base => exact base3
+      | succ i ih rec =>
+        have := rec (by omega)
+        have := tiny (pos i (by omega)) (by omega) (w i finish)
+        omega
+    have := tail t (by omega) hi
+    omega
+
+/-- Under the same run counts, a constant start bound suffices for strict descent. -/
+theorem descent_unscaled {y a : ℕ → ℕ} {n : ℕ} (hn : 6 ≤ n) (w : Trace y a (2*n))
+    (big : 1 < y 0)
+    (rare : (∑ i ∈ range (2*n), if a i = 1 ∨ a i = 2 then 1 else 0) ≤ n)
+    (few : ∀ t, n ≤ t → t ≤ 2*n → 2*(∑ i ∈ range t, a i) ≤ 3*t) :
+    ∃ t, n ≤ t ∧ t ≤ 2*n ∧ exits y t = n ∧ (∀ j < t, exits y j < n) ∧
+      ∃ k, n ≤ k ∧ k ≤ 8*n ∧ citer k (y 0) = y t ∧ y t < y 0 := by
+  have pos := positive w big
+  have e : n ≤ exits y (2*n) := by
+    have total : ∑ _i ∈ range (2*n), (1:ℕ) ≤ exits y (2*n) +
+        ∑ i ∈ range (2*n), if a i = 1 ∨ a i = 2 then 1 else 0 := by
+      unfold exits
+      rw [← sum_add_distrib]
+      refine sum_le_sum ?_
+      intro i hi
+      have h := mem_range.mp hi
+      have p := pos i h.le
+      have r := step (w i h) (by omega)
+      unfold flag at r
+      split_ifs at * <;> omega
+    simp only [sum_const,card_range,smul_eq_mul,mul_one] at total
+    omega
+  have d : ∀ t, n ≤ t → t ≤ 2*n →
+      ∃ k, n ≤ k ∧ k ≤ 8*n ∧ citer k (y 0) = y t ∧ y t < y 0 := by
+    intro t lo hi
+    have h := few t lo hi
+    refine ⟨2*(∑ i ∈ range t, a i)+t,by omega,by omega,clock w t hi,?_⟩
+    exact endpoint w big (by omega) hi (by omega)
+  have ex : ∃ t, n ≤ exits y t := ⟨_,e⟩
+  let t := Nat.find ex
+  have ht : n ≤ exits y t := Nat.find_spec ex
+  have up : t ≤ 2*n := Nat.find_min' ex e
+  have low : n ≤ t := by
+    have b : exits y t ≤ ∑ _i ∈ range t, (1:ℕ) := by
+      apply sum_le_sum
+      intro i _; split <;> omega
+    simp at b
+    omega
+  have first : ∀ j < t, exits y j < n := fun j hj => lt_of_not_ge (Nat.find_min ex hj)
+  refine ⟨t,low,up,?_,first,d t low up⟩
+  have prev := first (t-1) (by omega)
+  have eq : exits y t = exits y (t-1) + (if level (y (t-1)) = level (y t) then 0 else 1) := by
+    unfold exits
+    conv => lhs; arg 1; rw [show t=t-1+1 by omega]
+    rw [sum_range_succ,show t-1+1=t by omega]
+  split at eq <;> omega
+
+#print axioms strict_budget
+#print axioms endpoint
+#print axioms low_or_drop
+#print axioms descent_unscaled
 end OrbitMass.MultiExit
