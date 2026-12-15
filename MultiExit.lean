@@ -486,4 +486,159 @@ theorem sieve518 (a d : ℕ) (big : 1 < a) (hd : d%2=1) :
       3367*2^319 := by
   exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (endpoint_sieve a d 319 120 big hd (by decide) (by decide))) bound518
 #print axioms sieve518
+
+/-- No prefix has yet met the sufficient descent budget. -/
+def live : ℕ → ℕ → Bool
+  | 0, _ => true
+  | k+1, x => live k x && decide (5*(k+1) < 8*oddCount (k+1) x+3)
+
+private theorem invariantLive (k x d : ℕ) : live k (x+2^k*d) = live k x := by
+  induction k generalizing d with
+  | zero => rfl
+  | succ k ih => rw [live,live,(shift (k+1) x d).1,pow_succ,mul_assoc,ih]
+
+private theorem retained {x k : ℕ} (big : 4 < x)
+    (bad : ∀ j ≤ (13*k)/8, x ≤ citer j x) : live k x = true := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [live,ih (fun j h => bad j (by omega)),Bool.true_and,decide_eq_true_eq]
+    by_contra! h
+    obtain ⟨s,w,e⟩ := accel_walk (k+1) x
+    have b := bad (2*oddCount (k+1) x+s) (by omega)
+    rw [w.standard.1] at b
+    exact (not_lt.mpr b) (strict_budget w big (by omega))
+
+/-- Encode surviving counts as base-B digits, truncating at each prefix. -/
+def packed (B : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k+1 => packed B k * (1+B) % B^((3*(k+1)+10)/8)
+
+def term (B k x : ℕ) := if live k x then B^(k-oddCount k x) else 0
+
+private theorem branch (B k x d : ℕ) (hd : d%2=1) :
+    (term B (k+1) x + term B (k+1) (x+2^k*d)) % B^((3*(k+1)+10)/8) =
+    (term B k x*(1+B)) % B^((3*(k+1)+10)/8) := by
+  have le : oddCount k x ≤ k := by obtain ⟨_,_,e⟩ := accel_walk k x; omega
+  obtain ⟨h,b⟩ := shift k x d
+  have o : 3^oddCount k x*d%2=1 := by rw [Nat.mul_mod,Nat.pow_mod,hd];simp
+  let M := B^((3*(k+1)+10)/8)
+  have aux (z : ℕ) : term B (k+1) z % M =
+      (if live k z then B^(k+1-oddCount (k+1) z) else 0) % M := by
+    unfold term
+    rw [live]
+    by_cases l : live k z = true
+    · simp only [l,Bool.true_and,decide_eq_true_eq,ite_true]
+      split
+      · rfl
+      · rw [Nat.zero_mod,Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow B (by omega : (3*(k+1)+10)/8 ≤ k+1-oddCount (k+1) z))]
+    · simp [l]
+  change (_ + _) % M = _ % M
+  rw [Nat.add_mod,aux,aux,← Nat.add_mod,invariantLive,oddCount_succ,oddCount_succ,h,b]
+  unfold term
+  by_cases l : live k x = true
+  · simp only [l,ite_true]
+    split_ifs <;> try omega
+    all_goals rw [show k+1-(oddCount k x+0)=k-oddCount k x+1 by omega,
+      show k+1-(oddCount k x+1)=k-oddCount k x by omega,pow_succ]; ring_nf
+  · simp [l]
+
+private theorem modsum {n : ℕ} {s : Finset ℕ} (f g : ℕ → ℕ)
+    (h : ∀ i ∈ s, f i % n = g i % n) : (∑ i ∈ s, f i) % n = (∑ i ∈ s, g i) % n := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [sum_insert ha,sum_insert ha,Nat.add_mod,Nat.add_mod (g a),h a (by simp),
+      ih (fun i hi => h i (by simp [hi]))]
+
+private theorem smallTerm {B k x : ℕ} (hb : 1 < B) :
+    term B k x ≤ B^((3*k+10)/8-1) := by
+  unfold term
+  split
+  · next l =>
+      apply Nat.pow_le_pow_right (by omega)
+      cases k with
+      | zero => simp
+      | succ k => simp only [live,Bool.and_eq_true,decide_eq_true_eq] at l;omega
+  · omega
+
+theorem packed_sum (k a d B : ℕ) (hd : d%2=1) (hb : 2^k < B) :
+    (∑ i ∈ range (2^k), term B k (a+d*i)) = packed B k := by
+  induction k with
+  | zero => simp [term,live,packed,oddCount]
+  | succ k ih =>
+    have one : 1 < B := lt_of_le_of_lt (by exact Nat.one_le_pow _ _ (by decide)) hb
+    let m := (3*(k+1)+10)/8
+    have bound : (∑ i ∈ range (2^(k+1)), term B (k+1) (a+d*i)) < B^m := by
+      apply lt_of_le_of_lt (sum_le_sum (fun i _ => smallTerm (k:=k+1) (x:=a+d*i) one))
+      rw [sum_const,card_range,smul_eq_mul]
+      change 2^(k+1) * B^(m-1) < B^m
+      have hm : m-1+1=m := by unfold m; omega
+      exact (Nat.mul_lt_mul_of_pos_right hb (by positivity : 0 < B^(m-1))).trans_eq
+        (by rw [← pow_succ',hm])
+    rw [← Nat.mod_eq_of_lt bound,packed,← ih (by rw [pow_succ] at hb;omega),sum_mul]
+    rw [pow_succ 2 k,mul_two,sum_range_add,← sum_add_distrib]
+    apply modsum
+    intro i _
+    rw [show a+d*(2^k+i)=a+d*i+2^k*d by ring]
+    exact branch B k _ _ hd
+#print axioms packed_sum
+
+theorem path_count (k a d B : ℕ) (hd : d%2=1) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => live k (a+d*i)).card = packed B k % (B-1) := by
+  have one : 1 < B-1 := by
+    have : 0 < 2^k := by positivity
+    omega
+  have modB : B % (B-1) = 1 := by
+    calc
+      _ = (1+(B-1)*1) % (B-1) := by congr 1;omega
+      _ = 1 := by rw [Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt one]
+  rw [← packed_sum k a d B hd (by omega)]
+  have e : ((range (2^k)).filter fun i => live k (a+d*i)).card < B-1 := by
+    apply lt_of_le_of_lt (card_filter_le _ _)
+    rw [card_range];omega
+  rw [← Nat.mod_eq_of_lt e,← Nat.cast_id ((range (2^k)).filter fun i => live k (a+d*i)).card,
+    ← sum_boole]
+  apply modsum
+  intro i _
+  unfold term
+  split
+  · rw [Nat.pow_mod,modB,one_pow]
+  · rfl
+
+set_option maxRecDepth 8192 in
+private theorem packed319 : 10^9 * (packed (2^320) 319 % (2^320-1)) < 131*2^319 := by
+  decide +kernel
+#print axioms path_count
+#print axioms packed319
+
+open Classical in
+theorem path_sieve (k a d B : ℕ) (big : 1 < a) (hd : d%2=1)
+    (hk : 4 ≤ k) (hb : 2^k+1 < B) :
+    ((range (2^k)).filter fun i => ∀ j ∈ range (13*k/8+1), a+d*i ≤ citer j (a+d*i)).card ≤
+      packed B k % (B-1) := by
+  rw [← path_count k a d B hd hb]
+  apply card_le_card
+  intro i hi
+  simp only [mem_filter] at hi ⊢
+  refine ⟨hi.1,retained ?_ (fun j hj => hi.2 j (mem_range.mpr (by omega)))⟩
+  have small : ∀ x : ℕ, 1 < x → x ≤ 4 → ∃ j ≤ 6, citer j x < x := by
+    intro x h h'
+    interval_cases x
+    · exact ⟨1,by decide,by decide⟩
+    · exact ⟨6,by decide,by decide⟩
+    · exact ⟨1,by decide,by decide⟩
+  by_contra! h
+  obtain ⟨j,hj,lt⟩ := small (a+d*i) (by omega) h
+  exact (not_le.mpr lt) (hi.2 j (mem_range.mpr (by omega)))
+
+set_option maxRecDepth 4096 in
+open Classical in
+theorem path518 (a d : ℕ) (big : 1 < a) (hd : d%2=1) :
+    10^9 * ((range (2^319)).filter fun i => ∀ j ∈ range (13*319/8+1), a+d*i ≤ citer j (a+d*i)).card <
+      131*2^319 := by
+  exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (path_sieve 319 a d (2^320) big hd
+    (by decide) (by decide +kernel))) packed319
+#print axioms path_sieve
+#print axioms path518
 end OrbitMass.MultiExit
