@@ -1,4 +1,4 @@
-"""After lake build, inspect the public API. Python 3.10+, standard library only."""
+"""在 lake build 后核验公开声明。仅需 Python 3.10 或更高版本的标准库。"""
 from pathlib import Path
 import re
 import subprocess
@@ -12,13 +12,13 @@ ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 def check(output, names):
     lines = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", output)
     if len(names) != 20 or len(set(names)) != len(names):
-        raise ValueError('expected 20 distinct declarations in Audit.lean')
+        raise ValueError('Audit.lean 应包含 20 个不同的声明')
     if sorted(name for name, _ in lines) != sorted(names):
-        raise ValueError('missing, duplicate or unexpected axiom report')
+        raise ValueError('公理报告有缺失、重复或额外条目')
     for name, deps in lines:
         extra = {x.strip() for x in deps.split(',')} - ALLOWED
         if extra:
-            raise ValueError(f'{name}: unexpected axioms: {extra}')
+            raise ValueError(f'{name}: 发现许可范围外的公理: {extra}')
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
     sys.stdout.buffer.write(result.stdout.encode('utf8'))
     result.check_returncode()
     check(result.stdout, names)
-    print('Verified 20 public axiom reports. Hypotheses are part of each statement.')
+    print('已核对 20 份公开声明的公理报告。请同时检查各声明的假设。')
 
 
 if __name__ == '__main__':

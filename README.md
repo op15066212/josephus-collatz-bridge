@@ -1,56 +1,48 @@
-# Josephus–Collatz Bridge
+# 约瑟夫环与考拉兹轨道
 
-[中文](README.zh-CN.md) · [Lean statements](Audit.lean) · [Sources & scope](REFERENCES.md) · [Verification workflow](.github/workflows/lean.yml)
+[自动核验流程](.github/workflows/lean.yml) · [20 个核验入口](Audit.lean) · [来源与适用范围](REFERENCES.md)
 
-**This is not a proof of the Collatz conjecture.** This Lean 4 research snapshot studies what the step-three Josephus recurrence can tell us about the order of Collatz endpoints and the number of distinct finite reset records.
+**本仓没有证明考拉兹猜想。** 这里研究一个具体问题：怎样用报三游戏的获胜位置，判断一段考拉兹轨道的涨跌？
 
-## A small example: 7 grows to 8
-
-Take an odd step together with its mandatory division by two. Count each remaining even step separately:
+## 从 7 到 8 的反例
 
     7 → 11 → 17 → 26 → 13 → 20 → 10 → 5 → 8
 
-There are five odd rounds and three separate halvings. The multiplicative part is only 243/256, but the endpoint is larger. When can one trust the multiplier?
+把奇数乘三加一和紧接着的折半合为一轮，其余折半单独计数。这条路径有 5 个奇数轮、3 次单独折半。忽略加一项得到的倍率是 243/256，实际却上升。不能只凭倍率判断下降。
 
-### A sufficient height test
+设约瑟夫递推从 1 开始，每次乘 3/2 后向上取整。记 I(x) 为递推值第一次超过 2x 的下标。单独折半时，如果指标只退一级，就计一次重置。起点 x 到终点 y 之间有 o 个奇数轮、s 次单独折半、R 次重置，则有[精确恒等式](OrbitMass.lean#L1395)：
 
-Let $D_0=1$, $D_{i+1}=\lceil 3D_i/2\rceil$ and $I(x)=\min\{i:D_i>2x\}$. A separate halving counts as a **reset** when the index drops by one. For a [walk](JOW.lean#L943) from $x>0$ to $y$ with $o$ odd rounds, $s$ separate halvings and $R$ resets, [index balance](OrbitMass.lean#L1395) gives
+    I(y) + 2s = I(x) + o + R
 
-$$I(y)+2s=I(x)+o+R.$$
+## 一次检验能说明什么？
 
-Put $\rho=2-\log(2)/\log(3/2)$, and let $f(j)$ be the fractional part of $j\rho$. For $N\ge1$ pick $u$ maximizing $f(j)$ over $1\le j\le N$. The [one-index test](OrbitMass.lean#L9788) for the full window condition is
+令 ρ=2−log(2)/log(3/2)，f(j) 是 ρj 的小数部分。在 1 到 N 中取 f 最大的下标 u。选定正整数 M，进行[单指标检验](OrbitMass.lean#L9788)：
 
-$$u+4\le 2M(1-f(u))\log(3/2).$$
+    u + 4 ≤ 2M · (1 − f(u)) · log(3/2)
 
-* **Endpoint order.** If $1\le s\le N$ and all standard steps in the segment stay at or above the positive integer $M$, then under this test the endpoints differ and [the following comparisons agree](OrbitMass.lean#L9908):
+- [端点次序](OrbitMass.lean#L9908)：若这一段的每个标准步都不低于 M，且 1≤s≤N，则在上述条件下，终点与起点不同，真实上涨等价于名义倍率大于 1，也等价于 I(x)+R≤I(y)+⌊ρs⌋。
+- [记录种类](OrbitMass.lean#L9545)：若整条轨道都不低于 M，则在上述条件下，任意无限尾部、每个 n≤N 恰有 n+1 种累计重置记录。第 0 项也计入记录，时间按单独折半次数对齐。
+- [二次尺度](OrbitMass.lean#L9735)：存在任意大的 N，使得 2M≥3(N+1)(N+4) 就足够。不是说每个 N 都适用，也不保证存在满足高度条件的无限轨道。
+- [周期限制](OrbitMass.lean#L9940)：相邻两次小数部分创新高的长度为 u、s。若闭路的单独折半次数为正且小于 s，最低值 M 满足 2M<3su。这不排除所有周期。
 
-$$y>x\iff 3^o>2^{o+s}\iff I(x)+R\le I(y)+\lfloor\rho s\rfloor.$$
+[记录规律](OrbitMass.lean#L9216)给出了上述检验的背景。这里的[路径](JOW.lean#L943)从正整数出发，端点判据可以直接写成：
 
-* **Complexity.** If the entire orbit stays at or above $M$, the same test implies [exactly $n+1$ cumulative reset profiles](OrbitMass.lean#L9545) of length $n$ in every infinite tail, for $0\le n\le N$. A profile includes its initial zero. Its clock counts separate halvings, not all standard steps. This does not assert that an orbit satisfying the height hypothesis exists for arbitrary $M$.
-* **Scales.** For [arbitrarily large choices of $N$](OrbitMass.lean#L9735), $2M\ge3(N+1)(N+4)$ suffices. The quantifier is not ‘every $N$’. See also the [record law](OrbitMass.lean#L9216) and [cycle bound](OrbitMass.lean#L9940).
+    y > x  ⇔  3^o > 2^(o+s)  ⇔  I(x)+R ≤ I(y)+⌊ρs⌋
 
-## Reproduce
+## 复现与限制
 
-Install Git, [elan](https://github.com/leanprover/elan) and Python 3.10+. Run:
+安装 Git、[elan](https://github.com/leanprover/elan) 和 Python 3.10 以上版本。克隆仓库后在根目录运行：
 
-```sh
-git clone https://github.com/op15066212/josephus-collatz-bridge.git
-cd josephus-collatz-bridge
-lake exe cache get
-lake build
-python3 verify.py
-```
+    lake exe cache get
+    lake build
+    python3 verify.py
 
-The toolchain is Lean 4.35.0. [Lake](lakefile.toml) pins Mathlib; the manifest fixes transitive packages. The cache step downloads upstream build artifacts, not this project's proofs. The full build is substantial. The final command runs Lean on [Audit.lean](Audit.lean), prints the statements, and checks the axiom reports of 20 selected declarations against the standard allowlist. A successful audit is **not** a check that all hypotheses hold. The script checks those declarations only, not the entire Mathlib dependency graph.
+第二条命令下载上游构建缓存，不包含本仓证明。自动核验只检查选出的 20 个声明，并不审计整个依赖图。
 
-## What remains open here
+使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。最后一项打印 20 个定理的完整类型，并核对其公理依赖。请同时看清前提：例如，46,407 的复杂度用于所有避开 1 的轨道时，仍假设 14 亿以下正整数收敛。外部周期域、双对数估计也是显式条件，公理检查通过不表示这些条件已经在本仓证明。
 
-[An equivalence](OrbitMass.lean#L6936) leaves two tasks: exclude nontrivial cycles and rule out arbitrarily long gain paths from a single fixed positive integer. Neither task is solved here. In particular:
+[46,407 界](OrbitMass.lean#L9475)要求轨道始终不低于 14 亿；[避开 1 的推论](OrbitMass.lean#L9483)另需有限收敛假设。[近二次界](OrbitMass.lean#L9598)依赖无理性指数假设，[有效多项式界](OrbitMass.lean#L9669)依赖对数间隙假设。[下降筛](OrbitMass.lean#L7225)的例外比例很小，不代表没有例外。
 
-- [The 46,407 bound](OrbitMass.lean#L9475) assumes an orbit staying at least 1,400,000,000. Its [avoidance corollary](OrbitMass.lean#L9483) takes finite convergence below that threshold as an explicit input, not an axiom or an included kernel certificate.
-- [The near-quadratic bound](OrbitMass.lean#L9598) assumes an irrationality exponent statement. [The effective polynomial bound](OrbitMass.lean#L9669) takes a separate logarithmic gap hypothesis.
-- A small exceptional proportion in the [descent sieve](OrbitMass.lean#L7225) is not the absence of exceptions.
+[原问题的等价表述](OrbitMass.lean#L6936)仍需要排除非平凡周期，并排除同一正整数能产生任意长的增长路径。有限例子、密度结果或等价变换均不足以完成这两步。
 
-## Attribution and reuse
-
-Maintained by [op15066212](https://github.com/op15066212). AI-assisted research, formalization and documentation. This is a source release, not a peer-reviewed paper or a claim of priority. Please cite the repository and exact revision. Original code and Lean sources: [Apache-2.0](LICENSE). Original Markdown prose: [CC BY 4.0](LICENSE-DOCS). External dependencies and cited works retain their own terms.
+由 op15066212 维护，AI 辅助研究、形式化与编写说明。这是可复现的研究源码，不是同行评审或原创性认证。原创代码及 Lean 文件采用 [Apache-2.0](LICENSE)，原创 Markdown 说明采用 [CC BY 4.0](LICENSE-DOCS)。外部依赖和引用作品沿用各自许可。引用时请附仓库地址和版本。

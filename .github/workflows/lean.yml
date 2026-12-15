@@ -1,4 +1,4 @@
-name: Lean verification
+name: Lean 证明核验
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -18,5 +18,5 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
           build: true
-      - name: Inspect public statements and check axiom dependencies
+      - name: 检查公开声明和公理依赖
         run: python3 verify.py
