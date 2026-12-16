@@ -11,8 +11,8 @@ ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(output, names):
     lines = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", output)
-    if len(names) != 20 or len(set(names)) != len(names):
-        raise ValueError('Audit.lean 应包含 20 个不同的声明')
+    if len(names) != 23 or len(set(names)) != len(names):
+        raise ValueError('Audit.lean 应包含 23 个不同的声明')
     if sorted(name for name, _ in lines) != sorted(names):
         raise ValueError('公理报告有缺失、重复或额外条目')
     for name, deps in lines:
@@ -28,7 +28,7 @@ def main():
     sys.stdout.buffer.write(result.stdout.encode('utf8'))
     result.check_returncode()
     check(result.stdout, names)
-    print('已核对 20 份公开声明的公理报告。请同时检查各声明的假设。')
+    print('已核对 23 份公开声明的公理报告。请同时检查各声明的假设。')
 
 
 if __name__ == '__main__':

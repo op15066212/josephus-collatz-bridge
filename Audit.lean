@@ -1,4 +1,5 @@
 import OrbitMass
+import WindowJosephus
 
 /-! 公开核验入口。请同时检查定理假设和公理依赖。 -/
 #check OrbitMass.index_balance
@@ -41,3 +42,9 @@ import OrbitMass
 #print axioms OrbitMass.height_of_sharp
 #check OrbitMass.height_of_log_gap
 #print axioms OrbitMass.height_of_log_gap
+#check OrbitMass.PrimitiveWindows.tight_bridge
+#print axioms OrbitMass.PrimitiveWindows.tight_bridge
+#check OrbitMass.PrimitiveWindows.first_mismatch_iff
+#print axioms OrbitMass.PrimitiveWindows.first_mismatch_iff
+#check OrbitMass.PrimitiveWindows.first_mismatch_gap
+#print axioms OrbitMass.PrimitiveWindows.first_mismatch_gap
