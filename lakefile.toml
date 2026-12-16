@@ -3,7 +3,7 @@ defaultTargets = ["Bridge"]
 
 [[lean_lib]]
 name = "Bridge"
-roots = ["AcceleratedBridge", "AcceleratedIter", "CollatzBoundedOrbit", "CollatzBridgeDvd", "CollatzBridgeK1", "CollatzBridgeK2", "CollatzBridgeNecessity", "CollatzBridgeNoMeet", "CollatzBridgeSuff", "CollatzC", "CollatzIterate", "CollatzLeastCounterexample", "CollatzShortcut", "CycleMinimal", "CycleMod3", "EvenLoss", "JOW", "JnextC", "JosephusBridge", "JosephusStep", "LeastCounterexample", "ModFourDescent", "ModSixteenDescent", "OW", "OrbitMass", "AdjacentRotation", "CriticalBand", "MultiExit", "PrimitiveWindows", "WindowJosephus", "PeriodBridge", "TailBridge"]
+roots = ["AcceleratedBridge", "AcceleratedIter", "CollatzBoundedOrbit", "CollatzBridgeDvd", "CollatzBridgeK1", "CollatzBridgeK2", "CollatzBridgeNecessity", "CollatzBridgeNoMeet", "CollatzBridgeSuff", "CollatzC", "CollatzIterate", "CollatzLeastCounterexample", "CollatzShortcut", "CycleMinimal", "CycleMod3", "EvenLoss", "JOW", "JnextC", "JosephusBridge", "JosephusStep", "LeastCounterexample", "ModFourDescent", "ModSixteenDescent", "OW", "OrbitMass", "AdjacentRotation", "CriticalBand", "MultiExit", "PrimitiveWindows", "WindowJosephus", "JosephusGapFromStart", "PeriodBridge", "TailBridge"]
 
 [[require]]
 name = "mathlib"

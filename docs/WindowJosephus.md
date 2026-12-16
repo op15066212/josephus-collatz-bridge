@@ -25,4 +25,17 @@
 
 起点 0 必须排除，因为两条轨道都会一直停在 0。
 
+## 不走轨道，能直接算出差值吗？
+
+可以。写成 x+1 = 2ᵏq，q 为奇数，令 T = 3ᵏq。最后共同值 y = T−1。把第 k+1 对中 J 的值减去 C 的值，得到：
+
+- T 除以 4 余 1：J 大 **5⌊T/4⌋**。
+- T 除以 4 余 3：C 大 **1**。
+
+例如 27+1 = 4×7，T = 63，下一对是 93 和 94。反过来，5+1 = 2×3，T = 9，下一对是 12 和 2。必须把 2 的因子取尽；若把 5+1 写成 1×6，T 是偶数，就不能套用这两条规则。
+
+[Lean 证明](../JosephusGapFromStart.lean)：`paired_start_closed_form` 给出共同值，`first_gap_input_only` 把已有失配公式改写为只含起点分解的差值。这是局部推论，不是首次下降的判据。例如 23 和 15 的最后共同值都是 80，再走两步 C 都到 20；20 低于 23，却高于 15。
+
+运行 `lake build JosephusGapFromStart` 可核验新模块。
+
 复验：在约瑟夫环仓根运行 `lake env lean -DwarningAsError=true WindowJosephus.lean`。
