@@ -144,6 +144,91 @@ theorem primitive_windows {x o n t a u : ℕ} (w : Walk x o n x)
   have h : 2*a+u < 2*o+n := by rw [e];exact lt_mul_of_one_lt_left (by omega) ht
   apply straddle (by omega) w.standard.1 (least _ (by omega) h)
   rw [w.standard.2,e,ho];ring
+/-- 标准步拼接时，奇数步数相加。 -/
+theorem odd_append (p q x : ℕ) :
+    countOdd (p+q) x = countOdd p x+countOdd q (citer p x) := by
+  induction p generalizing x with
+  | zero => simp [citer,countOdd]
+  | succ p ih =>
+    rw [Nat.succ_add]
+    change oddBit x + countOdd (p+q) (collatz x) =
+      (oddBit x + countOdd p (collatz x)) + countOdd q (citer (p+1) x)
+    rw [ih,show citer p (collatz x) = citer (p+1) x from Accelerated.citer_add p 1 x,add_assoc]
+
+/-- 对整段作不重叠等分，分块计数之和等于总计数。 -/
+theorem partition_total (t p x : ℕ) :
+    (∑ j ∈ range t, countOdd p (citer (j*p) x)) = countOdd (t*p) x := by
+  induction t with
+  | zero => simp [countOdd]
+  | succ t ih => rw [sum_range_succ,ih,Nat.succ_mul,odd_append]
+
+/-- 闭路全长的奇数计数不随起点改变。 -/
+theorem odd_shift {N x : ℕ} (loop : citer N x=x) (i : ℕ) :
+    countOdd N (citer i x) = countOdd N x := by
+  have h := odd_append N i x
+  rw [loop,Nat.add_comm] at h
+  rw [odd_append] at h
+  omega
+
+/-- 同一相位的等分窗中，有一个偏离均值就必须有正负两种偏差。 -/
+theorem phase_straddle {t p x a : ℕ} (loop : citer (t*p) x=x)
+    (avg : countOdd (t*p) x=t*a) {i j : ℕ} (hj : j<t)
+    (dev : countOdd p (citer (j*p+i) x) ≠ a) :
+    (∃ k<t, countOdd p (citer (k*p+i) x)<a) ∧
+    (∃ k<t, a<countOdd p (citer (k*p+i) x)) := by
+  let f := fun k => countOdd p (citer (k*p+i) x)
+  have h : (∑ k ∈ range t, f k) = ∑ _k ∈ range t, a := by
+    unfold f
+    simp_rw [← Accelerated.citer_add]
+    rw [partition_total,odd_shift loop,avg,sum_const,card_range,smul_eq_mul]
+  change f j ≠ a at dev
+  constructor
+  · change ∃ k<t, f k<a
+    by_contra! all
+    exact (ne_of_lt (sum_lt_sum (s:=range t) (f:=fun _ => a) (g:=f)
+      (fun k hk => all k (mem_range.mp hk))
+      ⟨j,mem_range.mpr hj,lt_of_le_of_ne (all j hj) dev.symm⟩)) h.symm
+  · change ∃ k<t, a<f k
+    by_contra! all
+    exact (ne_of_lt (sum_lt_sum (s:=range t) (f:=f) (g:=fun _ => a)
+      (fun k hk => all k (mem_range.mp hk))
+      ⟨j,mem_range.mpr hj,lt_of_le_of_ne (all j hj) dev⟩)) h
+
+/-- 在非返回的等分窗长，存在同一相位内的一低一高。 -/
+theorem phase_exists {t p x a : ℕ} (np : 0<t*p) (loop : citer (t*p) x=x)
+    (avg : countOdd (t*p) x=t*a) (ne : citer p x ≠ x) :
+    ∃ i<p, (∃ k<t, countOdd p (citer (k*p+i) x)<a) ∧
+      (∃ k<t, a<countOdd p (citer (k*p+i) x)) := by
+  have mean : p*countOdd (t*p) x=t*p*a := by rw [avg];ring
+  obtain ⟨⟨i,hi,lo⟩,_⟩ := straddle np loop ne mean
+  have hp : 0<p := by by_contra! e; simp [show p=0 by omega] at np
+  have decomp : i/p*p+i%p=i := by
+    rw [Nat.mul_comm,Nat.add_comm,Nat.mod_add_div]
+  have hj : i/p < t := (Nat.div_lt_iff_lt_mul hp).mpr hi
+  exact ⟨i%p,Nat.mod_lt _ hp,phase_straddle loop avg hj (by rw [decomp];omega)⟩
+/-- 在整均值的等分问题中，同相位双向偏差恰好检测非返回。 -/
+theorem phase_iff_nonreturn {t p x a : ℕ} (np : 0<t*p) (loop : citer (t*p) x=x)
+    (avg : countOdd (t*p) x=t*a) :
+    (∃ i<p, (∃ k<t, countOdd p (citer (k*p+i) x)<a) ∧
+      (∃ k<t, a<countOdd p (citer (k*p+i) x))) ↔ citer p x ≠ x := by
+  refine ⟨?_, phase_exists np loop avg⟩
+  rintro ⟨i, hi, ⟨k,hk,lo⟩, ⟨l,hl,high⟩⟩ ret
+  have flat := (flat_iff np loop).mpr ret
+  have at_zero (j : ℕ) (h : j ≤ t*p) : countOdd p (citer j x)=countOdd p x := by
+    induction j with
+    | zero => rfl
+    | succ j ih => exact (flat j (by omega)).symm.trans (ih (by omega))
+  have inside (j : ℕ) (hj : j<t) : j*p+i ≤ t*p := calc
+    j*p+i ≤ (j+1)*p := by rw [Nat.succ_mul]; omega
+    _ ≤ t*p := Nat.mul_le_mul_right p (by omega)
+  rw [at_zero _ (inside k hk)] at lo
+  rw [at_zero _ (inside l hl)] at high
+  omega
+#print axioms phase_iff_nonreturn
+
+#print axioms phase_straddle
+#print axioms phase_exists
+
 #print axioms slide
 #print axioms flat_word
 #print axioms same_return
