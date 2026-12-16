@@ -3,8 +3,8 @@ open JnextC CollatzIterate OrbitMass.PrimitiveWindows
 
 namespace OrbitMass.PrimitiveWindows
 
-/-- On an odd Josephus prefix, the last common paired value has a closed form.
-If x+1 = 2^k q, it is 3^k q - 1. -/
+/-- On an odd Josephus prefix the common value at pair k is 3^k q - 1
+when x+1 = 2^k q. For positive x it is the last common pair only if q is odd. -/
 theorem paired_start_closed_form (k x q : ℕ)
     (oddPrefix : ∀ i < k, jiter i x % 2 = 1)
     (factor : 2^k * q = x+1) :
