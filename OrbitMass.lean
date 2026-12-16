@@ -10054,4 +10054,112 @@ theorem cycle_multiple {x o n M s u : ℕ} (w : Walk x o n x) (np : 0<n)
 #print axioms cycle_record_lattice
 #print axioms cycle_multiple
 
+/-- 保留完整行列式：余量同时受同余和高度限制。 -/
+theorem lattice_refined {n u s J M : ℕ} (rp : 0 < resetRate) (r : UpperRecord s) (p : PrevUpper s u)
+    (np : 0 < n) (lt : n < s) (pos : resetRate*n < (J:ℝ)) (mp : 0<M)
+    (bound : ((J:ℝ)-resetRate*n)*(log 3-log 2) ≤ (n:ℝ)/(2*M)) :
+    ∃ k : ℕ, u*J = n*(⌊resetRate*u⌋₊+1)+k ∧ u ∣ n+s*k ∧
+      2*M*(s*k+n) < 3*s*u*n := by
+  obtain ⟨k,hk,_,e⟩ := gap_lattice rp r p np lt pos
+  refine ⟨k,hk,?_,?_⟩
+  · let A := ⌊resetRate*u⌋₊+1
+    let B := ⌊resetRate*s⌋₊+1
+    have det : s*A=1+u*B := by
+      have g := upper_gap_identity r p
+      unfold resetFrac at g
+      suffices (s:ℝ)*A=1+u*(B:ℝ) by exact_mod_cast this
+      unfold A B
+      push_cast
+      linarith only [g]
+    have eq : n+s*k+u*(n*B) = u*(s*J) := by
+      calc
+        _ = n*(1+u*B)+s*k := by ring
+        _ = s*(n*A+k) := by rw [← det];ring
+        _ = _ := by unfold A;rw [← hk];ring
+    apply (Nat.dvd_add_iff_left (dvd_mul_right u (n*B))).mpr
+    rw [eq];exact dvd_mul_right _ _
+  have a := before_record_gap r p.1 p.2.1
+  have hn : (0:ℝ)<n := by positivity
+  have hm : (0:ℝ)<M := by positivity
+  have v : (s:ℝ)*k+n < s*(u*((J:ℝ)-resetRate*n)) := by
+    rw [e]
+    linarith only [mul_lt_mul_of_pos_left a hn]
+  have d := log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2/3)
+  rw [log_div (by norm_num) (by norm_num)] at d
+  have low : 1/3 ≤ log 3-log 2 := by linarith
+  have hi := (le_div_iff₀ (by positivity : 0 < 2*(M:ℝ))).mp bound
+  have j := mul_le_mul_of_nonneg_left low (sub_nonneg.mpr pos.le)
+  have c : 2*(M:ℝ)*(J-resetRate*n) ≤ 3*n := by linarith only [hi,mul_le_mul_of_nonneg_left j hm.le]
+  suffices 2*(M:ℝ)*(s*k+n)<3*s*u*n by exact_mod_cast this
+  linarith only [mul_lt_mul_of_pos_left v hm,mul_le_mul_of_nonneg_left c (show 0 ≤ (s:ℝ)*u by positivity)]
+
+
+/-- 若纪录整除长度而高度足够，重置数也按同一倍数缩放。 -/
+theorem locked_counts {n u s J M : ℕ} (rp : 0 < resetRate) (r : UpperRecord s) (p : PrevUpper s u)
+    (np : 0 < n) (lt : n < s) (pos : resetRate*n < (J:ℝ)) (mp : 0<M)
+    (bound : ((J:ℝ)-resetRate*n)*(log 3-log 2) ≤ (n:ℝ)/(2*M))
+    (large : 3*n ≤ 2*M) (mult : u ∣ n) :
+    ∃ t : ℕ, n = t*u ∧ J = t*(⌊resetRate*u⌋₊+1) ∧ n.gcd J = t := by
+  obtain ⟨k,hk,_,b⟩ := lattice_refined rp r p np lt pos mp bound
+  let A := ⌊resetRate*u⌋₊+1
+  let B := ⌊resetRate*s⌋₊+1
+  have det : s*A=1+u*B := by
+    have g := upper_gap_identity r p
+    unfold resetFrac at g
+    suffices (s:ℝ)*A=1+u*(B:ℝ) by exact_mod_cast this
+    unfold A B
+    push_cast
+    linarith only [g]
+  have cop : u.Coprime A := by
+    apply Nat.coprime_of_dvd'
+    intro q _ a d
+    apply (Nat.dvd_add_iff_left (dvd_mul_of_dvd_left a B)).mpr
+    rw [← det];exact dvd_mul_of_dvd_right d s
+  have dk : u ∣ k := (Nat.dvd_add_iff_right (dvd_mul_of_dvd_left mult A)).mpr (by
+    unfold A;rw [← hk];exact dvd_mul_right _ _)
+  have z : k=0 := by
+    by_contra h
+    have le := Nat.le_of_dvd (Nat.pos_of_ne_zero h) dk
+    have f := Nat.mul_le_mul_left (s*u) large
+    have g := Nat.mul_le_mul_left (2*M) (Nat.mul_le_mul_left s le)
+    linarith only [b,f,g,Nat.zero_le (2*M*n)]
+  obtain ⟨t,et⟩ := mult
+  have nt : n=t*u := by rw [et,Nat.mul_comm]
+  have jt : J=t*A := by
+    apply Nat.mul_left_cancel p.1
+    rw [hk,z,add_zero,nt];unfold A;ring
+  exact ⟨t,nt,jt,by rw [nt,jt,Nat.gcd_mul_left,cop.gcd_eq_one,mul_one]⟩
+
+/-- 由计数平衡，奇数轮和重置数与折半数有相同的公约数。 -/
+theorem count_gcd {n o J : ℕ} (e : J+o=2*n) : n.gcd o = n.gcd J := by
+  have f : ∀ k : ℕ, k ∣ n → (k ∣ J ↔ k ∣ o) := by
+    intro k h
+    have a : k ∣ J+o := by rw [e];exact dvd_mul_of_dvd_right h 2
+    exact ⟨fun j => (Nat.dvd_add_iff_right j).mpr a,fun z => (Nat.dvd_add_iff_left z).mpr a⟩
+  apply Nat.dvd_antisymm
+  · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((f _ (Nat.gcd_dvd_left _ _)).mpr (Nat.gcd_dvd_right _ _))
+  · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((f _ (Nat.gcd_dvd_left _ _)).mp (Nat.gcd_dvd_right _ _))
+
+/-- 在高闭路的整倍分支，计数的公因子由相邻上纪录决定；不推出步序重复。 -/
+theorem cycle_locked {x o n M s u : ℕ} (w : Walk x o n x) (np : 0<n)
+    (mp : 0<M) (high : ∀ t ≤ 2*o+n, M ≤ citer t x)
+    (r : UpperRecord s) (p : PrevUpper s u) (lt : n<s) (large : 3*n ≤ 2*M) (mult : u ∣ n) :
+    n = n.gcd o * u ∧ resets (o+n) x = n.gcd o * (⌊resetRate*u⌋₊+1) := by
+  have pos : 0<x := mp.trans_le (high 0 (by omega))
+  have j := sub_pos.mp (loop_gap w pos np)
+  have t := index_balance w pos
+  have b : ((resets (o+n) x:ℝ)-resetRate*n)*(log 3-log 2) ≤ (n:ℝ)/(2*M) := by
+    have v : (resets (o+n) x:ℝ)+o=2*n := by exact_mod_cast (by omega : resets (o+n) x+o=2*n)
+    have d : 0<log 3-log 2 := sub_pos.mpr (log_lt_log (by norm_num) (by norm_num))
+    have e : resetRate*(log 3-log 2)=2*(log 3-log 2)-log 2 := by unfold resetRate;field_simp
+    linarith only [log_shift_half w mp high,congrArg (fun z : ℝ => z*(log 3-log 2)) v,
+      congrArg (fun z : ℝ => z*n) e]
+  obtain ⟨k,e,f,g⟩ := locked_counts rate_pos r p np lt j mp b large mult
+  rw [count_gcd (show resets (o+n) x + o = 2*n by omega),g]
+  exact ⟨e,f⟩
+#print axioms lattice_refined
+#print axioms locked_counts
+#print axioms count_gcd
+#print axioms cycle_locked
+
 end OrbitMass
