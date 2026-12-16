@@ -9954,4 +9954,104 @@ theorem cycle_record_product {x o n M s u : ℕ} (w : Walk x o n x) (np : 0<n)
   linarith only [mul_le_mul_of_nonneg_right (z.trans h) (Nat.cast_nonneg s),mul_lt_mul_of_pos_left g (show (0:ℝ)<M by positivity)]
 #print axioms cycle_record_product
 
+
+/-- 纪录向量与候选计数之间的行列式为非负整数；为零要求长度整除。 -/
+theorem gap_lattice {n u s J : ℕ} (rp : 0 < resetRate) (r : UpperRecord s) (p : PrevUpper s u)
+    (np : 0 < n) (lt : n < s) (pos : resetRate*n < (J:ℝ)) :
+    ∃ k : ℕ, u*J = n*(⌊resetRate*u⌋₊+1)+k ∧
+      (k=0 → u ∣ n) ∧
+      (u:ℝ)*(J-resetRate*n) = n*(1-resetFrac u)+k := by
+  let A := ⌊resetRate*u⌋₊+1
+  let B := ⌊resetRate*s⌋₊+1
+  have det : s*A=1+u*B := by
+    have g := upper_gap_identity r p
+    unfold resetFrac at g
+    suffices (s:ℝ)*A=1+u*(B:ℝ) by exact_mod_cast this
+    unfold A B
+    push_cast
+    linarith only [g]
+  have best (j : ℕ) (jp : 0<j) (le : j≤n) : resetFrac j ≤ resetFrac u := by
+    by_cases eq : j=u
+    · rw [eq]
+    exact (p.2.2 j jp (by omega) eq).le
+  have fl : ⌊resetRate*n⌋₊+1 ≤ J := Nat.succ_le_of_lt (Nat.floor_lt (by
+    positivity) |>.mpr pos)
+  have sl := record_slope p.1 best np le_rfl
+  unfold resetFrac at sl
+  have h : n*A ≤ u*J := by
+    suffices (n:ℝ)*A ≤ u*(J:ℝ) by exact_mod_cast this
+    have e : (⌊resetRate*n⌋₊:ℝ)+1 ≤ J := by exact_mod_cast fl
+    unfold A
+    push_cast
+    linarith only [sl,mul_le_mul_of_nonneg_left e (Nat.cast_nonneg u)]
+  obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le h
+  refine ⟨k,hk,?_,?_⟩
+  · intro z
+    rw [z,add_zero] at hk
+    have e : n+u*(n*B)=u*(s*J) := by
+      calc
+        _ = n*(1+u*B) := by ring
+        _ = s*(n*A) := by rw [← det];ring
+        _ = _ := by rw [← hk];ring
+    exact (Nat.dvd_add_iff_left (dvd_mul_right u (n*B))).mpr (e.symm ▸ dvd_mul_right u (s*J))
+  · have v : (u:ℝ)*J = n*(A:ℝ)+k := by exact_mod_cast hk
+    unfold resetFrac A at *
+    push_cast at v
+    linarith only [v]
+
+/-- 非整倍情形必须额外支付至少一单位行列式。 -/
+theorem lattice_bound {n u s J M : ℕ} (rp : 0 < resetRate) (r : UpperRecord s) (p : PrevUpper s u)
+    (np : 0 < n) (lt : n < s) (pos : resetRate*n < (J:ℝ)) (mp : 0<M)
+    (bound : ((J:ℝ)-resetRate*n)*(log 3-log 2) ≤ (n:ℝ)/(2*M)) :
+    u ∣ n ∨ 2*M*(s+n) < 3*s*u*n := by
+  obtain ⟨k,_,div,e⟩ := gap_lattice rp r p np lt pos
+  by_cases z : k=0
+  · exact Or.inl (div z)
+  right
+  have a := before_record_gap r p.1 p.2.1
+  have b : (1:ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
+  have hn : (0:ℝ)<n := by positivity
+  have hm : (0:ℝ)<M := by positivity
+  have v : (s:ℝ)+n < s*(u*((J:ℝ)-resetRate*n)) := by
+    rw [e]
+    linarith only [mul_lt_mul_of_pos_left a hn,mul_le_mul_of_nonneg_left b (Nat.cast_nonneg s)]
+  have d := log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2/3)
+  rw [log_div (by norm_num) (by norm_num)] at d
+  have low : 1/3 ≤ log 3-log 2 := by linarith
+  have hi := (le_div_iff₀ (by positivity : 0 < 2*(M:ℝ))).mp bound
+  have j := mul_le_mul_of_nonneg_left low (sub_nonneg.mpr pos.le)
+  have c : 2*(M:ℝ)*(J-resetRate*n) ≤ 3*n := by linarith only [hi,mul_le_mul_of_nonneg_left j hm.le]
+  suffices 2*(M:ℝ)*(s+n)<3*s*u*n by exact_mod_cast this
+  linarith only [mul_lt_mul_of_pos_left v hm,mul_le_mul_of_nonneg_left c (show 0 ≤ (s:ℝ)*u by positivity)]
+
+/-- 闭路的单独折半次数若非前一上纪录的倍数，则高度乘积界至少缩小一半。 -/
+theorem cycle_record_lattice {x o n M s u : ℕ} (w : Walk x o n x) (np : 0<n)
+    (mp : 0<M) (high : ∀ t ≤ 2*o+n, M ≤ citer t x)
+    (r : UpperRecord s) (p : PrevUpper s u) (lt : n<s) :
+    u ∣ n ∨ 2*M*(s+n) < 3*s*u*n := by
+  have pos : 0<x := mp.trans_le (high 0 (by omega))
+  have j := sub_pos.mp (loop_gap w pos np)
+  apply lattice_bound rate_pos r p np lt j mp
+  have t := index_balance w pos
+  have v : (resets (o+n) x:ℝ)+o=2*n := by exact_mod_cast (by omega : resets (o+n) x+o=2*n)
+  have d : 0<log 3-log 2 := sub_pos.mpr (log_lt_log (by norm_num) (by norm_num))
+  have e : resetRate*(log 3-log 2)=2*(log 3-log 2)-log 2 := by unfold resetRate;field_simp
+  linarith only [log_shift_half w mp high,congrArg (fun z : ℝ => z*(log 3-log 2)) v,
+    congrArg (fun z : ℝ => z*n) e]
+
+/-- 达到旧乘积界一半时，折半数必为上纪录的整倍数。 -/
+theorem cycle_multiple {x o n M s u : ℕ} (w : Walk x o n x) (np : 0<n)
+    (mp : 0<M) (high : ∀ t ≤ 2*o+n, M ≤ citer t x)
+    (r : UpperRecord s) (p : PrevUpper s u) (lt : n<s) (h : 3*s*u ≤ 4*M) : u ∣ n := by
+  rcases cycle_record_lattice w np mp high r p lt with d|a
+  · exact d
+  exfalso
+  have b := Nat.mul_le_mul_right n h
+  have c := Nat.mul_lt_mul_of_pos_left (by omega : 2*n < s+n) (show 0 < 2*M by omega)
+  linarith only [a,b,c]
+#print axioms gap_lattice
+#print axioms lattice_bound
+#print axioms cycle_record_lattice
+#print axioms cycle_multiple
+
 end OrbitMass
