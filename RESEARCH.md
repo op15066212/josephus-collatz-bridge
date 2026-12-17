@@ -21,6 +21,8 @@
 
 - [从重置记录到旋转与高度](docs/ResetRotation.md) · [用旋转位置限制起点范围](docs/RotationGrid.md)
 - [一步递推与两步考拉兹何时分开](docs/WindowJosephus.md) · [检验整个窗口的充分条件](docs/WindowTest.md)
+
+- [错步汇合与任意大的首降时间差](docs/OffsetMerge.md)：先给出全部步数配对，再证两条轨道的首降时差无上界。
 - [首次失配时会跌破起点吗](docs/WindowJosephus.md#首次失配时会跌破起点吗)：逐步区分第 1、3、6、8 步和没有跌破的五类余数（起点 1 单列）。
 - [相邻起点的反例](docs/AdjacentRotation.md)说明相同的有限记录仍可对应相反的涨跌。
 
@@ -40,6 +42,7 @@
 - 比较[两种步数下的计数](docs/SlopePath.md)与[逐前缀筛选](docs/PrefixPath.md)。例外比例很小，仍须检查是否有起点一直例外。
 
 ## 假如轨道形成了循环，能推出什么？
+
 
 - 从[加权计数与重置差](docs/CyclePressure.md)出发，看[整圈平均](docs/CycleEnvelope.md)、[端点改进](docs/CycleTrim.md)和[周期长度对界的影响](docs/CycleLength.md)。
 - 再查[整除条件](docs/RecordLattice.md)与[整倍时的计数](docs/LockedCounts.md)。计数可以约分，步序是否重复还要看[滑动窗口与提前返回](docs/PrimitiveWindows.md)。
