@@ -21,6 +21,7 @@
 
 - [从重置记录到旋转与高度](docs/ResetRotation.md) · [用旋转位置限制起点范围](docs/RotationGrid.md)
 - [一步递推与两步考拉兹何时分开](docs/WindowJosephus.md) · [检验整个窗口的充分条件](docs/WindowTest.md)
+- [首次失配时会跌破起点吗](docs/WindowJosephus.md#首次失配时会跌破起点吗)：逐步区分第 1、3、6、8 步和没有跌破的五类余数（起点 1 单列）。
 - [相邻起点的反例](docs/AdjacentRotation.md)说明相同的有限记录仍可对应相反的涨跌。
 
 ## 轨道能在同一高度范围里留多久？
