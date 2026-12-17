@@ -2,6 +2,8 @@
 
 [自动核验流程](.github/workflows/lean.yml) · [23 个核验入口](Audit.lean) · [来源与适用范围](REFERENCES.md)
 
+[只记步数、奇数步数和终点，能找回起点吗？](docs/CountRecovery.md) 看看为什么 4 和 5 走三步会相遇，以及一半是奇数步时如何还原。附 [Lean 证明](CountRecovery.lean)。
+
 [约瑟夫递推与考拉兹双步何时分开？](docs/WindowJosephus.md) 给出首次失配的位置、差值和两个算例。
 
 [已经走在同一条轨道上，首次下降还能相差多少步？](docs/PairedDescent.md) 从 79 走两步就到 119，两者首次下降相差 5 步。这样的差距可以任意大。
