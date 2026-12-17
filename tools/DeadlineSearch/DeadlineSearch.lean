@@ -156,4 +156,102 @@ theorem covers_bound_iff {B L : Nat} {keep : Nat → Prop}
     obtain ⟨x, hx, recx, over⟩ := (records_iff hf B).mp h
     exact ⟨x, hx, keepAll x hx recx, over⟩
 
+/-- 在固定的有限范围，可以选一个期限，使通过者恰好是永过者。 -/
+theorem stable_cutoff (p : Test) (B : Nat) :
+    ∃ L, ∀ y, 0 < y → y ≤ B → p.pass L y → ∀ d, p.pass d y := by
+  induction B with
+  | zero => exact ⟨0, fun y hy hb => by omega⟩
+  | succ B ih =>
+    obtain ⟨L, stable⟩ := ih
+    by_cases e : ∃ d, ¬ p.pass d (B+1)
+    · obtain ⟨d, fail⟩ := e
+      refine ⟨max L d, ?_⟩
+      intro y pos bound h
+      by_cases eq : y = B+1
+      · subst y
+        exact False.elim (fail (p.shorter (Nat.le_max_right L d) h))
+      · exact stable y pos (by omega) (p.shorter (Nat.le_max_left L d) h)
+    · refine ⟨L, ?_⟩
+      intro y pos bound h
+      by_cases eq : y = B+1
+      · subst y
+        exact fun d => Classical.byContradiction fun bad => e ⟨d, bad⟩
+      · exact stable y pos (by omega) h
+
+/-- 固定范围的完整判据：保留全部纪录，或保留至少一个永过点。 -/
+theorem covers_iff {B : Nat} {keep : Nat → Prop} :
+    Covers p keep B ↔
+      (∀ x, x ≤ B → RecordAt p x → keep x) ∨
+      (∃ x, 0 < x ∧ x ≤ B ∧ keep x ∧ ∀ d, p.pass d x) := by
+  constructor
+  · intro covers
+    obtain ⟨L, stable⟩ := stable_cutoff p B
+    by_cases e : ∃ x, 0 < x ∧ x ≤ B ∧ p.pass L x
+    · obtain ⟨x, pos, bound, h⟩ := e
+      obtain ⟨y, hy, kept, pass⟩ :=
+        covers (fun _ => L) (fun _ _ _ _ => Nat.le_refl L) ⟨x, bound, pos, h⟩
+      exact Or.inr ⟨y, pass.1, hy, kept, stable y pass.1 hy pass.2⟩
+    · have finite : ∀ x, 0 < x → x ≤ B → ¬ p.pass L x :=
+        fun x pos bound h => e ⟨x, pos, bound, h⟩
+      exact Or.inl ((covers_bound_iff finite).mp covers)
+  · rintro (all | ⟨x, hx, hb, kept, always⟩)
+    · exact (covers_prefixes_iff.mpr all) B (Nat.le_refl B)
+    · exact fun f _ _ => ⟨x, hb, kept, hx, always (f x)⟩
+
+/-- 若已知有永过点，存在性查询只需且必须保留任意一个永过点。 -/
+theorem covers_iff_of_always {B : Nat} {keep : Nat → Prop} {x : Nat}
+    (pos : 0 < x) (bound : x ≤ B) (always : ∀ d, p.pass d x) :
+    Covers p keep B ↔ ∃ y, 0 < y ∧ y ≤ B ∧ keep y ∧ ∀ d, p.pass d y := by
+  constructor
+  · intro covers
+    obtain ⟨L, stable⟩ := stable_cutoff p B
+    obtain ⟨y, hy, kept, pass⟩ :=
+      covers (fun _ => L) (fun _ _ _ _ => Nat.le_refl L) ⟨x, bound, pos, always L⟩
+    exact ⟨y, pass.1, hy, kept, stable y pass.1 hy pass.2⟩
+  · exact fun h => covers_iff.mpr (Or.inr h)
+
+/-- 只问有无超期，范围和期限上限都已知。期限上限允许为零。 -/
+def Capped (p : Test) (keep : Nat → Prop) (B D : Nat) : Prop :=
+  ∀ f, Increasing f → (∀ y, 0 < y → y ≤ B → f y ≤ D) →
+    (∃ x, x ≤ B ∧ Over p f x) → ∃ x, x ≤ B ∧ keep x ∧ Over p f x
+
+/-- 有人通过上限时，常数期限 D 迫使表内至少保留一位通过者。 -/
+theorem capped_of_pass {B D : Nat} {keep : Nat → Prop}
+    (hit : ∃ x, 0 < x ∧ x ≤ B ∧ p.pass D x) :
+    Capped p keep B D ↔ ∃ x, 0 < x ∧ x ≤ B ∧ keep x ∧ p.pass D x := by
+  constructor
+  · intro covers
+    obtain ⟨x, pos, hx, pass⟩ := hit
+    obtain ⟨y, hy, kept, over⟩ :=
+      covers (fun _ => D) (fun _ _ _ _ => Nat.le_refl D)
+        (fun _ _ _ => Nat.le_refl D) ⟨x, hx, pos, pass⟩
+    exact ⟨y, over.1, hy, kept, over.2⟩
+  · rintro ⟨y, pos, hy, kept, pass⟩ f _ cap _
+    exact ⟨y, hy, kept, pos, p.shorter (cap y pos hy) pass⟩
+
+/-- 无人通过上限时，给任何查询截顶都不改变答案，故不能删纪录。 -/
+theorem capped_of_none {B D : Nat} {keep : Nat → Prop}
+    (miss : ∀ x, 0 < x → x ≤ B → ¬ p.pass D x) :
+    Capped p keep B D ↔ ∀ x, x ≤ B → RecordAt p x → keep x := by
+  constructor
+  · intro cap
+    refine (covers_bound_iff (keep := keep) miss).mp ?_
+    intro f hf win
+    let g := fun i => min (f i) D
+    have hg : Increasing g := by
+      intro i j hi hij
+      have := hf hi hij
+      unfold g
+      omega
+    obtain ⟨x, bx, px, pass⟩ := win
+    obtain ⟨y, byB, kept, py, ok⟩ :=
+      cap g hg (fun _ _ _ => Nat.min_le_right _ _)
+        ⟨x, bx, px, p.shorter (Nat.min_le_left _ _) pass⟩
+    refine ⟨y, byB, kept, py, ?_⟩
+    by_cases le : f y ≤ D
+    · exact p.shorter (show f y ≤ g y by unfold g; omega) ok
+    · exact False.elim (miss y py byB (p.shorter (show D ≤ g y by unfold g; omega) ok))
+  · intro all f hf _ h
+    exact (covers_bound_iff miss).mpr all f hf h
+
 end DeadlineSearch

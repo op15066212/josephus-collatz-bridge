@@ -135,16 +135,51 @@ for x, d in zip(starts, [0] + times[:-1]):
     assert not any(y in isolated for y in starts if y != x)
     print('unique', x, 'deadlines', d, max(times))
 
-# 对每个人工序列，枚举全部 16 个子集。用所有查询的答案直接判定是否可用。
-subsets = 0
-for life in product(range(1, 5), repeat=4):
-    required = {i for i in range(4) if life[i] > max(life[:i], default=0)}
-    winners = [{i for i in range(4) if life[i] > ds[i]}
-               for ds in combinations_with_replacement(range(6), 4)]
-    for mask in range(16):
-        keep = {i for i in range(4) if mask & (1 << i)}
-        answers_ok = all(not w or w & keep for w in winners)
-        assert answers_ok == (required <= keep)
-        subsets += 1
-assert subsets == 4096
-print('subset tests', subsets)
+# 对每个有限范围，枚举所有候选子集和不减期限。
+# 寿命 0 表示连零期限也通不过。无限寿命通过所有有限期限。
+# 有限寿命至多为 4，故把更大的期限截到 5 不改变任何查询。
+infinity = float("inf")
+subsets = original = 0
+for size in range(5):
+    deadlines = list(combinations_with_replacement(range(6), size))
+    for life in product((0, 1, 2, 3, 4, infinity), repeat=size):
+        required = {i for i in range(size) if life[i] > max(life[:i], default=0)}
+        permanent = {i for i in range(size) if life[i] == infinity}
+        winners = [{i for i in range(size) if life[i] > ds[i]} for ds in deadlines]
+        firsts = {min(w) for w in winners if w}
+        assert firsts == required
+        for mask in range(1 << size):
+            keep = {i for i in range(size) if mask & (1 << i)}
+            answers_ok = all(not w or w & keep for w in winners)
+            predicted = bool(permanent & keep) if permanent else required <= keep
+            assert answers_ok == predicted, (life, keep)
+            assert answers_ok == (required <= keep or bool(permanent & keep))
+            if size == 4 and all(1 <= t <= 4 for t in life):
+                original += 1
+            subsets += 1
+assert original == 4096 and subsets == 22621
+print("subset tests", subsets, "including original", original)
+
+# 直接按所有允许的不减期限求答案，不借用无上限版本的判断。
+cap_tests = 0
+for size in range(5):
+    for cap in range(6):
+        queries = list(combinations_with_replacement(range(cap + 1), size))
+        for life in product((0, 1, 2, 3, 4, infinity), repeat=size):
+            hits = {i for i, t in enumerate(life) if t > cap}
+            records = {i for i, t in enumerate(life) if t > max(life[:i], default=0)}
+            witnesses = [{i for i, d in enumerate(q) if life[i] > d} for q in queries]
+            for mask in range(1 << size):
+                keep = {i for i in range(size) if mask & (1 << i)}
+                ok = all(not w or w & keep for w in witnesses)
+                predicted = bool(hits & keep) if hits else records <= keep
+                assert ok == predicted, (life, cap, keep)
+                cap_tests += 1
+assert cap_tests == 135726
+print('capped subset tests', cap_tests)
+
+for cap, expected in [(131, [703, 1407]), (132, [])]:
+    hits = [x for x in range(1, B+1) if scan(x, cap) is None]
+    assert hits == expected
+    assert hits == [x for x, t in enumerate(table, 1) if t > cap]
+    print('cap', cap, 'hits', hits, 'minimum kept', 1 if hits else len(starts))
