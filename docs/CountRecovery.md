@@ -59,6 +59,6 @@
 
 这些结果讨论有限轨道的反查，尚未排除非平凡循环或无界轨道，也没有证明考拉兹猜想。
 
-## English summary
+## 再试一次
 
-For the ordinary Collatz map, record the length p, the number a of odd inputs, and the exact endpoint. Among feasible records, the starting value is uniquely determined for every such path exactly when a = 0 or p ≤ 2a. If 0 < 2a < p, arbitrarily large consecutive starts can share all three observations. For p = 2a, applying the Josephus compression floor(2y/3) a times recovers the start of a valid path. For n ≥ 2 the least positive output modulus that always determines the input modulo n is 3^a × (n / gcd(n, 2^a)). These finite-path statements do not establish convergence.
+走四步，其中两步从奇数出发，终点是 16。用同样的方法压缩两次，16 → 10 → 6。再从 6 正向计算，6 → 3 → 10 → 5 → 16。两次奇数步分别从 3 和 5 出发。
