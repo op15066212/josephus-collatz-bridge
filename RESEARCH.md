@@ -1,0 +1,46 @@
+# 按问题查找研究
+
+[中文首页](README.md) · [来源与假设](REFERENCES.md) · [核验的定理](Audit.lean)
+
+**考拉兹猜想仍未解决。** 要证明所有正整数最终到达 1，还要排除无界轨道，并证明正整数中只有 1 → 4 → 2 → 1 这一种循环。
+
+## 从两道可以手算的题开始
+
+**能从终点找回起点吗？** 标准考拉兹规则每步只做一次操作，奇数乘 3 加 1，偶数除以 2。奇数步看出发时的数。
+
+- 4 → 2 → 1 → 4 和 5 → 16 → 8 → 4 都走了三步，只有一步从奇数出发。即使知道终点也无法区分。
+- 若已知走了四步，恰有两步从奇数出发，终点是 17，就能唯一找回起点。连续两次乘 2 除以 3、向下取整，得到 17 → 11 → 7。正向验算是 7 → 22 → 11 → 34 → 17。
+
+[计数反查](docs/CountRecovery.md) 给出一般条件。要检查证明，可在 [Lean 源码](CountRecovery.lean) 搜索 `count_decode_iff` 和 `count_adjacent_collision`。
+
+**只要两条轨道相遇，首次下降时间就接近吗？** 79 → 238 → 119，随后两条路完全重合。首次下降要分别与 79 和 119 比，所以两段等待时间仍可不同。见[相连起点的首次下降](docs/PairedDescent.md)。
+
+## 约瑟夫递推能跟踪多少步？
+
+- [从重置记录到旋转与高度](docs/ResetRotation.md) · [用旋转位置限制起点范围](docs/RotationGrid.md)
+- [一步递推与两步考拉兹何时分开](docs/WindowJosephus.md) · [检验整个窗口的充分条件](docs/WindowTest.md)
+- [相邻起点的反例](docs/AdjacentRotation.md)说明相同的有限记录仍可对应相反的涨跌。
+
+## 轨道能在同一高度范围里留多久？
+
+- 先看[分层方法](docs/LayerMethod.md)，再看 [8∶5 窄带](docs/StripSharp.md)、[3∶2 高度带](docs/HalfBand.md)与[临界带的方向](docs/CriticalBand.md)。
+- 想改变观察长度，可查[固定长度的最小跨度](docs/SpanSpectrum.md)和[互异记录数与高度的关系](docs/LogBand.md)。
+- 允许离开再返回时，分别看[振幅](docs/StripEntropy.md)和[带外记录的比例](docs/StripDensity.md)。
+
+## 离开约瑟夫层后会怎样？
+
+[留层的起点计数](docs/LayerCount.md) → [首次离层的方向](docs/LayerExit.md) → [沿同一轨道反复离层](docs/MultiExit.md)。最后一个问题不能在每次离层后重新抽取起点。
+
+## 何时能用倍率判断实际下降？
+
+- 先分清标准步和加速步。[5754 个加速步以内的结论](docs/FullHorizon.md)适用于所有大于 1 的起点。延长观察期时，查看[任意有限长度的起点门槛](docs/AnyLength.md)与[有限修正公式](docs/BlockCorrection.md)。
+- 比较[两种步数下的计数](docs/SlopePath.md)与[逐前缀筛选](docs/PrefixPath.md)。例外比例很小，仍须检查是否有起点一直例外。
+
+## 假如轨道形成了循环，能推出什么？
+
+- 从[加权计数与重置差](docs/CyclePressure.md)出发，看[整圈平均](docs/CycleEnvelope.md)、[端点改进](docs/CycleTrim.md)和[周期长度对界的影响](docs/CycleLength.md)。
+- 再查[整除条件](docs/RecordLattice.md)与[整倍时的计数](docs/LockedCounts.md)。计数可以约分，步序是否重复还要看[滑动窗口与提前返回](docs/PrimitiveWindows.md)。
+
+## 如何判断证据够不够？
+
+看定理写明的起点、步数和假设。有限枚举能检验指定范围，也能找反例。带假设的定理只能在假设成立时使用。方法是否首创还需另查文献。复现命令和自动核验范围见[首页](README.md#复现与限制)。

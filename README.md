@@ -2,6 +2,8 @@
 
 [自动核验流程](.github/workflows/lean.yml) · [23 个核验入口](Audit.lean) · [来源与适用范围](REFERENCES.md)
 
+**[按问题查找全部专题](RESEARCH.md)** · 从 4 和 5 为什么会相遇开始，逐步查到高度、下降和循环的证明。
+
 [只记步数、奇数步数和终点，能找回起点吗？](docs/CountRecovery.md) 看看为什么 4 和 5 走三步会相遇，以及一半是奇数步时如何还原。附 [Lean 证明](CountRecovery.lean)。
 
 [约瑟夫递推与考拉兹双步何时分开？](docs/WindowJosephus.md) 给出首次失配的位置、差值和两个算例。
