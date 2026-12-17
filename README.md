@@ -4,6 +4,8 @@
 
 **[按问题查找全部专题](RESEARCH.md)** · 从 4 和 5 为什么会相遇开始，逐步查到高度、下降和循环的证明。
 
+[找出第一个超期者：哪些起点不能删？](tools/DeadlineSearch/README.md) 从 10000 个起点中选出 5 个纪录点，验证为什么每个都要留。附独立 Lean 证明和 Python 实验。
+
 [只记步数、奇数步数和终点，能找回起点吗？](docs/CountRecovery.md) 看看为什么 4 和 5 走三步会相遇，以及一半是奇数步时如何还原。附 [Lean 证明](CountRecovery.lean)。
 
 [约瑟夫递推与考拉兹双步何时分开？](docs/WindowJosephus.md) 给出首次失配的位置、差值和两个算例。
