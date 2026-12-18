@@ -6,8 +6,8 @@
 |---|---|---|---|
 | OffsetMerge | 公开提交 fee3ef6；OffsetMerge.lean、check-offset-merge.py | 公开仓 Lean 构建已过；Python 复算因当前环境无 Python 未运行 | 保留现有公开专题；总仓未单独登记文件，回流由公开证据台账追踪 |
 | PairDrop | 公开提交 8401539；PairDrop.lean、check-pair-drop.py | 公开仓 Lean 构建已过；Python 复算因环境缺失未运行 | 保留现有公开专题；作为首次失配主题下的有限模 32 分类，不重复建主题 |
-| MultiExit | 总仓文件与 docs/BlockCorrection.md，已在公开分支 | 本次公开仓 lake build 通过；依据来源是总仓 feef857 | 保留；计数接口不视为轨道新定理 |
-| half_even_hit | 总仓 PrimitiveWindows.lean；周期 2p 且奇数计数平衡 | 仅源码对照；未在公开仓单独抽取编译 | 回流候选；作为周期窗口辅助引理，不单独升榜 |
+| MultiExit | 数学总仓文件与 docs/BlockCorrection.md，公开仓未发布 | 总仓 Lean 编译记录；公开仓没有源码，未独立复编 | 待最小依赖抽取；计数接口不视为轨道新定理 |
+| half_even_hit | 公开 CountRecovery.lean 已有同名定理；总仓 PrimitiveWindows 只是重复位置 | 公开仓 lake build 已覆盖；曾误判为待回流，复制尝试因缺少 window_crossing 失败后已撤销 | 已公开，无需回流；作为周期窗口辅助引理，不单独升榜 |
 | hitOne_iff_eventually_three 等 | 总仓 WindowJosephus.lean 的后段 | 依赖总仓专用 JosephusCollatzBridge、JosephusFromCollatz；公开仓缺失 | 暂不复制；先抽取最小依赖闭包后再复编 |
 | ValleyBudget 全文件 | 1959 行；导入 JnextC、CycleEndpointBound、ReachesOne 与 Mathlib.Tactic | 依赖多个公开仓缺失模块 | 不整文件搬运；先抽出核心定理和最小依赖 |
 | WinnerInterval 全文件 | 573 行；导入 BlockDescent、CycleEndpointBound | 依赖较大闭包 | 不整文件搬运；作为循环问题条件性候选 |
