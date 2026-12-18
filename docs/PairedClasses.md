@@ -6,7 +6,7 @@
 
 这里每列都用**同一个预先规定的模数**，不是把一列的步长加倍后拆成两列。下面证明：沿一串指定的首降时刻对，这样的余类数没有统一上界。给出的是下界，不是一般的全解分类。
 
-**证据状态：纸笔证明，尚未用 Lean 形式化。** 起点族和计时约定沿用[相连起点的首次下降](PairedDescent.md)。已有 Lean 证明 [many_pairs](../PairedDescent.lean#L130) 保证存在任意大的解，[exact19](../PairedResidues.lean#L144) 完整分类了 (19,8)。本页的新步骤是允许在多个位置插入一次奇数操作，并证明这些位置给出的余类彼此不同。未核定文献优先权。
+**证据状态：同余部分已用 Lean 核验，一般首降下界仍是纸笔证明。** 起点族和计时约定沿用[相连起点的首次下降](PairedDescent.md)。已有 Lean 证明 [many_pairs](../PairedDescent.lean#L130) 保证存在任意大的解，[exact19](../PairedResidues.lean#L144) 完整分类了 (19,8)。本页的新步骤是允许在多个位置插入一次奇数操作，并证明这些位置给出的余类彼此不同。未核定文献优先权。
 
 ## 1. 计数对象与结论
 
@@ -39,6 +39,16 @@
 q 每增加 P，正整数 r 增加 27·2^d。这让我们稍后能在每一类里满足同一个大小条件。
 
 **原构造在哪里？** a = 0 时 Cr ≡ 2 (mod 2^d)，所以 r 恰含一个因子 2。令 r = 2s，则 (2) 等价于 27q+1 = 2^(N+2)s、Cs ≡ 1 (mod 2^ℓ)。这正是原[参数引理](../PairedDescent.lean#L90)中的两个同余条件，不包括它另选的大小下界。a ≥ 1 时 r 是奇数，27q+1 不再被 2^(N+2) 整除。不同的是构造途径，不是对原存在定理的否定。
+
+### 哪些步骤已由 Lean 核验？
+
+[AtPos](../PairedClassReach.lean#L7) 把 (1) 写成自然数同余式 `C(27q+1)+E·2^a ≡ 3E (mod E·2^d)`，避免把负数错误截为零。以下七条声明在 [Audit.lean](../Audit.lean) 中逐项检查。
+
+- **固定位置。** [affine_class](../PairedClassReach.lean#L102) 给出互素系数下的一般解类。取本节的 E 和 C，[odd_solution](../PairedClassReach.lean#L134) 证明解必为奇数；[position_class](../PairedClassReach.lean#L150) 和 [unique_rep](../PairedClassReach.lean#L173) 给出全部解以及区间 0 ≤ q < P 内唯一的代表。这里 N、d、a 可以是任意自然数。
+- **比较位置。** [separate](../PairedClassReach.lean#L11) 要求 E > 0 且 a、a′ 都小于 d。本节选 a < k ≤ ℓ < d，符合要求。越界就不能保证分离：取 E = 2、C = 1、d = 1，q = 3 同时满足 a = 1 和 a = 2 的条件。
+- **零位置。** [zero_reduce](../PairedClassReach.lean#L24) 改写同余；[zero_iff](../PairedClassReach.lean#L35) 在 ℓ > 0 时还原原构造的两个参数等式及奇性，不含大小门槛。
+
+这些声明只涉及参数，不保证轨道何时下降。还须证明后两节的前缀不降、严格末降和统一大小条件，才能把余类计入首降下界。
 
 ## 3. 先确定 Y 的首降，再定位 X 的插入点
 

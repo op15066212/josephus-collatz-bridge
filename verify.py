@@ -48,6 +48,13 @@ REQUIRED = (
     'OrbitMass.MultiExit.Slope.one_extra',
     'OrbitMass.MultiExit.Slope.unique_extra',
     'OrbitMass.MultiExit.Slope.stopping5754',
+    'PairedClassBridge.separate',
+    'PairedClassBridge.zero_reduce',
+    'PairedClassBridge.zero_iff',
+    'PairedClassBridge.affine_class',
+    'PairedClassBridge.odd_solution',
+    'PairedClassBridge.position_class',
+    'PairedClassBridge.unique_rep',
 )
 
 

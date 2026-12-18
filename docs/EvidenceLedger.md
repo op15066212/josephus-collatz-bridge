@@ -6,7 +6,7 @@
 
 ## A. 已公开并有核验入口
 
-[自动核验](../Audit.lean)保留原 23 个声明，另核下表 14 个声明。下表是新增覆盖范围，不是 14 项新数学成果。脚本复算、定理前提和公理报告分别判断。
+[自动核验](../Audit.lean)共 44 个声明：原 23 个入口，另加下表 21 个。新增入口不等于新增数学成果。脚本复算、定理前提和公理报告分别判断。
 
 | 模块 | 新纳入的声明 |
 |---|---|
@@ -15,8 +15,11 @@
 | [PairDrop](../PairDrop.lean) | mismatch_drop_iff、five_exceptions |
 | [OffsetMerge](../OffsetMerge.lean) | first_overlap、unbounded_gap |
 | [MultiExit.Slope](../MultiExit.lean) | classify、corrected_count、zero_short、one_extra、unique_extra（须 LogGap14）、stopping5754 |
+| [PairedClassBridge](../PairedClassReach.lean) | separate、zero_reduce、zero_iff、affine_class、odd_solution、position_class、unique_rep |
 
 [两步相连的首降](PairedDescent.md)：many_pairs 给出无界时差的构造，exact19 则刻画了指定首降对 (19,8) 的全部正奇数参数。后者不是把前者代入一个数：取 N=3 时，parameters 要求 32 整除 27q+1，而 q 除以 256 余 29 时，27q+1 除以 32 余 16。这一整类满足分类，却取不到该构造所需的参数。
+
+[多位置构造](PairedClasses.md)的同余解类及其分离已形式化。轨道首降、统一阈值和一般余类数下界仍须查阅纸笔推导，不属于这七个新增入口。
 
 | 项目 | 入口与证据 | 范围 | 不能推出 |
 |---|---|---|---|
@@ -55,4 +58,4 @@
 
 公开仓当前最适合复用的入口是 OffsetMerge、PairDrop、MultiExit 和 BlockCorrection。总仓最近的无限刷新与窗口结果值得继续抽取，但仍需依赖闭包和独立构建。考拉兹猜想、Terras 猜想以及所有正整数轨道都有无限刷新均未解决。
 
-双域协同 Agent 是研究组织和证据修订的元理论，不能替代数学证明：https://github.com/op15066212/dual-domain-agent。
+本轮审查采用 op15066212 的[双域协同 Agent 1.8](https://github.com/op15066212/dual-domain-agent/blob/bfb96107eb233c651a51000bd86741f953d1fe0d/README.md)（[CC BY 4.0](https://github.com/op15066212/dual-domain-agent/blob/bfb96107eb233c651a51000bd86741f953d1fe0d/LICENSE)）。在本项目中的用法：分开核验同余定理、轨道推导和脚本算例。若某处前提失效，只撤回依赖它的判断。审计入口增加不代表研究能力提升，后者需要在可比条件下换题复验并检查原有能力。此方法不替代数学证明。

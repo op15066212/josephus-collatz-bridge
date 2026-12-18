@@ -5,6 +5,7 @@ import PairedResidues
 import PairDrop
 import OffsetMerge
 import MultiExit
+import PairedClassReach
 
 -- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
@@ -85,3 +86,18 @@ import MultiExit
 #print axioms OrbitMass.MultiExit.Slope.unique_extra
 #check OrbitMass.MultiExit.Slope.stopping5754
 #print axioms OrbitMass.MultiExit.Slope.stopping5754
+
+#check PairedClassBridge.separate
+#print axioms PairedClassBridge.separate
+#check PairedClassBridge.zero_reduce
+#print axioms PairedClassBridge.zero_reduce
+#check PairedClassBridge.zero_iff
+#print axioms PairedClassBridge.zero_iff
+#check PairedClassBridge.affine_class
+#print axioms PairedClassBridge.affine_class
+#check PairedClassBridge.odd_solution
+#print axioms PairedClassBridge.odd_solution
+#check PairedClassBridge.position_class
+#print axioms PairedClassBridge.position_class
+#check PairedClassBridge.unique_rep
+#print axioms PairedClassBridge.unique_rep
