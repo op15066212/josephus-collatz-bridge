@@ -10,16 +10,16 @@
 |---|---|---|---|
 | 有限窗口桥 | WindowJosephus.lean；tight_bridge、first_mismatch_iff、no_rejoin_after_first | 给定有限奇偶前缀，判断同步长度、首次失配和差值 | 不推出所有轨道最终到达 1 |
 | 错位时钟唯一汇合 | OffsetMerge.lean、docs/OffsetMerge.md、scripts/check-offset-merge.py；first_overlap；公开提交 fee3ef6 | 构造相差一步的起点族并确定有限前缀内唯一交汇点 | 不推出不同起点的一般永久相遇 |
-| 首次失配模 32 首降分类 | PairDrop.lean、scripts/check-pair-drop.py；sync_mod32、five_exceptions；公开提交 8401539 | 规定的首次失配对和五类例外 | 不推出所有奇偶字或所有长度的统一分类 |
-| 有限长度停时计数修正（数学总仓，本地未发布） | 总仓约瑟夫环/MultiExit.lean、docs/BlockCorrection.md，来源 feef857 | 总仓 Lean 编译记录；公开仓当前没有该源码，尚未独立复编 | 正起点、有限加速长度、同余类初段修正 | 不能作为公开仓定理或推出所有轨道下降 |
+| 首次失配对内的首降 | [PairDrop.lean](../PairDrop.lean#L192)、[复算](../scripts/check-pair-drop.py) | 该对内没有首次下降，当且仅当 x = 1 或 x 模 32 为 7、11、15、27、31 | 不是以后永不下降 |
+| 有限长度停时计数修正 | [MultiExit.lean](../MultiExit.lean#L1312)、[分块公式](BlockCorrection.md) | 正起点、任意有限加速长度；`classify` 给出同余类初段，`corrected_count` 统计奇公差块 | 不推出所有轨道下降 |
 
-
+更正：先前把有限修正误列为未发布。基线 [fee3ef6](https://github.com/op15066212/josephus-collatz-bridge/tree/fee3ef6) 已含源码和专题。半圈偶数偏移引理也已在 [CountRecovery.lean](../CountRecovery.lean#L85) 公开。
 ## B. 总仓已有、公开仓待回流
 
 总仓 WindowJosephus.lean 的新增后段依赖总仓专用桥接模块，当前不把缺依赖源码片段伪装成可独立发布版本。
 
 - hitOne_iff_eventually_three：到达 1 等价于合法纪录间隔序列最终恒为 3。
-- hitOne_iff_threes_cap、hitOne_iff_long_threes：任意长三步纪录段判据，并保留窗口最低值条件。
+- `hitOne_iff_threes_cap` 要求段末相对于原点的倍率有统一上界；`hitOne_iff_long_threes` 要求段首是相对于原点的最低倍率纪录。两者都要求同一正起点上有任意长的三步纪录段，位置可变。
 - orbit_coeff_cap、threes_unbounded_floor、hitOne_iff_threes_relative：固定无界轨道的相对倍率下界；仍不证明所有正整数轨道有界。
 - ValleyBudget.lean 的 telescope、route_drop、bounded_start_iff、word_cycle_iff：分段记录的乘积预算和条件性下降判据，依赖较大本地闭包。
 
@@ -27,7 +27,7 @@
 
 ## C. 条件性结果与明确缺口
 
-1. stopping5754 和 full_count 是起点大于 1、加速步数不超过 5754 的有限视野结果，不是考拉兹猜想。
+1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。
 2. unique_extra 需要 LogGap14 参数；该参数不是已证明的无条件事实。
 3. corrected_count 的修正项是规格定义；一次轨道遍历算法仍需新实现和基准。
 4. 两个相连起点首次下降时间差任意大、错位轨道任意大处汇合，都是有限构造，不推出一般同步或最终收敛。
@@ -37,7 +37,7 @@
 - 第 4 次试作的 Lean 计数等价、单射和反例经独立编译通过；但控制样本超出约定，十分钟合规没有独立证据，因此不记为整体通过。
 - Nval 只是一般自然数斜率计数接口，尚未连接真实考拉兹轨道。
 - 固定奇偶字枚举只支持实际审计的 142 个字和指定检查点，不外推为所有字、所有起点或猜想证明。
-- 首次系数下降后只看末值即可得到任意截止长度完整修正，仅在已证明全部真前缀的特例中成立；无前缀证书时撤回推广。
+- 撤回“只看最后一步就能算任意长度的修正”。仅当此前所有真前缀的倍率均不低于 1、末步倍率首次低于 1 时，才可直接用末值计数；这里尚未给出该组合的 Lean 证明。
 
 ## E. 总体状态
 
