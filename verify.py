@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from typing import TextIO
 
 ROOT = Path(__file__).resolve().parent
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -80,6 +81,15 @@ def check_axioms(name: str, text: str) -> None:
         raise ValueError(f'{name}: 公理重复或不在许可范围内: {deps}')
 
 
+def write_log(stream: TextIO, text: str) -> None:
+    """只转义日志中无法编码的字符，不修改 Lean 输出或调用方的流配置。"""
+    try:
+        stream.write(text)
+    except UnicodeEncodeError:
+        encoding = stream.encoding
+        stream.write(text.encode(encoding, 'backslashreplace').decode(encoding))
+
+
 def check(source: str, output: str) -> None:
     """用 Lean JSON 的源码行号配对，不能把空输出当成无公理。"""
     pending = audit_lines(source)
@@ -103,7 +113,7 @@ def check(source: str, output: str) -> None:
                 raise ValueError(f'{name}: 类型报告不匹配: {text}')
         else:
             check_axioms(name, text)
-        print(text)
+        write_log(sys.stdout, text + '\n')
     if pending:
         raise ValueError(f'缺少 Lean 报告: {list(pending.values())}')
 
@@ -114,10 +124,10 @@ def main() -> None:
     result = subprocess.run(['lake', 'env', 'lean', '--json', '--stdin'], cwd=ROOT,
                             input=source, stdout=subprocess.PIPE, encoding='utf8')
     if result.returncode:
-        sys.stderr.write(result.stdout)
+        write_log(sys.stderr, result.stdout)
         result.check_returncode()
     check(source, result.stdout)
-    print(f'已逐名核对 {len(REQUIRED)} 份声明的类型输出及公理报告。请同时检查各声明的假设。')
+    write_log(sys.stdout, f'已逐名核对 {len(REQUIRED)} 份声明的类型输出及公理报告。请同时检查各声明的假设。\n')
 
 
 if __name__ == '__main__':

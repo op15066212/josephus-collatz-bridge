@@ -1,6 +1,6 @@
 """检查器的离线正反例；真实 Lean 输出由 verify.py 另验。"""
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 import json
 import unittest
 from unittest.mock import patch
@@ -14,7 +14,7 @@ class AuditTests(unittest.TestCase):
         self.rows = []
         for line, (op, name) in verify.audit_lines(self.source).items():
             if op == '#check':
-                text = name + ' (x : Nat) : True'
+                text = name + ' (x : ℕ) : True'
             elif name == 'PairedResidues.counter128':
                 text = f"'{name}' does not depend on any axioms"
             else:
@@ -70,6 +70,33 @@ class AuditTests(unittest.TestCase):
             self.check([dict(self.rows[0], data='Wrong.name : True')] + self.rows[1:])
         with self.assertRaisesRegex(ValueError, 'JSON'):
             verify.check(self.source, 'not JSON')
+
+    def test_redirected_success(self):
+        output = '\n'.join(map(json.dumps, self.rows))
+        result = verify.subprocess.CompletedProcess(['lean'], 0, stdout=output)
+        for encoding in ('utf-8', 'cp936', 'cp1252'):
+            with self.subTest(encoding=encoding), \
+                    TextIOWrapper(BytesIO(), encoding=encoding, errors='strict') as sink, \
+                    redirect_stdout(sink), patch.object(verify.subprocess, 'run', return_value=result):
+                verify.main()
+                sink.flush()
+                log = sink.buffer.getvalue().decode(encoding).splitlines()
+                self.assertEqual(len(log), len(self.rows) + 1)
+                self.assertIn('ℕ' if encoding == 'utf-8' else r'\u2115', log[0])
+                self.assertIn('已逐名核对' if encoding != 'cp1252' else r'\u5df2', log[-1])
+                self.assertIn(str(len(verify.REQUIRED)), log[-1])
+
+    def test_redirected_lean_failure(self):
+        result = verify.subprocess.CompletedProcess(['lean'], 7, stdout='失败 ℕ')
+        for encoding in ('utf-8', 'cp936', 'cp1252'):
+            with self.subTest(encoding=encoding), \
+                    TextIOWrapper(BytesIO(), encoding=encoding, errors='strict') as sink, \
+                    patch('sys.stderr', sink), patch.object(verify.subprocess, 'run', return_value=result):
+                with self.assertRaises(verify.subprocess.CalledProcessError) as error:
+                    verify.main()
+                self.assertEqual(error.exception.returncode, 7)
+                sink.flush()
+                self.assertEqual(sink.buffer.getvalue(), result.stdout.encode(encoding, 'backslashreplace'))
 
     def test_lean_error_is_not_a_pass(self):
         result = verify.subprocess.CompletedProcess(['lean'], 1, stdout='broken input')
