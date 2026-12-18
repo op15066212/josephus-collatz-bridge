@@ -1,7 +1,12 @@
 import OrbitMass
 import WindowJosephus
+import PairedDescent
+import PairedResidues
+import PairDrop
+import OffsetMerge
+import MultiExit
 
-/-! 公开核验入口。请同时检查定理假设和公理依赖。 -/
+-- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
 #print axioms OrbitMass.index_balance
 #check OrbitMass.reset_floor
@@ -48,3 +53,35 @@ import WindowJosephus
 #print axioms OrbitMass.PrimitiveWindows.first_mismatch_iff
 #check OrbitMass.PrimitiveWindows.first_mismatch_gap
 #print axioms OrbitMass.PrimitiveWindows.first_mismatch_gap
+
+#check PairedDescent.parameters
+#print axioms PairedDescent.parameters
+#check PairedDescent.many_pairs
+#print axioms PairedDescent.many_pairs
+#check PairedResidues.exact19
+#print axioms PairedResidues.exact19
+#check PairedResidues.counter128
+#print axioms PairedResidues.counter128
+
+#check PairDrop.mismatch_drop_iff
+#print axioms PairDrop.mismatch_drop_iff
+#check PairDrop.five_exceptions
+#print axioms PairDrop.five_exceptions
+
+#check OffsetMerge.first_overlap
+#print axioms OffsetMerge.first_overlap
+#check OffsetMerge.unbounded_gap
+#print axioms OffsetMerge.unbounded_gap
+
+#check OrbitMass.MultiExit.Slope.classify
+#print axioms OrbitMass.MultiExit.Slope.classify
+#check OrbitMass.MultiExit.Slope.corrected_count
+#print axioms OrbitMass.MultiExit.Slope.corrected_count
+#check OrbitMass.MultiExit.Slope.zero_short
+#print axioms OrbitMass.MultiExit.Slope.zero_short
+#check OrbitMass.MultiExit.Slope.one_extra
+#print axioms OrbitMass.MultiExit.Slope.one_extra
+#check OrbitMass.MultiExit.Slope.unique_extra
+#print axioms OrbitMass.MultiExit.Slope.unique_extra
+#check OrbitMass.MultiExit.Slope.stopping5754
+#print axioms OrbitMass.MultiExit.Slope.stopping5754

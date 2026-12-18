@@ -1,6 +1,6 @@
 # 约瑟夫环与考拉兹轨道
 
-[自动核验流程](.github/workflows/lean.yml) · [23 个核验入口](Audit.lean) · [来源与适用范围](REFERENCES.md)
+[自动核验流程](.github/workflows/lean.yml) · [37 个核验入口](Audit.lean) · [来源与适用范围](REFERENCES.md)
 
 **[按问题查找全部专题](RESEARCH.md)** · 从 4 和 5 为什么会相遇开始，逐步查到高度、下降和循环的证明。
 
@@ -93,11 +93,14 @@
 
     lake exe cache get
     lake build
+    python3 -B -m unittest -v test_verify
     python3 verify.py
 
-第一条命令下载上游构建缓存，不包含本仓证明。自动核验只检查选出的 23 个声明，并不审计整个依赖图。
+第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 37 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 
-使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。最后一项打印 23 个定理的完整类型，并核对其公理依赖。请同时看清前提：例如，46,407 的复杂度用于所有避开 1 的轨道时，仍假设 14 亿以下正整数收敛。外部周期域、双对数估计也是显式条件，公理检查通过不表示这些条件已经在本仓证明。
+检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
+
+**核对名称和公理不等于核对命题没有变弱。** 请阅读打印的完整类型。例如，`unique_extra` 仍要求 `LogGap14`；将 46,407 的复杂度用于所有避开 1 的轨道仍假设 14 亿以下正整数收敛。公理检查不证明这些前提。
 
 [46,407 界](OrbitMass.lean#L9475)要求轨道始终不低于 14 亿；[避开 1 的推论](OrbitMass.lean#L9483)另需有限收敛假设。[近二次界](OrbitMass.lean#L9598)依赖无理性指数假设，[有效多项式界](OrbitMass.lean#L9669)依赖对数间隙假设。[下降筛](OrbitMass.lean#L7225)的例外比例很小，不代表没有例外。
 

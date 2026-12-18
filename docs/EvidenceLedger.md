@@ -6,6 +6,18 @@
 
 ## A. 已公开并有核验入口
 
+[自动核验](../Audit.lean)保留原 23 个声明，另核下表 14 个声明。下表是新增覆盖范围，不是 14 项新数学成果。脚本复算、定理前提和公理报告分别判断。
+
+| 模块 | 新纳入的声明 |
+|---|---|
+| [PairedDescent](../PairedDescent.lean) | parameters、many_pairs |
+| [PairedResidues](../PairedResidues.lean) | exact19、counter128（不依赖公理） |
+| [PairDrop](../PairDrop.lean) | mismatch_drop_iff、five_exceptions |
+| [OffsetMerge](../OffsetMerge.lean) | first_overlap、unbounded_gap |
+| [MultiExit.Slope](../MultiExit.lean) | classify、corrected_count、zero_short、one_extra、unique_extra（须 LogGap14）、stopping5754 |
+
+[两步相连的首降](PairedDescent.md)：many_pairs 给出无界时差的构造，exact19 则刻画了指定首降对 (19,8) 的全部正奇数参数。后者不是把前者代入一个数：取 N=3 时，parameters 要求 32 整除 27q+1，而 q 除以 256 余 29 时，27q+1 除以 32 余 16。这一整类满足分类，却取不到该构造所需的参数。
+
 | 项目 | 入口与证据 | 范围 | 不能推出 |
 |---|---|---|---|
 | 有限窗口桥 | WindowJosephus.lean；tight_bridge、first_mismatch_iff、no_rejoin_after_first | 给定有限奇偶前缀，判断同步长度、首次失配和差值 | 不推出所有轨道最终到达 1 |

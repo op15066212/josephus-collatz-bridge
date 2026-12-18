@@ -18,5 +18,7 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
           build: true
+      - name: 验证检查器的正反例
+        run: python3 -B -m unittest -v test_verify
       - name: 检查公开声明和公理依赖
         run: python3 verify.py

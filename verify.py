@@ -1,34 +1,123 @@
-"""在 lake build 后核验公开声明。仅需 Python 3.10 或更高版本的标准库。"""
+"""在 lake build 后核验 Audit.lean 的指定声明。仅需 Python 3.10+ 标准库。"""
+import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-
 ROOT = Path(__file__).resolve().parent
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 
+# 与 Audit.lean 独立维护：只改审计文件、用其他定理补足数量，不能通过。
+REQUIRED = (
+    'OrbitMass.index_balance',
+    'OrbitMass.reset_floor',
+    'OrbitMass.rotation_factors',
+    'OrbitMass.late_rotation',
+    'OrbitMass.profile_complexity',
+    'OrbitMass.unbounded_iff_records',
+    'OrbitMass.height_iff_record',
+    'OrbitMass.height_complexity',
+    'OrbitMass.quadratic_scales',
+    'OrbitMass.height_order',
+    'OrbitMass.height_josephus_order',
+    'OrbitMass.cycle_record_product',
+    'OrbitMass.overrun_border_law',
+    'OrbitMass.unbounded_iff_one_copy',
+    'OrbitMass.collatz_iff_path_cut',
+    'OrbitMass.prefix_descent_sieve',
+    'OrbitMass.next_complexity',
+    'OrbitMass.avoiding_complexity_46407',
+    'OrbitMass.height_of_sharp',
+    'OrbitMass.height_of_log_gap',
+    'OrbitMass.PrimitiveWindows.tight_bridge',
+    'OrbitMass.PrimitiveWindows.first_mismatch_iff',
+    'OrbitMass.PrimitiveWindows.first_mismatch_gap',
+    'PairedDescent.parameters',
+    'PairedDescent.many_pairs',
+    'PairedResidues.exact19',
+    'PairedResidues.counter128',
+    'PairDrop.mismatch_drop_iff',
+    'PairDrop.five_exceptions',
+    'OffsetMerge.first_overlap',
+    'OffsetMerge.unbounded_gap',
+    'OrbitMass.MultiExit.Slope.classify',
+    'OrbitMass.MultiExit.Slope.corrected_count',
+    'OrbitMass.MultiExit.Slope.zero_short',
+    'OrbitMass.MultiExit.Slope.one_extra',
+    'OrbitMass.MultiExit.Slope.unique_extra',
+    'OrbitMass.MultiExit.Slope.stopping5754',
+)
 
-def check(output, names):
-    lines = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", output)
-    if len(names) != 23 or len(set(names)) != len(names):
-        raise ValueError('Audit.lean 应包含 23 个不同的声明')
-    if sorted(name for name, _ in lines) != sorted(names):
-        raise ValueError('公理报告有缺失、重复或额外条目')
-    for name, deps in lines:
-        extra = {x.strip() for x in deps.split(',')} - ALLOWED
-        if extra:
-            raise ValueError(f'{name}: 发现许可范围外的公理: {extra}')
+
+def audit_lines(source: str) -> dict[int, tuple[str, str]]:
+    """限定审计文件只含导入、单行注释和成对的检查命令。"""
+    commands = {}
+    for line, text in enumerate(source.splitlines(), 1):
+        text = text.strip()
+        if not text or text.startswith('--') or re.fullmatch(r'import [\w.]+', text):
+            continue
+        match = re.fullmatch(r'(#check|#print axioms) ([\w.]+)', text)
+        if not match:
+            raise ValueError(f'Audit.lean:{line}: 无法识别的命令: {text}')
+        commands[line] = (match[1], match[2])
+    if not REQUIRED or len(REQUIRED) != len(set(REQUIRED)):
+        raise ValueError('必查清单为空或有重复')
+    expected = [(op, name) for name in REQUIRED for op in ('#check', '#print axioms')]
+    if list(commands.values()) != expected:
+        raise ValueError('Audit.lean 的声明、顺序或配对与 verify.py 必查清单不符')
+    return commands
 
 
-def main():
-    names = re.findall(r'^#print axioms (\S+)', (ROOT / 'Audit.lean').read_text(encoding='utf8'), re.M)
-    result = subprocess.run(['lake', 'env', 'lean', 'Audit.lean'], cwd=ROOT,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf8')
-    sys.stdout.buffer.write(result.stdout.encode('utf8'))
-    result.check_returncode()
-    check(result.stdout, names)
-    print('已核对 23 份公开声明的公理报告。请同时检查各声明的假设。')
+def check_axioms(name: str, text: str) -> None:
+    if text == f"'{name}' does not depend on any axioms":
+        return
+    match = re.fullmatch(rf"'{re.escape(name)}' depends on axioms:\s*\[([^\[\]]+)\]", text)
+    if not match:
+        raise ValueError(f'{name}: 公理报告名称或格式异常: {text}')
+    deps = [part.strip() for part in match[1].split(',')]
+    if len(deps) != len(set(deps)) or not set(deps) <= ALLOWED:
+        raise ValueError(f'{name}: 公理重复或不在许可范围内: {deps}')
+
+
+def check(source: str, output: str) -> None:
+    """用 Lean JSON 的源码行号配对，不能把空输出当成无公理。"""
+    pending = audit_lines(source)
+    for raw in output.splitlines():
+        try:
+            event = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f'Lean 输出不是有效 JSON: {raw}') from exc
+        if not isinstance(event, dict) or event.get('severity') != 'information':
+            raise ValueError(f'意外的 Lean 诊断: {raw}')
+        pos = event.get('pos')
+        line = pos.get('line') if isinstance(pos, dict) else None
+        if type(line) is not int or line not in pending:
+            raise ValueError(f'额外、重复或无法定位的报告: {raw}')
+        op, name = pending.pop(line)
+        text = event.get('data')
+        if not isinstance(text, str):
+            raise ValueError(f'{name}: 报告缺少文本')
+        if op == '#check':
+            if not text.startswith(name + ' ') or ':' not in text:
+                raise ValueError(f'{name}: 类型报告不匹配: {text}')
+        else:
+            check_axioms(name, text)
+        print(text)
+    if pending:
+        raise ValueError(f'缺少 Lean 报告: {list(pending.values())}')
+
+
+def main() -> None:
+    source = (ROOT / 'Audit.lean').read_text(encoding='utf8')
+    # 使用同一份源码快照，避免读取清单后再由 Lean 打开另一版文件。
+    result = subprocess.run(['lake', 'env', 'lean', '--json', '--stdin'], cwd=ROOT,
+                            input=source, stdout=subprocess.PIPE, encoding='utf8')
+    if result.returncode:
+        sys.stderr.write(result.stdout)
+        result.check_returncode()
+    check(source, result.stdout)
+    print(f'已逐名核对 {len(REQUIRED)} 份声明的类型输出及公理报告。请同时检查各声明的假设。')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,83 @@
+"""检查器的离线正反例；真实 Lean 输出由 verify.py 另验。"""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+import unittest
+from unittest.mock import patch
+
+import verify
+
+
+class AuditTests(unittest.TestCase):
+    def setUp(self):
+        self.source = (verify.ROOT / 'Audit.lean').read_text(encoding='utf8')
+        self.rows = []
+        for line, (op, name) in verify.audit_lines(self.source).items():
+            if op == '#check':
+                text = name + ' (x : Nat) : True'
+            elif name == 'PairedResidues.counter128':
+                text = f"'{name}' does not depend on any axioms"
+            else:
+                text = f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            self.rows.append({'pos': {'line': line}, 'severity': 'information', 'data': text})
+        self.none = next(row for row in self.rows if 'does not depend' in row['data'])
+
+    def check(self, rows, source=None):
+        with redirect_stdout(StringIO()):
+            verify.check(self.source if source is None else source, '\n'.join(map(json.dumps, rows)))
+
+    def test_both_formats_with_reordered_output(self):
+        self.check(reversed(self.rows))
+
+    def test_missing_duplicate_and_extra(self):
+        for rows in ([], self.rows[1:], self.rows[:-1], self.rows + [self.none],
+                     self.rows + [dict(self.none, pos={'line': 99999})],
+                     [r for r in self.rows if r is not self.none],
+                     self.rows[:-1] + [self.rows[1]]):
+            with self.subTest(count=len(rows)), self.assertRaises(ValueError):
+                self.check(rows)
+
+    def test_same_count_substitution_in_source_and_reports(self):
+        old = 'PairedResidues.counter128'
+        new = 'PairedResidues.another'
+        rows = [dict(row, data=row['data'].replace(old, new)) for row in self.rows]
+        with self.assertRaises(ValueError):
+            self.check(rows, self.source.replace(old, new))
+
+    def test_required_manifest_and_commands(self):
+        name = verify.REQUIRED[0]
+        for token in ('#check ', '#print axioms '):
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                self.check(self.rows, self.source.replace(token + name, '-- omitted', 1))
+        with patch.object(verify, 'REQUIRED', verify.REQUIRED + (name,)):
+            with self.assertRaises(ValueError):
+                self.check(self.rows)
+        with self.assertRaises(ValueError):
+            self.check(self.rows, self.source + '\n#eval 42')
+
+    def test_untrusted_or_malformed_reports(self):
+        name = verify.REQUIRED[0]
+        for deps in ('sorryAx', 'custom', 'propext, my.ax', 'propext, propext', '', 'propext,'):
+            with self.subTest(deps=deps), self.assertRaises(ValueError):
+                verify.check_axioms(name, f"'{name}' depends on axioms: [{deps}]")
+        for row in (dict(self.rows[1], data=self.none['data']),
+                    dict(self.rows[1], data=self.rows[1]['data'] + ' extra'),
+                    dict(self.rows[1], data='unknown format'), dict(self.rows[1], data=None),
+                    dict(self.rows[1], severity='error'), dict(self.rows[1], pos=None)):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                self.check([self.rows[0], row] + self.rows[2:])
+        with self.assertRaises(ValueError):
+            self.check([dict(self.rows[0], data='Wrong.name : True')] + self.rows[1:])
+        with self.assertRaisesRegex(ValueError, 'JSON'):
+            verify.check(self.source, 'not JSON')
+
+    def test_lean_error_is_not_a_pass(self):
+        result = verify.subprocess.CompletedProcess(['lean'], 1, stdout='broken input')
+        with patch.object(verify.subprocess, 'run', return_value=result), \
+                patch('sys.stderr', new=StringIO()), \
+                self.assertRaises(verify.subprocess.CalledProcessError):
+            verify.main()
+
+
+if __name__ == '__main__':
+    unittest.main()
