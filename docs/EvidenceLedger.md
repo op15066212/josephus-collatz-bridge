@@ -11,7 +11,8 @@
 | 有限窗口桥 | WindowJosephus.lean；tight_bridge、first_mismatch_iff、no_rejoin_after_first | 给定有限奇偶前缀，判断同步长度、首次失配和差值 | 不推出所有轨道最终到达 1 |
 | 错位时钟唯一汇合 | OffsetMerge.lean、docs/OffsetMerge.md、scripts/check-offset-merge.py；first_overlap；公开提交 fee3ef6 | 构造相差一步的起点族并确定有限前缀内唯一交汇点 | 不推出不同起点的一般永久相遇 |
 | 首次失配模 32 首降分类 | PairDrop.lean、scripts/check-pair-drop.py；sync_mod32、five_exceptions；公开提交 8401539 | 规定的首次失配对和五类例外 | 不推出所有奇偶字或所有长度的统一分类 |
-| 有限长度停时计数修正 | MultiExit.lean、docs/BlockCorrection.md；classify、corrected_count、zero_short、one_extra | 正起点、有限加速长度、同余类初段修正 | 不推出所有轨道下降，也不删除首点边界修正 |
+| 有限长度停时计数修正（数学总仓，本地未发布） | 总仓约瑟夫环/MultiExit.lean、docs/BlockCorrection.md，来源 feef857 | 总仓 Lean 编译记录；公开仓当前没有该源码，尚未独立复编 | 正起点、有限加速长度、同余类初段修正 | 不能作为公开仓定理或推出所有轨道下降 |
+
 
 ## B. 总仓已有、公开仓待回流
 
