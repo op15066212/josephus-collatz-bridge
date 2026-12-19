@@ -568,6 +568,80 @@ class ProfileTests(unittest.TestCase):
 
 
 class CrossingTests(unittest.TestCase):
+    def test_run_gates(self):
+        from decimal import Decimal, localcontext
+        from scripts import crossing_cone as cone
+        with localcontext() as ctx:
+            ctx.prec = 115
+            l2, l3 = Decimal(2).ln(), Decimal(3).ln()
+            for start, rows in [(cone.LOCAL, cone.LOCAL_ROWS), (cone.EXTERNAL, cone.LONG_ROWS)]:
+                for up, low in rows:
+                    k, runs = cone.run_gate(up, low, start)
+                    self.assertEqual(k, up[0]+low[0]-1)
+                    for pair in (up, low):
+                        g = pair[0]*l2-pair[1]*l3
+                        left, right = cone.gap(pair)
+                        self.assertLess(left, g)
+                        self.assertLess(g, right)
+                    self.assertEqual(runs, int((start+1)*(up[0]*l2-up[1]*l3)))
+        with self.assertRaises(ValueError):
+            cone.run_gate((8, 5), (6, 4), 50)
+
+    def test_crossing_cone(self):
+        from scripts import crossing_cone as cone
+        from fractions import Fraction as F
+        # 直接在整数坐标盒内逐点查两个必要条件，包含两条边界之外的点。
+        allowed = set()
+        for a in range(-12, 16):
+            for b in range(-20, 21):
+                k, j = cone.combine(a, b)
+                if not 0 < j < k < 114208327604:
+                    continue
+                lo, hi = cone.gap((k, j))
+                if lo > 0 and 2*cone.EXTERNAL*hi < F(828325, 10**6)*(k-j):
+                    allowed.add((k, j))
+        pairs = cone.candidates()
+        self.assertEqual(len(pairs), 30)
+        self.assertEqual(allowed, set(pairs))
+        self.assertEqual(min(pairs), (10439860591, 6586818670))
+        self.assertEqual(sum(fine > crude for _, crude, fine in map(cone.constraints, pairs)), 12)
+        self.assertEqual(cone.constraints((96479300907, 60871661546)),
+                         (28664455894400664692, 14405498286, 33388154832))
+        with self.assertRaises(ValueError):
+            cone.constraints(cone.combine(11, -1))
+
+    def test_open_crossing_weights(self):
+        from fractions import Fraction as F
+        from scripts.rotation_envelope import envelope
+        # 真轨道中的首次下穿通常已下降；前缀包络仍适用于末项之外的所有样本。
+        price, length = F(59, 100), 5
+        score, _ = valleys.penalized(length, price)
+        for start in range(3, 3000, 2):
+            x, power, runs, prior = start, 1, 0, False
+            samples = []
+            for i in range(1, 501):
+                odd = x % 2 == 1
+                if odd:
+                    runs += not prior
+                    power *= 3
+                    x = 3*x+1
+                x //= 2
+                prior = odd
+                if power < 1 << i:
+                    break
+                if not odd:
+                    samples.append(x)
+            else:
+                self.fail(start)
+            if not samples:
+                continue
+            self.assertEqual(runs, 1+sum(y % 2 for y in samples))
+            q = F(2*start+2, 2*start+1)
+            blocks, rem = divmod(len(samples), length)
+            mass = sum(F(start+1, y+1) for y in samples)
+            self.assertLessEqual(mass, blocks*length*q**(length-1)*envelope(length)+rem)
+            self.assertLessEqual(mass, q**(length-1)*(blocks*(score+price)+runs*price)+rem)
+
     def test_initial_intervals(self):
         for limit in (2, 3, 4, 5, 7, 27, 100, 65537):
             expected = 0

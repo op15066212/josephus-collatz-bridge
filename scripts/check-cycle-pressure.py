@@ -1,21 +1,13 @@
 """有理数上界：旋转相位、转移权重与最终常数。运行时不要加 -O。"""
 from fractions import Fraction as F
-from math import factorial
 
+if __package__:
+    from .rational_bounds import exp_neg_upper, log_bounds
+else:
+    from rational_bounds import exp_neg_upper, log_bounds
 
-def log_bounds(x):
-    t = (x - 1) / (x + 1)
-    assert 0 < t < 1
-    lo = 2 * sum(t**i / i for i in range(1, 30, 2))
-    return lo, lo + 2*t**31 / (31*(1-t*t))
-
-
-def exp_neg_upper(x: F) -> F:
-    assert x >= 0
-    # exp(x) 的正项截断是下界；倒数上舍入到十亿分之一。
-    v = F(1) / sum((x**i / factorial(i) for i in range(26)), F(0))
-    return F(-((-v.numerator * 10**9) // v.denominator), 10**9)
-
+if not __debug__:
+    raise RuntimeError('禁止 -O：证书依赖 assert')
 
 R = F(101, 100)
 D, U = log_bounds(F(3, 2))
