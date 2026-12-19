@@ -7,17 +7,14 @@ from fractions import Fraction as F
 if not __debug__:
     raise RuntimeError("assertions required")
 
-B = F(3, 2)
+if __package__:
+    from .rotation_envelope import B, phases
+else:
+    from rotation_envelope import B, phases
 
 
 def lifts(n):
-    xs = []
-    x = F(1)
-    for j in range(n):
-        xs.append(x)
-        x /= 2
-        while x < 1:
-            x *= B
+    xs = phases(n)
     for cut in xs:
         v = [x if x >= cut else x * B for x in xs]
         yield [x / v[0] for x in v]

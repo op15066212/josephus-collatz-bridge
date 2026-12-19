@@ -4,18 +4,11 @@ from fractions import Fraction as F
 
 if not __debug__:
     raise RuntimeError("assertions required")
-B = F(3, 2)
 
-
-def phases(n):
-    x = F(1)
-    out = []
-    for _ in range(n):
-        out.append(x)
-        x /= 2
-        while x < 1:
-            x *= B
-    return out
+if __package__:
+    from .rotation_envelope import B, phases
+else:
+    from rotation_envelope import B, phases
 
 
 def table(e):

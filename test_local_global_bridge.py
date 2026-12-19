@@ -14,6 +14,43 @@ from scripts import winner_windows as windows
 
 
 class CycleColumnTests(unittest.TestCase):
+    def test_joint_envelope(self):
+        from fractions import Fraction as F
+        from scripts import rotation_envelope as env
+        for h in range(12):
+            for offset in (-1, 0, 1):
+                bound = 3**h + F(offset, 2)
+                direct = max(min(F(3, 2)**j, bound/2**j) for j in range(16))
+                self.assertEqual(env.tail_factor(bound), direct)
+        for n in (0, -1):
+            with self.assertRaises(ValueError):
+                env.envelope(n)
+        # 独立按时间差枚举所有切点，不用排序递推。
+        def weight(d):
+            y = F(2)**d
+            while y > 1:
+                y *= F(2, 3)
+            while y <= F(2, 3):
+                y *= F(3, 2)
+            return y
+        for k in range(1, 18):
+            best = max(sum(weight(i-j) for i in range(k)) for j in range(k))
+            self.assertEqual(best, k*env.envelope(k))
+        lo3, lob = [2*sum(F(1, j*d**j) for j in (1, 3, 5, 7)) for d in (2, 5)]
+        self.assertGreater(9*lo3*lob/2, F(2003, 1000))
+
+    def test_joint_bounds_and_exclusions(self):
+        cases = [(24, 7, 55, 2, 8, 12), (179, 52, 568, 3, 65, 98),
+                 (9126, 2651, 27767, 3, 2184, 3275), (46408, 13481, 111457, 2, 5297, 7945)]
+        for u, a, s, t, lower, upper in cases:
+            odd = 2*u-a
+            for minimum, answer in [(u*s//2, lower), ((3*u*s+3)//4, upper)]:
+                self.assertEqual(columns.excluded_by_envelope(u, odd, minimum),
+                                 answer == upper and u in (24, 179))
+                new = columns.shift_bound(u, odd, t, minimum, joint=True)
+                self.assertEqual(new, (answer, (answer+t-1)//t))
+                self.assertGreater(new[0], columns.shift_bound(u, odd, t, minimum)[0])
+
     def test_shift_bound(self):
         from fractions import Fraction
         cases = [(24, 7, 55, 2, 6, 3), (179, 52, 568, 3, 43, 15),

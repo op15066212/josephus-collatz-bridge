@@ -55,7 +55,7 @@
 
 ## 3. 数值证书和边界
 
-取 M=⌈3su/4⌉。以下只是代入 (1) 的**参数例子**，不是轨道例子，也不表示这些区间尚未被其他验证排除。
+取 M=⌈3su/4⌉。以下只是代入 (1) 的**参数例子**，不是轨道例子，也不表示这些区间尚未被其他验证排除。**前两行已被 31 项整圈包络排除**，保留作公式回归；见[联合包络的排除检查和改进下界](JointEnvelope.md)。
 
 | u | A | s | t | M | m 至少 | 有双向指标变化的列至少 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -68,4 +68,4 @@
     python3 -B -m scripts.cycle_columns
     python3 -B -m unittest -v test_local_global_bridge.CycleColumnTests
 
-[纪录夹逼](../scripts/check-record-lattice.py)确定相邻性；[整数下界](../scripts/cycle_columns.py#L64)只代入参数，不验证实际周期。[测试](../test_local_global_bridge.py)另用分数重算并逐轮检查 x₀=2…19999 的前 15 次转移，u=2,3，以 a=2u−1 为目标，在 4139 个有首个平窗且起点差非零的 (x₀,u) 上核对 h3 的整除式。该部分不使用闭路高度界，不能视为对假想周期的数值验证。
+[纪录夹逼](../scripts/check-record-lattice.py)确定相邻性；[整数下界](../scripts/cycle_columns.py#L79)只代入参数，不验证实际周期。[测试](../test_local_global_bridge.py)另用分数重算并逐轮检查 x₀=2…19999 的前 15 次转移，u=2,3，以 a=2u−1 为目标，在 4139 个有首个平窗且起点差非零的 (x₀,u) 上核对 h3 的整除式。该部分不使用闭路高度界，不能视为对假想周期的数值验证。

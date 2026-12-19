@@ -1,8 +1,13 @@
-"""闭路重置字的单列分类。只检查组合约束，不断言整数闭路存在。"""
+"""闭路重置字的单列分类。检查组合及高度约束，不断言整数闭路存在。"""
 from collections.abc import Iterator
+from fractions import Fraction
 from itertools import product
 from math import comb, gcd
 
+if __package__:
+    from .rotation_envelope import envelope, joint_cost
+else:
+    from rotation_envelope import envelope, joint_cost
 
 def validate(u: int, a: int, t: int) -> None:
     if not (t >= 1 and 0 < a < u and gcd(a, u) == 1):
@@ -61,18 +66,31 @@ def split_positions(word: tuple[int, ...], u: int, a: int) -> tuple[int, ...] | 
     return tuple(i for i, z in enumerate(levels) if levels[(i+u) % len(word)] > z)
 
 
-def shift_bound(u: int, odd: int, t: int, minimum: int) -> tuple[int, int]:
-    """假设最小周期有 tu 次取样和 t*odd 个奇轮，返回非均值窗数及涉及的列数下界。"""
-    if u < 1 or odd < 1 or t < 2 or minimum < u:
-        raise ValueError('expected u, odd >= 1, t >= 2 and minimum >= u')
+def _mean_mass(u: int, odd: int, minimum: int) -> Fraction:
+    """归一化整圈平均权重的严格下界。"""
+    if u < 1 or odd < 1 or minimum < u:
+        raise ValueError('expected u, odd >= 1 and minimum >= u')
     top, bottom = 2**(u+odd), 3**odd
     if top <= bottom:
         raise ValueError('noncontracting multiplier')
-    cost = (u-1).bit_length()+3
-    numerator = (2*minimum+1)*t*2*(top-bottom)
-    denominator = cost*(top+bottom)
-    bad = max(2, numerator//denominator+1)
+    return Fraction((2*minimum+1)*2*(top-bottom), u*(top+bottom))
+
+
+def shift_bound(u: int, odd: int, t: int, minimum: int, *, joint: bool = False) -> tuple[int, int]:
+    """返回非均值窗数及列数下界。joint=True 合并整除、末点高度和旋转包络。"""
+    if t < 2:
+        raise ValueError('expected t >= 2')
+    mass = _mean_mass(u, odd, minimum)*u*t
+    cost = joint_cost(u, minimum)[0] if joint else (u-1).bit_length()+3
+    bad = max(2, mass//cost+1)
     return bad, (bad+t-1)//t
+
+
+def excluded_by_envelope(u: int, odd: int, minimum: int, length: int = 31) -> bool:
+    """整圈旋转包络能否排除此参数？False 不保证存在。整圈倍数在平均中约掉。"""
+    mean = _mean_mass(u, odd, minimum)
+    q = Fraction(2*minimum+2, 2*minimum+1)
+    return mean >= envelope(length)*q**(length-1)
 
 
 if __name__ == '__main__':
@@ -81,6 +99,9 @@ if __name__ == '__main__':
         print(f'{u=} {a=} {t=} n={u*t} count={sum(hist.values())} excess={hist}')
     for u, a, s, t in [(24, 7, 55, 2), (179, 52, 568, 3),
                        (9126, 2651, 27767, 3), (46408, 13481, 111457, 2)]:
-        minimum = (3*u*s+3)//4
-        bad, cols = shift_bound(u, 2*u-a, t, minimum)
-        print(f'{u=} {t=} {minimum=} {bad=} {cols=} index_columns>={cols-1}')
+        for minimum in ((3*u*s+3)//4, u*s//2):
+            odd = 2*u-a
+            old, _ = shift_bound(u, odd, t, minimum)
+            bad, cols = shift_bound(u, odd, t, minimum, joint=True)
+            excluded = excluded_by_envelope(u, odd, minimum)
+            print(f'{u=} {t=} {minimum=} {excluded=} {old=} {bad=} index_columns>={cols-1}')

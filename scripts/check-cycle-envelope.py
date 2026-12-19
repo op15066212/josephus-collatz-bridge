@@ -1,30 +1,26 @@
 """Exact rational certificate; no floating-point comparison, no trajectory cutoff."""
 from fractions import Fraction as Q
 
+if __package__:
+    from .rotation_envelope import B, envelope, phases
+else:
+    from rotation_envelope import B, envelope, phases
 
-def envelope(n):
-    b = Q(3, 2)
-    points = []
-    x = Q(1)
-    for _ in range(n):
-        points.append(x)
-        x /= 2
-        while x < 1:
-            x *= b
-    assert len(set(points)) == n and max(points) < b
-    total = sum(1 / y for y in points)
-    peak = 0
-    for x in sorted(points):
-        peak = max(peak, x * total / n)
-        total -= 1 / (3 * x)
-    if n <= 64:
-        direct = max(sum(x / y if y >= x else x / (b * y)
-                         for y in points) / n for x in points)
-        assert peak == direct
-    return peak
+if not __debug__:
+    raise RuntimeError('请勿使用 -O')
+
+
+def direct(n):
+    points = phases(n)
+    assert len(set(points)) == n and max(points) < B
+    return max(sum(x / y if y >= x else x / (B * y)
+                   for y in points) / n for x in points)
 
 
 if __name__ == '__main__':
+    for n in range(1, 65):
+        assert envelope(n) == direct(n)
+    assert len(set(phases(389))) == 389 and max(phases(389)) < B
     assert envelope(1) == 1 and envelope(2) == Q(17, 18)
     assert envelope(4) == Q(907, 1024)  # maximum is NOT the initial phase
     for k in (64, 389):
