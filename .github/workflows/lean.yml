@@ -18,7 +18,9 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
           build: true
-      - name: 验证检查器的正反例
-        run: python3 -B -m unittest -v test_verify
+      - name: 核对首降分类、整列证书和检查器正反例
+        run: |
+          python3 -B -m unittest -v test_verify test_local_global_bridge
+          python3 -B scripts/check-paired-classes.py
       - name: 检查公开声明和公理依赖
         run: python3 verify.py

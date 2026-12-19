@@ -1,4 +1,4 @@
-"""Verify the six full progressions in docs/PairedClasses.md by affine iteration."""
+"""Verify selected paired-drop progressions by affine iteration."""
 
 if not __debug__:
     raise RuntimeError('Run with assertions enabled')
@@ -18,22 +18,43 @@ def first_drop(start, time):
 
 
 def check(n, period, time, residues):
-    # Solve (1) independently by modular inversion. No orbit formulas below.
-    def length(i):
-        return (3 ** (i + 4)).bit_length() - (i + 6)
-
+    # Check the congruence directly, without a second modular inverse.
     k, ell = length(n - 1), length(n)
     e, c = 2 ** (n + 1), 3 ** (n + 1)
     assert period == 2 ** (n + 2 + ell) and time == 10 + 2 * n + ell
     assert len(residues) == len(set(residues)) == k
     for a, q in enumerate(residues):
-        assert q == (-c - e * (2 ** a - 3)) * pow(27 * c, -1, period) % period
+        assert 0 < q < period
+        assert (c * (27*q + 1) + e * (2**a - 3)) % period == 0
         assert q % 2 == 1
         first_drop((16 * period, 16 * q - 1), time)
         first_drop((24 * period, 24 * q - 1), 8)
     print(f'N={n}: {k} residue classes modulo {period}, first drops ({time}, 8)')
 
 
+def length(i):
+    """Least nonnegative j with 2**(i+6+j) > 3**(i+4)."""
+    return (3 ** (i + 4)).bit_length() - (i + 6)
+
+
+def check_parameter(n):
+    """Check the constructed residue classes for one parameter n >= 2."""
+    k, ell = length(n - 1), length(n)
+    period = 2 ** (n + 2 + ell)
+    c, e = 3 ** (n + 1), 2 ** (n + 1)
+    inverse = pow(27*c, -1, period)
+    residues = [
+        (-c - e * (2 ** a - 3)) * inverse % period
+        for a in range(k)
+    ]
+    check(n, period, 10 + 2 * n + ell, residues)
+
+
 if __name__ == '__main__':
-    check(2, 64, 16, [61])
-    check(8, 65536, 32, [27117, 18413, 1005, 31725, 27629])
+    for n in range(2, 21):
+        if n == 2:
+            check(2, 64, 16, [61])
+        elif n == 8:
+            check(8, 65536, 32, [27117, 18413, 1005, 31725, 27629])
+        else:
+            check_parameter(n)

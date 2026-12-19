@@ -23,7 +23,7 @@
 
 [哪两类起点恰好走 19 步和 8 步才首次下降？](docs/PairedDescent.md#哪些起点恰好是-19-步和-8-步) 对于正奇数 q，起点 16q−1 和 24q−1 满足这一条件，当且仅当 q 除以 256 余 29 或 77。
 
-[同一首降对至少对应多少类起点？](docs/PairedClasses.md) 模 65536 至少有五类给出 (32,8)。[Lean 证明](PairedClassReach.lean)核对了选取参数的同余条件；一般首降下界仍是纸笔证明。
+[同一首降对恰好对应多少类起点？](docs/PairedAtlas.md) 对 16q−1 与 24q−1，模 65536 恰有 113 类 q 给出 (32,8)。含报三游戏的正例与反例。[原来的五类构造](docs/PairedClasses.md)仍可单独复算。[Lean 证明](PairedClassReach.lean)核对原构造的同余条件；新分类是推导加有限计算。
 
 **本仓没有证明考拉兹猜想。** 这里研究一个具体问题：怎样用报三游戏的获胜位置，判断一段考拉兹轨道的涨跌？
 
@@ -95,10 +95,11 @@
 
     lake exe cache get
     lake build
-    python3 -B -m unittest -v test_verify
+    python3 -B -m unittest -v test_verify test_local_global_bridge
+    python3 -B scripts/check-paired-classes.py
     python3 verify.py
 
-第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 44 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
+第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 44 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 
 检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
 
