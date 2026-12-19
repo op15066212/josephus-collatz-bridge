@@ -52,6 +52,8 @@
 
 因此在[计数锁定分支](LockedCounts.md) uJ=nA 时，若没有长度 u 的超额窗，每个 u 窗都恰有 A 次重置，滑动一步得 rᵢ₊ᵤ=rᵢ。反过来，若重置字不以 u 为周期，则必有一个超额窗，其中存在长度至多 u 的最小禁块。**重置字周期不等于标准奇偶字周期**，不能直接使用[提前返回定理](PrimitiveWindows.md)排除整倍分支。若 u≤24 且环不含 1，由全起点分类可排除超额窗，但这不是排除任意环。
 
+[单列分类](CycleColumns.md)进一步给出锁定后允许的全部组合字、每种超额窗数的重数，以及真实获胜位置必须满足的端点限制。
+
 ## 3. 核验
 
     python3 -B -m unittest -v test_local_global_bridge.ResetBlockTests

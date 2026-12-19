@@ -3,6 +3,7 @@ from math import comb
 import unittest
 
 from scripts import clock_compression as clocks
+from scripts import cycle_columns as columns
 from scripts import endpoint_scarcity as scarcity
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
@@ -10,6 +11,71 @@ from scripts import reset_blocks as blocks
 from scripts import survival_profile as profile
 from scripts import two_drifts as drifts
 from scripts import winner_windows as windows
+
+
+class CycleColumnTests(unittest.TestCase):
+    def test_all_short_rational_slopes(self):
+        from collections import Counter
+        from itertools import combinations
+        from math import gcd
+        for u in range(2, 9):
+            for a in range(1, u):
+                if gcd(a, u) != 1:
+                    continue
+                for t in range(1, 16//u+1):
+                    n = u*t
+                    allowed = set()
+                    counts = Counter()
+                    for ones in combinations(range(n), a*t):
+                        w = tuple(int(i in ones) for i in range(n))
+                        ring = w+w
+                        # 不用前缀极差；直接在所有位置和长度数 1。
+                        ok = all(sum(ring[i:i+j]) >= (a*j-1)//u
+                                 for i in range(n) for j in range(1, n+1))
+                        hits = columns.split_positions(w, u, a)
+                        if not ok:
+                            self.assertIsNone(hits)
+                            continue
+                        allowed.add(w)
+                        sums = [sum(ring[i:i+u]) for i in range(n)]
+                        self.assertEqual(hits, tuple(i for i, s in enumerate(sums) if s > a))
+                        self.assertLessEqual(len({i % u for i, s in enumerate(sums) if s != a}), 1)
+                        self.assertEqual(sums.count(a-1), sums.count(a+1))
+                        counts[len(hits)] += 1
+                    actual = list(columns.candidates(u, a, t))
+                    self.assertEqual(set(actual), allowed)
+                    self.assertEqual(len(actual), len(allowed))
+                    self.assertEqual(columns.count_by_excess(u, a, t), counts)
+
+    def test_first_overrun(self):
+        for u, a, s in [(2, 1, 3), (3, 1, 10), (10, 3, 17), (17, 5, 24), (24, 7, 55)]:
+            f = blocks.floors(s)
+            self.assertEqual(f[1:s], [(j*a-1)//u for j in range(1, s)])
+            self.assertEqual(f[s]+1, (s*a-1)//u)
+            for t in range(1, (s-1)//u+1):
+                for w in columns.candidates(u, a, t):
+                    ring = w*(2+s//len(w))
+                    positions = columns.split_positions(w, u, a)
+                    phases, den = columns.model_phases(w, u, a)
+                    self.assertTrue(all(0 <= v < den for v in phases))
+                    changes = [den*bit + phases[(i+1) % len(w)]-phases[i]
+                               for i, bit in enumerate(w)]
+                    self.assertLessEqual(max(abs(v - a*(den//u)) for v in changes), 1)
+                    self.assertEqual(len(set(changes)) == 1, not positions)
+                    first = next(j for j in range(1, s+1)
+                                 if any(sum(ring[i:i+j]) >= f[j]+2 for i in range(len(w))))
+                    self.assertEqual(first, u if positions else s)
+                    self.assertEqual(sum(sum(ring[i:i+first]) == f[first]+2
+                                         for i in range(len(w))), len(positions) if positions else t)
+
+    def test_missing_hypotheses(self):
+        # 总量对，但 110000 有四个连续 0；101000 合法但不以 3 为周期。
+        self.assertIsNone(columns.split_positions((1, 1, 0, 0, 0, 0), 3, 1))
+        self.assertEqual(columns.split_positions((1, 0, 1, 0, 0, 0), 3, 1), (0,))
+        with self.assertRaises(ValueError):
+            columns.count_by_excess(6, 2, 1)
+        with self.assertRaises(ValueError):
+            columns.split_positions((0, 0, 0), 3, 1)
 
 
 class ResetBlockTests(unittest.TestCase):
