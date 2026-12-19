@@ -230,6 +230,42 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_reset_horizon(self):
+        from fractions import Fraction as F
+        from scripts import reset_horizon as gate
+        self.assertEqual(gate.simple_bound(gate.LENGTH), (141264087, 8737))
+        self.assertEqual(gate.simple_bound(gate.LENGTH+1), (501577711, 9126))
+        bound, k = gate.simple_bound(gate.EXTERNAL_STOP)
+        self.assertEqual((bound, k), (2197258626354835554, 232565518))
+        self.assertLess(bound, gate.EXTERNAL)
+        self.assertGreater(gate.simple_bound(gate.EXTERNAL_STOP+1)[0], gate.EXTERNAL)
+        hi, lo = gate.certify()
+        self.assertLess(hi, F(779, 1000))
+        self.assertGreater(lo, F(781, 1000))
+        # 直接从实际折半次数复算扫描程序的极值见证。
+        x = 169941673
+        for _ in range(237):
+            self.assertGreater(x, 1)
+            x = self.step(x)
+        self.assertEqual(x, 1)
+
+    def test_endpoint_cancellation(self):
+        from bisect import bisect_right
+        from fractions import Fraction as F
+        for start in [1, 2, 6, 27, 795, 3935232, 2**111-1, 2**127]:
+            states = windows.sample(start, 56)
+            ds = windows.thresholds(max(states))
+            i = bisect_right(ds, 2*start)
+            product = interior = F(1)
+            for x, y in zip(states, states[1:]):
+                _, top, bottom = windows.certificate(x, ds)
+                product *= F(top, bottom)
+                j = bisect_right(ds, 2*y)
+                endpoint = F(3, 2)**(j-i)*ds[i]/ds[j]
+                self.assertEqual(product, F(start+1, start)*interior*F(2*y, 2*y+1)*endpoint)
+                self.assertLessEqual(product, F(start+1, start)*interior)
+                interior *= F(2*y+2, 2*y+1)
+
     @staticmethod
     def step(x):
         while x % 2:
