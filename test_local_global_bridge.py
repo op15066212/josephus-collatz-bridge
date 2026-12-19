@@ -230,6 +230,36 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_pure_excess(self):
+        from scripts.pure_prefix import first_excess, pure_excess
+        f = blocks.floors(160)
+        for y in range(1, 49):
+            count, first = 0, None
+            for k in range(1, 161):
+                v = y << (k-1)
+                count += int(3*winner(v) < v)
+                actual = count > f[k]+1
+                self.assertEqual(pure_excess(y, k), actual)
+                if actual and first is None:
+                    first = k
+                    self.assertEqual(winner(y), 0)
+            self.assertEqual(first_excess(y, 160), first)
+        self.assertIsNone(first_excess(2, 10**20))
+        self.assertFalse(pure_excess(1, 2))
+        self.assertTrue(pure_excess(1, 3))
+        self.assertFalse(pure_excess(1, 4))
+        for y, k, delay in [(9103, 27767, 52), (69127, 111457, 66),
+                            (20180232, 100571885, 90), (13059835455001, 6769021501865, 100),
+                            (753095921662471, 3364081086781987, 124),
+                            (5718822155124390, 58068749831437402, 125)]:
+            self.assertEqual(winner(y), 0)
+            self.assertIsNone(first_excess(y, k-1))
+            self.assertEqual(first_excess(y, k), k)
+            for _ in range(delay):
+                self.assertGreater(y, 1)
+                y = self.step(y)
+            self.assertEqual(y, 1)
+
     def test_sharp_reset_delay(self):
         from bisect import bisect_right
         from fractions import Fraction as F
