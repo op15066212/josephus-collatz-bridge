@@ -238,26 +238,37 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(k, 9126)
         self.assertGreater(margin, F(1, 10**7))
         # 不调用禁块生成器：直接核对整个字的和超过所有截距允许值。
-        x = 8091 << 8736
-        ds = windows.thresholds(x)
-        total = 0
-        for _ in range(8737):
-            x = self.step(x)
-            total += int(8*x < 3*ds[bisect_right(ds, 2*x)])
-        self.assertEqual(x, 9103)
-        self.assertEqual(total, 2539)
-        self.assertEqual(blocks.floors(8737)[-1], total-2)
-        for start, length in [(9103, 52), (670617279, 246), (2463, 56), (47190528, 76)]:
+        for n, seed, end, extra in [(2, 2, 1, -1), (3, 20, 4, 2), (10, 1792, 10, 4),
+                                    (17, 1769472, 31, 28), (7570, 2397 << 7569, 1798, 35),
+                                    (8737, 8091 << 8736, 9103, 52)]:
+            path = windows.sample(seed, n+1)
+            ds = windows.thresholds(max(path))
+            count = sum(8*y < 3*ds[bisect_right(ds, 2*y)] for y in path[1:])
+            self.assertEqual(count, blocks.floors(n)[-1]+2)
+            self.assertEqual(path[-1], end)
+            y = seed
+            for _ in range(n+extra):
+                self.assertGreater(y, 1)
+                y = self.step(y)
+            self.assertEqual(y, 1)
+        for start, length in [(35655, 85), (670617279, 246), (2463, 56), (47190528, 76)]:
             y = start
             for _ in range(length):
                 self.assertGreater(y, 1)
                 y = self.step(y)
             self.assertEqual(y, 1)
-        scale = 10**12
-        path = windows.sample(47190528, 11)
-        self.assertEqual(path[-1], 69127)
-        self.assertEqual(3*path[-1], windows.thresholds(path[-1])[-1])
-        self.assertEqual(sum((scale+2*t)//(2*t+1) for t in path[:-1]), 10839005)
+        # 旧扣减不足的两个末点，验证延伸后能通过目标余量。
+        for start, end in [(52371456, 6070), (62784504, 13655)]:
+            path = windows.sample(start, 250)
+            j = path.index(end)
+            self.assertGreater(path.index(1)-j, 35)
+            cost = sum(F(1, 2*x+1) for x in path[:j])
+            d = windows.thresholds(end)[-1]
+            self.assertGreater(cost-F(3*end-d, 3*end), F(98, 10**6))
+            for _ in range(16):
+                d = (3*d+1)//2
+            credit = 1-F(d+1, 3*end)*F(2, 3)**16*F(2*end, 2*end+1)
+            self.assertLess(cost-credit, F(98, 10**6))
 
     def test_reset_horizon(self):
         from fractions import Fraction as F

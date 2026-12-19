@@ -50,16 +50,18 @@ def certify() -> tuple[F, F]:
 
 
 def tail_certificate() -> tuple[int, F]:
-    """输入是 sample_delay.cpp 核验的四个界；检查每个可出现的字长。"""
+    """结合 sample_delay.cpp 核验的界，检查 24 位分类之后的全部候选长度。"""
     gaps = []
     for k, a, _ in record_ranges(STOP):
-        if k < 2:
+        if k <= 24:
             continue
+        if k < 55:
+            raise ArithmeticError('unexpected record')
         gap = k*LOG2[0]-(2*k-a)*LOGB[1]
-        # 反设块末的剩余时间 >52。长块的首项不能 ≤8亿。
-        cost = F(k+2, 2*800000000) + F(246-52, 2*70000000) + F(11, 10**6)
-        if k < 246-52:
-            cost += F(1, 2463)
+        h, fee = (28, 229) if k < 7570 else ((35, 98) if k < 8737 else (52, 11))
+        cost = F(k+2, 2*800000000) + F(246-h, 2*70000000) + F(fee, 10**6)
+        if k < 246-h:
+            cost += F(1, 35655)
         if cost >= gap:
             raise ArithmeticError(('tail', k))
         gaps.append((k, gap-cost))
