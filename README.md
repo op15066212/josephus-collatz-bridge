@@ -35,6 +35,8 @@
 
 [从倍率词回到真实轨道](docs/TwoDrifts.md)：3x+1 的未下降计数和 5x+1 的未上升计数都保留相位振荡，但加法误差的方向相反。给出 56 的反例和任意长度的误差估计。
 
+[两个取整开放问题](docs/FiniteWindows.md)：Mahler 条件下，长度 3m 的有限窗只有一个奇数最多的词；近似平方中，可以预报同一非零余数会维持多少步。两项完整猜想仍未解决。
+
 **本仓没有证明考拉兹猜想。** 这里研究一个具体问题：怎样用报三游戏的获胜位置，判断一段考拉兹轨道的涨跌？
 
 ## 三篇专题：从报数游戏到轨道高度
@@ -105,11 +107,11 @@
 
     lake exe cache get
     lake build
-    python3 -B -m unittest -v test_verify test_local_global_bridge
+    python3 -B -m unittest -v test_verify test_local_global_bridge test_finite_windows
     python3 -B scripts/check-paired-classes.py
     python3 verify.py
 
-第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 44 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
+第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 44 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 
 检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
 
