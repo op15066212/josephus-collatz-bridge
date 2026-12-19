@@ -10,7 +10,78 @@ from scripts import local_global_bridge as atlas
 from scripts import reset_blocks as blocks
 from scripts import survival_profile as profile
 from scripts import two_drifts as drifts
+from scripts import valley_density as valleys
 from scripts import winner_windows as windows
+
+
+class ValleyTests(unittest.TestCase):
+    def test_no_length_cutoff(self):
+        # 穷举所有切法，允许块长超过 3；相位按原始分数直接归一。
+        from fractions import Fraction as F
+        for k in range(1, 9):
+            weights = []
+            for j in range(k):
+                row = []
+                for i in range(k):
+                    value = F(2)**(i-j)
+                    while value > 1:
+                        value *= F(2, 3)
+                    while value <= F(2, 3):
+                        value *= F(3, 2)
+                    row.append(value)
+                weights.append(row)
+            for fee in (F(23, 100), F(1, 2), F(59, 100), F(5, 8)):
+                scores = []
+                for row in weights:
+                    for mask in range(1 << (k-1)):
+                        total, size = F(0), 0
+                        for i, w in enumerate(row):
+                            size += 1
+                            if i == k-1 or mask >> i & 1:
+                                total += w*sum(F(1, 2**h) for h in range(size))-fee
+                                size = 0
+                        scores.append(total)
+                self.assertEqual(valleys.penalized(k, fee)[0], max(scores))
+        with self.assertRaises(ValueError):
+            valleys.penalized(4, F(2, 3))
+
+    def test_valley_density(self):
+        from fractions import Fraction as F
+        for ratio, fee, bound in [(F(3, 2), 59, 432096), (F(7, 4), 50, 613494),
+                                  (F(19, 10), 23, 767957), (F(2), 23, 944529)]:
+            lo = valleys.lower_ratio(389, F(fee, 100), ratio)
+            self.assertLess(F(bound, 10**6), lo)
+            self.assertLess(lo, F(bound+1, 10**6))
+
+    def test_valley_records(self):
+        from scripts.check_valley_records import certify
+        rows = certify()
+        self.assertEqual([row[1:] for row in rows],
+                         [(9126, 27767, 6509, 11999), (46408, 111457, 28959, 68379),
+                          (46408, 111457, 36789, 85595), (46408, 111457, 45044, 105275)])
+
+    def test_cut_inside_even_run(self):
+        from fractions import Fraction as F
+        # 最后一项不管是不是谷底，都按一段的终点计入。
+        price = F(59, 100)
+        for k in range(2, 9):
+            score = valleys.penalized(k, price)[0]
+            for start in range(1, 257):
+                y = start
+                zs = [y+1]
+                cuts = 1
+                for _ in range(k-1):
+                    cuts += y % 2
+                    while y % 2:
+                        y = (3*y+1)//2
+                    y //= 2
+                    zs.append(y+1)
+                correction = F(1)
+                total = F(0)
+                for z in reversed(zs):
+                    total += min(zs)/(z*correction)
+                    correction *= F(2*z, 2*z-1)
+                self.assertLessEqual(total, score+cuts*price)
 
 
 class CycleColumnTests(unittest.TestCase):

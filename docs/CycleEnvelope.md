@@ -37,3 +37,5 @@ R=2n−o 为整圈重置数（index_balance）。故 (R−ρn)D=n ln 2−oD>0，
 复核：在约瑟夫环目录运行 python scripts/check-cycle-envelope.py（不加 -O）。脚本只验证数值不等式，不代替上述推导。
 
 [联合包络](JointEnvelope.md)把同一旋转界用于极大平窗段的尾部，给出非均值窗数的更强下界。
+
+[谷底密度界](ValleyDensity.md)按连续偶轮切段，给出最低高度、相邻上纪录与局部极小值数的有限不等式，不要求计数锁定。
