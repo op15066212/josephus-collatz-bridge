@@ -568,6 +568,31 @@ class ProfileTests(unittest.TestCase):
 
 
 class CrossingTests(unittest.TestCase):
+    def test_layer_histogram(self):
+        from scripts.crossing_bands import layer_counts
+        # 独立核对：固定零点后由三叉树系数公式计算，不做逐层转移。
+        for length in range(1, 36):
+            expected = [(length+1)*2*(length-h)*comb(2*length+h, h)//(2*length+h)
+                        for h in range(length)]
+            self.assertEqual(layer_counts(length, length+1), expected+[0])
+        self.assertEqual(layer_counts(25, 7),
+                         [26, 1248, 30498, 505648, 6395298, 65780208, 572835978])
+
+    def test_band_exclusions(self):
+        from fractions import Fraction as F
+        from scripts import crossing_bands as bands
+        from scripts import crossing_cone as cone
+        fraction, upper = bands.band_certificate()
+        self.assertEqual(fraction, F(12759881596, 73207796499))
+        self.assertLess(upper, F(784, 1000))
+        self.assertEqual(bands.excluded(), [(74969440828, 47300450827),
+                                            (96479300907, 60871661546)])
+        kept = set(cone.candidates())-set(bands.excluded())
+        self.assertEqual(len(kept), 28)
+        self.assertTrue(all(2*cone.EXTERNAL*cone.gap(p)[1] < upper*(p[0]-p[1]) for p in kept))
+        # 下一个逼近点不在严格时限内。
+        self.assertEqual(cone.combine(11, -1)[0], 114208327604)
+
     def test_run_gates(self):
         from decimal import Decimal, localcontext
         from scripts import crossing_cone as cone
