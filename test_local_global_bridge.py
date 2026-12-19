@@ -568,6 +568,49 @@ class ProfileTests(unittest.TestCase):
 
 
 class CrossingTests(unittest.TestCase):
+    def test_pressure_paths(self):
+        from fractions import Fraction as F
+        from itertools import product
+        from math import prod
+        from scripts import crossing_pressure as cp
+        # 不逐层转移：枚举小窗的全部奇轮数组，倒推各层；直接以原始区间计数。
+        for length in (1, 2, 3):
+            cells = list(cp.arcs(length))
+            self.assertEqual(len(cells), length+1)
+            self.assertEqual(sorted(p[0]*u for p, u, _ in cells),
+                             sorted(p[0] for p, _, _ in cells)[1:]+[cp.B])
+            for p, u, steps in cells:
+                for end in (0, 1, 2):
+                    total = 0
+                    cap = end+sum(steps)
+                    for word in product(range(cap+1), repeat=length):
+                        if sum(word) > cap:
+                            continue
+                        levels = [cap-sum(word)]
+                        for a, k in zip(word, steps):
+                            levels.append(levels[-1]+a-k)
+                        if min(levels) < 0:
+                            continue
+                        start = cp.HEIGHT*p[0]*cp.B**levels[0]
+                        copies = 1+(start*u-start/(1+cp.DRIFT))//2**(length+sum(word))
+                        total += copies*prod(cp.weight(x*u, h, i == length)
+                                             for i, (x, h) in enumerate(zip(p, levels)))
+                    self.assertEqual(cp.arc_sum(p, u, steps, end), F(total, cp.SCALE**(length+1)))
+
+    def test_pressure_exclusions(self):
+        from fractions import Fraction as F
+        from scripts import crossing_pressure as cp
+        mass, mean, upper = cp.pressure_certificate()
+        self.assertTrue(42714 < mass < 42715)
+        self.assertLess(mean, F(18, 10**6))
+        self.assertLess(upper, F(742548, 10**6))
+        self.assertEqual(cp.excluded(), [(53459580749, 33729240108), (74969440828, 47300450827),
+                                         (96479300907, 60871661546), (106919161498, 67458480216)])
+        kept = set(cp.candidates())-set(cp.excluded())
+        self.assertEqual(len(kept), 26)
+        self.assertTrue(all(2*cp.EXTERNAL*cp.gap(p)[1] < upper*(p[0]-p[1]) for p in kept))
+        self.assertEqual(int(cp.BOUND*(cp.P[0]-cp.P[1])/(2*cp.gap(cp.P)[0])), 141399521225696199536)
+
     def test_layer_histogram(self):
         from scripts.crossing_bands import layer_counts
         # 独立核对：固定零点后由三叉树系数公式计算，不做逐层转移。
