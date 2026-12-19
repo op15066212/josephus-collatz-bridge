@@ -6,6 +6,38 @@ from scripts import endpoint_scarcity as scarcity
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
 from scripts import survival_profile as profile
+from scripts import two_drifts as drifts
+
+
+class DriftTests(unittest.TestCase):
+    def test_direction_and_thresholds(self):
+        for a in (3, 5, 7, 9, 11, 15):
+            terminal, live = profile.counts(100, a)
+            row = [1]
+            for i in range(1, 101):
+                row = [x+y for x, y in zip([0]+row, row+[0])]
+                allowed = [j for j in range(i+1) if (a**j > 2**i) == (a == 3)]
+                row = [v if j in allowed else 0 for j, v in enumerate(row)]
+                self.assertEqual(live[i], sum(row))
+                self.assertEqual(terminal[i], sum(comb(i, j) for j in allowed))
+            for step in (1, 3):
+                self.assertEqual(drifts.block(12, a, 11, step)[0], live[12])
+        for a in (0, 1, 2, 4):
+            with self.assertRaises(ValueError):
+                profile.counts(2, a)
+        with self.assertRaises(ValueError):
+            drifts.block(8, 5, stride=2)
+
+    def test_actual_survival(self):
+        self.assertEqual(drifts.compare(13, 7, 5), (False, False))
+        self.assertEqual(drifts.compare(56, 7, 5), (True, False))
+        self.assertEqual(drifts.compare(1, 2, 3), (False, True))
+        self.assertEqual(drifts.block(7, 5), (20, [56, 72, 80]))
+        self.assertEqual(drifts.block(8, 5), (35, [56]))
+        self.assertEqual(drifts.block(10, 5), (112, []))
+        self.assertEqual(drifts.block(15, 5), (2605, [448]))
+        self.assertEqual(drifts.block(7, 5, 10000), (20, []))
+        self.assertEqual(drifts.block(0, 5), (1, []))
 
 
 class ScarcityTests(unittest.TestCase):

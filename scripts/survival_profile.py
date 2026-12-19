@@ -2,20 +2,21 @@
 from math import comb, exp, log, pi, sqrt
 
 
-def counts(depth: int) -> tuple[list[int], list[int]]:
-    """返回只看终点与检查所有非空前缀的正高度词数，0 层均记 1。"""
-    if depth < 0:
-        raise ValueError('negative depth')
+def counts(depth: int, multiplier: int = 3) -> tuple[list[int], list[int]]:
+    """稀少方向的倍率词数：3 取不下穿；奇数 a≥5 取不上穿。"""
+    if depth < 0 or multiplier < 3 or multiplier % 2 == 0:
+        raise ValueError('expected nonnegative depth and odd multiplier >= 3')
     terminal, live = [1], [1]
-    threshold, power = 0, 1
+    threshold, power, upper = 0, 1, 1
     for n in range(1, depth+1):
         raised = power < 1 << n
         if raised:
             threshold += 1
-            power *= 3
-        # 末位为 0 或 1，各是一行缩短一位的二项尾和，只差一个边界项。
+            power *= multiplier
+        # 先算上尾，再根据漂移方向选取稀少的一侧。非空词的倍率不会等于 1。
         edge = comb(n-1, threshold-1)
-        terminal.append(2*terminal[-1] + (-edge if raised else edge))
+        upper = 2*upper + (-edge if raised else edge)
+        terminal.append(upper if multiplier == 3 else (1 << n) - upper)
         value = sum(terminal[k]*live[n-k] for k in range(1, n+1))
         quotient, remainder = divmod(value, n)
         if remainder:
@@ -30,11 +31,13 @@ def tree_size(depth: int) -> tuple[int, int]:
     return 1 + sum(live[:-1]) - live[-1], live[-1]
 
 
-def profile(live: list[int], n: int, terms: int) -> tuple[float, float]:
-    """返回归一化量和相位函数截断值；浮点只作图示，不用于证书。"""
-    if not 0 < terms <= n < len(live):
-        raise ValueError('invalid observation or truncation')
-    p = log(2)/log(3)
+def profile(live: list[int], n: int, terms: int, multiplier: int = 3) -> tuple[float, float]:
+    """归一化量和相位截断；浮点只作图示，live 应取自同一 multiplier。"""
+    if not 0 < terms <= n < len(live) or multiplier < 3 or multiplier % 2 == 0:
+        raise ValueError('invalid observation, truncation or multiplier')
+    p = log(2)/log(multiplier)
+    if multiplier > 3:
+        p = 1-p
     log_growth = -p*log(p) - (1-p)*log(1-p)
     rho = (1-p)/p
     c = 1/((1-rho)*sqrt(2*pi*p*(1-p)))
