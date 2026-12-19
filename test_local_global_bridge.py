@@ -6,9 +6,87 @@ from scripts import clock_compression as clocks
 from scripts import endpoint_scarcity as scarcity
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
+from scripts import reset_blocks as blocks
 from scripts import survival_profile as profile
 from scripts import two_drifts as drifts
 from scripts import winner_windows as windows
+
+
+class ResetBlockTests(unittest.TestCase):
+    @staticmethod
+    def step(x):
+        while x % 2:
+            x = (3*x+1)//2
+        return x//2
+
+    def test_predecessors(self):
+        for y in range(1, 257):
+            self.assertEqual(list(blocks.predecessors(y)),
+                             [x for x in range(2*y, 0, -1) if self.step(x) == y])
+        with self.assertRaises(ValueError):
+            list(blocks.predecessors(0))
+
+    def test_minimal_words(self):
+        # 独立枚举二进制字，不预设上纪录判据。检查所有真子段。
+        from itertools import product
+        f = blocks.floors(12)
+        for k in range(1, 13):
+            words = [w for w in product((0, 1), repeat=k) if sum(w) > f[k]+1 and
+                     all(f[j] <= sum(w[i:i+j]) <= f[j]+1
+                         for j in range(1, k) for i in range(k-j+1))]
+            case = blocks.obstruction(k)
+            self.assertEqual(words, [case[0]] if case else [])
+        self.assertEqual([j for j in range(25) if blocks.obstruction(j)], [2, 3, 10, 17, 24])
+
+    def test_complete_starts(self):
+        from collections import Counter
+        from functools import lru_cache
+        flag = lru_cache(maxsize=100000)(lambda y: int(3*winner(y) < y))
+        expected = {2: (2, 12, {1: 2}), 3: (20, 59, {1: 3, 4: 3}),
+                    10: (2688, 264, {4: 1, 10: 29}),
+                    17: (1769472, 688, {4: 401, 6: 1, 9: 1, 10: 217, 14: 12, 31: 1, 1822: 81}),
+                    24: (343932928, 2105, {10: 2550, 14: 8261, 31: 16875, 47: 8098, 1822: 1589})}
+        for k, (largest, bound, ends) in expected.items():
+            word, cap = blocks.obstruction(k)
+            self.assertEqual(cap, bound)
+            pairs = list(blocks.witnesses(k))
+            self.assertEqual(Counter(y for _, y in pairs), ends)
+            self.assertEqual(len({x for x, _ in pairs}), len(pairs))
+            self.assertEqual(max(x for x, _ in pairs), largest)
+            # 全部回放，获胜者按圈淘汰计算，不读 D 序列。
+            times = [drop(x, 44) for x, _ in pairs if x > 1]
+            self.assertNotIn(None, times)
+            self.assertEqual(max(times), {2: 1, 3: 6, 10: 3, 17: 26, 24: 44}[k])
+            if k == 24:
+                self.assertIn((45927, 47), pairs)
+                self.assertEqual(drop(45927, 44), 44)
+                self.assertEqual({x for x, end in pairs if end >= x}, {1185, 1778, 1779})
+            for x, end in pairs:
+                for bit in word:
+                    x = self.step(x)
+                    self.assertEqual(flag(x), bit)
+                self.assertEqual(x, end)
+            for y in ends:
+                for _ in range(52-k):
+                    y = self.step(y)
+                self.assertEqual(y, 1)
+            if k <= 10:
+                # x_i ≥ x_0/2^i 给出与反查无关的完整正向范围。
+                direct = set()
+                for start in range(1, cap*2**(k-1)+1):
+                    x = start
+                    for bit in word:
+                        x = self.step(x)
+                        if flag(x) != bit:
+                            break
+                    else:
+                        direct.add((start, x))
+                self.assertEqual(direct, set(pairs))
+        x = 3935232
+        for _ in range(51):
+            x = self.step(x)
+            self.assertNotEqual(x, 1)
+        self.assertEqual(self.step(x), 1)
 
 
 class WinnerTests(unittest.TestCase):
