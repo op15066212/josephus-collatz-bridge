@@ -2,6 +2,8 @@
 
 [Lean 证明](../MultiExit.lean) · [原有高度证书](AnyLength.md) · [独立整数复算](../scripts/check-any-length.py)
 
+[后续：75234 轮的计算辅助核验](CrossingTree.md)改用最大截距和两种分组。此处的 5754 轮仍是本仓已有 Lean 证明范围，不能把二者合并标为形式化。
+
 对每个整数 x>1 和每个 0≤k≤5754，加速轨道 T 的实际下降与倍率下降满足：
 
     所有 j≤k 均有 T^j(x)≥x   ⇔   所有 j≤k 均有 3^oⱼ≥2^j。

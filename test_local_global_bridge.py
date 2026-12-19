@@ -2,6 +2,7 @@
 from math import comb
 import unittest
 
+from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
 
 
@@ -34,6 +35,39 @@ def play(n):
         pos = (pos + 2) % len(seats)
         seats.pop(pos)
     return seats[0]
+
+
+class CrossingTests(unittest.TestCase):
+    def test_initial_intervals(self):
+        for limit in (2, 3, 4, 5, 7, 27, 100, 65537):
+            expected = 0
+            for x in range(2, limit+1):
+                y = x
+                for i in range(1, 401):
+                    y = (3*y+1)//2 if y % 2 else y//2
+                    if y < x:
+                        expected = max(expected, i)
+                        break
+                else:
+                    self.fail(f'未决起点 {x}')
+            report = crossing.scan(limit, 400)
+            self.assertEqual((report.covered, report.longest), (limit-1, expected))
+        for limit in (3, 10):
+            with self.assertRaises(ArithmeticError):
+                crossing.scan(limit, 1)
+        with self.assertRaises(ValueError):
+            crossing.certify(2)
+
+    def test_horizon(self):
+        horizon, cap, report = crossing.certify(47467)
+        self.assertEqual((horizon, cap), (75234, 206178386))
+        self.assertEqual((report.covered, report.longest), (cap-1, 376))
+        self.assertEqual(atlas.sharp_bound(47468), 1044289613)
+        x = y = 63728127
+        for i in range(1, 377):
+            y = (3*y+1)//2 if y % 2 else y//2
+            self.assertEqual(y < x, i == 376)
+        self.assertEqual(y, 49521089)
 
 
 class AtlasTests(unittest.TestCase):
