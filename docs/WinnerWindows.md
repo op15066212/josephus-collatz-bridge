@@ -94,4 +94,14 @@ eⱼ 的最大值减最小值至多 1/q+S组/L（有理逼近偏移朝同一方�
 | 52/179 | 0.005112 | 0.011174 |
 | 113/389 | 0.002103 | 0.005142 |
 
-依赖：本仓 [JOW.lean](../JOW.lean) 的获胜公式、[OrbitMass.lean](../OrbitMass.lean) 的指标平衡、[同步压缩推导](ClockCompression.md) 与上引文献的对数下界。未作新颖性认定；本页新推导尚未形式化。
+依赖：本仓 [JOW.lean](../JOW.lean) 的获胜公式、[OrbitMass.lean](../OrbitMass.lean) 的指标平衡、[同步压缩推导](ClockCompression.md) 与上引文献的对数下界。未作新颖性认定；仅第 1 节单步界的整数形式已由 Lean 核验，不含对数变形、差异界和渐近估计。
+
+## 5. 单步界的另一条证明（Lean）
+
+[WinnerStep.drift](../WinnerStep.lean#L48) 令 C(x)=D_{I(x)}、d=2−ε。对 x,y>0 且从 x 只做 a 个奇轮恰好到 2y 的每个片段，证明
+
+    x·3^d C(y) ≤ 2y·2^d C(x) ≤ (x+1)·3^d C(y)。
+
+由 j−i=a−d，中项除以左项正是 exp(E)。无需按 j 与 i 的大小分类：每个奇轮 x→z 同时使 x/C(x) 不减、(x+1)/C(x) 不增。将两个不等式沿奇轮串传递到 2y，再用 3^d C(y) ≤ 2^d C(2y) ≤ 3^d(C(y)+1) 和 C(y)>2y 消去中间量。a=0 也适用。
+
+复核：在仓库根执行 `lake build WinnerStep`；三个定理的公理报告均只有 propext、Classical.choice 和 Quot.sound。
