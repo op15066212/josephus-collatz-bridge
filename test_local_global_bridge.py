@@ -230,6 +230,35 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_sharp_reset_delay(self):
+        from bisect import bisect_right
+        from fractions import Fraction as F
+        from scripts.reset_horizon import tail_certificate
+        k, margin = tail_certificate()
+        self.assertEqual(k, 9126)
+        self.assertGreater(margin, F(1, 10**7))
+        # 不调用禁块生成器：直接核对整个字的和超过所有截距允许值。
+        x = 8091 << 8736
+        ds = windows.thresholds(x)
+        total = 0
+        for _ in range(8737):
+            x = self.step(x)
+            total += int(8*x < 3*ds[bisect_right(ds, 2*x)])
+        self.assertEqual(x, 9103)
+        self.assertEqual(total, 2539)
+        self.assertEqual(blocks.floors(8737)[-1], total-2)
+        for start, length in [(9103, 52), (670617279, 246), (2463, 56), (47190528, 76)]:
+            y = start
+            for _ in range(length):
+                self.assertGreater(y, 1)
+                y = self.step(y)
+            self.assertEqual(y, 1)
+        scale = 10**12
+        path = windows.sample(47190528, 11)
+        self.assertEqual(path[-1], 69127)
+        self.assertEqual(3*path[-1], windows.thresholds(path[-1])[-1])
+        self.assertEqual(sum((scale+2*t)//(2*t+1) for t in path[:-1]), 10839005)
+
     def test_reset_horizon(self):
         from fractions import Fraction as F
         from scripts import reset_horizon as gate

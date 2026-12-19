@@ -49,8 +49,27 @@ def certify() -> tuple[F, F]:
     return upper, required
 
 
+def tail_certificate() -> tuple[int, F]:
+    """输入是 sample_delay.cpp 核验的四个界；检查每个可出现的字长。"""
+    gaps = []
+    for k, a, _ in record_ranges(STOP):
+        if k < 2:
+            continue
+        gap = k*LOG2[0]-(2*k-a)*LOGB[1]
+        # 反设块末的剩余时间 >52。长块的首项不能 ≤8亿。
+        cost = F(k+2, 2*800000000) + F(246-52, 2*70000000) + F(11, 10**6)
+        if k < 246-52:
+            cost += F(1, 2463)
+        if cost >= gap:
+            raise ArithmeticError(('tail', k))
+        gaps.append((k, gap-cost))
+    return min(gaps, key=lambda pair: pair[1])
+
+
 if __name__ == '__main__':
     print('短窗：', simple_bound(LENGTH))
     upper, required = certify()
     print('倒数平均（百万分之一）：上界', 1+upper*10**6//1, '下界', required*10**6//1)
     print('外部范围所需门槛：', simple_bound(EXTERNAL_STOP))
+    k, margin = tail_certificate()
+    print('后缀证书：最紧字长', k, '余量下界（万亿分之一）', margin*10**12//1)
