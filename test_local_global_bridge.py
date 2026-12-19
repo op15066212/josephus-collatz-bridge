@@ -2,11 +2,59 @@
 from math import comb
 import unittest
 
+from scripts import clock_compression as clocks
 from scripts import endpoint_scarcity as scarcity
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
 from scripts import survival_profile as profile
 from scripts import two_drifts as drifts
+
+
+class ClockTests(unittest.TestCase):
+    def test_first_passage_by_trajectory(self):
+        # 小门槛故意让短窗也触发停止，非大尺度归纳的替代。
+        for k in range(2, 13):
+            for start in (1, 2**201+1):
+                for height in (1, 3):
+                    hits = {}
+                    for x in range(start, start+2**k):
+                        y = x
+                        odd = 0
+                        for j in range(1, k+1):
+                            if y % 2:
+                                odd += 1
+                                y = 3*y+1
+                            y //= 2
+                            t = 1 + min(j, k-j)
+                            if 2**j >= 2**height * 3**odd * t**2:
+                                hits[j, odd] = hits.get((j, odd), 0) + 1
+                                diff = (2**j)*y - 3**odd*start
+                                self.assertGreaterEqual(diff, 0)
+                                self.assertLess(diff, (3**odd)*(2**k)
+                                                + (2**(j-odd))*(3**odd-2**odd))
+                                break
+                    result = clocks.partition(k, height)
+                    self.assertEqual(result.hits, hits)
+                    self.assertEqual(result.survivors, 2**k-sum(hits.values()))
+
+    def test_clocks_and_scales(self):
+        for k, classes in [(128, (64, 71)), (256, (138, 151)), (512, (286, 313))]:
+            for level, expected in zip((0, k.bit_length()-1), classes):
+                height = clocks.barrier(k, level)
+                cut = clocks.partition(k, height)
+                self.assertEqual(len(cut.hits), expected)
+                for j, odd in cut.hits:
+                    ell = clocks.child_scale(k, j, height)
+                    self.assertTrue(k <= 2*ell and ell < k)
+                    self.assertLessEqual(j+level*ell, (level+1)*k)
+                    self.assertLessEqual(3**odd * (2**(k-j)) + (3**odd-1)//(2**odd) + 1,
+                                         2**ell)
+        for k, expected in [(6, 21), (8, 45), (10, 95), (12, 281)]:
+            short = clocks.labels(2**k, 2**k, clocks.clock(k))
+            self.assertEqual(len(short), expected)
+            self.assertLessEqual(len(clocks.labels(2**k, 2**k, k*k)), len(short))
+        with self.assertRaises(ValueError):
+            clocks.barrier(2, -1)
 
 
 class DriftTests(unittest.TestCase):
