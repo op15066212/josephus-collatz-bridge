@@ -1,0 +1,82 @@
+"""按单独折半取样，整数核验相位误差；浮点仅供展示。"""
+from bisect import bisect_right
+from fractions import Fraction
+from math import gcd, log
+
+
+def advance(x: int) -> tuple[int, int]:
+    """从 x 走完连续奇轮和下一次单独折半，返回 (下一样本, 奇轮数)。"""
+    if x < 1:
+        raise ValueError('positive state required')
+    u = x+1
+    a = (u & -u).bit_length()-1
+    return ((u >> a)*3**a-1)//2, a
+
+
+def sample(start: int, length: int) -> list[int]:
+    if start < 1 or length < 1:
+        raise ValueError('positive start and length required')
+    states = [start]
+    for _ in range(length-1):
+        states.append(advance(states[-1])[0])
+    return states
+
+
+def thresholds(maximum: int) -> list[int]:
+    values = [1]
+    while values[-1] <= 2*maximum:
+        values.append((3*values[-1]+1)//2)
+    return values
+
+
+def certificate(x: int, ds: list[int]) -> tuple[int, int, int]:
+    """返回 (重置位, exp(相位误差)的分子, 分母)，要求 ds 覆盖前后样本。"""
+    y, a = advance(x)
+    i, j = bisect_right(ds, 2*x), bisect_right(ds, 2*y)
+    if max(i, j) >= len(ds):
+        raise ValueError('insufficient thresholds')
+    bit = j-i+2-a
+    if bit not in (0, 1) or bit != (3*(3*y-ds[j]) < y):
+        raise ArithmeticError(('reset', x, y))
+    top = 2*y*ds[i]*2**(2-bit)
+    bottom = x*ds[j]*3**(2-bit)
+    if not 0 <= (top-bottom)*x <= bottom:
+        raise ArithmeticError(('error', x, y, top, bottom))
+    return bit, top, bottom
+
+
+def grid_ok(a: int, q: int) -> bool:
+    """整数核对 |ρ-a/q|<1/q²，0≤a<q，分数最简。"""
+    if not 0 <= a < q or gcd(a, q) != 1:
+        return False
+    u, v = q*(2*q-a), q*(3*q-a)
+    return 2*3**(u-1) < 2**v and 2**(v+1) < 3**(u+1)
+
+
+def grid_bound(states: list[int], a: int, q: int) -> Fraction:
+    """有理数保守界：输入必须是连续的样本，允许重复。"""
+    if not states or min(states) < 1 or not grid_ok(a, q):
+        raise ValueError('invalid states or rational grid')
+    if any(advance(x)[0] != y for x, y in zip(states, states[1:])):
+        raise ValueError('not consecutive samples')
+    n = len(states)
+    mass = sum((Fraction(1, x) for x in states), Fraction())
+    return min(Fraction(1), Fraction(2, q)+Fraction(n % q, n)+Fraction(5*q, 2*n)*mass)
+
+
+def measured(states: list[int]) -> float:
+    """近似计算经验分布与理论分布的最大绝对差，不用于严格判定。"""
+    ds = thresholds(max(states))
+    coords = sorted(log(3*x/ds[bisect_right(ds, 2*x)])/log(1.5) for x in states)
+    n = len(states)
+    return max(max(abs(i/n-u), abs((i+1)/n-u)) for i, u in enumerate(coords))
+
+
+if __name__ == '__main__':
+    ds = thresholds(max(advance(x)[0] for x in range(1, 200001)))
+    zero = sum(u == v for _, u, v in (certificate(x, ds) for x in range(1, 200001)))
+    print('zero errors:', zero)
+    for a, q in [(2, 7), (7, 24), (9, 31), (52, 179), (113, 389)]:
+        states = sample(2**(q+22), q)
+        print(q, f'observed={measured(states):.9f}',
+              f'bound={float(grid_bound(states, a, q)):.9f}')

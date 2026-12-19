@@ -8,6 +8,44 @@ from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
 from scripts import survival_profile as profile
 from scripts import two_drifts as drifts
+from scripts import winner_windows as windows
+
+
+class WinnerTests(unittest.TestCase):
+    def test_integer_error(self):
+        ds = windows.thresholds(10**9)
+        zeros = 0
+        for x in range(1, 200001):
+            bit, num, den = windows.certificate(x, ds)
+            zeros += num == den
+            if x <= 512:
+                y, a = x, 0
+                while y % 2:
+                    y = (3*y+1)//2
+                    a += 1
+                y //= 2
+                self.assertEqual((y, a), windows.advance(x))
+                self.assertEqual(bit, int(3*winner(y) < y))
+                self.assertEqual(num, 2*y*(3*x-winner(x))*2**(2-bit))
+                self.assertEqual(den, x*(3*y-winner(y))*3**(2-bit))
+        self.assertEqual(zeros, 16868)
+        self.assertEqual(windows.certificate(6, ds), (0, 432, 432))
+        with self.assertRaises(ValueError):
+            windows.certificate(31, [1, 2])
+
+    def test_grid(self):
+        for a, q in [(2, 7), (7, 24), (9, 31), (52, 179), (113, 389)]:
+            self.assertTrue(windows.grid_ok(a, q))
+            for length in (q, 2*q+1):
+                states = windows.sample(2**(length+22), length)
+                cap = windows.grid_bound(states, a, q)
+                self.assertLess(windows.measured(states), float(cap))
+        self.assertFalse(windows.grid_ok(3, 7))
+        self.assertFalse(windows.grid_ok(2, 6))
+        with self.assertRaises(ValueError):
+            windows.grid_bound([7, 11], 2, 7)
+        self.assertEqual(windows.measured(windows.sample(1, 9)), 1)
+        self.assertEqual(windows.grid_bound([1]*9, 2, 7), 1)
 
 
 class ClockTests(unittest.TestCase):
