@@ -104,10 +104,105 @@ class AtlasTests(unittest.TestCase):
             lengths.append(length)
             self.assertEqual(counts[n], atlas.count_classes(n))
 
+    def test_maximum_offset(self):
+        # 给每个奇偶词一条真实轨道，从正代表中枚举，不用最晚位置公式。
+        maxima = [{}, {}]
+        for start in range(1, 2**16 + 1):
+            y, power, odds = start, 1, 0
+            for i in range(1, 17):
+                if y % 2:
+                    y = 3*y + 1
+                    power *= 3
+                    odds += 1
+                y //= 2
+                if power < 2**i:
+                    offset = (2**i)*y - power*start
+                    for paired in (False, True):
+                        if not paired or start % 64 == 15:
+                            m = maxima[paired]
+                            m[odds] = max(m.get(odds, 0), offset)
+                    break
+        for paired in (False, True):
+            bound = 0
+            for j in range(4 if paired else 1, 11):
+                b = maxima[paired][j]
+                expected = sum(3**(j-1-k) * (1 << (k if paired and k < 4 else
+                               (3**k).bit_length()-1)) for k in range(j))
+                self.assertEqual(b, expected)
+                bound = max(bound, b // ((1 << (3**j).bit_length()) - 3**j))
+                self.assertEqual(atlas.sharp_bound(j, paired=paired), bound)
+
+    def test_endpoint_obstruction(self):
+        # 正向构造 d 步取整像，和逐层倒退的判决比较。
+        for n, minimum in enumerate([76, 695, 248, 167, 1663, 3187,
+                                     3947, 1144, 27406, 17197], 1):
+            s, h, period = atlas.target(n)
+            charts = atlas.endpoint_charts(n)
+            self.assertEqual(len(charts), atlas.count_classes(n))
+            self.assertEqual(min(c.base for c in charts), minimum)
+            image = list(range(1, 2**s + 1))
+            for _ in range(s):
+                image = [(3*v+1)//2 for v in image]
+            self.assertGreater(minimum, image[0])  # 排除 D_0…D_s
+            index = {b % (3**s): j for j, b in enumerate(image, 1)}
+            self.assertEqual(len(index), 2**s)
+            candidates = []
+            for c in charts:
+                self.assertEqual((c.slope, c.modulus), (3**s, period))
+                x = y = 16*c.residue-1
+                self.assertEqual(drop(x, s+h), s+h)
+                self.assertEqual(drop(24*c.residue-1, 8), 8)
+                for _ in range(s+h):
+                    y = 3*y+1 if y % 2 else y//2
+                self.assertEqual(y, c.base)
+                a = atlas.predecessor(y, s)
+                if y % c.slope not in index:
+                    self.assertIsNone(a)
+                else:
+                    u = index[y % c.slope]
+                    self.assertEqual(a, u + ((y-image[u-1])//c.slope)*2**s)
+                    candidates.append((c.residue, y, a))
+            expected = [(123565, 1127258, 3861), (523149, 4772579, 16348)]
+            self.assertEqual(sorted(candidates), expected if n == 10 else [])
+
+    def test_endpoint_winners(self):
+        self.assertEqual(atlas.endpoint_hits(10, 0), [])
+        self.assertEqual(atlas.endpoint_hits(8, 4171), [])
+        hits = atlas.endpoint_hits(10, 62653)
+        self.assertEqual([(i, q % 524288) for i, q in hits],
+                         [(18452, 123565), (62653, 523149)])
+        # 独立沿 D 正向走；不从逆向候选出发，偶终点不对应末位获胜。
+        bases = {c.base: c.residue for c in atlas.endpoint_charts(10)}
+        self.assertTrue(all(0 < b < 3**14 for b in bases))
+        direct = []
+        d = 1
+        for i in range(62654):
+            t, b = divmod(d, 3**14)
+            if b in bases:
+                q = bases[b] + 524288*t
+                self.assertEqual(drop(16*q-1, 37), 37)
+                self.assertEqual(drop(24*q-1, 8), 8)
+                x = 16*q - 1
+                for _ in range(37):
+                    x = 3*x+1 if x % 2 else x//2
+                self.assertEqual(x, d)
+                if d % 2:
+                    direct.append((i, q))
+                    m = (d-1)//2
+                    self.assertEqual(winner(m), m-1)
+            d = (3*d+1)//2
+        self.assertEqual(direct, hits)
+
     def test_large_counts_and_small_exceptions(self):
         self.assertEqual(atlas.check_terras(1004), (330587, 164))
         self.assertEqual(atlas.count_classes(20), 8499580)
-        self.assertEqual(atlas.correction_bound(1000), 20661)
+        self.assertEqual(atlas.check_terras(1004, sharp=True), (238670, 135))
+        self.assertEqual(atlas.sharp_bound(1635), 238670)
+        self.assertEqual(atlas.sharp_bound(1636), 420841)
+        self.assertEqual(atlas.check_terras(2000, sharp=True), (420841, 173))
+        self.assertEqual(atlas.sharp_bound(1004, paired=True), 238418)
+        self.assertEqual((atlas.terras_bound(1004)+1)//16, 20661)
+        self.assertEqual(atlas.correction_bound(1000), 14901)
         self.assertEqual(atlas.terras_bound(0), 0)
         for n in [1, 2, 3, 8, 20, 100, 1000]:
             _, h, _ = atlas.target(n)

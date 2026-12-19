@@ -42,9 +42,24 @@ def terras_bound(s: int) -> int:
     return bound
 
 
-def check_terras(s: int) -> tuple[int, int]:
+def sharp_bound(s: int, *, paired: bool = False) -> int:
+    """首次倍率下穿的最大加法项所给上界；paired 固定前六轮为 111100。"""
+    if s < 0:
+        raise ValueError('negative odd count')
+    bound, power, offset = 0, 1, 0
+    for k in range(s):
+        last = k if paired and k < 4 else power.bit_length()-1
+        offset = 3*offset + (1 << last)
+        power *= 3
+        if not paired or k >= 3:
+            gap = (1 << power.bit_length()) - power
+            bound = max(bound, offset//gap)
+    return bound
+
+
+def check_terras(s: int, *, sharp: bool = False) -> tuple[int, int]:
     """查完整个例外区间。若有起点到轮数上限仍未下穿，也拒绝出证。"""
-    bound = terras_bound(s)
+    bound = sharp_bound(s) if sharp else terras_bound(s)
     limit = (3**s).bit_length()
     longest = 0
     for x in range(2, bound + 1):
@@ -67,7 +82,7 @@ def check_terras(s: int) -> tuple[int, int]:
 def correction_bound(n: int) -> int:
     """实际首降对与倍率预测若不一致，则 q 不超过此界。"""
     s, _, _ = target(n)
-    return (terras_bound(s) + 1) // 16
+    return (sharp_bound(s, paired=True) + 1) // 16
 
 
 @dataclass(frozen=True)
@@ -89,7 +104,7 @@ class Chart:
                      (3*base + 1)//2 if odd else base//2, self.odds + odd)
 
 
-def residues(n: int) -> set[int]:
+def endpoint_charts(n: int) -> list[Chart]:
     """显式展开倍率类，适合小 N；只计数请用 count_classes。"""
     s, h, _ = target(n)
     live = [Chart(1, 4, 81, 20, 4)]  # (81q-1)/4, q=1+4t
@@ -104,7 +119,11 @@ def residues(n: int) -> set[int]:
                 if (child.slope < 1 << i) == (i == h):
                     following.append(child)
         live = following
-    return {chart.residue for chart in live}
+    return live
+
+
+def residues(n: int) -> set[int]:
+    return {chart.residue for chart in endpoint_charts(n)}
 
 
 def glue(modulus: int, domain: set[int], patches: Iterable[dict[int, bool]]) -> dict[int, bool]:
@@ -124,15 +143,53 @@ def glue(modulus: int, domain: set[int], patches: Iterable[dict[int, bool]]) -> 
     return result
 
 
-def has_history(x: int, depth: int) -> bool:
-    """能否沿取整递推倒退指定步数？允许任意正起点，不要求从 1 开始。"""
+def predecessor(x: int, depth: int) -> int | None:
+    """倒退 depth 步的唯一正前驱；不存在时返回 None。"""
     if x < 1 or depth < 0:
         raise ValueError('invalid endpoint or depth')
     for _ in range(depth):
         if x % 3 == 1:
-            return False
+            return None
         x = 2*x//3
-    return True
+    return x
+
+
+def has_history(x: int, depth: int) -> bool:
+    return predecessor(x, depth) is not None
+
+
+def endpoint_hits(n: int, limit: int) -> list[tuple[int, int]]:
+    """返回 D_0…D_limit 命中倍率类奇终点 (>1) 的 (下标, q)。"""
+    if limit < 0:
+        raise ValueError('negative search limit')
+    s, _, period = target(n)
+    charts = endpoint_charts(n)
+    hits = []
+    d = 1
+    # D_s 之前的项不满足反查深度，必须单列。
+    for i in range(min(s, limit+1)):
+        if d > 1 and d % 2:
+            for chart in charts:
+                t, rem = divmod(d-chart.base, chart.slope)
+                if not rem and t >= 0:
+                    hits.append((i, chart.residue + period*t))
+        d = (3*d+1)//2
+    by_root: dict[int, list[tuple[int, Chart]]] = {}
+    for chart in charts:
+        a = predecessor(chart.base, s)
+        if a is not None:
+            by_root.setdefault(a % (1 << s), []).append((a, chart))
+    if not by_root:
+        return hits
+    d = 1
+    mask = (1 << s) - 1
+    for i in range(limit-s+1):
+        for a, chart in by_root.get(d & mask, []):
+            t = (d-a) >> s
+            if t >= 0 and (chart.base+t) % 2 and chart.base+chart.slope*t > 1:
+                hits.append((i+s, chart.residue + period*t))
+        d = (3*d+1)//2
+    return hits
 
 
 def resets(limit: int, classes: set[int], modulus: int) -> list[tuple[int, int]]:
@@ -151,6 +208,10 @@ def resets(limit: int, classes: set[int], modulus: int) -> list[tuple[int, int]]
 
 if __name__ == '__main__':
     print('Terras (bound, longest):', check_terras(1004))
+    print('Sharp (bound, longest):', check_terras(1004, sharp=True))
+    print('Sharp s=2000 (bound, longest):', check_terras(2000, sharp=True))
+    print('Endpoint hits (index, q mod 524288):',
+          [(i, q % 524288) for i, q in endpoint_hits(10, 62653)])
     for n in (1, 2, 3, 4, 8, 20, 100, 1000):
         s, h, period = target(n)
         print(f'N={n} pair=({s+h},8) P={period} count={count_classes(n)} '
