@@ -60,7 +60,27 @@ def split_positions(word: tuple[int, ...], u: int, a: int) -> tuple[int, ...] | 
         return None
     return tuple(i for i, z in enumerate(levels) if levels[(i+u) % len(word)] > z)
 
+
+def shift_bound(u: int, odd: int, t: int, minimum: int) -> tuple[int, int]:
+    """假设最小周期有 tu 次取样和 t*odd 个奇轮，返回非均值窗数及涉及的列数下界。"""
+    if u < 1 or odd < 1 or t < 2 or minimum < u:
+        raise ValueError('expected u, odd >= 1, t >= 2 and minimum >= u')
+    top, bottom = 2**(u+odd), 3**odd
+    if top <= bottom:
+        raise ValueError('noncontracting multiplier')
+    cost = (u-1).bit_length()+3
+    numerator = (2*minimum+1)*t*2*(top-bottom)
+    denominator = cost*(top+bottom)
+    bad = max(2, numerator//denominator+1)
+    return bad, (bad+t-1)//t
+
+
 if __name__ == '__main__':
     for u, a, t in [(3, 1, 2), (3, 1, 3), (24, 7, 2), (179, 52, 3), (46408, 13481, 2)]:
         hist = count_by_excess(u, a, t)
         print(f'{u=} {a=} {t=} n={u*t} count={sum(hist.values())} excess={hist}')
+    for u, a, s, t in [(24, 7, 55, 2), (179, 52, 568, 3),
+                       (9126, 2651, 27767, 3), (46408, 13481, 111457, 2)]:
+        minimum = (3*u*s+3)//4
+        bad, cols = shift_bound(u, 2*u-a, t, minimum)
+        print(f'{u=} {t=} {minimum=} {bad=} {cols=} index_columns>={cols-1}')

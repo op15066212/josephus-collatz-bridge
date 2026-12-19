@@ -14,6 +14,49 @@ from scripts import winner_windows as windows
 
 
 class CycleColumnTests(unittest.TestCase):
+    def test_shift_bound(self):
+        from fractions import Fraction
+        cases = [(24, 7, 55, 2, 6, 3), (179, 52, 568, 3, 43, 15),
+                 (9126, 2651, 27767, 3, 1221, 407), (46408, 13481, 111457, 2, 2994, 1497)]
+        for u, a, s, t, expected, count in cases:
+            m = (3*u*s+3)//4
+            odd = 2*u-a
+            self.assertEqual(columns.shift_bound(u, odd, t, m), (expected, count))
+            scale = 2**(u+odd)
+            ratio = Fraction(3**odd, scale)
+            k = next(i for i in range(64) if 2**i >= u)
+            q = (2*m+1)*t*2*(1-ratio)/((k+3)*(1+ratio))
+            self.assertTrue(expected-1 <= q < expected)
+        for args in [(3, 5, 1, 23), (3, 5, 2, 2), (3, 6, 2, 23)]:
+            with self.assertRaises(ValueError):
+                columns.shift_bound(*args)
+
+    def test_shift_divisibility(self):
+        # 非闭路只核对相同奇轮串给出的整除，不能在这里用闭路平均漂移。
+        hits = 0
+        for x in range(2, 20000):
+            z, odd = [x+1], []
+            y = x
+            for _ in range(15):
+                h = 0
+                while y % 2:
+                    y = (3*y+1)//2
+                    h += 1
+                y //= 2
+                z.append(y+1)
+                odd.append(h)
+            for u in (2, 3):
+                diff = z[u]-z[0]
+                if not diff:
+                    continue
+                for length in range(len(odd)-u+1):
+                    if sum(odd[length:length+u]) != 2*u-1:
+                        break
+                    hits += int(length == 0)
+                    h = sum(odd[:length])
+                    self.assertEqual(diff % 2**(length+h), 0)
+                    self.assertEqual(2**(length+h)*(z[u+length]-z[length]), 3**h*diff)
+        self.assertEqual(hits, 4139)
     def test_all_short_rational_slopes(self):
         from collections import Counter
         from itertools import combinations
