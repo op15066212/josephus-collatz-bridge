@@ -42,18 +42,27 @@ def terras_bound(s: int) -> int:
     return bound
 
 
-def sharp_bound(s: int, *, paired: bool = False) -> int:
-    """首次倍率下穿的最大加法项所给上界；paired 固定前六轮为 111100。"""
+def offset_envelopes(s: int, *, paired: bool = False) -> Iterable[tuple[int, int, int]]:
+    """逐层产生 (3^j, 最小加法项, 最大加法项)，paired 从 j=4 开始。"""
     if s < 0:
         raise ValueError('negative odd count')
-    bound, power, offset = 0, 1, 0
+    power, least, greatest = 1, 0, 0
     for k in range(s):
+        first = k + 2 if paired and k >= 4 else k
         last = k if paired and k < 4 else power.bit_length()-1
-        offset = 3*offset + (1 << last)
+        least = 3*least + (1 << first)
+        greatest = 3*greatest + (1 << last)
         power *= 3
         if not paired or k >= 3:
-            gap = (1 << power.bit_length()) - power
-            bound = max(bound, offset//gap)
+            yield power, least, greatest
+
+
+def sharp_bound(s: int, *, paired: bool = False) -> int:
+    """首次倍率下穿的最大加法项所给上界；paired 固定前六轮为 111100。"""
+    bound = 0
+    for power, _, offset in offset_envelopes(s, paired=paired):
+        gap = (1 << power.bit_length()) - power
+        bound = max(bound, offset//gap)
     return bound
 
 

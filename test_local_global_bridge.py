@@ -2,9 +2,47 @@
 from math import comb
 import unittest
 
+from scripts import endpoint_scarcity as scarcity
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
 from scripts import survival_profile as profile
+
+
+class ScarcityTests(unittest.TestCase):
+    def test_endpoint_spread(self):
+        for n in range(1, 13):
+            s, h, _ = atlas.target(n)
+            charts = atlas.endpoint_charts(n)
+            power, lo, hi = list(atlas.offset_envelopes(s, paired=True))[-1]
+            offsets = [(1 << h)*c.base - power*(16*c.residue-1) for c in charts]
+            self.assertEqual((min(offsets), max(offsets)), (lo, hi))
+            self.assertEqual(lo, 129*3**n-64*2**n)
+            self.assertTrue(all(c.base % 3 for c in charts))
+            self.assertEqual(len({c.base % power for c in charts}), len(charts))
+        self.assertEqual(scarcity.multiplicity(269), 1)
+        self.assertEqual(scarcity.multiplicity(270), 2)
+
+    def test_all_depths_and_capacity(self):
+        for s in range(1, 9):
+            for d in range(1, s+1):
+                # 枚举可逆终点，不预设最后一个约瑟夫分支。
+                available = sum(1 for z in range(1, 3**s+1)
+                                if z % 3 and atlas.has_history(z, d))
+                self.assertEqual(available, 2**(d-1)*3**(s-d))
+        self.assertEqual(scarcity.capacity(20), 8388632)
+        self.assertEqual(atlas.count_classes(20)-scarcity.capacity(20), 110948)
+        for s in range(24, 38):
+            n = s-4
+            self.assertGreater(atlas.count_classes(n), scarcity.capacity(n))
+            if s not in (24, 25, 27):
+                self.assertGreater(scarcity.rotation_floor(n), scarcity.capacity(n))
+        for s in (38, 39):
+            n = s-4
+            length = 3*n//2
+            self.assertGreater(192*comb(length, n), (192+s)*length*(2**(s-1)+s))
+        for d in (0, 25):
+            with self.assertRaises(ValueError):
+                scarcity.capacity(20, d)
 
 
 def drop(x, limit):
