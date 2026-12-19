@@ -4,6 +4,7 @@ import unittest
 
 from scripts import first_crossing as crossing
 from scripts import local_global_bridge as atlas
+from scripts import survival_profile as profile
 
 
 def drop(x, limit):
@@ -35,6 +36,36 @@ def play(n):
         pos = (pos + 2) % len(seats)
         seats.pop(pos)
     return seats[0]
+
+
+class ProfileTests(unittest.TestCase):
+    def test_two_counts(self):
+        terminal, live = profile.counts(512)
+        # 逐层切掉所有失败前缀，另按最终斜率直接求二项尾，不依赖生成函数。
+        row = [1]
+        for n in range(1, 513):
+            row = [a+b for a, b in zip([0]+row, row+[0])]
+            for even in range(n, -1, -1):
+                if 3**(n-even) > 2**n:
+                    break
+                row[even] = 0
+            self.assertEqual(live[n], sum(row))
+            if n <= 40 or n in (317, 512):
+                self.assertEqual(terminal[n], sum(comb(n, j) for j in range(n+1)
+                                                  if 3**j > 2**n))
+        with self.assertRaises(ValueError):
+            profile.counts(-1)
+        with self.assertRaises(ValueError):
+            profile.profile(live, 10, 11)
+        self.assertAlmostEqual(profile.profile(live, 317, 317)[0], 9.184566, places=5)
+
+    def test_leaf_predictions(self):
+        for k in range(21):
+            r = crossing.scan(2**k+1, 500)
+            self.assertEqual(profile.tree_size(k), (r.grouped_leaves, r.singleton_scans))
+        self.assertEqual(profile.tree_size(27), (502524, 1762293))
+        self.assertEqual(profile.tree_size(28), (502524, 3524586))
+        self.assertEqual(profile.tree_size(29), (1166059, 6385637))
 
 
 class CrossingTests(unittest.TestCase):
