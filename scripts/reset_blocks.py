@@ -1,4 +1,4 @@
-"""固定斜率的最小禁块：从必经的小样本反查全部正整数起点。"""
+"""按固定斜率统计重置字，反查最小禁块的全部正整数起点。"""
 from bisect import bisect_right
 from collections import Counter
 from collections.abc import Iterator
@@ -15,6 +15,33 @@ def floors(k: int) -> list[int]:
         a = values[-1]+1
         values.append(a if 3**(2*j-a) > 2**(3*j-a) else a-1)
     return values
+
+
+def block_counts(bits: list[int], k: int) -> tuple[list[int], list[int], list[int], int]:
+    """返回切点下标、各区间真次数、带符号次数、非旋转窗数；所有窗口可重叠。"""
+    if not 1 <= k <= len(bits) or any(b not in (0, 1) for b in bits):
+        raise ValueError('expected a binary word and a valid block length')
+    f = floors(k)
+    order = [0]
+    for i in range(1, k+1):
+        # j<i 时，{jρ}>{iρ} 当且仅当 j 与 i-j 相加发生进位。
+        rank = sum(f[j]+f[i-j] < f[i] for j in range(1, i))
+        order.insert(1+rank, i)
+    prefix = [0]
+    for b in bits:
+        prefix.append(prefix[-1]+b)
+    actual, signed = [0]*(k+1), [0]*(k+1)
+    bad = 0
+    for i in range(len(bits)-k+1):
+        levels = [1]+[prefix[i+j]-prefix[i]-f[j] for j in order[1:]]+[0]
+        jumps = [a-b for a, b in zip(levels, levels[1:])]
+        if min(jumps) < 0:
+            bad += 1
+        else:
+            actual[jumps.index(1)] += 1
+        for j, value in enumerate(jumps):
+            signed[j] += value
+    return order, actual, signed, bad
 
 
 def obstruction(k: int) -> tuple[tuple[int, ...], int] | None:

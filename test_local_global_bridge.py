@@ -19,6 +19,54 @@ class ResetBlockTests(unittest.TestCase):
             x = (3*x+1)//2
         return x//2
 
+    def test_block_counts(self):
+        from itertools import product
+        from math import log
+        rho = 2-log(2)/log(1.5)
+        for k in range(1, 8):
+            cuts = sorted(range(k+1), key=lambda j: (-j*rho) % 1)
+            points = [(-j*rho) % 1 for j in cuts]+[1]
+            words = []
+            for a, b in zip(points, points[1:]):
+                heights = [int((a+b)/2+j*rho) for j in range(k+1)]
+                words.append(tuple(y-x for x, y in zip(heights, heights[1:])))
+            for bits in product((0, 1), repeat=8):
+                order, actual, signed, bad = blocks.block_counts(list(bits), k)
+                windows_k = [bits[i:i+k] for i in range(9-k)]
+                self.assertEqual(order, cuts)
+                self.assertEqual(actual, [windows_k.count(w) for w in words])
+                self.assertEqual(bad, len(windows_k)-sum(actual))
+                self.assertEqual(sum(signed), len(windows_k))
+                if not bad:
+                    self.assertEqual(signed, actual)
+        self.assertEqual(blocks.block_counts([1, 0, 1], 3),
+                         ([0, 3, 2, 1], [0]*4, [-1, 1, 0, 1], 1))
+        with self.assertRaises(ValueError):
+            blocks.block_counts([1, 2], 2)
+
+    def test_orbit_frequencies(self):
+        from math import log
+        rho = 2-log(2)/log(1.5)
+        for start, k, n, bad_count in [(27, 3, 27, 2), (27, 10, 20, 3), (837799, 10, 125, 3),
+                                       (3935232, 24, 29, 12), (1, 3, 40, 40)]:
+            samples = windows.sample(start, n+k)
+            bits = [int(3*winner(y) < y) for y in samples[1:]]
+            order, actual, signed, bad = blocks.block_counts(bits, k)
+            self.assertEqual(bad, bad_count)
+            if start == 27 and k == 3:
+                self.assertEqual(actual, [3, 7, 8, 7])
+                self.assertEqual(signed, [1, 9, 8, 9])
+            ds = windows.thresholds(max(samples))
+            mass = sum(log(a/b)/log(1.5) for _, a, b in
+                       (windows.certificate(x, ds) for x in samples[:-1]))
+            delta = min(1-(j*rho) % 1 for j in range(1, k+1))
+            self.assertLessEqual(bad, k*mass/delta+1e-9)
+            for i, a in enumerate(order):
+                b = order[(i+1) % len(order)]
+                width = ((a-b)*rho) % 1
+                self.assertLessEqual(abs(signed[i]-n*width), abs(a-b)*(1+mass)+1e-9)
+                self.assertLessEqual(abs(actual[i]-signed[i]), 2*bad+abs(a-b)*mass+1e-9)
+
     def test_predecessors(self):
         for y in range(1, 257):
             self.assertEqual(list(blocks.predecessors(y)),
