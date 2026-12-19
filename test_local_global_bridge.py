@@ -568,6 +568,46 @@ class ProfileTests(unittest.TestCase):
 
 
 class CrossingTests(unittest.TestCase):
+    def test_record_ranges(self):
+        from decimal import Decimal, localcontext
+        from fractions import Fraction as F
+        from scripts import record_pressure as rp
+        with localcontext() as ctx:
+            ctx.prec = 100
+            rho = 2-Decimal(2).ln()/Decimal('1.5').ln()
+            left = list(rp.record_ranges(rp.LIMIT))
+            self.assertEqual(left[-1][2], rp.LIMIT)
+            self.assertEqual([s for _, _, s in left[:-1]], [u for u, _, _ in left[1:]])
+            for u, a, s in left:
+                c = int(s*rho)+1
+                self.assertEqual(a, int(u*rho)+1)
+                self.assertEqual(s*a-u*c, 1)
+                self.assertLess(c-s*rho, a-u*rho)
+            # 由定义逐项扫描首段，不用上下格点转移。
+            best, brute = Decimal(0), []
+            for i in range(1, 111458):
+                r = (i*rho) % 1
+                if r > best:
+                    best = r
+                    brute.append(i)
+            self.assertEqual(brute, [u for u, _, _ in left if u <= 111457])
+            for q in (F(1, 2), F(1, 9), F(1, 1000000), F(99999, 100000)):
+                lo = rp.neg_log_lower(q)
+                self.assertLessEqual(Decimal(lo.numerator)/lo.denominator,
+                                     (Decimal(q.denominator)/q.numerator).ln())
+
+    def test_record_pressure(self):
+        from fractions import Fraction as F
+        from scripts import record_pressure as rp
+        from scripts.valley_density import lower_ratio
+        count, rows = rp.certify()
+        self.assertEqual((count, len(rows)), (97, 10))
+        self.assertEqual([1+mass//1 for _, _, _, mass, _, _ in rows],
+                         [396, 1050, 6823, 12693, 33210, 8392530, 15822532, 30604430, 75276105, 146776920])
+        self.assertTrue(all(lo-hi > F(16, 10000) for _, _, _, _, hi, lo in rows))
+        for threshold, expected in [(F(19, 10), 3567738744749822615574), (F(2), 4388048772309637163655)]:
+            self.assertEqual(1+int(rp.LIMIT*lower_ratio(389, F(23, 100), threshold)), expected)
+
     def test_pressure_paths(self):
         from fractions import Fraction as F
         from itertools import product

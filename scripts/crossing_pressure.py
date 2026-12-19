@@ -33,7 +33,8 @@ def weight(right: F, h: int, terminal: bool) -> int:
     return int(SCALE*exp_neg_upper((20 if terminal else 5)*cost))
 
 
-def arc_sum(p: list[F], width: F, steps: list[int], end: int) -> F:
+def arc_sum(p: list[F], width: F, steps: list[int], end: int, *,
+            height: int = HEIGHT, drift: F = DRIFT) -> F:
     """一弧及一个末层的加权字数上界；逐项乘整数，最后再消去尺度。"""
     row = [0]*end+[weight(p[-1]*width, end, True)]
     for i in reversed(range(len(steps))):
@@ -42,9 +43,19 @@ def arc_sum(p: list[F], width: F, steps: list[int], end: int) -> F:
             row[j] += row[j+1]
         row = [row[max(0, h-steps[i])]*weight(p[i]*width, h, False)
                for h in range(len(row)+steps[i])]
-    span = HEIGHT*p[0]*(width-1/(1+DRIFT)) / 2**(len(steps)+sum(steps)+end)
+    span = height*p[0]*(width-1/(1+drift)) / 2**(len(steps)+sum(steps)+end)
     total = sum(ways*(1+span*3**h//1) for h, ways in enumerate(row))
     return F(total, SCALE**len(p))
+
+
+def window_mean(length: int, height: int, drift: F, diversity: int, n_min: int) -> tuple[F, F]:
+    """校正倍数 ≤1+drift，Z≤height，每个值至多出现 n/diversity 次。"""
+    if not 0 < length < n_min or height < 1 or drift < 0 or diversity < 1:
+        raise ValueError('invalid window bounds')
+    mass = sum((arc_sum(p, width, steps, end, height=height, drift=drift)
+                for p, width, steps in arcs(length) for end in range(LAST+1)), F(0))
+    tail = exp_neg_upper(20*(1-B**(-LAST-1))/B)
+    return mass, (mass/diversity+tail)/(1-F(length, n_min))
 
 
 @lru_cache(maxsize=1)
@@ -57,10 +68,7 @@ def pressure_certificate() -> tuple[F, F, F]:
             raise ArithmeticError('multiplicity')
         if CAP*n >= 2*gap(pair)[0]*(HEIGHT-1) or F(n, 2*EXTERNAL+2) > DRIFT/(1+DRIFT):
             raise ArithmeticError('normalization')
-    mass = sum((arc_sum(p, width, steps, end) for p, width, steps in arcs(LENGTH)
-                for end in range(LAST+1)), F(0))
-    tail = exp_neg_upper(20*(1-B**(-LAST-1))/B)
-    mean = (mass/DIVERSITY+tail)/(1-F(LENGTH, n0))
+    mass, mean = window_mean(LENGTH, HEIGHT, DRIFT, DIVERSITY, n0)
     base = F(197, 100)
     if mean*base**16 >= 1 or 16*log_bounds(base)[0] <= F(54, 5):
         raise ArithmeticError('window pressure')
