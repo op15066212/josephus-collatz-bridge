@@ -29,11 +29,11 @@ def table(n: int) -> list[Row]:
     return rows
 
 
-def minimum_ascent(n: int) -> int:
-    if n < 0:
-        raise ValueError('轮数不能为负')
+def minimum_ascent(n: int, e: int = 100) -> int:
+    if n < 0 or e < 1:
+        raise ValueError('轮数非负，指数为正')
     b = 0
-    while 3**(100+b) <= 1 << (n+b):
+    while 3**(e+b) <= 1 << (n+b):
         b += 1
     return b
 
