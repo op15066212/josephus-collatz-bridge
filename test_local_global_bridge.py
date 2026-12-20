@@ -482,6 +482,63 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_high_returns(self):
+        from scripts.inverse_cover import high_returns
+
+        def step(x):
+            return (3*x+1 if x % 2 else x)//2
+
+        def labels(n, edges):
+            graph = [set() for _ in range(n+1)]
+            for x, y in edges:
+                if y <= n:
+                    graph[x].add(y)
+                    graph[y].add(x)
+            label = [0]*(n+1)
+            for root in range(1, n+1):
+                todo = [root]
+                while todo:
+                    x = todo.pop()
+                    if not label[x]:
+                        label[x] = root
+                        todo.extend(graph[x])
+            return label
+
+        for cut in range(1, 401):
+            full = labels(3*cut, ((x, step(x)) for x in range(1, 3*cut+1)))
+            returns = high_returns(cut)
+            used = set()
+            expected = {}
+            for x in range(1, cut+1):
+                y = step(x)
+                if y <= cut:
+                    continue
+                while cut < y <= 3*cut:
+                    self.assertNotIn(y, used)
+                    used.add(y)
+                    y = step(y)
+                if y <= cut:
+                    expected[x] = y
+            self.assertEqual(returns, expected)
+            self.assertEqual(len(returns), len(set(returns.values())))
+            reduced = labels(cut, [(x, step(x)) for x in range(1, cut+1)] + list(returns.items()))
+            self.assertEqual(reduced, full[:cut+1])
+        first = {}
+        for cut in range(1, 110):
+            low = labels(cut, ((x, step(x)) for x in range(1, cut+1)))
+            sources = {}
+            for x, y in high_returns(cut).items():
+                if low[x] != low[y]:
+                    sources.setdefault(low[y], set()).add(low[x])
+            for sink, group in sources.items():
+                if len(group) >= 2:
+                    first.setdefault(sink == 1, (cut, sink, group))
+        self.assertEqual(first, {True: (21, 1, {7, 21}), False: (109, 27, {55, 109})})
+        self.assertEqual(high_returns(10), {7: 10, 9: 7})
+        self.assertEqual(high_returns(1), {1: 1})
+        with self.assertRaises(ValueError):
+            high_returns(0)
+
     def test_component_certificates(self):
         from itertools import product
         from scripts.inverse_cover import band_words, inverse_ceiling

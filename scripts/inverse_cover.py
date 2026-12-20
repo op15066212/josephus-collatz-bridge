@@ -245,6 +245,23 @@ def inverse_ceiling(length: int, digits: int) -> int:
     return max(weights)
 
 
+def high_returns(cut: int) -> dict[int, int]:
+    """压掉 (cut, 3*cut]：只返回从低处出发又首次回到低处的跨带边。"""
+    if cut < 1:
+        raise ValueError('positive cut required')
+    returns: dict[int, int] = {}
+    for start in range((2*cut+2)//3, cut+1):
+        if start % 2 == 0:
+            continue
+        x = (3*start+1)//2
+        # 入口的 2*x 可能是未访问的高前驱；它自身没有别的低入口。
+        while cut < x <= 3*cut:
+            x = (3*x+1)//2 if x % 2 else x//2
+        if x <= cut:
+            returns[start] = x
+    return returns
+
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:
