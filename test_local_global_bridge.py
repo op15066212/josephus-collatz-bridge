@@ -518,6 +518,33 @@ class ResetBlockTests(unittest.TestCase):
         self.assertLess(Q(239, 1000)*Q(2, 3)+exponent/t, Q(23, 40))
         self.assertLess(Q(239, 1000)*Q(9, 5)+exponent/t, Q(84, 100))
 
+    def test_low_windows(self):
+        from scripts.inverse_cover import low_windows
+
+        for z in (1, 2, 3, 7, 19, 82, 719, 3077, 2**100+1):
+            for depth in (0, 1, 6, 14, 25):
+                windows = {r: low_windows(z, depth, r) for r in (1, 2, 5)}
+                for r, values in windows.items():
+                    self.assertLessEqual(len(values), 2*depth*r+1 +
+                                         sum((i+1)*(1+i*r) for i in range(depth+1)))
+                stack = [(z, 0, z)]
+                while stack:
+                    x, t, low = stack.pop()
+                    self.assertIn(low, windows[1])
+                    for r, values in windows.items():
+                        if x <= r*low:
+                            self.assertIn(x, values)
+                    if t == depth:
+                        continue
+                    for y in (2*x, (2*x-1)//3 if x % 3 == 2 else z):
+                        if y != z:  # 禁止反向绕回目标，正向必须首次到达
+                            stack.append((y, t+1, min(low, y)))
+        self.assertEqual(low_windows(1, 0), {1})
+        self.assertEqual(low_windows(10, 1), {1, 2, 3, 6, 10, 19, 20})
+        for args in ((0, 1, 1), (7, -1, 1), (7, 1, 0)):
+            with self.assertRaises(ValueError):
+                low_windows(*args)
+
     def test_minimum_split_windows(self):
         from fractions import Fraction as Q
         from math import comb

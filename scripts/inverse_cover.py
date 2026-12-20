@@ -262,6 +262,23 @@ def high_returns(cut: int) -> dict[int, int]:
     return returns
 
 
+def low_windows(target: int, depth: int, ratio: int = 1) -> set[int]:
+    """实际最低点的候选集；也覆盖下探不超过 ratio 倍的起点。只枚举窗口，非真实到达集。"""
+    if min(target, ratio) < 1 or depth < 0:
+        raise ValueError('invalid window')
+    values = set(range(1, 2*depth*ratio+2))
+    for steps in range(depth+1):
+        numerator = target << steps
+        power = 1
+        for _ in range(steps+1):
+            end = numerator//power
+            # ceil(numerator/power) - steps*ratio；不把左端再向下取整。
+            start = (numerator+power-1)//power - steps*ratio
+            values.update(range(max(1, start), end+1))
+            power *= 3
+    return values
+
+
 def exit_census(cut: int, depth: int) -> dict[int, tuple[int, int, int]]:
     """每个旧出口对应 (返回后到达的旧终点、短路奇单位数、长路奇单位数)。
 
