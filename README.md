@@ -2,7 +2,7 @@
 
 **考拉兹猜想仍未解决。** 两种递推从同一个奇数出发会暂时重合，从偶数出发就会分开。这里研究怎样用报三游戏的记录，判断一段考拉兹轨道是否下降。
 
-[五站演算页](index.html)（下载仓库后双击打开） · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
+[在线演算](https://op15066212.github.io/josephus-collatz-bridge/) · [离线版](index.html)（下载仓库后双击打开） · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
 
 ## 从约瑟夫走到考拉兹
 
