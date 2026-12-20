@@ -6,6 +6,9 @@
   <title>数学成果总榜 · 约瑟夫与考拉兹</title>
   <meta name="description" content="按研究层级与证据浏览 48 项数学成果。查看问题、推导、证明边界与分项评分。">
   <link rel="stylesheet" href="ranking.css">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reading-list.js"></script>
+  <script defer src="reader.js"></script>
   <script defer src="ranking.js"></script>
 </head>
 <body>
@@ -43,14 +46,15 @@
         <button type="button" data-level="1" aria-pressed="false">一 · 学习 <b>4</b></button>
       </div>
       <div class="controls">
-        <div class="search-field"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg><input id="query" type="search" aria-label="按固定编号、标题、别名或证明文件名搜索" placeholder="搜 #45、最大倍率或 GainRay.md"></div>
+        <div class="search-field"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg><input id="query" type="search" aria-label="按固定编号、标题、别名或证明文件名搜索" placeholder="搜 D00078、#45 或最大倍率"></div>
         <select id="direction" aria-label="研究方向"><option value="">全部方向</option><option value="约瑟夫递推与获胜">约瑟夫递推与获胜 · 4</option><option value="奇偶编码与分块">奇偶编码与分块 · 10</option><option value="重置、旋转与高度">重置、旋转与高度 · 7</option><option value="周期与闭路排除">周期与闭路排除 · 8</option><option value="下降与停时">下降与停时 · 9</option><option value="来源、汇合与最小反例">来源、汇合与最小反例 · 3</option><option value="计数工具与外部复核">计数工具与外部复核 · 7</option></select>
         <select id="kind" aria-label="成果类型"><option value="">全部类型</option><option>新数学</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
         <button id="recent" aria-pressed="false">近期更新 · 4</button><button id="reset"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M14.384 4.57a.752.752 0 0 0 1.061 0 .752.752 0 0 0 0-1.061l-.884-.884.883-.884A.75.75 0 0 0 14.384.68l-.884.884-.884-.884a.75.75 0 0 0-1.06 1.061l.883.884-.883.884a.75.75 0 0 0 1.06 1.061l.884-.884.884.884ZM.75 3a.75.75 0 0 0 0 1.5H9A.75.75 0 0 0 9 3H.75ZM3 7.75A.75.75 0 0 1 3.75 7h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 3 7.75Zm3 4a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"/></svg>重置</button>
         <output id="count" aria-live="polite">48 / 48 项</output>
       </div>
     </div>
-    <p class="lookup-note">按固定编号查主题（如 #45），按名次搜「第 24 名」。数字表示只切换该项、保留其他条件后可见的主题数。近期更新是其中一部分，不另计。</p>
+    <p class="lookup-note">输入文档号（如 D00078）按回车读原文。按固定编号查主题（如 #45），按名次搜「第 24 名」。数字表示只切换该项、保留其他条件后可见的主题数。近期更新是其中一部分，不另计。</p>
+    <div id="document-result" role="status" hidden><span></span><a></a></div>
     <p id="empty" hidden></p>
     <article id="topic-25" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
       <details open>
@@ -226,9 +230,9 @@
           <div class="aliases"><b>相关名称</b> 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制</div>
           <p><b>是什么</b>把单独折半当作时钟，统计每种长度的累计重置记录，而不是只数奇偶步。</p>
           <p><b>为什么值得研究</b>合并所有正整数起点，长度 10 只出现 36 种记录，长度 14 只有 62 种。即使固定终点和总步数，也可能有指数多条来路读出同一串。</p>
-          <p><b>还有什么限制</b>若最小反例的轨道无界，每个时刻它都须在同长、同终点的来路中达到最多奇轮。还没排除这种轨道和非平凡周期。</p>
+          <p><b>还有什么限制</b>若最小反例的轨道无界，同终点、同奇轮数的来路不能比它少走一步。还没排除这种轨道和非平凡周期。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>1</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与奇轮上限 ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与最短时钟 ↗</a></div>
         </div>
       </details>
     </article>
@@ -774,6 +778,11 @@
     </article>
   </section>
 </main>
+<section id="reading" hidden tabindex="-1" aria-label="文档正文">
+  <div class="bar"><a href="#rank">← 返回成果总榜</a><a class="original"></a></div>
+  <div class="prose"></div>
+  <a href="#rank">← 返回成果总榜</a>
+</section>
 <footer><a href="#top">回到榜首 ↑</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/REFERENCES.md" title="参考资料与核验范围">D00007 · 来源与假设 ↗</a></footer>
 </body>
 </html>

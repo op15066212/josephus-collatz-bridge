@@ -17,6 +17,39 @@ def walk(x: int, n: int) -> tuple[int, int]:
 
 
 class SyncClassTests(unittest.TestCase):
+    def test_shared_capacity(self):
+        from scripts.sync_class import shared_caps
+        from scripts.rational_bounds import log_bounds
+        bounds = shared_caps()
+        self.assertLess(bounds[29], Q(1712, 1000))
+        self.assertLess(bounds[64], Q(391, 1000))
+        for s, mass, ratio, gap, excess in [
+                (29, 1712, 1770, 520, 1408), (64, 391, 1140, 119, 322)]:
+            self.assertLess(bounds[s], Q(mass, 1000))
+            self.assertLess(Q(mass, 3000), log_bounds(Q(ratio, 1000), 24)[0])
+            self.assertLess(Q(mass, 3000), Q(gap, 1000)*log_bounds(Q(3), 24)[0])
+            self.assertLess(Q(mass, 3000), Q(excess, 1000)*log_bounds(Q(3, 2), 24)[0])
+
+    def test_mixed_clocks(self):
+        # 独立枚举不同轮数；舍弃重复后的轨道在任何共同后缀上单射。
+        for x in (1, 7, 27, 97, 871, 6171):
+            path = []
+            while x not in path:
+                path.append(x)
+                x = walk(x, 1)[0]
+            seen = set()
+            for t, u in enumerate(path):
+                if u % 2 == 0:
+                    continue
+                for n in range(1, min(14, len(path)-t)):
+                    y, j = walk(u, n)
+                    self.assertNotIn((y, j), seen)
+                    seen.add((y, j))
+                    a = u // (3 << n)
+                    width = 3**(j+1) + (3**j >> j)
+                    self.assertTrue(a*3**(j+1) <= y < a*3**(j+1)+width)
+        # 允许偶起点后，共用上限的单射理由立即失效。
+        self.assertEqual(walk(14, 2), walk(7, 1))
     def test_small_intervals(self):
         # 不用递推求真轨道的无穷性：对同词四个代表和组像的宽度直接复算。
         for k in range(3, 13):

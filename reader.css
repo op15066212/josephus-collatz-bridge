@@ -1,0 +1,16 @@
+main[hidden],footer[hidden],#reading[hidden] {display:none}
+#document-result:not([hidden]) {display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem 1rem;background:var(--surface);border:1px solid var(--brand);border-radius:14px;padding:1rem 1.25rem;margin:1rem 0;overflow-wrap:anywhere}
+#document-result span {color:var(--muted);font-size:.92rem}
+#document-result a {font-weight:700;font-size:1.12rem}
+#reading {width:min(92%,52rem);margin:1.5rem auto 5rem;outline:none;overflow-wrap:anywhere}
+#reading .bar {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-block:1rem}
+.prose {background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,4vw,3rem);font-size:1.06rem;line-height:1.9}
+.prose h1 {font-size:clamp(1.5rem,4vw,2.15rem);margin:0;line-height:1.4;letter-spacing:normal}
+.prose h2 {font-size:1.35rem;margin-top:2em}
+.prose a {text-decoration:underline;text-underline-offset:.18em}
+.prose pre,.prose table {display:block;overflow:auto;max-width:100%;font-size:.94rem}
+.prose pre {background:var(--tint);padding:1rem;border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.prose table {border-collapse:collapse;white-space:nowrap}
+.prose th,.prose td {padding:.4rem .8rem;border:1px solid var(--line)}
+.prose img {max-width:100%}
+.prose blockquote {margin-inline:0;border-left:3px solid var(--brand);padding-left:1rem;color:var(--muted)}

@@ -87,7 +87,7 @@ function filter() {
   recent.textContent = '近期更新 · ' + updates;
   recent.setAttribute('aria-pressed', String(onlyNew));
   byId('count').textContent = count + ' / ' + items.length + ' 项';
-  empty.hidden = count > 0;
+  empty.hidden = count > 0 || !byId('document-result')?.hidden;
   empty.textContent = level === '5' ? '第五层暂无成果。两个猜想都还没有完整证明。' : '没有匹配项。请核对主题编号或重置筛选后再搜。';
 }
 function reset() {

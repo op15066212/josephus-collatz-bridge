@@ -61,7 +61,35 @@ def certify() -> dict[int, Q]:
     return bounds
 
 
+def shared_caps() -> dict[int, Q]:
+    """按奇轮数而非高度分配终点；仅奇起点可跨尺度共用额度。"""
+    stop = 510
+    total, _ = interval_caps(stop-1)
+    # n >= stop 时输入至少 15*2^stop，覆盖于从 2^(stop+3) 开始的整层。
+    q = Q(489, 500)
+    tail = 4*q**(stop+3)/(1-q)
+    weight = sum(Q(1, 3*i) for i in range(5, 10))
+    numerators = {29: 0, 64: 0}
+    for j in range(1, stop):
+        power = 3**j
+        width = 3*power + (power >> j)
+        capacity = (sum(total[b] for b in range(width.bit_length()) if width >> b & 1)
+                    if width.bit_length() <= len(total) else width)
+        for s in numerators:
+            remaining = capacity
+            for n in range(max(j, s-4), stop):
+                take = min(remaining, 2*comb(n-1, j-1))
+                numerators[s] += take << (stop-n)
+                remaining -= take
+                if not remaining:
+                    break
+    return {s: Q(1, 1 << s) + tail + weight*Q(v, 1 << stop)
+            for s, v in numerators.items()}
+
+
 if __name__ == '__main__':
+    for s, bound in shared_caps().items():
+        print('共用终点', s, '倒数和上界乘百万后向下取整', (bound*10**6)//1)
     results = certify()
     for s, budget, ratio in TARGETS:
         print('高度指数', s, '倒数和 <', budget, '起点比 <', ratio,

@@ -139,6 +139,36 @@ try {
     const result = await frame.evaluate(check);
     const crossChecks = await compareFacets(frame);
     await accessibility(frame);
+    if (await frame.locator('#document-result').count()) {
+      const search = frame.locator('#query');
+      const direct = frame.locator('#document-result a');
+      const name = '固定一个起点，所有时刻的同步来路合起来有多大？';
+      for (const term of ['D00078','Ｄ０００７８','SyncClass.md',name]) {
+        await search.fill(term);
+        assert.equal(await direct.getAttribute('href'),'#D00078');
+        assert.ok(await direct.isVisible());
+      }
+      await search.fill('D99999');
+      assert.ok(!await direct.isVisible());
+      await search.fill('D00078');
+      await search.press('Enter');
+      const heading = frame.locator('#reading h1');
+      await heading.waitFor({timeout:7000});
+      assert.equal(await heading.innerText(),name);
+      assert.match(await frame.locator('.prose').innerText(),/定理三（最大奇轮数）/);
+      assert.ok((await frame.locator('.original').getAttribute('href')).endsWith('/blob/main/docs/SyncClass.md'));
+      assert.ok(await frame.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await frame.locator('#reading .bar a').first().click();
+      await search.waitFor();
+      assert.equal(await search.inputValue(),'D00078');
+      await frame.locator('#topic-28 details').evaluate(d => { d.open = true; });
+      await frame.locator('#topic-28 a[href="#D00078"]').click({timeout:4000});
+      await heading.waitFor({timeout:5000});
+      assert.equal(await heading.innerText(),name);
+      await frame.locator('#reading .bar a').first().click();
+      await frame.locator('#reset').click();
+      assert.ok(!await direct.isVisible());
+    }
     console.log(url, result, {crossChecks, axe:'PASS'});
     if (errors.length) throw Error(errors.join('; '));
     await page.close();

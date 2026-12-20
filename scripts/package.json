@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node test-ranking.mjs"
+    "build": "node build-reader.mjs",
+    "test": "node build-reader.mjs --check && node test-ranking.mjs"
   },
   "devDependencies": {
     "@tanstack/table-core": "8.21.3",
     "axe-core": "4.14.1",
+    "markdown-it": "15.1.1",
     "playwright": "1.66.1"
   }
 }
