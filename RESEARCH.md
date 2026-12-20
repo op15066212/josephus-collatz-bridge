@@ -73,7 +73,7 @@
 
 - **重置能说明什么？** [短禁块](docs/ResetBlocks.md) · [到 1 的精确时限](docs/ResetHorizon.md) · [重置字频率](docs/ResetFrequencies.md) · [平窗中的奇轮数](docs/JointEnvelope.md)
 - **什么时候整段越界？** [纯折半](docs/PurePrefix.md) · [补前缀](docs/ResetCover.md) · [逆取样树](docs/InverseCover.md) · [同终点最小值](docs/LayerMinimum.md)
-- **能否排除最小反例？** [较小来源的密度](docs/AncestorDensity.md) · [按完整账本分组](docs/LedgerResolution.md)
+- **能否排除最小反例？** [较小来源的密度](docs/AncestorDensity.md) · [按完整账本分组](docs/LedgerResolution.md) · [旋转间隙与还原比例](docs/GapProfile.md) · [最低误判率](docs/LedgerRisk.md) · [四点组的差异](docs/FourPointRisk.md)
 - **倍率与实际首降何时失配？** [奇段筛选](docs/CrossingCone.md) · [有限高度带](docs/CrossingBands.md) · [末点加权](docs/CrossingPressure.md)
 - **假设闭路存在**：[计数分列](docs/CycleColumns.md) · [重置与高度错位](docs/CycleShifts.md) · [谷底密度](docs/ValleyDensity.md) · [纪录分段](docs/RecordPressure.md) · [双对数条件](docs/TwoLogBridge.md)
 
