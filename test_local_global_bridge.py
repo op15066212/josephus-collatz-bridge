@@ -482,6 +482,63 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_exit_census(self):
+        from scripts.inverse_cover import exit_census, inverse_ceiling
+
+        # 直接沿每个点回溯前驱，独立核对各出口的成员及距离。
+        for n in range(1, 145):
+            for depth in (0, 1, n.bit_length(), n):
+                def f(x):
+                    return (3*x+1 if x % 2 else x)//2
+
+                expected = {}
+                for root in range(1, n+1):
+                    x = f(root)
+                    if x <= n:
+                        continue
+                    seen = set()
+                    while n < x <= 3*n and x not in seen:
+                        seen.add(x)
+                        x = f(x)
+                    if x > n:
+                        continue
+                    seen.clear()
+                    while f(x) <= n and x not in seen:
+                        seen.add(x)
+                        x = f(x)
+                    if x == root:
+                        continue
+                    if x in seen:
+                        cycle = {x}
+                        while f(x) not in cycle:
+                            x = f(x)
+                            cycle.add(x)
+                        x = min(cycle)
+                    stack = [(root, 0)]
+                    pair = [0, 0]
+                    while stack:
+                        v, k = stack.pop()
+                        if v % 2 and v % 3:
+                            pair[int(k > depth)] += 1
+                        if 2*v <= n:
+                            stack.append((2*v, k+1))
+                        if v % 3 == 2:
+                            stack.append(((2*v-1)//3, k+1))
+                    expected[root] = (x, *pair)
+                self.assertEqual(exit_census(n, depth), expected)
+        with self.assertRaises(ValueError):
+            exit_census(1, -1)
+        self.assertLess(inverse_ceiling(300, 8)**4, 2**779 * 3**756)
+        self.assertLess(2**67 * 10000**120, 14903**120)
+        for n, q, expected in ((4096, 12, (861, 237, 1, 16)),
+                               (65536, 16, (10758, 480, 34, 26)),
+                               (262144, 18, (42616, 1238, 92, 30)),
+                               (262144, 54, (42616, 57, 4, 225))):
+            values = exit_census(n, q).values()
+            self.assertEqual((sum(a+b for _, a, b in values), sum(b for _, _, b in values),
+                              sum(b > 0 for _, _, b in values), max(a for _, a, _ in values)),
+                             expected)
+
     def test_merger_profile(self):
         from scripts.inverse_cover import merger_profile
         self.assertEqual(merger_profile(1), (1, 1, 1, 0))  # 闭圈不合并

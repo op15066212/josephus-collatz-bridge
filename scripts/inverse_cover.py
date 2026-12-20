@@ -262,6 +262,43 @@ def high_returns(cut: int) -> dict[int, int]:
     return returns
 
 
+def exit_census(cut: int, depth: int) -> dict[int, tuple[int, int, int]]:
+    """每个旧出口对应 (返回后到达的旧终点、短路奇单位数、长路奇单位数)。
+
+    只列出直接接入别处的来源。非循环分量用出口标识，圈用圈上最小值标识。
+    深度只数到出口，不包括越界的那一步。计入后来会到 1 的来源。
+    """
+    if depth < 0:
+        raise ValueError('negative depth')
+    edges = high_returns(cut)
+    sink = [0]*(cut+1)
+    dist = [0]*(cut+1)
+    for start in range(1, cut+1):
+        if sink[start]:
+            continue
+        path: dict[int, int] = {}
+        x = start
+        while x <= cut and not sink[x] and x not in path:
+            path[x] = len(path)
+            x = (3*x+1)//2 if x % 2 else x//2
+        if x > cut:
+            label, steps = next(reversed(path)), -1
+        elif sink[x]:
+            label, steps = sink[x], dist[x]
+        else:
+            # 有圈的分量不会有出口，距离不会进入下方统计。
+            label = min(y for y, i in path.items() if i >= path[x])
+            steps = -1
+        for y in reversed(path):
+            steps += 1
+            sink[y], dist[y] = label, steps
+    counts = {x: [0, 0] for x, y in edges.items() if sink[y] != x}
+    for x in range(1, cut+1, 2):
+        if x % 3 and sink[x] in counts:
+            counts[sink[x]][int(dist[x] > depth)] += 1
+    return {x: (sink[edges[x]], near, far) for x, (near, far) in counts.items()}
+
+
 def merger_profile(cut: int, minimum: int = 0) -> tuple[int, int, int, int]:
     """旧分量数、合并后仍含旧点的分量数、返回边数、未接到 1 的最大直接入度。"""
     from collections import Counter
