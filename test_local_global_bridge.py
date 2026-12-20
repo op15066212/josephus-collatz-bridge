@@ -230,6 +230,67 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_inverse_transfer(self):
+        from scripts import inverse_cover as inv
+        # 不用压缩递推：逐支扫描全部可能的高位，按逆像定义求最小权。
+        for b in range(1, 6):
+            modulus = 3**b
+            v = [(i*41+7) % 31 for i in range(modulus)]
+            for odd_only in (False, True):
+                expected = []
+                for y in range(modulus):
+                    total = 0
+                    for h in range(int(odd_only), b):
+                        d = 3**h
+                        if (2*y+1) % d == 0:
+                            total += min(v[(((2*(y+j*modulus)+1)//d << h)-1) % modulus]
+                                         for j in range(d))
+                    expected.append(total)
+                self.assertEqual(inv.transfer(v, odd_only=odd_only), expected)
+        for invalid in ([], [1], [1]*6, [-1, 0, 1]):
+            with self.assertRaises(ValueError):
+                inv.transfer(invalid)
+        # 每个 3^4 单位类都有一条长九的奇前驱路径。直接正向枚举，未用前驱公式。
+        targets = {y for y in range(1, 82) if y % 3}
+        reached = set()
+        for start in range(1, 82*2**9, 2):
+            if start % 3:
+                y = start
+                for _ in range(9):
+                    y = self.step(y)
+                reached.add(y)
+        self.assertTrue(targets <= reached)
+
+    def test_inverse_growth(self):
+        from scripts import inverse_cover as inv
+        self.assertEqual(inv.certify(), (38822732212, 392191998174, 22373226970))
+        with self.assertRaises(ValueError):
+            inv.suffix_gap(6, 2)
+        with self.assertRaises(ArithmeticError):
+            inv.suffix_gap(7, 1)
+        for root, size, odds, least in [(7, 14, 3, 4), (55, 28, 10, 3)]:
+            lo, hi = inv.suffix_gap(root, 2)
+            self.assertLessEqual(lo, hi)
+            self.assertEqual(lo*10**6//1, 38840 if root == 7 else 13801)
+            counts = []
+            for start in range(1, (root << 8)+1):
+                if start % 3 == 0:
+                    continue
+                y = start
+                for _ in range(8):
+                    y = self.step(y)
+                if y == root:
+                    states = windows.sample(start, 11)
+                    counts.append((start, sum(3*winner(v) < v for v in states[1:])))
+            self.assertEqual((len(counts), sum(z % 2 for z, _ in counts)), (size, odds))
+            self.assertEqual(min(c for _, c in counts), least)
+        # 55 的后缀缺口不足以覆盖长度 24，且整字确实仍是旋转字。
+        states = windows.sample(20521, 25)
+        self.assertEqual(states[22], 55)
+        bits = [int(3*winner(y) < y) for y in states[1:]]
+        self.assertEqual(sum(bits), 7)
+        self.assertEqual(blocks.block_counts(bits, 24)[-1], 0)
+
     def test_reset_cover(self):
         from scripts.reset_cover import grid, prefix
         # 反向淘汰计算获胜位，逐次走真实轨道，不用相位误差下界作判据。
