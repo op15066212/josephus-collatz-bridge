@@ -17,7 +17,7 @@
   <div class="hero">
     <div><div class="eyebrow">约瑟夫问题　×　考拉兹猜想</div>
       <h1>数学成果总榜</h1>
-      <p>共 <b>48</b> 项。展开查看结论、限制与分项评分。</p>
+      <p>7 个研究方向，<b>48</b> 个主题。按方向筛选，展开查看证明、反例和评分。</p>
       <p class="note">考拉兹和强哥德巴赫猜想仍未解决。原创候选不等于已确认首创。</p>
     </div>
     <a class="diagram" href="experiment.html"><svg viewBox="0 0 300 132" role="img" aria-label="从 7 出发，峰值 52，第 11 步首次降至 5，第 16 步到 1">
@@ -26,11 +26,11 @@
       <circle cx="12" cy="93.8" r="4" fill="#bb4e24"/><circle cx="29" cy="69.8" r="2.25" fill="currentColor"/><circle cx="46" cy="87.4" r="2.25" fill="currentColor"/><circle cx="63" cy="50.6" r="2.25" fill="currentColor"/><circle cx="80" cy="77.8" r="2.25" fill="currentColor"/><circle cx="97" cy="21.8" r="4" fill="#bb4e24"/><circle cx="114" cy="63.4" r="2.25" fill="currentColor"/><circle cx="131" cy="84.2" r="2.25" fill="currentColor"/><circle cx="148" cy="41.0" r="2.25" fill="currentColor"/><circle cx="165" cy="73.0" r="2.25" fill="currentColor"/><circle cx="182" cy="89.0" r="2.25" fill="currentColor"/><circle cx="199" cy="97.0" r="4" fill="#bb4e24"/><circle cx="216" cy="79.4" r="2.25" fill="currentColor"/><circle cx="233" cy="92.2" r="2.25" fill="currentColor"/><circle cx="250" cy="98.6" r="2.25" fill="currentColor"/><circle cx="267" cy="101.8" r="2.25" fill="currentColor"/><circle cx="284" cy="103.4" r="4" fill="#bb4e24"/>
       <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
   </div>
-  <div class="bulletin" role="group" aria-label="本轮更新"><strong>本轮更新</strong><a href="#topic-34">临界带复评 · 第 8 名</a><a href="#topic-40">较小来源 · 第 13 名</a><a href="#topic-41">越界集归约 · 第 14 名</a><a href="#topic-39">账本误判 · 第 16 名</a></div>
+  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-45">#45 相遇时钟与奇轮比例</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md">负整数回程算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md">前 40 个位置的节省上界 ↗</a></div>
   <details class="rules" id="rules"><summary>怎样排名？</summary>
     <p>先按层级从高到低，同层按加权分降序，同分按固定主题编号升序。每项原始分 0–2，总分 34。分数是项目内的研究判断，不代表正确率、同行评审或猜想的完成度。</p>
     <ol><li>独立数学价值 × 5：基础整理、局部命题、跨对象联系或独立原理。</li><li>可复用性 × 4：单次计算、同一问题复用、可复用的判据或方法。</li><li>覆盖范围 × 3：单点、特殊类、多类或参数化体系。</li><li>证明推进 × 2：背景、局部情形、限制全域反例或归约。</li><li>形式化核验 × 3：未单独核对、部分核对或依赖计算、核心声明有标准公理核验。</li></ol>
-    <p>第五层须有解决开放问题或广泛应用的独立证据。每个主题只计一次。原 38 项保留编号，本轮补录 #39–48；#34 的七项排除与六项构造已有 Lean 证明，整体仍只计部分形式化。<a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/EvidenceLedger.md">证据边界 ↗</a></p>
+    <p>第五层须有解决开放问题或广泛应用的独立证据。每个主题只计一次。编号不随名次改变。#45 的两份新证据合计为同一主题；#34 的七项排除与六项构造已有 Lean 证明，整体仍只计部分形式化。<a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/EvidenceLedger.md">证据边界 ↗</a></p>
   </details>
   <section id="rank" aria-label="成果排名">
     <div class="filters" hidden>
@@ -44,13 +44,14 @@
       </div>
       <div class="controls">
         <input id="query" type="search" aria-label="搜索主题、内容或编号" placeholder="搜索主题、内容或 #编号">
-        <select id="kind" aria-label="成果分类"><option value="">全部分类</option><option>新数学</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
-        <button id="recent" aria-pressed="false">本轮补录 · 10</button><button id="reset">重置</button>
+        <select id="direction" aria-label="研究方向"><option value="">全部方向</option><option value="约瑟夫递推与获胜">约瑟夫递推与获胜 · 4</option><option value="奇偶编码与分块">奇偶编码与分块 · 10</option><option value="重置、旋转与高度">重置、旋转与高度 · 7</option><option value="周期与闭路排除">周期与闭路排除 · 8</option><option value="下降与停时">下降与停时 · 9</option><option value="来源、汇合与最小反例">来源、汇合与最小反例 · 3</option><option value="计数工具与外部复核">计数工具与外部复核 · 7</option></select>
+        <select id="kind" aria-label="成果类型"><option value="">全部类型</option><option>新数学</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
+        <button id="recent" aria-pressed="false">近期更新 · 1</button><button id="reset">重置</button>
         <output id="count" aria-live="polite">48 / 48 项</output>
       </div>
     </div>
     <p id="empty" hidden></p>
-    <article id="topic-25" data-tier="4" data-kind="新数学">
+    <article id="topic-25" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
       <details open>
         <summary><span class="position" aria-label="第 1 名">01</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 理论框架</span></span>
@@ -64,7 +65,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-26" data-tier="4" data-kind="新工具">
+    <article id="topic-26" data-tier="4" data-kind="新工具" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 2 名">02</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 判据</span></span>
@@ -78,7 +79,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-29" data-tier="4" data-kind="新方法">
+    <article id="topic-29" data-tier="4" data-kind="新方法" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 3 名">03</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 期限判据</span></span>
@@ -92,7 +93,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-30" data-tier="4" data-kind="新数学">
+    <article id="topic-30" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 4 名">04</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 模 32 轨道分类</span></span>
@@ -106,7 +107,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-31" data-tier="4" data-kind="新数学">
+    <article id="topic-31" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 5 名">05</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 轨道汇合与首降</span></span>
@@ -120,7 +121,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-32" data-tier="4" data-kind="新数学">
+    <article id="topic-32" data-tier="4" data-kind="新数学" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 6 名">06</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
@@ -134,7 +135,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-33" data-tier="4" data-kind="新数学">
+    <article id="topic-33" data-tier="4" data-kind="新数学" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 7 名">07</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
@@ -148,7 +149,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-34" data-tier="4" data-kind="新方法">
+    <article id="topic-34" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 8 名">08</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 带内振幅与逃逸</span><em>复评 ↑7</em></span>
@@ -162,10 +163,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-43" data-tier="4" data-kind="新工具" data-new>
+    <article id="topic-43" data-tier="4" data-kind="新工具" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 9 名">09</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 首次下降</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 首次下降</span></span>
           <strong>什么时候只用倍率就能判断首次下降？</strong></span><span class="score">29<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>把每种奇偶走法的加一误差单独计入，得到任意长度的计数修正，并核对倍率首次低于 1 与真实下降是否一致。</p>
@@ -176,10 +177,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-48" data-tier="4" data-kind="新方法" data-new>
+    <article id="topic-48" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 10 名">10</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 跨层净下降</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 跨层净下降</span></span>
           <strong>连续离开约瑟夫层，怎样保证净下降？</strong></span><span class="score">29<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>固定原来的一批起点，跟踪每次单独折半后指标是否改变。不把到达下一层的数重新当作均匀样本。</p>
@@ -190,7 +191,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-27" data-tier="4" data-kind="新方法">
+    <article id="topic-27" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 11 名">11</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 计数与排斥</span></span>
@@ -204,7 +205,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-28" data-tier="4" data-kind="新数学">
+    <article id="topic-28" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 12 名">12</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 符号复杂度</span></span>
@@ -218,10 +219,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-40" data-tier="4" data-kind="新方法" data-new>
+    <article id="topic-40" data-tier="4" data-kind="新方法" data-direction="来源、汇合与最小反例">
       <details>
         <summary><span class="position" aria-label="第 13 名">13</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 最小反例计数</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 最小反例计数</span></span>
           <strong>有多少数能从更小的起点到达？</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>对正整数按奇轮和折半追踪，存在严格较小来源的目标占比趋于一个介于 46.69% 和 46.95% 之间的常数。</p>
@@ -232,10 +233,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-41" data-tier="4" data-kind="新方法" data-new>
+    <article id="topic-41" data-tier="4" data-kind="新方法" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 14 名">14</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span></span>
           <strong>把所有起点的问题归约到一列有限越界集</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>在奇起点前补一段折半，把它放进报三重置次数超过旋转上界的检验集。</p>
@@ -246,7 +247,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-38" data-tier="4" data-kind="新数学">
+    <article id="topic-38" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 15 名">15</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 相连轨道的首降</span></span>
@@ -260,10 +261,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-39" data-tier="4" data-kind="新数学" data-new>
+    <article id="topic-39" data-tier="4" data-kind="新数学" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 16 名">16</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 信息与筛选</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 信息与筛选</span></span>
           <strong>同一份约瑟夫账本，能辨认出哪些起点？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>逐轮记下指标，研究未下降起点何时共用一份账本，以及只读账本能否判断它有没有更小的来源。</p>
@@ -274,10 +275,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-42" data-tier="4" data-kind="新工具" data-new>
+    <article id="topic-42" data-tier="4" data-kind="新工具" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 17 名">17</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 有限字判定</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 有限字判定</span></span>
           <strong>不符合旋转规律的记录，多久能到达 1？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>对长度 2 至 27766 的非旋转重置字，逐段给出到达 1 的最坏取样次数和取等起点。</p>
@@ -288,10 +289,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-44" data-tier="4" data-kind="新数学" data-new>
+    <article id="topic-44" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 18 名">18</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 停时计数</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 停时计数</span></span>
           <strong>未下降起点的数量为什么会振荡？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>按奇偶前缀计数，求出分裂树的规模及归一化计数随长度变化的相位。</p>
@@ -302,10 +303,10 @@
         </div>
       </details>
     </article>
-    <article id="topic-46" data-tier="4" data-kind="新数学" data-new>
+    <article id="topic-46" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
       <details>
         <summary><span class="position" aria-label="第 19 名">19</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span></span>
           <strong>报三记录的出现次数能偏离多少？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>固定一段重置字，比较它在真实轨道里的出现次数和旋转区间长度给出的预测。</p>
@@ -316,7 +317,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-3" data-tier="4" data-kind="新数学">
+    <article id="topic-3" data-tier="4" data-kind="新数学" data-direction="约瑟夫递推与获胜">
       <details>
         <summary><span class="position" aria-label="第 20 名">20</span>
           <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 获胜与归约</span></span>
@@ -330,7 +331,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-10" data-tier="3" data-kind="方法">
+    <article id="topic-10" data-tier="3" data-kind="方法" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 21 名">21</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 编码与增长</span></span>
@@ -344,7 +345,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-6" data-tier="3" data-kind="工具">
+    <article id="topic-6" data-tier="3" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 22 名">22</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>工具 / 分支筛选</span></span>
@@ -358,7 +359,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-4" data-tier="3" data-kind="方法">
+    <article id="topic-4" data-tier="3" data-kind="方法" data-direction="来源、汇合与最小反例">
       <details>
         <summary><span class="position" aria-label="第 23 名">23</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 最小反例</span></span>
@@ -372,24 +373,24 @@
         </div>
       </details>
     </article>
-    <article id="topic-45" data-tier="3" data-kind="新方法" data-new>
+    <article id="topic-45" data-tier="3" data-kind="新方法" data-direction="来源、汇合与最小反例" data-new>
       <details>
         <summary><span class="position" aria-label="第 24 名">24</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 同步汇合</span><em>补录</em></span>
-          <strong>怎样把已经汇合的轨道只算一次？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
+          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 轨道汇合</span><em>更新</em></span>
+          <strong>同步汇合能省多少？不同步时最早何时相遇？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
-          <p><b>是什么</b>把同一加速时刻的终点和奇轮数一起作标签。相同标签意味着在同一个标准时刻相遇。</p>
-          <p><b>为什么值得研究</b>在任意连续 2^k 个正整数中，筛出前 k 轮未降的起点，按标签合并。删去的和留下的都占未降者的正比例。</p>
-          <p><b>还有什么限制</b>这是 k 趋于无穷时的纸笔界，只限制固定时钟的合并。即使能排除一批没有较小来源的起点，也不能排除所有最小反例。</p>
+          <p><b>是什么</b>同时看终点和奇轮数，可以合并同一时刻汇合的轨道。若允许两边用不同步数，就要另算较小起点赶上报三上升段的最短时间。</p>
+          <p><b>为什么值得研究</b>已给出任意三幂整除指数的有限算法。允许在前 40 个位置相遇，比只准在第一处相遇至多节省 597 个加速轮（至少整除）。</p>
+          <p><b>还有什么限制</b>这是跨起点的最小值，不是每个起点的首降期限。纸笔推导附整数证书，尚未形式化，不能排除所有最小反例。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>0</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md">3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md">相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md">限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md">延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md">SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md">相遇平台与 597 轮上界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md">任意整除指数的算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md">3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md">相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md">限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md">延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md">SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a></div>
         </div>
       </details>
     </article>
-    <article id="topic-47" data-tier="3" data-kind="新方法" data-new>
+    <article id="topic-47" data-tier="3" data-kind="新方法" data-direction="约瑟夫递推与获胜">
       <details>
         <summary><span class="position" aria-label="第 25 名">25</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 末位获胜</span><em>补录</em></span>
+          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 末位获胜</span></span>
           <strong>首降终点能反推出报三末位获胜吗？</strong></span><span class="score">25<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>在两步相连的起点族里，检查首降终点能否写成 2m+1，且 m 人报三时末位获胜。</p>
@@ -400,7 +401,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-8" data-tier="3" data-kind="方法">
+    <article id="topic-8" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 26 名">26</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 周期排除</span></span>
@@ -414,7 +415,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-15" data-tier="3" data-kind="工具">
+    <article id="topic-15" data-tier="3" data-kind="工具" data-direction="约瑟夫递推与获胜">
       <details>
         <summary><span class="position" aria-label="第 27 名">27</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>工具 / 赢家编码</span></span>
@@ -428,7 +429,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-35" data-tier="3" data-kind="新方法">
+    <article id="topic-35" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 28 名">28</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
@@ -442,7 +443,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-36" data-tier="3" data-kind="新方法">
+    <article id="topic-36" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 29 名">29</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
@@ -456,7 +457,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-37" data-tier="3" data-kind="新方法">
+    <article id="topic-37" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 30 名">30</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期长度估计</span></span>
@@ -470,7 +471,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-14" data-tier="3" data-kind="方法">
+    <article id="topic-14" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 31 名">31</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 周期拼接</span></span>
@@ -484,7 +485,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-12" data-tier="3" data-kind="方法">
+    <article id="topic-12" data-tier="3" data-kind="方法" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 32 名">32</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 复合映射</span></span>
@@ -498,7 +499,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-19" data-tier="3" data-kind="方法">
+    <article id="topic-19" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
         <summary><span class="position" aria-label="第 33 名">33</span>
           <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 增长估计</span></span>
@@ -512,7 +513,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-1" data-tier="2" data-kind="工具">
+    <article id="topic-1" data-tier="2" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 34 名">34</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 同余比较</span></span>
@@ -526,7 +527,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-7" data-tier="2" data-kind="工具">
+    <article id="topic-7" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 35 名">35</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 计数反演</span></span>
@@ -540,7 +541,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-2" data-tier="2" data-kind="应用">
+    <article id="topic-2" data-tier="2" data-kind="应用" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 36 名">36</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
@@ -554,7 +555,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-5" data-tier="2" data-kind="应用">
+    <article id="topic-5" data-tier="2" data-kind="应用" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 37 名">37</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 有限分类</span></span>
@@ -568,7 +569,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-9" data-tier="2" data-kind="工具">
+    <article id="topic-9" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 38 名">38</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 状态分解</span></span>
@@ -582,7 +583,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-13" data-tier="2" data-kind="工具">
+    <article id="topic-13" data-tier="2" data-kind="工具" data-direction="约瑟夫递推与获胜">
       <details>
         <summary><span class="position" aria-label="第 39 名">39</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 报数递推</span></span>
@@ -596,7 +597,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-16" data-tier="2" data-kind="工具">
+    <article id="topic-16" data-tier="2" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 40 名">40</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 逐位生成</span></span>
@@ -610,7 +611,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-17" data-tier="2" data-kind="应用">
+    <article id="topic-17" data-tier="2" data-kind="应用" data-direction="下降与停时">
       <details>
         <summary><span class="position" aria-label="第 41 名">41</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
@@ -624,7 +625,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-18" data-tier="2" data-kind="工具">
+    <article id="topic-18" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 42 名">42</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 区间门槛</span></span>
@@ -638,7 +639,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-21" data-tier="2" data-kind="应用">
+    <article id="topic-21" data-tier="2" data-kind="应用" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 43 名">43</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 特殊输入</span></span>
@@ -652,7 +653,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-20" data-tier="2" data-kind="工具">
+    <article id="topic-20" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 44 名">44</span>
           <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 集合识别</span></span>
@@ -666,7 +667,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-11" data-tier="1" data-kind="复核">
+    <article id="topic-11" data-tier="1" data-kind="复核" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 45 名">45</span>
           <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>复核 / 外部对照</span></span>
@@ -680,7 +681,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-22" data-tier="1" data-kind="基础">
+    <article id="topic-22" data-tier="1" data-kind="基础" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 46 名">46</span>
           <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 初等分解</span></span>
@@ -694,7 +695,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-24" data-tier="1" data-kind="基础">
+    <article id="topic-24" data-tier="1" data-kind="基础" data-direction="奇偶编码与分块">
       <details>
         <summary><span class="position" aria-label="第 47 名">47</span>
           <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 基础递推</span></span>
@@ -708,7 +709,7 @@
         </div>
       </details>
     </article>
-    <article id="topic-23" data-tier="1" data-kind="基础">
+    <article id="topic-23" data-tier="1" data-kind="基础" data-direction="计数工具与外部复核">
       <details>
         <summary><span class="position" aria-label="第 48 名">48</span>
           <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 集合排除</span></span>
