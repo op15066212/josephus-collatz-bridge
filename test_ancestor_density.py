@@ -9,8 +9,14 @@ class AncestorTests(unittest.TestCase):
     def test_ledger_resolution(self):
         from bisect import bisect_right
         # 全部输入逐轮正走，不从旋转间隙或同余类推算碰撞。
-        for k, m, total, distinct in ((12, 8, 305, 233), (16, 14, 2937, 2936),
-                                      (16, 15, 2591, 2591)):
+        for k, m, expected, forced in (
+            (12, 8, (305, 72, 15, 5), 22),
+            (16, 14, (2937, 1, 0, 0), 1),
+            (16, 15, (2591, 0, 0, 0), 0),
+            (18, 12, (14465, 8029, 4759, 2678), 2641),
+            (19, 13, (23489, 12974, 7808, 4655), 4329),
+            (20, 16, (33825, 2750, 60, 16), 920),
+        ):
             limit = 1 << k
             ds = windows.thresholds(limit << m)
             fibers: dict[tuple[int, ...], list[int]] = {}
@@ -26,7 +32,21 @@ class AncestorTests(unittest.TestCase):
                     self.assertIn(indices[-1]-indices[-2], (1,) if odd else (-2, -1))
                 else:
                     fibers.setdefault(tuple(indices), []).append(x)
-            self.assertEqual((sum(map(len, fibers.values())), len(fibers)), (total, distinct))
+            ledgers = {x: h for h, group in fibers.items() for x in group}
+            pairs = tuple(sum(ledgers.get(x + (r << m)) == h
+                              for x, h in ledgers.items()) for r in range(4))
+            self.assertEqual(pairs, expected)
+            p0, p1, p2, p3 = pairs
+            self.assertEqual(len(fibers), p0 - p1)
+            self.assertEqual(sum(len(g) == 1 for g in fibers.values()), p0 - 2*p1 + p2)
+            self.assertEqual(sum(len(g) == 2 for g in fibers.values()), p1 - 2*p2 + p3)
+            conflicts = [(x, y) for group in fibers.values()
+                         for x, y in zip(group, group[1:]) if {x % 3, y % 3} == {0, 2}]
+            self.assertEqual(len(conflicts), forced)
+            self.assertEqual(len({x for pair in conflicts for x in pair}), 2*forced)
+            if (k, m) == (12, 8):
+                self.assertIn((1307, 1563), conflicts)
+                self.assertEqual(ledgers[1307], (19, 20, 21, 19, 20, 21, 22, 23, 24))
             for starts in fibers.values():
                 self.assertEqual(starts, list(range(starts[0], starts[-1]+1, 1 << m)))
             if (k, m) == (16, 14):
