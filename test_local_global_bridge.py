@@ -15,6 +15,32 @@ from scripts import winner_windows as windows
 
 
 class AncestorTests(unittest.TestCase):
+    def test_ledger_resolution(self):
+        from bisect import bisect_right
+        # 全部输入逐轮正走，不从旋转间隙或同余类推算碰撞。
+        for k, m, total, distinct in ((12, 8, 305, 233), (16, 14, 2937, 2936),
+                                      (16, 15, 2591, 2591)):
+            limit = 1 << k
+            ds = windows.thresholds(limit << m)
+            fibers: dict[tuple[int, ...], list[int]] = {}
+            for x in range(1, limit+1):
+                y = x
+                indices = [bisect_right(ds, 2*y)]
+                for _ in range(m):
+                    odd = y % 2
+                    y = (3*y+1)//2 if odd else y//2
+                    if y < x:
+                        break
+                    indices.append(bisect_right(ds, 2*y))
+                    self.assertIn(indices[-1]-indices[-2], (1,) if odd else (-2, -1))
+                else:
+                    fibers.setdefault(tuple(indices), []).append(x)
+            self.assertEqual((sum(map(len, fibers.values())), len(fibers)), (total, distinct))
+            for starts in fibers.values():
+                self.assertEqual(starts, list(range(starts[0], starts[-1]+1, 1 << m)))
+            if (k, m) == (16, 14):
+                self.assertEqual(fibers[tuple(range(28, 43))], [49151, 65535])
+
     def test_surviving_arrivals(self):
         def step(x: int) -> int:
             return (3*x+1)//2 if x % 2 else x//2
