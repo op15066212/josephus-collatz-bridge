@@ -97,6 +97,8 @@ T 有界时用 h3。T→∞ 时，在 h3 每词格点中，因 2^m 与 Q 互素�
 
 例：m=8，1307 和 1563 的账本都是 19,20,21,19,20,21,22,23,24。前者由 871 一轮到达，后者是 3 的倍数。无较小来源不意味着永不下降。
 
+[真实标签的误判率](LedgerRisk.md)：相邻异标对数为 (2/3)P₁+o(P₀)。单点比例还决定最小误判率何时趋于总体密度。
+
 ## 5. 有限复核
 
     python -B -m unittest -v test_ancestor_density.AncestorTests.test_ledger_resolution

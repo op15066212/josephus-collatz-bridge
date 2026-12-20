@@ -138,6 +138,37 @@ class AncestorTests(unittest.TestCase):
                     counts[r] += 1
             self.assertEqual(front, counts)
 
+    def test_periodic_loss(self):
+        from scripts.ancestor_density import sieve
+
+        def check(table, step):
+            q = len(table)
+            v = table[1::3]
+            changes = sum(x != v[(i+step) % len(v)] for i, x in enumerate(v))
+            totals = [0]*11
+            for a in range(q):
+                ones = 0
+                for n in range(1, len(totals)):
+                    ones += table[(a+(n-1)*step) % q]
+                    totals[n] += min(ones, n-ones)
+            self.assertEqual(totals[2:5], [2*q//3, q, 4*q//3+changes])
+            for n in range(2, len(totals)):
+                self.assertGreaterEqual(3*totals[n], n*q)
+                self.assertLessEqual(totals[n], n*sum(table))
+            return changes
+
+        for q in (3, 9, 27):
+            for mask in range(1 << (q//3)):
+                table = [0, 0, 1]*(q//3)
+                for i in range(q//3):
+                    table[3*i+1] = (mask >> i) & 1
+                for step in range(1, q):
+                    if step % 3:
+                        check(table, step)
+        hit, _ = sieve(12)
+        self.assertEqual(len(hit), 6561)
+        self.assertEqual([check(hit, step) for step in (1, 16)], [1458, 1452])
+
     def test_density_certificate(self):
         from scripts.ancestor_density import bounds, sieve
         lo, hi = bounds()
