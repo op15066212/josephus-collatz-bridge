@@ -230,6 +230,42 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_layer_minimum(self):
+        from scripts.reset_blocks import predecessors
+        # 直接递推零基获胜位置，不用 D 表、指标恒等式或相位近似。
+        reset = bytearray((300 << 12) + 1)
+        winner = 0
+        for v in range(1, len(reset)):
+            winner = (winner + 3) % v
+            reset[v] = 3*winner < v
+
+        def trace(x: int, length: int) -> tuple[int, int]:
+            count = 0
+            for _ in range(length):
+                while x % 2:
+                    x = (3*x+1)//2
+                x //= 2
+                count += reset[x]
+            return x, count
+
+        paths = strict = 0
+        for y in range(1, 301):
+            layer = [y]
+            for m in range(1, 13):
+                layer = [x for t in layer for x in predecessors(t)]
+                self.assertEqual(len(layer), len(set(layer)))
+                self.assertIn(y << m, layer)
+                minimum = trace(y << m, m)[1]
+                for x in layer:
+                    end, count = trace(x, m)
+                    self.assertEqual(end, y)
+                    self.assertGreaterEqual(count, minimum)
+                    strict += count > minimum
+                    paths += 1
+        self.assertEqual((paths, strict), (115038, 1893))
+        self.assertEqual(trace(20, 4), (2, 2))
+        self.assertEqual(trace(32, 4), (2, 1))
+
     def test_inverse_transfer(self):
         from scripts import inverse_cover as inv
         # 不用压缩递推：逐支扫描全部可能的高位，按逆像定义求最小权。
