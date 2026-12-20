@@ -610,6 +610,53 @@ class ResetBlockTests(unittest.TestCase):
             x = (3*x+1)//2
         return x//2
 
+    def test_overlap_budget(self):
+        from itertools import product
+        from itertools import accumulate
+        # 用有理斜率 9/31：先验证长度 ≤12 的所有下取整与真实斜率相同。
+        n = 12
+        self.assertEqual(blocks.floors(n), [9*i//31 for i in range(n+1)])
+        feasible = overlapping = 0
+        for word in product((0, 1), repeat=n):
+            p = list(accumulate((31*b-9 for b in word), initial=0))
+            intervals = [(i, j) for i in range(n) for j in range(i+1, n+1)]
+            if any(p[j]-p[i] <= -31 for i, j in intervals):
+                continue  # 不满足单向误差必要条件
+            feasible += 1
+            bad = [(i, j) for i, j in intervals if p[j]-p[i] > 31]
+            minimal = [(i, j) for i, j in bad if not any(
+                i <= u and v <= j and (i, j) != (u, v) for u, v in bad)]
+            overlapping += any(i < u < j for i, j in minimal for u, _ in minimal)
+            cost = sum(p[j]-p[i]-31 for i, j in minimal)
+            # 任意不相交区间的正超额和均受总误差控制；枚举末段做最优分割。
+            best = [0]
+            for j in range(1, n+1):
+                best.append(max(best[i]+max(0, p[j]-p[i]-31) for i in range(j)))
+            self.assertLessEqual(cost, best[-1], word)
+        self.assertEqual(feasible, 2812)
+        self.assertGreater(overlapping, 0)
+
+    def test_overlap_constants(self):
+        from scripts.record_pressure import LOG2, LOGB, record_ranges
+        for k, arg, new, old in [(10, 3, 62, 105), (24, 3, 171, 848),
+                                 (179, 24, 5518, 70999), (9126, 179, 3549171, 203372261),
+                                 (27767, 9126, 415435644, 1030091997)]:
+            bounds = {}
+            for j, a, _ in record_ranges(k+1):
+                if j == 1:
+                    continue
+                gap_lo = j*LOG2[0]-(2*j-a)*LOGB[1]
+                gap_hi = j*LOG2[1]-(2*j-a)*LOGB[0]
+                self.assertGreater(gap_lo, 0)
+                lo, hi = LOGB[0]/gap_hi, LOGB[1]/gap_lo
+                bounds[j] = ((k-j+1)*lo, (k-j+1)*hi)
+            last = max(bounds)
+            previous = tuple(int(k*v/(k-last+1)) for v in bounds[last])
+            self.assertEqual(previous, (old, old))
+            lower, upper = bounds[arg]
+            self.assertEqual((int(lower), int(upper)), (new, new))
+            self.assertTrue(all(hi < lower for j, (_, hi) in bounds.items() if j != arg))
+
     def test_block_counts(self):
         from itertools import product
         from math import log
