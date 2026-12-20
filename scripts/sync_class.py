@@ -87,7 +87,78 @@ def shared_caps() -> dict[int, Q]:
             for s, v in numerators.items()}
 
 
+def inverse_costs(depth: int) -> dict[int, int]:
+    """模 3^(depth+1) 的单位类，反向取 depth 个奇前驱的最短轮数。"""
+    if depth < 0:
+        raise ValueError('depth must be nonnegative')
+    costs = {1: 0, 2: 0}
+    for j in range(1, depth+1):
+        modulus = 3**(j+1)
+        current = {}
+        for y in range(1, modulus):
+            if not y % 3:
+                continue
+            # 2^ell*y 模 9 在前四次中必到 4 或 7；每个块至多需四轮。
+            best = 4*j
+            z = y
+            for ell in range(1, 4*j):
+                if ell >= best:
+                    break
+                z = 2*z % modulus
+                if z % 9 in (4, 7):
+                    best = min(best, ell + costs[(z-1)//3])
+            current[y] = best
+        costs = current
+    return costs
+
+
+def residue_rows(stop: int):
+    """逐层给出 j>=8 时，各时限 n 以内的可达终点余类数上界。"""
+    row = [0]*stop
+    for cost in inverse_costs(8).values():
+        if cost < stop:
+            row[cost] += 1
+    for n in range(1, stop):
+        row[n] += row[n-1]
+    for j in range(8, stop):
+        yield j, row
+        next_row = [0]
+        ceiling = 2*3**(j+1)
+        for v in row[:-1]:
+            next_row.append(min(ceiling, next_row[-1]+v))
+        row = next_row
+
+
+def residue_caps() -> dict[int, Q]:
+    """共用终点后，再按模 3^(j+1) 筛去在时限内不可能到达的余类。"""
+    stop = 510
+    total, _ = interval_caps(stop-1)
+    q = Q(489, 500)
+    weight = sum(Q(1, 3*i) for i in range(5, 10))
+    numerators = {29: 0, 64: 0}
+    for j, row in residue_rows(stop):
+        power = 3**j
+        extra = power >> j
+        width = 3*power + extra
+        capacity = (sum(total[b] for b in range(width.bit_length()) if width >> b & 1)
+                    if width.bit_length() <= len(total) else width)
+        for s in numerators:
+            if 30*power + extra <= 1 << s:
+                continue
+            previous = 0
+            for n in range(max(j, s-4), stop):
+                prefix = min(capacity, row[n]+extra)
+                numerators[s] += (prefix-previous) << (stop-n)
+                previous = prefix
+                if prefix == capacity:
+                    break
+    return {s: Q(1, 1 << s) + 4*q**(stop+3)/(1-q) + weight*Q(v, 1 << stop)
+            for s, v in numerators.items()}
+
+
 if __name__ == '__main__':
+    for s, bound in residue_caps().items():
+        print('余类筛', s, '倒数和上界乘十亿后向下取整', int(bound*10**9))
     for s, bound in shared_caps().items():
         print('共用终点', s, '倒数和上界乘百万后向下取整', (bound*10**6)//1)
     results = certify()

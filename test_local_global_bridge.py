@@ -340,6 +340,58 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(trace(20, 4), (2, 2))
         self.assertEqual(trace(32, 4), (2, 1))
 
+    def test_inverse_bridge(self):
+        from scripts.inverse_cover import bridge_odd, prescribe_prefix
+        # 独立正走到下两个奇数；不是把闭式代回闭式。
+        for y in (1, 5, 7, 11, 17, 55, 97):
+            for digits in range(4):
+                period = 2 * 3**(digits+1)
+                for steps in (period+1, period+8):
+                    used = set()
+                    for residue in range(3**digits):
+                        z = bridge_odd(y, steps, digits, residue)
+                        self.assertTrue(z > 0 and z % 2 == 1)
+                        self.assertEqual(z % 3**digits, residue)
+                        self.assertNotIn(z, used)
+                        used.add(z)
+                        u = z
+                        for _ in range(2):
+                            v = 3*u+1
+                            u = v // (v & -v)
+                        self.assertEqual(u, y)
+                        self.assertEqual(9*z+3+(3*z+1 & -(3*z+1)), y << steps)
+        for word in ('', '0', '1', '001', '101', '111', '10110'):
+            for residue in range(9):
+                z = prescribe_prefix(7, 1600, word, 2, residue)
+                self.assertEqual(z % 9, residue)
+                for c in word:
+                    self.assertEqual(z % 2, int(c))
+                    z = (3*z+1 if z % 2 else z)//2
+                self.assertEqual(z % 2, 1)
+                for _ in range(2):
+                    v = 3*z+1
+                    z = v // (v & -v)
+                self.assertEqual(z, 7)
+        for args in [(3, 25, 1, 0), (4, 25, 1, 0), (7, 18, 1, 0)]:
+            with self.assertRaises(ValueError):
+                bridge_odd(*args)
+
+    def test_convergent_gain_witnesses(self):
+        from scripts.inverse_cover import prescribe_prefix
+        from scripts.gain_ray import first_loss
+        for n in (1, 2, 3):
+            steps = 2*3**(3*n+1)+1
+            z = prescribe_prefix(1, steps, '1'*n, 2*n, 0)
+            self.assertEqual((z+1) % 2**n, 0)
+            self.assertEqual(z % 3**(2*n), 0)
+            self.assertIsNone(first_loss(z, n))
+            for _ in range(n):
+                z = (3*z+1)//2
+            for _ in range(2):
+                v = 3*z+1
+                z = v // (v & -v)
+            self.assertEqual(z, 1)
+
     def test_inverse_transfer(self):
         from scripts import inverse_cover as inv
         # 不用压缩递推：逐支扫描全部可能的高位，按逆像定义求最小权。

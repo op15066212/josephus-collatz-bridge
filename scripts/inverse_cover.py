@@ -67,6 +67,38 @@ def suffix_gap(x: int, n: int) -> tuple[F, F]:
     return a-right, a-left
 
 
+def bridge_odd(y: int, steps: int, digits: int, residue: int) -> int:
+    """逆走两次 Syracuse，固定总加速轮数和起点模 3^digits 的余类。"""
+    if y < 1 or not y % 2 or y % 3 == 0 or digits < 0:
+        raise ValueError('expected a positive odd unit and nonnegative digits')
+    period = 2 * 3**(digits+1)
+    if steps <= period:
+        raise ValueError('need room for both odd predecessors')
+    modulus = 3**(digits+2)
+    target = (pow(2, steps, modulus)*y-3-9*residue) % modulus
+    # 最后一段长度 b 落在 1..period，前一段长 steps-b。
+    power = 1
+    for b in range(1, period+1):
+        power = (power*2) % modulus
+        if power == target:
+            return ((y << steps)-(1 << b)-3)//9
+    raise ArithmeticError('missing unit class')
+
+
+def prescribe_prefix(y: int, steps: int, word: str, digits: int, residue: int) -> int:
+    """先指定加速奇偶词及三进制余类，词末再用两次 Syracuse 接回 y。"""
+    if digits < 0 or any(c not in '01' for c in word):
+        raise ValueError('invalid residue precision or parity word')
+    scale, offset = 1, 0
+    for k, bit in enumerate(word):
+        if bit == '1':
+            scale *= 3
+            offset = 3*offset+(1 << k)
+    modulus = scale*3**digits
+    target = ((scale*residue+offset)*pow(2, -len(word), modulus)) % modulus
+    middle = bridge_odd(y, steps, digits+word.count('1'), target)
+    return ((middle << len(word))-offset)//scale
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:

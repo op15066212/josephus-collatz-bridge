@@ -17,6 +17,48 @@ def walk(x: int, n: int) -> tuple[int, int]:
 
 
 class SyncClassTests(unittest.TestCase):
+    def test_inverse_residues(self):
+        from scripts.sync_class import inverse_costs, residue_rows
+        # 正向逐个奇轮建表，直接在单位类上做仿射映射。每层都取到
+        # 代价 <= 4j 的词时，舍去代价更高的词不会改变任何最小值。
+        forward = {1: 0, 2: 0}
+        for j in range(1, 10):
+            modulus = 3**(j+1)
+            images = {}
+            for w, cost in forward.items():
+                y = 3*w+1
+                for length in range(cost+1, 4*j+1):
+                    y = (y + (y % 2)*modulus)//2
+                    images[y] = min(length, images.get(y, length))
+            forward = images
+            self.assertEqual(len(forward), 2*3**j)
+            if j <= 8:
+                self.assertEqual(forward, inverse_costs(j))
+            if j == 8:
+                self.assertEqual(max(forward.values()), 21)
+        upper = dict(residue_rows(40))[9]
+        exact = [sum(cost <= n for cost in forward.values()) for n in range(40)]
+        self.assertTrue(all(a <= b for a, b in zip(exact, upper)))
+        self.assertNotEqual(upper, exact)  # 不同块长可能撞到同一余类。
+        with self.assertRaises(ValueError):
+            inverse_costs(-1)
+
+    def test_residue_certificate(self):
+        from scripts.sync_class import residue_caps
+        bounds = residue_caps()
+        # 不用生产程序的对数函数，直接以下界部分和比较。
+        def lower(ratio):
+            z = (ratio-1)/(ratio+1)
+            return 2*sum(z**k/k for k in range(1, 24, 2))
+        for s, mass, ratio, gap, drift, floor in [
+                (29, 1188, 1486, 361, 977, 1187672022),
+                (64, 261, 1091, 80, 215, 260958338)]:
+            self.assertEqual(int(bounds[s]*10**9), floor)
+            self.assertLess(bounds[s], Q(mass, 1000))
+            self.assertLess(Q(mass, 3000), lower(Q(ratio, 1000)))
+            self.assertLess(Q(mass, 3000), Q(gap, 1000)*lower(Q(3)))
+            self.assertLess(Q(mass, 3000), Q(drift, 1000)*lower(Q(3, 2)))
+        self.assertLess(30*3**7 + (3**7 >> 7), 2**29)
     def test_shared_capacity(self):
         from scripts.sync_class import shared_caps
         from scripts.rational_bounds import log_bounds
