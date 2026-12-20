@@ -379,10 +379,10 @@
           <strong>怎样把已经汇合的轨道只算一次？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>把同一加速时刻的终点和奇轮数一起作标签。相同标签意味着在同一个标准时刻相遇。</p>
-          <p><b>为什么值得研究</b>宽度不超过 2 的 k 次方时，用 k 乘以向上取整的 log₂(k+1) 轮，得到与区间位置无关的标签数上界。</p>
-          <p><b>还有什么限制</b>纸笔上界，沿用外部研究的分组思路。只保留每组最小起点，仍不能排除它本身就是反例。</p>
+          <p><b>为什么值得研究</b>在任意连续 2^k 个正整数中，筛出前 k 轮未降的起点，按标签合并。删去的和留下的都占未降者的正比例。</p>
+          <p><b>还有什么限制</b>这是 k 趋于无穷时的纸笔界，只限制固定时钟的合并。即使能排除一批没有较小来源的起点，也不能排除所有最小反例。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>0</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md">SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a></div>
         </div>
       </details>
     </article>
