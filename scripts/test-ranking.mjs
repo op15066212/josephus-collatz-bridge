@@ -1,0 +1,146 @@
+// 浏览器回归：node scripts/test-ranking.mjs [页面路径或网址 ...]
+// 在 scripts/ 执行 npm ci --ignore-scripts，测试使用本机 Chrome。
+import assert from 'node:assert/strict';
+import {createTable, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues,
+  getFilteredRowModel} from '@tanstack/table-core';
+import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const require = createRequire(import.meta.url);
+
+function check() {
+  const get = id => document.getElementById(id);
+  const direction = get('direction'), kind = get('kind'), query = get('query');
+  const recent = get('recent');
+  const cards = [...document.querySelectorAll('article[id^="topic-"]')];
+  const levels = [...document.querySelectorAll('button[data-level],button[data-tier]')];
+  const assert = (ok, reason) => { if (!ok) throw Error(reason); };
+  assert(cards.length && new Set(cards.map(c => c.id)).size === cards.length, '主题号重复或为空');
+  const data = cards.map(c => ({id:c.id, level:c.dataset.tier || c.dataset.level,
+    area:c.dataset.direction, type:c.dataset.kind || c.dataset.category, fresh:c.hasAttribute('data-new')}));
+  const levelOf = b => b.dataset.level || b.dataset.tier;
+  const values = select => [...select.options].map(o => o.value);
+  const number = node => Number(node.textContent.split(' · ').at(-1));
+  const set = (el, value, event = 'change') => {
+    el.value = value;
+    el.dispatchEvent(new Event(event, {bubbles:true}));
+    assert(el.value === value, '选项值意外改变：' + value);
+  };
+  const areas = values(direction), types = values(kind);
+  let cases = 0;
+  for (const [word, allowed] of [['',data],['时间',data.filter(c=>['topic-31','topic-45'].includes(c.id))],['#999999',[]]]) {
+    get('reset').click();
+    set(query,word,'input');
+    const freshModes = recent ? [false,true] : [false];
+    for (const fresh of freshModes) {
+      if (fresh) recent.click();
+      for (const level of ['0', ...levels.map(levelOf).filter(x => x !== '0')]) {
+        const button = levels.find(b => levelOf(b) === level);
+        if (level !== '0') button.click();
+        for (const area of areas) {
+          set(direction,area);
+          for (const type of types) {
+            set(kind,type);
+            const expected = (a,t,l,f) => allowed.filter(c=>(!a || c.area===a) && (!t || c.type===t)
+              && (l==='0'||l===c.level) && (!f||c.fresh));
+            const visible = expected(area,type,level,fresh);
+            const ids = cards.filter(c=>!c.hidden).map(c=>c.id);
+            const context = [word,area,type,level,fresh].join('/');
+            assert(ids.join() === visible.map(c=>c.id).join(), '结果不符 '+context);
+            assert(get('count').textContent === ids.length+' / '+cards.length+' 项','总数 '+context);
+            for (const select of [direction,kind]) {
+              let total = 0;
+              for (const option of select.options) {
+                const want = select === direction ? expected(option.value,type,level,fresh)
+                  : expected(area,option.value,level,fresh);
+                assert(number(option) === want.length,'选项 '+option.textContent+' '+context);
+                if (option.value) total += number(option);
+              }
+              assert(total === number(select.options[0]),'分组之和 '+context);
+            }
+            for (const b of levels) assert(Number(b.querySelector('b').textContent) ===
+              expected(area,type,levelOf(b),fresh).length, '层级 '+context);
+            if (recent) assert(number(recent) === expected(area,type,level,true).length,'近期 '+context);
+            cases++;
+          }
+        }
+        if (level !== '0') button.click();
+      }
+    }
+  }
+  get('reset').click();
+  assert(cards.every(c=>!c.hidden) && !direction.value && !kind.value && !query.value,'重置失败');
+  assert(document.documentElement.scrollWidth<=innerWidth,'横向越界');
+  return {count:cards.length,cases};
+}
+
+// 用 TanStack 的分面模型单独复算，在 Node 端运行，不向页面发送依赖。
+async function compareFacets(frame) {
+  const data = await frame.locator('article[id^="topic-"]').evaluateAll(cards => cards.map(c => ({
+    id: c.id, direction: c.dataset.direction, kind: c.dataset.kind || c.dataset.category,
+    level: c.dataset.tier || c.dataset.level, recent: c.hasAttribute('data-new'),
+  })));
+  const isPublic = await frame.locator('#recent').count() > 0;
+  const samples = [{}, {time:true}, {time:true,kind:'新方法'}, {direction:'下降与停时'},
+    {level:'4',direction:'下降与停时'}, {level:'5'}, {kind:'应用'}, {time:true,level:'3'}];
+  if (isPublic) samples.push({recent:true}, {recent:true, time:true});
+  for (const {time,...chosen} of samples) {
+    const table = createTable({
+      data: time ? data.filter(c=>['topic-31','topic-45'].includes(c.id)) : data,
+      columns: ['direction','kind','recent','level'].map(accessorKey=>({accessorKey,filterFn:'equals'})),
+      state: {columnFilters:Object.entries(chosen).map(([id,value])=>({id,value}))},
+      getCoreRowModel:getCoreRowModel(), getFilteredRowModel:getFilteredRowModel(),
+      getFacetedRowModel:getFacetedRowModel(), getFacetedUniqueValues:getFacetedUniqueValues(),
+    });
+    const actual = await frame.evaluate(({time,chosen}) => {
+      document.querySelector('#reset').click();
+      if(time){const q=document.querySelector('#query'); q.value='时间';q.dispatchEvent(new Event('input'));}
+      if(chosen.recent) document.querySelector('#recent').click();
+      if(chosen.level) document.querySelector('button[data-level="'+chosen.level+'"],button[data-tier="'+chosen.level+'"]').click();
+      for (const id of ['kind','direction']) if(chosen[id]) {
+        const el=document.getElementById(id);el.value=chosen[id];el.dispatchEvent(new Event('change'));
+      }
+      const counts = id => Object.fromEntries([...document.getElementById(id).options].map(o=>[o.value,Number(o.textContent.split(' · ').at(-1))]));
+      return { direction:counts('direction'),kind:counts('kind'),
+        ids:[...document.querySelectorAll('article:not([hidden])')].map(x=>x.id) };
+    },{time,chosen});
+    assert.deepEqual(actual.ids,table.getFilteredRowModel().rows.map(r=>r.original.id));
+    for(const id of ['direction','kind']) {
+      const col=table.getColumn(id), counts=col.getFacetedUniqueValues();
+      assert.equal(actual[id][''],col.getFacetedRowModel().rows.length);
+      for (const [value,n] of Object.entries(actual[id])) if(value) assert.equal(n,counts.get(value)||0);
+    }
+  }
+  await frame.locator('#reset').click();
+  return samples.length;
+}
+
+async function accessibility(frame) {
+  await frame.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const failures = await frame.evaluate(async () => {
+    const report = await window.axe.run(document.querySelector('.filters') || document.querySelector('.controls'),
+      {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}});
+    return report.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]);
+  });
+  assert.deepEqual(failures,[]);
+}
+
+const urls = process.argv.slice(2);
+if (!urls.length) urls.push(new URL('../index.html',import.meta.url).href);
+const browser = await chromium.launch({channel:'chrome'});
+try {
+  for (const url of urls) {
+    const page = await browser.newPage({viewport:{width:390,height:844}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(/^(https?|file):/.test(url) ? url : pathToFileURL(url).href);
+    const frame = page.frames().find(f => f.parentFrame()) || page;
+    await frame.locator('#query').waitFor({timeout:8000});
+    const result = await frame.evaluate(check);
+    const crossChecks = await compareFacets(frame);
+    await accessibility(frame);
+    console.log(url, result, {crossChecks, axe:'PASS'});
+    if (errors.length) throw Error(errors.join('; '));
+    await page.close();
+  }
+} finally { await browser.close(); }

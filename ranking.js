@@ -33,18 +33,58 @@ function lookup(value) {
 let level = '0';
 let onlyNew = false;
 
-function filter() {
-  const matches = lookup(query.value);
-  let count = 0;
+// 每一组的数字表示：只切换这一组、保留其余条件时，会看到几项。
+function countOptions(select, allLabel) {
+  const options = new Map();
+  for (const option of select.options) {
+    // 类型原来省略 value。写入数字之前固定它，避免筛选值跟着标签变。
+    const value = option.value;
+    option.value = value;
+    options.set(value, option);
+  }
+  return counts => {
+    for (const [value, option] of options) {
+      const label = (value || allLabel) + ' · ' + (counts.get(value) || 0);
+      if (option.textContent !== label) option.textContent = label;
+    }
+  };
+}
+const showDirections = countOptions(direction, '全部方向');
+const showKinds = countOptions(kind, '全部类型');
+function increment(counts, value) {
+  counts.set(value, (counts.get(value) || 0) + 1);
+  counts.set('', (counts.get('') || 0) + 1);
+}
+function tally(matches, selectedLevel, onlyRecent) {
+  const tiers = new Map(), directions = new Map(), kinds = new Map();
+  let count = 0, updates = 0;
   items.forEach((item, i) => {
-    item.hidden = (level !== '0' && item.dataset.tier !== level) ||
-      (kind.value !== '' && item.dataset.kind !== kind.value) ||
-      (direction.value !== '' && item.dataset.direction !== direction.value) ||
-      (onlyNew && !item.hasAttribute('data-new')) ||
-      !matches(item, i);
+    if (!matches(item, i)) { item.hidden = true; return; }
+    const {tier, direction: area, kind: type} = item.dataset;
+    const inTier = !selectedLevel || tier === selectedLevel;
+    const inArea = !direction.value || area === direction.value;
+    const inKind = !kind.value || type === kind.value;
+    const fresh = item.hasAttribute('data-new');
+    const inDate = !onlyRecent || fresh;
+    if (inArea && inKind && inDate) increment(tiers, tier);
+    if (inTier && inKind && inDate) increment(directions, area);
+    if (inTier && inArea && inDate) increment(kinds, type);
+    if (inTier && inArea && inKind && fresh) updates++;
+    item.hidden = !(inTier && inArea && inKind && inDate);
     if (!item.hidden) count++;
   });
-  for (const button of levels) button.setAttribute('aria-pressed', String(level === button.dataset.level));
+  showDirections(directions);
+  showKinds(kinds);
+  for (const button of levels) {
+    const value = button.dataset.level === '0' ? '' : button.dataset.level;
+    button.querySelector('b').textContent = String(tiers.get(value) || 0);
+    button.setAttribute('aria-pressed', String(value === selectedLevel));
+  }
+  return {count, updates};
+}
+function filter() {
+  const {count, updates} = tally(lookup(query.value), level === '0' ? '' : level, onlyNew);
+  recent.textContent = '近期更新 · ' + updates;
   recent.setAttribute('aria-pressed', String(onlyNew));
   byId('count').textContent = count + ' / ' + items.length + ' 项';
   empty.hidden = count > 0;

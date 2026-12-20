@@ -52,4 +52,8 @@
 
 [原问题的等价表述](OrbitMass.lean#L6936)仍需要排除非平凡周期，并排除同一正整数能产生任意长的增长路径。有限例子、密度结果或等价变换均不足以完成这两步。
 
+### 总榜筛选复核
+
+在仓库根目录运行 `npm --prefix scripts ci --ignore-scripts`，再运行 `npm --prefix scripts test`。需要 Node.js 20+ 和已安装的 Chrome。Playwright 操作页面，TanStack Table Core 独立复算分组，axe-core 检查筛选区的部分无障碍规则。依赖版本见 [锁文件](scripts/package-lock.json)，不在访客浏览器加载。搜索与重置图标来自 [Primer Octicons 19.15.3](https://github.com/primer/octicons/tree/v19.15.3)，保留原路径数据，添加无障碍和样式属性；MIT 许可见 [ranking.css](ranking.css)。
+
 由 op15066212 维护，AI 辅助研究、形式化与编写说明。这是可复现的研究源码，不是同行评审或原创性认证。原创代码及 Lean 文件采用 [Apache-2.0](LICENSE)，原创 Markdown 说明采用 [CC BY 4.0](LICENSE-DOCS)。外部依赖和引用作品沿用各自许可。引用时请附仓库地址和版本。

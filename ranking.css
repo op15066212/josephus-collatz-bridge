@@ -52,9 +52,13 @@ button[aria-pressed=true] { color:var(--surface); background:var(--brand); borde
 .tiers b { font:600 .95rem var(--num) }
 .tiers button[aria-pressed=false] b { color:var(--brand) }
 .controls { gap:.55rem; margin-top:.7rem }
-#query { flex:1; max-width:26rem }
+.search-field { position:relative; flex:1 1 14rem; min-width:0; max-width:26rem }
+.control-icon { fill:currentColor; flex:none; pointer-events:none }
+.search-field .control-icon { position:absolute; top:50%; left:.85rem; transform:translateY(-50%); color:var(--muted) }
+#query { width:100%; min-width:0; padding-left:2.35rem }
+#direction,#kind { max-width:100%; min-width:0 }
 #count { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--muted) }
-#reset { background:transparent; color:var(--brand); border-color:transparent }
+#reset { display:inline-flex; align-items:center; gap:.36rem; background:transparent; color:var(--brand); border-color:transparent }
 #empty { padding:3rem .75rem; text-align:center; background:var(--surface); border-radius:var(--radius); color:var(--muted) }
 article { border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); margin-block:.68rem; scroll-margin-top:1rem }
 article:target { border-color:var(--brand); box-shadow:0 0 0 3px var(--grid) }
@@ -114,8 +118,9 @@ footer { padding:1.5rem 0 3rem; justify-content:space-between }
   .tiers button { min-height:2.5rem; padding-block:.3rem }
   .controls { margin-top:.5rem; gap:.35rem }
   .controls button { min-height:2.5rem; padding-block:.3rem }
-  #query { flex:1 0 55%; width:100%; max-width:none }
-  #kind { max-width:42% }
+  .search-field { flex:1 0 55%; width:100%; max-width:none }
+  #direction { flex:1 1 12rem }
+  #kind { flex:1 1 8rem }
   .meta { font-size:.73rem; gap:.25rem .35rem }
   article summary { grid-template-columns:1fr auto auto; align-items:center; gap:.45rem; padding:.9rem }
   .position { display:block; aspect-ratio:auto; width:fit-content; font-size:.88rem; padding:.28rem .55rem }
@@ -132,3 +137,28 @@ footer { padding:1.5rem 0 3rem; justify-content:space-between }
 article .position { font-size:.82rem; white-space:nowrap; aspect-ratio:auto; min-height:2rem; border-radius:8px }
 @media (min-width:39.01rem) { article summary { grid-template-columns:3.55rem minmax(0,1fr) auto 1.6rem } }
 @media print { .filters,.diagram,nav,.sign,footer { display:none } article { break-inside:avoid } }
+
+/* Search and filter-remove icons from @primer/octicons 19.15.3.
+https://github.com/primer/octicons/tree/v19.15.3
+MIT License
+
+Copyright (c) 2025 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

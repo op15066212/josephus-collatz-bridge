@@ -1,4 +1,5 @@
 /.lake/
+/scripts/node_modules/
 *.olean
 *.ilean
 *.trace
