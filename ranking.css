@@ -124,4 +124,11 @@ footer { padding:1.5rem 0 3rem; justify-content:space-between }
   .body { padding-inline:.9rem; font-size:.94rem }
   .sign { width:1.4rem }
 }
+.topic-id { color:var(--brand); font:700 .87rem/1.5 var(--num); white-space:nowrap }
+.lookup-note,.aliases { color:var(--muted); font-size:.89rem; line-height:1.65 }
+.lookup-note { margin:0 0 .8rem }
+.aliases { margin:0 0 .85rem; overflow-wrap:anywhere }
+.aliases b { color:var(--ink); margin-right:.4rem }
+article .position { font-size:.82rem; white-space:nowrap; aspect-ratio:auto; min-height:2rem; border-radius:8px }
+@media (min-width:39.01rem) { article summary { grid-template-columns:3.55rem minmax(0,1fr) auto 1.6rem } }
 @media print { .filters,.diagram,nav,.sign,footer { display:none } article { break-inside:avoid } }

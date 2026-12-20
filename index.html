@@ -17,7 +17,7 @@
   <div class="hero">
     <div><div class="eyebrow">约瑟夫问题　×　考拉兹猜想</div>
       <h1>数学成果总榜</h1>
-      <p>7 个研究方向，<b>48</b> 个主题。按方向筛选，展开查看证明、反例和评分。</p>
+      <p>7 个研究方向，<b>48</b> 个主题。排名会变，主题编号不变。展开查看证明与反例。</p>
       <p class="note">考拉兹和强哥德巴赫猜想仍未解决。原创候选不等于已确认首创。</p>
     </div>
     <a class="diagram" href="experiment.html"><svg viewBox="0 0 300 132" role="img" aria-label="从 7 出发，峰值 52，第 11 步首次降至 5，第 16 步到 1">
@@ -26,7 +26,7 @@
       <circle cx="12" cy="93.8" r="4" fill="#bb4e24"/><circle cx="29" cy="69.8" r="2.25" fill="currentColor"/><circle cx="46" cy="87.4" r="2.25" fill="currentColor"/><circle cx="63" cy="50.6" r="2.25" fill="currentColor"/><circle cx="80" cy="77.8" r="2.25" fill="currentColor"/><circle cx="97" cy="21.8" r="4" fill="#bb4e24"/><circle cx="114" cy="63.4" r="2.25" fill="currentColor"/><circle cx="131" cy="84.2" r="2.25" fill="currentColor"/><circle cx="148" cy="41.0" r="2.25" fill="currentColor"/><circle cx="165" cy="73.0" r="2.25" fill="currentColor"/><circle cx="182" cy="89.0" r="2.25" fill="currentColor"/><circle cx="199" cy="97.0" r="4" fill="#bb4e24"/><circle cx="216" cy="79.4" r="2.25" fill="currentColor"/><circle cx="233" cy="92.2" r="2.25" fill="currentColor"/><circle cx="250" cy="98.6" r="2.25" fill="currentColor"/><circle cx="267" cy="101.8" r="2.25" fill="currentColor"/><circle cx="284" cy="103.4" r="4" fill="#bb4e24"/>
       <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
   </div>
-  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-28">#28 全起点记录</a><a href="#topic-41">#41 越界门槛</a><a href="#topic-46">#46 重叠禁块</a><a href="#topic-45">#45 相遇时钟</a></div>
+  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-28">#28 全起点记录</a><a href="#topic-41">#41 越界门槛</a><a href="#topic-46">#46 重叠禁块</a><a href="#topic-45">#45 不限时追赶密度</a></div>
   <details class="rules" id="rules"><summary>怎样排名？</summary>
     <p>先按层级从高到低，同层按加权分降序，同分按固定主题编号升序。每项原始分 0–2，总分 34。分数是项目内的研究判断，不代表正确率、同行评审或猜想的完成度。</p>
     <ol><li>独立数学价值 × 5：基础整理、局部命题、跨对象联系或独立原理。</li><li>可复用性 × 4：单次计算、同一问题复用、可复用的判据或方法。</li><li>覆盖范围 × 3：单点、特殊类、多类或参数化体系。</li><li>证明推进 × 2：背景、局部情形、限制全域反例或归约。</li><li>形式化核验 × 3：未单独核对、部分核对或依赖计算、核心声明有标准公理核验。</li></ol>
@@ -43,20 +43,22 @@
         <button type="button" data-level="1" aria-pressed="false">一 · 学习 <b>4</b></button>
       </div>
       <div class="controls">
-        <input id="query" type="search" aria-label="搜索主题、内容或编号" placeholder="搜索主题、内容或 #编号">
+        <input id="query" type="search" aria-label="按固定编号、标题、别名或证明文件名搜索" placeholder="搜 #45、最大倍率或 GainRay.md">
         <select id="direction" aria-label="研究方向"><option value="">全部方向</option><option value="约瑟夫递推与获胜">约瑟夫递推与获胜 · 4</option><option value="奇偶编码与分块">奇偶编码与分块 · 10</option><option value="重置、旋转与高度">重置、旋转与高度 · 7</option><option value="周期与闭路排除">周期与闭路排除 · 8</option><option value="下降与停时">下降与停时 · 9</option><option value="来源、汇合与最小反例">来源、汇合与最小反例 · 3</option><option value="计数工具与外部复核">计数工具与外部复核 · 7</option></select>
         <select id="kind" aria-label="成果类型"><option value="">全部类型</option><option>新数学</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
         <button id="recent" aria-pressed="false">近期更新 · 4</button><button id="reset">重置</button>
         <output id="count" aria-live="polite">48 / 48 项</output>
       </div>
     </div>
+    <p class="lookup-note">按固定编号查主题（如 #45），按名次搜「第 24 名」。同一主题下的证明可按文件名查找。</p>
     <p id="empty" hidden></p>
     <article id="topic-25" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
       <details open>
-        <summary><span class="position" aria-label="第 1 名">01</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 理论框架</span></span>
+        <summary><span class="position" aria-label="第 1 名">第1名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #25</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 理论框架</span></span>
           <strong>整数轨道的重置—旋转—高度理论</strong></span><span class="score">34<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理</div>
           <p><b>是什么</b>把报三游戏的取整递推变成轨道坐标。重置计数把整数的涨跌接到了无理旋转上。</p>
           <p><b>为什么值得研究</b>同一条恒等式能研究端点次序、记录种类和闭路最低值，不必给三个问题各造一套记号。</p>
           <p><b>还有什么限制</b>这是工作名称。核心恒等式已形式化，整套联系的原创性待核查；还不能保证所有轨道最终下降。</p>
@@ -67,10 +69,11 @@
     </article>
     <article id="topic-26" data-tier="4" data-kind="新工具" data-direction="重置、旋转与高度">
       <details>
-        <summary><span class="position" aria-label="第 2 名">02</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 判据</span></span>
+        <summary><span class="position" aria-label="第 2 名">第2名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #26</span><span class="level">四层 · 原创研究候选</span><span>新工具 / 判据</span></span>
           <strong>只查一个长度的高度判据</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 单点窗口检验 · 高度门槛</div>
           <p><b>是什么</b>在 1 到 N 内找出重置率小数部分最大的下标 u，只检验 u 就够了。</p>
           <p><b>为什么值得研究</b>一个高度条件可以同时认证整段长度范围，避免把每个长度当成孤立问题。</p>
           <p><b>还有什么限制</b>指标的选取仍需依据；检验不过不等于轨道会上升。检验通过也不保证未来一直满足高度条件。</p>
@@ -81,10 +84,11 @@
     </article>
     <article id="topic-29" data-tier="4" data-kind="新方法" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 3 名">03</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 期限判据</span></span>
+        <summary><span class="position" aria-label="第 3 名">第3名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #29</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 期限判据</span></span>
           <strong>寻找首个超期者的通用最小候选集</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 期限搜索 · 超期实验 · 最小通过者</div>
           <p><b>是什么</b>把“最小通过者”M(d)与不减期限f组合，证明首个超期者必须满足 M(f(x))=x；并刻画跨所有期限及固定上界的最小候选集。</p>
           <p><b>为什么值得研究</b>这把约瑟夫—考拉兹的逐前缀测试抽象成无需 Mathlib、可复用的 Lean 工具；包含期限有上界/无上界时的不同最小性判据。</p>
           <p><b>还有什么限制</b>21 条 Lean 定理仅用标准公理；135726 组有限子集实验通过。只形式化通用接口，未形式化 Python，也未证明实际轨道总有有限截止。文献首创性未核。</p>
@@ -95,10 +99,11 @@
     </article>
     <article id="topic-30" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 4 名">04</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 模 32 轨道分类</span></span>
+        <summary><span class="position" aria-label="第 4 名">第4名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #30</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 模 32 轨道分类</span></span>
           <strong>约瑟夫首次失配对内的实际首降分类</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 失配首降 · 约瑟夫首次失配</div>
           <p><b>是什么</b>区分两个迭代端点何时不同，与考拉兹轨道何时首次低于起点。</p>
           <p><b>为什么值得研究</b>对所有正起点刻画首次失配对内的首降：只可能在第 1、3、6、8 步，或这段内未下降；等价压缩为模 32 余数类。</p>
           <p><b>还有什么限制</b>10 条 Lean 定理仅标准公理，前 32000 个起点和 24 个长同步样例复算通过。只描述首次失配对内，不决定五个例外类之后何时下降。文献首创性未核。</p>
@@ -109,10 +114,11 @@
     </article>
     <article id="topic-31" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 5 名">05</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 轨道汇合与首降</span></span>
+        <summary><span class="position" aria-label="第 5 名">第5名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #31</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 轨道汇合与首降</span></span>
           <strong>错步汇合后的任意大首次下降时间差</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 错步汇合 · 无界首降时差</div>
           <p><b>是什么</b>构造两条时钟错开一步的整数轨道，在首次下降前汇合；两边有限首降时刻之差可大于任意给定 N。</p>
           <p><b>为什么值得研究</b>把“两步相连的起点”推广为一步错位；新增 Lean 定理还证明两个有限前缀里唯一的交点是第 6 步与第 7 步。</p>
           <p><b>还有什么限制</b>4 条 Lean 定理仅标准公理，513 组逐前缀交点、2048 组轨道和 134 组大参数构造复算。只给出一族无界时差，不分类所有差值、不证明全体轨道下降。文献首创性未核。</p>
@@ -123,10 +129,11 @@
     </article>
     <article id="topic-32" data-tier="4" data-kind="新数学" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 6 名">06</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
+        <summary><span class="position" aria-label="第 6 名">第6名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #32</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
           <strong>闭路高度的非整倍纪录代价</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 非整倍纪录代价 · 单列分裂</div>
           <p><b>是什么</b>正整数闭路且折半数 n 不被相邻约瑟夫上纪录 u 整除时，闭路最低高度 M 满足额外严格上界。</p>
           <p><b>为什么值得研究</b>利用旋转上纪录整数性，在非整倍分支压低通用高度界，与整除分支互补。</p>
           <p><b>还有什么限制</b>依赖闭路、高度与相邻纪录；只覆盖 Lean 声明分支，不排除所有非平凡循环。</p>
@@ -137,10 +144,11 @@
     </article>
     <article id="topic-33" data-tier="4" data-kind="新数学" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 7 名">07</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
+        <summary><span class="position" aria-label="第 7 名">第7名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #33</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 周期纪录约束</span></span>
           <strong>闭路纪录整倍分支的精确约分</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 整倍计数约分 · 计数锁定</div>
           <p><b>是什么</b>正整数闭路中，折半数 n 整除上纪录 u 且满足高度条件时，可将折半数与奇数合并轮数约分。</p>
           <p><b>为什么值得研究</b>约分后折半数呈上纪录 u 的精确整数倍结构，与非整倍分支构成互补。</p>
           <p><b>还有什么限制</b>依赖闭路与高度前提，不排除非平凡周期；只对所引 Lean 声明负责。</p>
@@ -151,10 +159,11 @@
     </article>
     <article id="topic-34" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
-        <summary><span class="position" aria-label="第 8 名">08</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 带内振幅与逃逸</span><em>复评 ↑7</em></span>
+        <summary><span class="position" aria-label="第 8 名">第8名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #34</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 带内振幅与逃逸</span><em>复评 ↑7</em></span>
           <strong>折半记录在 4∶3 高度带内最多能留几项？</strong></span><span class="score">29<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 高度带逃逸 · 临界高度带</div>
           <p><b>是什么</b>单独折半后的正整数加一作为高度。连续七项若最高不超过最低的 4/3，就只能全是 2。</p>
           <p><b>为什么值得研究</b>任意高处都能构造符合带宽的六项。上限和取等例子一起确定了临界长度。</p>
           <p><b>还有什么限制</b>七项排除与六项构造有 Lean 证明；一般方向判据仍是纸笔推导，也没有排除反复出带再返回。</p>
@@ -165,10 +174,11 @@
     </article>
     <article id="topic-43" data-tier="4" data-kind="新工具" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 9 名">09</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 首次下降</span></span>
+        <summary><span class="position" aria-label="第 9 名">第9名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #43</span><span class="level">四层 · 原创研究候选</span><span>新工具 / 首次下降</span></span>
           <strong>什么时候只用倍率就能判断首次下降？</strong></span><span class="score">29<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 停时倍率修正 · Terras 系数停时 · 首次倍率下穿</div>
           <p><b>是什么</b>把每种奇偶走法的加一误差单独计入，得到任意长度的计数修正，并核对倍率首次低于 1 与真实下降是否一致。</p>
           <p><b>为什么值得研究</b>对所有大于 1 的起点，5754 个加速步内的判定已有 Lean 证明；计算辅助核验另推进到 75234 轮。</p>
           <p><b>还有什么限制</b>两个范围的证据等级不同。这不是说每个起点都在 75234 轮内下降，也不是无限时域的证明。</p>
@@ -179,10 +189,11 @@
     </article>
     <article id="topic-48" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
-        <summary><span class="position" aria-label="第 10 名">10</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 跨层净下降</span></span>
+        <summary><span class="position" aria-label="第 10 名">第10名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #48</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 跨层净下降</span></span>
           <strong>连续离开约瑟夫层，怎样保证净下降？</strong></span><span class="score">29<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 多次离层 · 净下降</div>
           <p><b>是什么</b>固定原来的一批起点，跟踪每次单独折半后指标是否改变。不把到达下一层的数重新当作均匀样本。</p>
           <p><b>为什么值得研究</b>在给定的起点高度和样本规模下，可同时控制离层次数与净下降幅度，并给出例外比例上界。</p>
           <p><b>还有什么限制</b>确定性下降判据有 Lean 证明；例外比例仍是纸笔推导，不能把大多数起点的结论推广到每个起点。</p>
@@ -193,10 +204,11 @@
     </article>
     <article id="topic-27" data-tier="4" data-kind="新方法" data-direction="重置、旋转与高度">
       <details>
-        <summary><span class="position" aria-label="第 11 名">11</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 计数与排斥</span></span>
+        <summary><span class="position" aria-label="第 11 名">第11名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #27</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 计数与排斥</span></span>
           <strong>旋转分层与双向同余排斥</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 旋转分层计数 · 高度带密度</div>
           <p><b>是什么</b>按旋转相位分层，再从起点和终点两个方向分别排除不可能的整数记录。</p>
           <p><b>为什么值得研究</b>能把形式上允许的路径筛成真实整数路径；在指定的 8∶5 高度带内得到恰好 37 项的上限。</p>
           <p><b>还有什么限制</b>上下界有范围。两种枚举共用转移规则，脚本不是 Lean 证明；轨道仍能跨带往返。</p>
@@ -207,10 +219,11 @@
     </article>
     <article id="topic-28" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度" data-new>
       <details>
-        <summary><span class="position" aria-label="第 12 名">12</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 符号复杂度</span><em>更新</em></span>
+        <summary><span class="position" aria-label="第 12 名">第12名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #28</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 符号复杂度</span><em>更新</em></span>
           <strong>短记录为什么恰有 n+1 种</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制</div>
           <p><b>是什么</b>把单独折半当作时钟，统计每种长度的累计重置记录，而不是只数奇偶步。</p>
           <p><b>为什么值得研究</b>合并所有正整数起点，长度 10 只出现 36 种记录，长度 14 只有 62 种。即使固定终点和总步数，也可能有指数多条来路读出同一串。</p>
           <p><b>还有什么限制</b>若最小反例的轨道无界，每个时刻它都须在同长、同终点的来路中达到最多奇轮。还没排除这种轨道和非平凡周期。</p>
@@ -221,10 +234,11 @@
     </article>
     <article id="topic-40" data-tier="4" data-kind="新方法" data-direction="来源、汇合与最小反例">
       <details>
-        <summary><span class="position" aria-label="第 13 名">13</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 最小反例计数</span></span>
+        <summary><span class="position" aria-label="第 13 名">第13名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #40</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 最小反例计数</span></span>
           <strong>有多少数能从更小的起点到达？</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 较小来源密度 · 较小起点到达</div>
           <p><b>是什么</b>对正整数按奇轮和折半追踪，存在严格较小来源的目标占比趋于一个介于 46.69% 和 46.95% 之间的常数。</p>
           <p><b>为什么值得研究</b>最小反例不能有这样的来源。即使筛选窗口不断增长，只要剩余二进制位数趋于无穷，未降者中的占比仍趋于同一常数。</p>
           <p><b>还有什么限制</b>推导和整数证书没有覆盖每个具体目标。没有较小来源，不等于不会到达 1。</p>
@@ -235,10 +249,11 @@
     </article>
     <article id="topic-41" data-tier="4" data-kind="新方法" data-direction="下降与停时" data-new>
       <details>
-        <summary><span class="position" aria-label="第 14 名">14</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span><em>更新</em></span>
+        <summary><span class="position" aria-label="第 14 名">第14名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #41</span><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span><em>更新</em></span>
           <strong>把所有起点的问题归约到一列有限越界集</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 越界集覆盖 · 稀疏换位定理 · 原起点越界门槛 · 全部补法 · 奇段桥 · 逆树覆盖 · 首尾获胜等价</div>
           <p><b>是什么</b>在奇起点前补一段折半，把它放进报三重置次数超过旋转上界的检验集。</p>
           <p><b>为什么值得研究</b>考拉兹猜想等价于无穷多个上纪录长度的检验集全部到达 1。对原起点，只要整段越界一次，越界长度就有正密度。若轨道无界，能这样越界的起点下标却只有零密度。</p>
           <p><b>还有什么限制</b>每个集合有限，但没有证明能通过无穷多次检验。反例增殖是条件推论。</p>
@@ -249,10 +264,11 @@
     </article>
     <article id="topic-38" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 15 名">15</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 相连轨道的首降</span></span>
+        <summary><span class="position" aria-label="第 15 名">第15名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #38</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 相连轨道的首降</span></span>
           <strong>两步相连的起点：首降时差与精确分类</strong></span><span class="score">27<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 两步相连首降 · 首降图册</div>
           <p><b>是什么</b>取正奇数 q，从 16q−1 走两步就到 24q−1。两边首降时差可以任意大；首降恰为第 19 步和第 8 步，当且仅当 q 除以 256 余 29 或 77。</p>
           <p><b>为什么值得研究</b>不只找到单个解，还能找出整列解。例如首降对 (32,8) 在模 65536 下至少有五类，每类从最小正代表起都成立。</p>
           <p><b>还有什么限制</b>原构造、(19,8) 分类和插入位置的同余解类已用 Lean 证明。不同位置的参数不重合，不等于轨道一定按时首降；一般下界仍是纸笔证明。</p>
@@ -263,10 +279,11 @@
     </article>
     <article id="topic-39" data-tier="4" data-kind="新数学" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 16 名">16</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 信息与筛选</span></span>
+        <summary><span class="position" aria-label="第 16 名">第16名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #39</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 信息与筛选</span></span>
           <strong>同一份约瑟夫账本，能辨认出哪些起点？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 账本分辨与误判 · 四点误判 · 间隙分布</div>
           <p><b>是什么</b>逐轮记下指标，研究未下降起点何时共用一份账本，以及只读账本能否判断它有没有更小的来源。</p>
           <p><b>为什么值得研究</b>旋转间隙给出唯一还原的比例。即使组大小分布的极限相同，三进制余数的重叠仍能让最低误判率不同。</p>
           <p><b>还有什么限制</b>纸笔推导附有限证书。比较的是两列观察参数的极限，不能据此判定某个起点会不会下降。</p>
@@ -277,10 +294,11 @@
     </article>
     <article id="topic-42" data-tier="4" data-kind="新工具" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 17 名">17</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新工具 / 有限字判定</span></span>
+        <summary><span class="position" aria-label="第 17 名">第17名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #42</span><span class="level">四层 · 原创研究候选</span><span>新工具 / 有限字判定</span></span>
           <strong>不符合旋转规律的记录，多久能到达 1？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 非旋转时限 · 最小禁块 · 越界时限</div>
           <p><b>是什么</b>对长度 2 至 27766 的非旋转重置字，逐段给出到达 1 的最坏取样次数和取等起点。</p>
           <p><b>为什么值得研究</b>长度 8737 至 27766 的最坏时限恰为字长加 52。它把记录中的异常转成可检查的轨道期限。</p>
           <p><b>还有什么限制</b>计算辅助结论。取样不是标准步，不能把加 52 推到任意长度，也没证明所有起点都会出现异常。</p>
@@ -291,10 +309,11 @@
     </article>
     <article id="topic-44" data-tier="4" data-kind="新数学" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 18 名">18</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 停时计数</span></span>
+        <summary><span class="position" aria-label="第 18 名">第18名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #44</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 停时计数</span></span>
           <strong>未下降起点的数量为什么会振荡？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 存活词相位 · 分裂树 · 两种漂移</div>
           <p><b>是什么</b>按奇偶前缀计数，求出分裂树的规模及归一化计数随长度变化的相位。</p>
           <p><b>为什么值得研究</b>同一方法能处理 3x+1 的未下降和 5x+1 的未上升。除去主要增长因子后，计数仍不趋于单个常数。</p>
           <p><b>还有什么限制</b>纸笔推导使用对数线性形式下界。结论针对整块计数，不能预测某条无限轨道。</p>
@@ -305,10 +324,11 @@
     </article>
     <article id="topic-46" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度" data-new>
       <details>
-        <summary><span class="position" aria-label="第 19 名">19</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span><em>更新</em></span>
+        <summary><span class="position" aria-label="第 19 名">第19名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #46</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span><em>更新</em></span>
           <strong>报三记录的出现次数能偏离多少？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 重置频率 · 重叠禁块的联合计费定理 · 低点切分 · 分布误差</div>
           <p><b>是什么</b>固定一段重置字，比较它在真实轨道里的出现次数和旋转区间长度给出的预测。</p>
           <p><b>为什么值得研究</b>样本互异时，固定字长的计数误差一致有界。重叠的最小禁块可共用一次误差预算；长度 9126 的坏窗计数上界系数缩小了 57 倍以上。</p>
           <p><b>还有什么限制</b>纸笔结果。常数可以依赖字长；有重复的轨道不能直接套用互异样本的结论。</p>
@@ -319,10 +339,11 @@
     </article>
     <article id="topic-3" data-tier="4" data-kind="新数学" data-direction="约瑟夫递推与获胜">
       <details>
-        <summary><span class="position" aria-label="第 20 名">20</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 获胜与归约</span></span>
+        <summary><span class="position" aria-label="第 20 名">第20名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #03</span><span class="level">四层 · 原创研究候选</span><span>新数学 / 获胜与归约</span></span>
           <strong>从两次队尾获胜到到达 1</strong></span><span class="score">25<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 两次获胜判据 · 两次队尾获胜</div>
           <p><b>是什么</b>把沿途的数字当作参加报数游戏的人数，看哪两次都是队尾的人赢。</p>
           <p><b>为什么值得研究</b>有时不用一直算到 1，光看这两次获胜就能知道一定会到 1。</p>
           <p><b>还有什么限制</b>要按完整轮次算，中间额外对半分 1 到 27766 次才在保证范围内。还没证明每条轨道都会遇到这样的两次获胜。</p>
@@ -333,10 +354,11 @@
     </article>
     <article id="topic-10" data-tier="3" data-kind="方法" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 21 名">21</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 编码与增长</span></span>
+        <summary><span class="position" aria-label="第 21 名">第21名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #10</span><span class="level">三层 · 探索</span><span>方法 / 编码与增长</span></span>
           <strong>奇偶记录与有界性判据</strong></span><span class="score">32<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 奇偶记录 · 起点还原 · 步数反查</div>
           <p><b>是什么</b>判断一段考拉兹记录能不能唯一确定起点。</p>
           <p><b>为什么值得研究</b>证明了哪些记录可以倒推，也找到了无论起点多大都可能混淆的情形。</p>
           <p><b>还有什么限制</b>能还原有限步的起点，仍不能保证以后一定到 1。</p>
@@ -347,10 +369,11 @@
     </article>
     <article id="topic-6" data-tier="3" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 22 名">22</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>工具 / 分支筛选</span></span>
+        <summary><span class="position" aria-label="第 22 名">第22名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #06</span><span class="level">三层 · 探索</span><span>工具 / 分支筛选</span></span>
           <strong>按奇偶分组</strong></span><span class="score">27<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 按奇偶分支</div>
           <p><b>是什么</b>把接下来走法一样的数放在一起。</p>
           <p><b>为什么值得研究</b>一次证明就能管无穷多个数。</p>
           <p><b>还有什么限制</b>有些组还得一直往下分，没证明分到哪一步就够了。</p>
@@ -361,10 +384,11 @@
     </article>
     <article id="topic-4" data-tier="3" data-kind="方法" data-direction="来源、汇合与最小反例">
       <details>
-        <summary><span class="position" aria-label="第 23 名">23</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 最小反例</span></span>
+        <summary><span class="position" aria-label="第 23 名">第23名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #04</span><span class="level">三层 · 探索</span><span>方法 / 最小反例</span></span>
           <strong>最小反例与相邻轨道汇合</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 最小反例筛选 · 相邻汇合</div>
           <p><b>是什么</b>假如有数永远到不了 1，就先找最小的那个。</p>
           <p><b>为什么值得研究</b>只要证明最小的例外不可能存在，就能证明猜想。</p>
           <p><b>还有什么限制</b>还不能证明每个剩下的数，迟早都会比起点小。</p>
@@ -375,24 +399,26 @@
     </article>
     <article id="topic-45" data-tier="3" data-kind="新方法" data-direction="来源、汇合与最小反例" data-new>
       <details>
-        <summary><span class="position" aria-label="第 24 名">24</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 轨道汇合</span><em>更新</em></span>
+        <summary><span class="position" aria-label="第 24 名">第24名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #45</span><span class="level">三层 · 探索</span><span>新方法 / 轨道汇合</span><em>更新</em></span>
           <strong>同步汇合能省多少？不同步时最早何时相遇？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
-          <p><b>是什么</b>同时看终点和奇轮数，可以合并同一时刻汇合的轨道。若允许两边用不同步数，就要另算较小起点赶上报三上升段的最短时间。</p>
-          <p><b>为什么值得研究</b>若有无界轨道，就有一个起点，每个前缀的倍率都不输给同终点、至多两倍轮数的来路；反过来也成立。前 40 个位置相遇的节省上限仍为 597 轮（至少整除）。</p>
-          <p><b>还有什么限制</b>这是跨起点的最小值，不是每个起点的首降期限。纸笔推导附整数证书，尚未形式化，不能排除所有最小反例。</p>
+          <div class="aliases"><b>相关名称</b> 同步压缩 · 最大倍率判据 · 最大倍率来路 · 双倍时限 · 相遇时钟 · 负整数回程 · 不限时追赶密度 · 201 轮时差</div>
+          <p><b>是什么</b>同时看终点和奇轮数，可以合并同步轨道。若允许不同步，固定任意 m≥1，在 3^100 整除 x、2^m 整除 x+1 的起点中，不限时间也能被较小数赶上前 m 轮报三上升段的极限比例低于 0.0021524%。</p>
+          <p><b>为什么值得研究</b>若有无界轨道，就有一个起点，每个前缀的倍率都不输给同终点、至多两倍轮数的来路；反过来也成立。在上述同余类中，倍率胜出的来路至少比原路多走 201 轮，且能取等。</p>
+          <p><b>还有什么限制</b>比例只针对固定长度的上升段和指定同余类，不是全部起点的比例，也不是下降期限。纸笔证明附整数证书，尚未形式化。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>0</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md">相遇平台与 597 轮上界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md">任意整除指数的算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md">3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md">相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md">限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md">延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md">SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GainRay.md">最大倍率判据 ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md">相遇平台与 597 轮上界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md">任意整除指数的算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md">3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md">相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md">限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md">延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md">SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md">ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GainRay.md">最大倍率判据 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/AscentShield.md">不限时追赶密度 ↗</a></div>
         </div>
       </details>
     </article>
     <article id="topic-47" data-tier="3" data-kind="新方法" data-direction="约瑟夫递推与获胜">
       <details>
-        <summary><span class="position" aria-label="第 25 名">25</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 末位获胜</span></span>
+        <summary><span class="position" aria-label="第 25 名">第25名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #47</span><span class="level">三层 · 探索</span><span>新方法 / 末位获胜</span></span>
           <strong>首降终点能反推出报三末位获胜吗？</strong></span><span class="score">25<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 首降终点筛选 · 末位获胜反查</div>
           <p><b>是什么</b>在两步相连的起点族里，检查首降终点能否写成 2m+1，且 m 人报三时末位获胜。</p>
           <p><b>为什么值得研究</b>首降时刻为（32，8）的 113 类都不命中；（37，8）的 698 类里恰有两类命中。还能估计命中类占比的衰减。</p>
           <p><b>还有什么限制</b>整列反查判据有 Lean 证明，具体分类用有限核验。这里统计整类是否命中，不是单个起点的概率。</p>
@@ -403,10 +429,11 @@
     </article>
     <article id="topic-8" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 26 名">26</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 周期排除</span></span>
+        <summary><span class="position" aria-label="第 26 名">第26名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #08</span><span class="level">三层 · 探索</span><span>方法 / 周期排除</span></span>
           <strong>排除短循环</strong></span><span class="score">19<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 短循环排除 · 短周期排除</div>
           <p><b>是什么</b>除了已知的 1 → 4 → 2 → 1，别的圈至少要走 122,703 步才能绕回来。</p>
           <p><b>为什么值得研究</b>不用再从短圈里找例外，可以把力气放在长圈上。</p>
           <p><b>还有什么限制</b>更长的圈还没排除，也可能一直走下去不绕圈。</p>
@@ -417,10 +444,11 @@
     </article>
     <article id="topic-15" data-tier="3" data-kind="工具" data-direction="约瑟夫递推与获胜">
       <details>
-        <summary><span class="position" aria-label="第 27 名">27</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>工具 / 赢家编码</span></span>
+        <summary><span class="position" aria-label="第 27 名">第27名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #15</span><span class="level">三层 · 探索</span><span>工具 / 赢家编码</span></span>
           <strong>换个办法找赢家</strong></span><span class="score">18<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 固定点编码</div>
           <p><b>是什么</b>把队尾能赢的人数换成另一种数字写法。</p>
           <p><b>为什么值得研究</b>换个写法，有时更容易看出它和考拉兹走法的关系。</p>
           <p><b>还有什么限制</b>只是换了写法，还不能保证一定会碰到这样的获胜人数。</p>
@@ -431,10 +459,11 @@
     </article>
     <article id="topic-35" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 28 名">28</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
+        <summary><span class="position" aria-label="第 28 名">第28名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #35</span><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
           <strong>闭路折半相位包络界</strong></span><span class="score">17<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 闭路包络 · 谷底密度</div>
           <p><b>是什么</b>在闭路折半记录中引入旋转包络，把逐点最坏值界改为整圈平均界。</p>
           <p><b>为什么值得研究</b>最低高度至少100000条件下，推导2M&lt;2.033su。</p>
           <p><b>还有什么限制</b>未Lean形式化；脚本只复核常数，结论依赖闭路与高度前提。</p>
@@ -445,10 +474,11 @@
     </article>
     <article id="topic-36" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 29 名">29</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
+        <summary><span class="position" aria-label="第 29 名">第29名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #36</span><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
           <strong>闭路相位分支与端点修正</strong></span><span class="score">17<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 闭路端点修正 · 周期压力</div>
           <p><b>是什么</b>按旋转相位分支保留实际可走端点，改进闭路折半记录平均界。</p>
           <p><b>为什么值得研究</b>n≥c₀(M+1)^(1/15)、M充分大时，得到2M+1&lt;2.0099su。</p>
           <p><b>还有什么限制</b>未Lean形式化；未知常数与充分大门槛不是有效全域界。</p>
@@ -459,10 +489,11 @@
     </article>
     <article id="topic-37" data-tier="3" data-kind="新方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 30 名">30</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>新方法 / 周期长度估计</span></span>
+        <summary><span class="position" aria-label="第 30 名">第30名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #37</span><span class="level">三层 · 探索</span><span>新方法 / 周期长度估计</span></span>
           <strong>周期长度指数与约瑟夫纪录界</strong></span><span class="score">17<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 闭路长度指数 · 双对数下界</div>
           <p><b>是什么</b>把周期长度指数作为变量，研究闭路最低高度对相邻约瑟夫上纪录的约束。</p>
           <p><b>为什么值得研究</b>给出两档条件渐近界；1.992改进版引用Rhin渐近输入。</p>
           <p><b>还有什么限制</b>未Lean形式化；结论依赖周期、增长门槛与外部输入，不是无条件界。</p>
@@ -473,10 +504,11 @@
     </article>
     <article id="topic-14" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 31 名">31</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 周期拼接</span></span>
+        <summary><span class="position" aria-label="第 31 名">第31名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #14</span><span class="level">三层 · 探索</span><span>方法 / 周期拼接</span></span>
           <strong>看能不能回到起点</strong></span><span class="score">16<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 周期端点</div>
           <p><b>是什么</b>先检查一串走法的开头和结尾能不能接上。</p>
           <p><b>为什么值得研究</b>接不上的走法肯定绕不成圈。</p>
           <p><b>还有什么限制</b>首尾看起来接得上，中间每一步还得真能走通。</p>
@@ -487,10 +519,11 @@
     </article>
     <article id="topic-12" data-tier="3" data-kind="方法" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 32 名">32</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 复合映射</span></span>
+        <summary><span class="position" aria-label="第 32 名">第32名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #12</span><span class="level">三层 · 探索</span><span>方法 / 复合映射</span></span>
           <strong>两种规则轮着算</strong></span><span class="score">14<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 复合映射下降</div>
           <p><b>是什么</b>先按考拉兹走两步，再按约瑟夫的规则走一步。</p>
           <p><b>为什么值得研究</b>能看出两种规则搭配时，数字能连续变小多久。</p>
           <p><b>还有什么限制</b>两种规则混着算，结果不能直接当成只按考拉兹规则算的结果。</p>
@@ -501,10 +534,11 @@
     </article>
     <article id="topic-19" data-tier="3" data-kind="方法" data-direction="周期与闭路排除">
       <details>
-        <summary><span class="position" aria-label="第 33 名">33</span>
-          <span class="entry"><span class="meta"><span class="level">三层 · 探索</span><span>方法 / 增长估计</span></span>
+        <summary><span class="position" aria-label="第 33 名">第33名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #19</span><span class="level">三层 · 探索</span><span>方法 / 增长估计</span></span>
           <strong>看数字变长还是变短</strong></span><span class="score">14<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 二进制位数</div>
           <p><b>是什么</b>把数写成一串 0 和 1，观察这串数字有多长。</p>
           <p><b>为什么值得研究</b>如果能证明绕一圈后长度不同，就不可能回到原数。</p>
           <p><b>还有什么限制</b>位数相同的数也可能不同，比如二进制的 10 和 11。</p>
@@ -515,10 +549,11 @@
     </article>
     <article id="topic-1" data-tier="2" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 34 名">34</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 同余比较</span></span>
+        <summary><span class="position" aria-label="第 34 名">第34名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #01</span><span class="level">二层 · 应用</span><span>工具 / 同余比较</span></span>
           <strong>找走法相同的数</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 平移与整除 · 共同奇偶前缀</div>
           <p><b>是什么</b>比如 7 和 15，开头都是先乘 3 加 1，再除以 2。我们研究它们能一起走多久。</p>
           <p><b>为什么值得研究</b>算过一个数，就能少算一批数。</p>
           <p><b>还有什么限制</b>只能保证开头几步相同，后来可能各走各的。</p>
@@ -529,10 +564,11 @@
     </article>
     <article id="topic-7" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 35 名">35</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 计数反演</span></span>
+        <summary><span class="position" aria-label="第 35 名">第35名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #07</span><span class="level">二层 · 应用</span><span>工具 / 计数反演</span></span>
           <strong>从总数倒推明细</strong></span><span class="score">24<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 子集反演</div>
           <p><b>是什么</b>知道各组加起来有多少，倒推每一项占多少。</p>
           <p><b>为什么值得研究</b>能查出同一项有没有被多算。</p>
           <p><b>还有什么限制</b>要先知道各组的总数，不能靠它判断最后会不会到 1。</p>
@@ -543,10 +579,11 @@
     </article>
     <article id="topic-2" data-tier="2" data-kind="应用" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 36 名">36</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
+        <summary><span class="position" aria-label="第 36 名">第36名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #02</span><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
           <strong>三步变小</strong></span><span class="score">15<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 四余一起点 · 三步下降</div>
           <p><b>是什么</b>像 5、9、13 这样比 4 的倍数多 1 的数，走三步就变小。</p>
           <p><b>为什么值得研究</b>这一整组都不可能是最小的例外。</p>
           <p><b>还有什么限制</b>只管 5、9、13 这一类，像 7 和 11 就不适用。</p>
@@ -557,10 +594,11 @@
     </article>
     <article id="topic-5" data-tier="2" data-kind="应用" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 37 名">37</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 有限分类</span></span>
+        <summary><span class="position" aria-label="第 37 名">第37名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #05</span><span class="level">二层 · 应用</span><span>应用 / 有限分类</span></span>
           <strong>列出前十步走法</strong></span><span class="score">15<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 八余七的走法 · 十步分类</div>
           <p><b>是什么</b>从 7 开始，每次加 8，得到 7、15、23……这些数的前十步只有八种走法。</p>
           <p><b>为什么值得研究</b>把八种都查一遍，就不会漏掉这一组里的走法。</p>
           <p><b>还有什么限制</b>只看了前十步，第十一步以后还会有新走法。</p>
@@ -571,10 +609,11 @@
     </article>
     <article id="topic-9" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 38 名">38</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 状态分解</span></span>
+        <summary><span class="position" aria-label="第 38 名">第38名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #09</span><span class="level">二层 · 应用</span><span>工具 / 状态分解</span></span>
           <strong>查哪一组影响最大</strong></span><span class="score">13<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 状态贡献</div>
           <p><b>是什么</b>把总结果拆开，看看每一组分别贡献了多少。</p>
           <p><b>为什么值得研究</b>结果不对时，能更快找到该查哪一组。</p>
           <p><b>还有什么限制</b>知道哪组影响大，还得另外查清是什么原因。</p>
@@ -585,10 +624,11 @@
     </article>
     <article id="topic-13" data-tier="2" data-kind="工具" data-direction="约瑟夫递推与获胜">
       <details>
-        <summary><span class="position" aria-label="第 39 名">39</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 报数递推</span></span>
+        <summary><span class="position" aria-label="第 39 名">第39名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #13</span><span class="level">二层 · 应用</span><span>工具 / 报数递推</span></span>
           <strong>报数绕回队首</strong></span><span class="score">9<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 约瑟夫绕回</div>
           <p><b>是什么</b>算出什么时候会从队尾重新数到队首。</p>
           <p><b>为什么值得研究</b>能成段算出谁会出局，不用挨个模拟。</p>
           <p><b>还有什么限制</b>知道何时绕回队首，还不知道最后谁能赢。</p>
@@ -599,10 +639,11 @@
     </article>
     <article id="topic-16" data-tier="2" data-kind="工具" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 40 名">40</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 逐位生成</span></span>
+        <summary><span class="position" aria-label="第 40 名">第40名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #16</span><span class="level">二层 · 应用</span><span>工具 / 逐位生成</span></span>
           <strong>一步记一位</strong></span><span class="score">9<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 逐位生成</div>
           <p><b>是什么</b>每走一步就记一位数字，最后拼起来。</p>
           <p><b>为什么值得研究</b>可以把长过程拆开检查，找错时不用从头再算。</p>
           <p><b>还有什么限制</b>能接着写下一位，不等于知道什么时候会结束。</p>
@@ -613,10 +654,11 @@
     </article>
     <article id="topic-17" data-tier="2" data-kind="应用" data-direction="下降与停时">
       <details>
-        <summary><span class="position" aria-label="第 41 名">41</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
+        <summary><span class="position" aria-label="第 41 名">第41名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #17</span><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
           <strong>两步后看大小</strong></span><span class="score">9<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 两步下降</div>
           <p><b>是什么</b>看一个数除以 4 余几，就能判断两步后会不会变小。</p>
           <p><b>为什么值得研究</b>能很快筛掉一批容易处理的数。</p>
           <p><b>还有什么限制</b>两步后没变小，以后仍可能变小，不能就此判定它是例外。</p>
@@ -627,10 +669,11 @@
     </article>
     <article id="topic-18" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 42 名">42</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 区间门槛</span></span>
+        <summary><span class="position" aria-label="第 42 名">第42名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #18</span><span class="level">二层 · 应用</span><span>工具 / 区间门槛</span></span>
           <strong>找出范围的尽头</strong></span><span class="score">9<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 递推门槛</div>
           <p><b>是什么</b>从下一组的开头，倒推出这一组在哪里结束。</p>
           <p><b>为什么值得研究</b>知道查到哪里可以停，也不容易漏掉最后一个数。</p>
           <p><b>还有什么限制</b>只对这套分组规则有效，换个分法就得重新找边界。</p>
@@ -641,10 +684,11 @@
     </article>
     <article id="topic-21" data-tier="2" data-kind="应用" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 43 名">43</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>应用 / 特殊输入</span></span>
+        <summary><span class="position" aria-label="第 43 名">第43名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #21</span><span class="level">二层 · 应用</span><span>应用 / 特殊输入</span></span>
           <strong>一口气算很多步</strong></span><span class="score">9<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 特殊输入族</div>
           <p><b>是什么</b>对某些有规律的数，可以直接算出走很多步后的结果。</p>
           <p><b>为什么值得研究</b>能省下重复计算，还能检查一整组例子。</p>
           <p><b>还有什么限制</b>只有符合特定规律的起点才能这样算。</p>
@@ -655,10 +699,11 @@
     </article>
     <article id="topic-20" data-tier="2" data-kind="工具" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 44 名">44</span>
-          <span class="entry"><span class="meta"><span class="level">二层 · 应用</span><span>工具 / 集合识别</span></span>
+        <summary><span class="position" aria-label="第 44 名">第44名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #20</span><span class="level">二层 · 应用</span><span>工具 / 集合识别</span></span>
           <strong>判断一个数算不算在内</strong></span><span class="score">7<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 集合判定</div>
           <p><b>是什么</b>用几次除法，判断一个数是否属于要找的那一组。</p>
           <p><b>为什么值得研究</b>不用把整组数都列出来再找。</p>
           <p><b>还有什么限制</b>只能判断是否在这一组里，不能判断以后能不能到 1。</p>
@@ -669,10 +714,11 @@
     </article>
     <article id="topic-11" data-tier="1" data-kind="复核" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 45 名">45</span>
-          <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>复核 / 外部对照</span></span>
+        <summary><span class="position" aria-label="第 45 名">第45名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #11</span><span class="level">一层 · 学习</span><span>复核 / 外部对照</span></span>
           <strong>复算别人的结果</strong></span><span class="score">10<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 外部结果复算</div>
           <p><b>是什么</b>把别人合在一起算的几步拆开，再算一遍。</p>
           <p><b>为什么值得研究</b>先统一怎么算一步，才知道两边的结果是否真的一样。</p>
           <p><b>还有什么限制</b>两边算得一样，只说明这部分对得上，没查过的数仍不知道。</p>
@@ -683,10 +729,11 @@
     </article>
     <article id="topic-22" data-tier="1" data-kind="基础" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 46 名">46</span>
-          <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 初等分解</span></span>
+        <summary><span class="position" aria-label="第 46 名">第46名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #22</span><span class="level">一层 · 学习</span><span>基础 / 初等分解</span></span>
           <strong>数一数能对半分几次</strong></span><span class="score">4<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 奇偶分解</div>
           <p><b>是什么</b>例如 40 → 20 → 10 → 5，可以连续对半分三次。</p>
           <p><b>为什么值得研究</b>能一下跳到下一个奇数，少算中间几步。</p>
           <p><b>还有什么限制</b>遇到奇数就得换规则，不能一直除以 2。</p>
@@ -697,10 +744,11 @@
     </article>
     <article id="topic-24" data-tier="1" data-kind="基础" data-direction="奇偶编码与分块">
       <details>
-        <summary><span class="position" aria-label="第 47 名">47</span>
-          <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 基础递推</span></span>
+        <summary><span class="position" aria-label="第 47 名">第47名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #24</span><span class="level">一层 · 学习</span><span>基础 / 基础递推</span></span>
           <strong>弄清最基本的变化</strong></span><span class="score">4<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 基础递推</div>
           <p><b>是什么</b>例如 3 连乘多少次都是奇数，加 1 就能对半分。</p>
           <p><b>为什么值得研究</b>推算更长的走法时，不必每次都从头证明。</p>
           <p><b>还有什么限制</b>知道下一步能对半分，不保证分完就比原来小。</p>
@@ -711,10 +759,11 @@
     </article>
     <article id="topic-23" data-tier="1" data-kind="基础" data-direction="计数工具与外部复核">
       <details>
-        <summary><span class="position" aria-label="第 48 名">48</span>
-          <span class="entry"><span class="meta"><span class="level">一层 · 学习</span><span>基础 / 集合排除</span></span>
+        <summary><span class="position" aria-label="第 48 名">第48名</span>
+          <span class="entry"><span class="meta"><span class="topic-id">主题 #23</span><span class="level">一层 · 学习</span><span>基础 / 集合排除</span></span>
           <strong>排除一个不可能的值</strong></span><span class="score">0<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 集合排除</div>
           <p><b>是什么</b>证明一个看似可能的答案其实不符合条件。</p>
           <p><b>为什么值得研究</b>以后遇到同样的情况，就不用再试这个答案。</p>
           <p><b>还有什么限制</b>只排除了这一个答案，其他可能还要分别查。</p>
