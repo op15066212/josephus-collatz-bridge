@@ -610,6 +610,68 @@ class ResetBlockTests(unittest.TestCase):
             x = (3*x+1)//2
         return x//2
 
+    def test_fixed_endpoint_collision(self):
+        from math import gcd
+        starts = []
+        for x in range(207701, 211358):
+            if gcd(x, 6) != 1:
+                continue
+            y, word, odd = x, 0, 0
+            for _ in range(18):
+                while y % 2:
+                    y = (3*y+1)//2
+                    odd += 1
+                y //= 2
+                word = 2*word + (3*winner(y) < y)
+            if (y, word, odd) == (31, 0b100010010001001001, 9):
+                starts.append(x)
+        self.assertEqual((len(starts), min(starts), max(starts)), (66, 207701, 211357))
+
+    def test_all_reset_words(self):
+        from functools import lru_cache
+        from itertools import accumulate, product
+        from scripts.reset_language import all_words, entry_cap, rotation_words
+
+        @lru_cache(None)
+        def direct(v):
+            y = self.step(v)
+            return y, int(3*winner(y) < y)
+
+        def trace(v, k):
+            word = 0
+            for _ in range(k):
+                v, bit = direct(v)
+                word = 2*word+bit
+            return v, word
+
+        sizes = [2, 4, 7, 10, 13, 17, 21, 25, 30, 36, 42, 48, 55, 62]
+        for k, size in enumerate(sizes, 1):
+            actual = all_words(k)
+            self.assertEqual(len(actual), size)
+            if k > 10:
+                continue
+            # 按区间和独立判定旋转字；用幂比较逐个试整数，不沿用切点排序。
+            f = [sum(3**(2*j-i) > 2**(3*j-i) for i in range(1, j+1))
+                 for j in range(k+1)]
+            rotation = set()
+            for w in product((0, 1), repeat=k):
+                p = list(accumulate(w, initial=0))
+                if all(p[j]-p[i]-f[j-i] in (0, 1)
+                       for i in range(k) for j in range(i+1, k+1)):
+                    rotation.add(sum(v << i for i, v in enumerate(reversed(w))))
+            self.assertEqual(rotation_words(k), rotation)
+            self.assertEqual(len(rotation), k+1)
+            cap = [3, 12, 59, 78, 98, 118, 137, 157, 177, 264][k-1]
+            self.assertEqual(entry_cap(k), cap)
+            direct_set = {trace(v, k)[1] for v in range(1, (cap << (k-1))+1)}
+            self.assertEqual(actual, direct_set | rotation)
+        self.assertEqual(set(range(8))-all_words(3), {0b110})
+        self.assertEqual(trace(354, 4), (50, 0b1001))
+        self.assertEqual(trace(355, 4), (50, 0b0001))
+        for fn in (all_words, entry_cap, rotation_words):
+            with self.assertRaises(ValueError):
+                fn(0)
+
     def test_overlap_budget(self):
         from itertools import product
         from itertools import accumulate

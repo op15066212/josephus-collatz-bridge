@@ -1,0 +1,72 @@
+"""全正整数起点的报三重置语言；精确枚举适合短字，不声称多项式时间。"""
+from bisect import bisect_right
+
+from scripts.reset_blocks import floors, predecessors
+from scripts.winner_windows import advance, thresholds
+
+
+def entry_cap(k: int) -> int:
+    """全程高于此值的 k 个输入只能产生旋转字。"""
+    if k < 1:
+        raise ValueError('positive length required')
+    cap = 0
+    for j, f in enumerate(floors(k)[1:], 1):
+        n, d = 2**(3*j-f-1), 3**(2*j-f-1)
+        cap = max(cap, (k*n-1)//(n-d))
+    return cap
+
+
+def rotation_words(k: int) -> set[int]:
+    """从截距 0 起依次穿过切点；最高有效位对应最早的记录。"""
+    if k < 1:
+        raise ValueError('positive length required')
+    f = floors(k)
+    word = sum((f[j]-f[j-1]) << (k-j) for j in range(1, k+1))
+    result = {word}
+    order: list[int] = []
+    for i in range(1, k+1):
+        rank = sum(f[j]+f[i-j] < f[i] for j in range(1, i))
+        order.insert(rank, i)
+    for j in order:
+        # 第 j 个前缀和加一，若有下一位，它就减一。
+        word += 1 << max(0, k-j-1)
+        result.add(word)
+    return result
+
+
+def all_words(k: int) -> set[int]:
+    """返回所有长度 k 的重置字，含前导零，编码方式同 rotation_words。"""
+    cap = entry_cap(k)
+    ds = thresholds(cap << (k-1))
+    result = rotation_words(k)
+
+    def bit(y: int) -> int:
+        while ds[-1] <= 2*y:
+            ds.append((3*ds[-1]+1)//2)
+        return 1 if 8*y < 3*ds[bisect_right(ds, 2*y)] else 0
+
+    for y in range(1, cap+1):
+        tail, v = 0, y
+        for _ in range(k):
+            v, _ = advance(v)
+            tail = 2*tail + bit(v)
+        result.add(tail)
+        if 2*y <= cap:
+            continue
+        # 只保留在首次低点 y 之前严格高于 cap 的逆路径。
+        stack = [(y, 0, 0)]
+        while stack:
+            v, h, prefix = stack.pop()
+            if h == k-1:
+                continue
+            longer = prefix + (bit(v) << h)
+            for z in predecessors(v):
+                if z > cap:
+                    result.add((longer << (k-h-1)) + (tail >> (h+1)))
+                    stack.append((z, h+1, longer))
+    return result
+
+
+if __name__ == '__main__':
+    for length in range(1, 15):
+        print(length, entry_cap(length), len(all_words(length)))
