@@ -744,6 +744,86 @@ class ClockTests(unittest.TestCase):
                 left, right = groups[648425, 3**36]
                 self.assertEqual(left-right, 4*3**36)
 
+    def test_long_survivors(self):
+        from math import comb
+
+        def minimum_ones(k, r):
+            m = 0
+            while 3**(36+m) <= 1 << (k+r):
+                m += 1
+            return m
+
+        def lift(i, j, residue, offset):
+            # 参数 t = residue + 2^i u；中段当前值 = offset + 3^(37+j) u。
+            if i == n:
+                yield residue
+                return
+            slope = 3**(37+j)
+            for bit in (0, 1):
+                z = offset+bit*slope
+                count = j+z%2
+                if count > m or count*n < m*(i+1):
+                    continue
+                yield from lift(i+1, count, residue+(bit << i),
+                                (3*z+1)//2 if z%2 else z//2)
+
+        self.assertEqual(minimum_ones(240, 110), 185)
+        self.assertGreater(minimum_ones(240, 110), 240-59)
+        for k, r, expected in ((68, 0, 4), (72, 0, 22), (74, 1, 35),
+                               (80, 4, 285), (100, 16, 260), (200, 76, 70)):
+            n, m = k-59, minimum_ones(k, r)
+            self.assertLessEqual(m, n)
+            residues = list(lift(0, 0, 0, 648425))
+            self.assertEqual(len(residues), expected)
+            self.assertEqual(len(set(residues)), expected)
+            self.assertGreaterEqual(expected*n, comb(n, m))
+            if n <= 15:
+                # 逐个 t 正走；不使用提升递推。
+                direct = set()
+                for t in range(1 << n):
+                    z, odds = 648425+3**37*t, 0
+                    for i in range(1, n+1):
+                        odds += z%2
+                        z = (3*z+1)//2 if z%2 else z//2
+                        if odds*n < i*m:
+                            break
+                    else:
+                        if odds == m:
+                            direct.add(t)
+                self.assertEqual(set(residues), direct)
+            for start in (1, 2**310+41):
+                stride = 3 << 56
+                top = start+(1 << (k-1))
+                first = (top-311291+stride-1)//stride
+                groups = {}
+                for residue in residues:
+                    t = first+(residue-first) % (1 << n)
+                    x = 311291+stride*t
+                    self.assertLessEqual(top, x)
+                    self.assertLess(x+4, start+(1 << k))
+                    self.assertEqual((x+4)%3, 0)
+                    a, b, j = x, x+4, 0
+                    for i in range(1, k-2):
+                        j += b%2
+                        a = (3*a+1)//2 if a%2 else a//2
+                        b = (3*b+1)//2 if b%2 else b//2
+                        self.assertGreater(a, x)
+                        self.assertGreater(b, x+4)
+                        self.assertGreater(3**j, 1 << i)
+                        if i == 56:
+                            self.assertEqual(a, b)
+                            self.assertEqual(b, 648425+3**37*t)
+                    self.assertEqual(j, 36+m)
+                    before = b
+                    for i in range(k-2, k+r+1):
+                        j += b%2
+                        b = (3*b+1)//2 if b%2 else b//2
+                        self.assertGreater(b, x+4)
+                        self.assertGreater(3**j, 1 << i)
+                    extra = (b << (k+r)) - (before << (k-3))*3**(j-36-m)
+                    self.assertTrue(0 <= extra < 3**j)
+                    self.assertEqual(groups.setdefault(b, j), j)
+
     def test_first_passage_by_trajectory(self):
         # 小门槛故意让短窗也触发停止，非大尺度归纳的替代。
         for k in range(2, 13):
