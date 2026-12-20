@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #182b33; background: #fafbf8; font: 1rem/1.75 system-ui, sans-serif; }
+main { max-width: 62rem; margin: auto; padding: 2rem 1.25rem; overflow-wrap: anywhere; }
+h1, h2, p { margin: 0 0 .7rem; }
+h1 { font: bold 2.4rem/1.25 Georgia, 'Songti SC', serif; }
+h2 { font-size: 1.25rem; }
+a, summary { color: #076351; text-underline-offset: .2em; }
+.eyebrow { color: #984121; font-weight: 650; }
+form, nav, footer, .examples { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+form { margin-top: 1.2rem; }
+button, input { font: inherit; padding: .45rem .9rem; border: 1px solid #78928b; border-radius: 5px; }
+input { min-width: 0; width: 11rem; max-width: 100%; }
+button { background: #096452; color: white; cursor: pointer; min-height: 2.75rem; }
+.examples { margin: .35rem 0 .75rem; }
+.examples button { color: #076351; background: transparent; border: none; text-decoration: underline; }
+button:hover, .examples button:hover { background: #143b35; color: white; }
+:focus-visible { outline: 3px solid #ce5b14; outline-offset: 3px; }
+nav, footer { border-block: 1px solid #acc2bd; justify-content: space-between; padding: .45rem 0; }
+nav a, footer a { padding: .4rem .25rem; font-weight: 600; }
+#range, figcaption span { color: #526669; font-size: .9rem; }
+#status { margin: 1rem 0; font-weight: 700; }
+figure { margin: 0; background: #e6f2ed; padding: 1rem; }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; }
+canvas { width: 100%; height: 12rem; display: block; }
+section { border-top: 1px solid #c5d1ce; padding: 1.5rem 0; }
+.reading { color: #804023; font-variant-numeric: tabular-nums; font-weight: 650; }
+summary { cursor: pointer; padding: .5rem 0; }
+.scroll { max-height: 23rem; overflow: auto; }
+table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; }
+th, td { border-bottom: 1px solid #c5d1ce; padding: .4rem .65rem; }
+th { position: sticky; top: 0; background: #e6f2ed; }
+@media (max-width: 34rem) {
+  main { padding: 1.1rem .95rem; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.1rem; }
+  nav { justify-content: start; }
+  input { flex: 1; width: 8rem; }
+  #range { flex-basis: 100%; }
+}

@@ -54,7 +54,7 @@
 
 ## 4. 复核与边界
 
-    python -B -m unittest -v test_local_global_bridge.AncestorTests.test_ledger_resolution
+    python -B -m unittest -v test_ancestor_density.AncestorTests.test_ledger_resolution
 
 按整数迭代、严格阈值逐个分组，检查差分和组内连续性，不用 (1) 预测组数。以下 X=2^k。
 

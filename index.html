@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>约瑟夫与考拉兹 · 五站演算</title>
+  <link rel="stylesheet" href="bridge.css">
+  <script defer src="bridge.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">整数轨道研究　/　有限演算</p>
+    <h1>约瑟夫与考拉兹</h1>
+    <p>两种递推在哪一步分开？从同一个起点出发，逐轮核对指标与实际涨跌。</p>
+    <form id="experiment">
+      <label for="seed">起点</label>
+      <input id="seed" inputmode="numeric" required maxlength="12" pattern="[1-9][0-9]{0,11}" value="7" aria-describedby="range">
+      <button>演算</button>
+      <span id="range">1 至 12 位正整数</span>
+    </form>
+    <div class="examples">例子：<button type="button">4</button><button type="button">5</button><button type="button">7</button><button type="button">27</button></div>
+    <noscript>演算需要 JavaScript。<a href="README.md">阅读纸笔示例</a></noscript>
+  </header>
+  <nav aria-label="五个检查站">
+    <a href="#parity">01 奇偶</a><a href="#ledger">02 分歧</a><a href="#block">03 分块</a>
+    <a href="#cycle">04 周期</a><a href="#drop">05 下降</a>
+  </nav>
+  <p id="status" role="status"></p>
+  <figure>
+    <figcaption>标准考拉兹轨道 <span>纵轴为 log₂ 值，虚线为起点</span></figcaption>
+    <canvas id="plot" width="1800" height="360" role="img" aria-label="标准步高度变化"></canvas>
+  </figure>
+  <section id="parity">
+    <h2>01　同一个输入，两条路</h2>
+    <p id="compare" class="reading"></p>
+    <p>J(x)=⌈3x/2⌉。奇数时，J 等于考拉兹标准两步；偶数时，J 等于标准一步结果的三倍。这个关系只比较同一输入。</p>
+  </section>
+  <section id="ledger">
+    <h2>02　分歧记在指标里</h2>
+    <p>从 1 开始反复做 J，第一次超过 2x 的下标记为 I(x)，初始下标是 0。乘三加一和紧接的折半合为一个奇轮；单独折半只退一级时记一次重置。</p>
+    <p class="reading" id="balance"></p>
+    <details><summary>逐轮明细</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="混合轮与指标">
+        <table><thead><tr><th>轮次</th><th>标准步</th><th>操作</th><th>输出</th><th>指标变化</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </details>
+  </section>
+  <section id="block">
+    <h2>03　Syracuse：从奇数到下一个奇数</h2>
+    <p class="reading" id="factor"></p>
+    <p>3x+1=2ʳy，y 是奇数。第一次折半已计入奇轮，只有剩下的 r−1 次折半可能重置。</p>
+  </section>
+  <section id="cycle">
+    <h2>04　有没有重复值？</h2>
+    <p class="reading" id="repeat"></p>
+    <p>重复值能确定这条轨道进入循环。没有在观察期内重复，不能推出以后也不重复。</p>
+  </section>
+  <section id="drop">
+    <h2>05　什么时候低于起点？</h2>
+    <p class="reading" id="first"></p>
+    <p>所有大于 1 的正整数都能严格下降一次，等价于所有正整数都到达 1。这个全称命题仍未证明。</p>
+  </section>
+  <footer><a href="SyracuseLedger.lean">Lean 块证明</a><a href="docs/ResetRotation.md">指标推导</a><a href="RESEARCH.md">研究索引</a><a href="#seed">回到起点 ↑</a></footer>
+</main>
+</body>
+</html>

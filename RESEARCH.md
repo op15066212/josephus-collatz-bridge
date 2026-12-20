@@ -69,6 +69,14 @@
 - 从[加权计数与重置差](docs/CyclePressure.md)出发，看[整圈平均](docs/CycleEnvelope.md)、[端点改进](docs/CycleTrim.md)和[周期长度对界的影响](docs/CycleLength.md)。
 - 再查[整除条件](docs/RecordLattice.md)与[整倍时的计数](docs/LockedCounts.md)。计数可以约分，步序是否重复还要看[滑动窗口与提前返回](docs/PrimitiveWindows.md)。
 
+## 从记录回到实际轨道
+
+- **重置能说明什么？** [短禁块](docs/ResetBlocks.md) · [到 1 的精确时限](docs/ResetHorizon.md) · [重置字频率](docs/ResetFrequencies.md) · [平窗中的奇轮数](docs/JointEnvelope.md)
+- **什么时候整段越界？** [纯折半](docs/PurePrefix.md) · [补前缀](docs/ResetCover.md) · [逆取样树](docs/InverseCover.md) · [同终点最小值](docs/LayerMinimum.md)
+- **能否排除最小反例？** [较小来源的密度](docs/AncestorDensity.md) · [按完整账本分组](docs/LedgerResolution.md)
+- **倍率与实际首降何时失配？** [奇段筛选](docs/CrossingCone.md) · [有限高度带](docs/CrossingBands.md) · [末点加权](docs/CrossingPressure.md)
+- **假设闭路存在**：[计数分列](docs/CycleColumns.md) · [重置与高度错位](docs/CycleShifts.md) · [谷底密度](docs/ValleyDensity.md) · [纪录分段](docs/RecordPressure.md) · [双对数条件](docs/TwoLogBridge.md)
+
 ## 如何判断证据够不够？
 
 看定理写明的起点、步数和假设。有限枚举能检验指定范围，也能找反例。带假设的定理只能在假设成立时使用。方法是否首创还需另查文献。复现命令和自动核验范围见[首页](README.md#复现与限制)。
