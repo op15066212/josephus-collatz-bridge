@@ -15,6 +15,58 @@ from scripts import winner_windows as windows
 
 
 class AncestorTests(unittest.TestCase):
+    def test_surviving_arrivals(self):
+        def step(x: int) -> int:
+            return (3*x+1)//2 if x % 2 else x//2
+
+        k = 14
+        limit = 1 << k
+        first: dict[int, tuple[int, int]] = {}
+        survival = [0]*(limit+1)
+        for s in range(1, limit+1):
+            v = s
+            for n in range(1, 81):
+                v = step(v)
+                if s < v <= limit:
+                    first[v] = min(first.get(v, (81, 0)), (n, s))
+                if v >= s and survival[s] == n-1:
+                    survival[s] = n
+        self.assertEqual((first[2449], first[1837]), ((28, 1695), (30, 1695)))
+        self.assertEqual(survival[2449], 1)
+        totals = []
+        for m in range(k+1):
+            groups: dict[int, list[tuple[int, int]]] = {}
+            for x in range(1, limit+1):
+                if survival[x] < m:
+                    continue
+                if x > 1 << m:
+                    self.assertGreaterEqual(survival[x-(1 << m)], m)
+                if x in first:
+                    n, s = first[x]
+                    if n > k-m:
+                        self.assertGreaterEqual(survival[s], k)
+                        groups.setdefault(s, []).append((n, x))
+            early = late = 0
+            for s, entries in groups.items():
+                entries.sort()
+                end, w = entries[-1]
+                for (a, u), (b, v) in zip(entries, entries[1:]):
+                    self.assertGreater(u, v)
+                    self.assertGreater(b-a, m)
+                for n, x in entries:
+                    if n > end-(k-m):
+                        late += 1
+                        continue
+                    early += 1
+                    self.assertGreater(w, s)
+                    self.assertGreaterEqual(2*s, x)
+                    for _ in range(k):
+                        x = step(x)
+                        self.assertGreaterEqual(x, w)
+            totals.append((len(groups), early, late))
+        self.assertEqual(totals[1], (33, 0, 34))
+        self.assertEqual(totals[k], (344, 345, 0))
+
     def test_forward_residues(self):
         from scripts.ancestor_density import sieve
         for n in range(1, 14):
