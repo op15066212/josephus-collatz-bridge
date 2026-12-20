@@ -517,6 +517,37 @@ class ResetBlockTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             return_density(-1)
 
+    def test_delayed_root(self):
+        from scripts.inverse_cover import delayed_root
+
+        # 不建指数大的全图。先逐轮走完上升段，再直接抽掉两段 2 因子。
+        for cut in (2**27000, 3**20000, 2**34986, 2**80000, 2**81000-1):
+            x, r, top, steps = delayed_root(cut)
+            self.assertTrue(x % 6 == 1 and x <= cut)
+            self.assertTrue(3*cut < top < 8*cut)
+            for _ in range(r):
+                self.assertEqual(x % 2, 1)
+                x = (3*x+1)//2
+            self.assertEqual(x, top)
+            peak = top
+            x //= 2
+            used = 0
+            for _ in range(2):
+                self.assertEqual(x % 2, 1)
+                value = 3*x+1
+                peak = max(peak, value//2)
+                exponent = (value & -value).bit_length()-1
+                used += exponent
+                x = value >> exponent
+            self.assertEqual((x, used), (1, steps))
+            self.assertLessEqual(peak, 9*cut)
+            if cut == 2**34986:
+                self.assertEqual(peak, 8*cut)
+                self.assertGreater(peak, top)
+        for small in (0, 1, 2**1000):
+            with self.assertRaises(ValueError):
+                delayed_root(small)
+
     def test_donor_paths(self):
         from scripts.inverse_cover import donor_root
         for run in range(1, 6):

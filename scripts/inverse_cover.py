@@ -310,6 +310,24 @@ def return_density(depth: int) -> tuple[F, F]:
     return total, total + F(1, 6*2**depth)
 
 
+def delayed_root(cut: int) -> tuple[int, int, int, int]:
+    """返回 (奇单位起点, 首段奇轮数, 首段顶点, 随后两次 Syracuse 的总轮数)。"""
+    if cut < 1:
+        raise ValueError('positive cut required')
+    steps = (18*cut).bit_length()
+    run, q = 0, 1
+    while 108*q <= steps:
+        run += 1
+        q *= 3
+    if run < 6:
+        raise ValueError('need at least six forced odd steps')
+    delta = 1 if run % 2 else 2
+    target = ((delta*q-1)*pow(2, -1, 3*q)) % (3*q)
+    v = bridge_odd(1, steps, run+1, target)
+    x = ((2*v+1)//q << run)-1
+    return x, run, 2*v, steps
+
+
 def donor_root(seed: int, steps: int, run: int) -> tuple[int, int, int]:
     """构造一个旧出口 x，F²(x)=4u；x 后接 seed，前接 run 个奇轮。"""
     if run < 1:
