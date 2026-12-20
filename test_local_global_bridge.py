@@ -230,6 +230,42 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_reset_cover(self):
+        from scripts.reset_cover import grid, prefix
+        # 反向淘汰计算获胜位，逐次走真实轨道，不用相位误差下界作判据。
+        for m, expected in [(3, 1), (17, 4), (24, 8), (55, 12), (117, 23), (179, 77)]:
+            a, _, cap = grid(m)
+            self.assertEqual(cap, expected)
+            self.assertEqual(a, blocks.floors(m)[-1]+1)
+            for x in range(1, cap+1, 2):
+                r = prefix(x, m)
+                self.assertTrue(0 <= r < m)
+                y = x << r
+                count = 0
+                for i in range(m):
+                    if i == r:
+                        self.assertEqual(y, x)
+                    y = self.step(y)
+                    count += 3*winner(y) < y
+                self.assertGreater(count, a)
+        self.assertEqual(prefix(7, 24), 22)
+        self.assertEqual(windows.sample(7 << 22, 25)[-1], 10)
+        self.assertEqual(grid(3853041921)[2], 2656492978)
+        self.assertEqual(prefix(2656492977, 3853041921), 1259525297)
+        for x, m in [(0, 24), (2, 24), (9, 24), (1, 1), (1, 4)]:
+            with self.assertRaises(ValueError):
+                prefix(x, m)
+
+    def test_odd_phase_credit(self):
+        ds = windows.thresholds(10**12)
+        for x in range(1, 100000, 2):
+            _, top, bottom = windows.certificate(x, ds)
+            self.assertGreaterEqual(3*x*(top-bottom), bottom)
+        _, top, bottom = windows.certificate(5, ds)
+        self.assertEqual(15*(top-bottom), bottom)
+        _, top, bottom = windows.certificate(6, ds)
+        self.assertEqual(top, bottom)
+
     def test_pure_excess(self):
         from scripts.pure_prefix import first_excess, pure_excess
         f = blocks.floors(160)
