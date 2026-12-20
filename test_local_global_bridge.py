@@ -612,20 +612,59 @@ class ResetBlockTests(unittest.TestCase):
 
     def test_fixed_endpoint_collision(self):
         from math import gcd
+        from collections import Counter
         starts = []
+        descents = Counter()
         for x in range(207701, 211358):
             if gcd(x, 6) != 1:
                 continue
             y, word, odd = x, 0, 0
-            for _ in range(18):
+            first = 0
+            for step in range(1, 19):
                 while y % 2:
                     y = (3*y+1)//2
                     odd += 1
                 y //= 2
+                if y < x and not first:
+                    first = step
                 word = 2*word + (3*winner(y) < y)
             if (y, word, odd) == (31, 0b100010010001001001, 9):
                 starts.append(x)
+                descents[first] += 1
         self.assertEqual((len(starts), min(starts), max(starts)), (66, 207701, 211357))
+        self.assertEqual(descents, {1: 47, 2: 16, 3: 3})
+        w = max(starts)
+        self.assertGreaterEqual(w*(3*min(starts))**9, min(starts)*(3*min(starts)+1)**9)
+
+    def test_descent_by_larger_source(self):
+        groups = {}
+        for x in (*range(1, 2049), 311291, 311295):
+            y, odd, low = x, 0, x
+            odd_inputs = set()
+            for k in range(1, 22):
+                while y % 2:
+                    odd_inputs.add(y)
+                    y = (3*y+1)//2
+                    odd += 1
+                y //= 2
+                low = min(low, y)
+                groups.setdefault((k, odd, y), []).append((x, low, len(odd_inputs) == odd))
+        self.assertIn((1, 1, False), groups[20, 20, 1])
+        self.assertIn(159, [z for z, _, _ in groups[20, 20, 1]])
+        self.assertEqual(groups[21, 37, 486319],
+                         [(311291, 311291, True), (311295, 311295, True)])
+        eliminated = 0
+        for (_, o, _), group in groups.items():
+            w = group[-1][0]
+            count = sum(low == z for z, low, _ in group)
+            self.assertLessEqual(count, o-1+(2*o+4)//5 if o else 1)
+            for z, low, distinct in group[:-1]:
+                if distinct and low == z:
+                    self.assertLess(3*(w-z), o)
+                if w*(3*z)**o >= z*(3*z+1)**o:
+                    self.assertLess(low, z)
+                    eliminated += 1
+        self.assertGreater(eliminated, 0)
 
     def test_all_reset_words(self):
         from functools import lru_cache
