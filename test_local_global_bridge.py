@@ -482,6 +482,48 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_component_certificates(self):
+        from itertools import product
+        from scripts.inverse_cover import band_words, inverse_ceiling
+
+        # 逐词直接比较任意两时刻的倍率，不维护动态极值。
+        for length in range(10):
+            for width in (1, 3, 5, 24):
+                count = 0
+                for word in product((1, 3), repeat=length):
+                    scale = [1]
+                    for factor in word:
+                        scale.append(scale[-1]*factor)
+                    count += all(a*2**j <= width*b*2**i
+                                 for i, a in enumerate(scale) for j, b in enumerate(scale))
+                self.assertEqual(band_words(length, width), count)
+        self.assertEqual(band_words(48, 5), 43130880)
+        self.assertLess(43130880, 2**26)
+        self.assertEqual(band_words(120, 24), 1155492804928158183653540765424)
+        self.assertEqual(band_words(1200, 6).bit_length(), 637)
+        self.assertEqual(band_words(4800, 45).bit_length(), 4030)
+
+        # 直接展开真实前驱：精度超过长度时，末端模 3 仍确定。
+        def mass(x, n):
+            if n == 0:
+                return int(x % 3 != 0)
+            result = 2*mass(2*x, n-1)
+            if x % 3 == 2:
+                result += 3*mass((2*x-1)//3, n-1)
+            return result
+
+        for length in range(7):
+            actual = max(mass(x, length) for x in range(1, 3**(length+1)+1))
+            self.assertEqual(inverse_ceiling(length, length+1), actual)
+            self.assertGreaterEqual(inverse_ceiling(length, 2), actual)
+        self.assertLess(3**63, 2**100)
+        self.assertLess(inverse_ceiling(100, 7), 2**67*3**63)
+        for args in ((-1, 1), (10, 0)):
+            with self.assertRaises(ValueError):
+                band_words(*args)
+            with self.assertRaises(ValueError):
+                inverse_ceiling(*args)
+
     def test_peak_delayed_audit(self):
         from scripts.inverse_cover import peak_pairs, peak_profile
 

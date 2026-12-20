@@ -207,6 +207,44 @@ def peak_profile(limit: int, *, audit: int | None = None) -> tuple[int, int, int
     return total, sum(recent.values()), sum(sparse), width
 
 
+def band_words(length: int, width: int) -> int:
+    """在唯一的最低倍率处分割，统计最大倍率不超过最低倍率 width 倍的词。"""
+    if length < 0 or width < 1:
+        raise ValueError('invalid band')
+
+    def sides(reverse: bool) -> list[int]:
+        totals = [1]
+        row = {1: 1}
+        for step in range(1, length+1):
+            denom = 1 << step
+            nxt: dict[int, int] = {}
+            for power, count in row.items():
+                for x in (power, 3*power):
+                    lo, hi = (x, denom) if reverse else (denom, x)
+                    if lo <= hi <= width*lo:
+                        nxt[x] = nxt.get(x, 0) + count
+            row = nxt
+            totals.append(sum(row.values()))
+        return totals
+
+    return sum(a*b for a, b in zip(sides(True), reversed(sides(False))))
+
+
+def inverse_ceiling(length: int, digits: int) -> int:
+    """F 逆词按偶前驱乘 2、奇前驱乘 3，求模三幂逐支上界。"""
+    if length < 0 or digits < 1:
+        raise ValueError('invalid depth or precision')
+    size = 3**digits
+    step = size//3
+    weights = [int(i % 3 != 0) for i in range(size)]
+    for _ in range(length):
+        upper = [max(weights[j::step]) for j in range(step)]
+        weights = [2*weights[2*i % size] +
+                   (3*upper[((2*i-1)//3) % step] if i % 3 == 2 else 0)
+                   for i in range(size)]
+    return max(weights)
+
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:
