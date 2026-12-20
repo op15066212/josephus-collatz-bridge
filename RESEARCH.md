@@ -35,7 +35,7 @@
 
 **合并究竟能少查多少？** [首降前的汇合对与终点下界](docs/SurvivorMerge.md)把相差 4 的实例扩到任意完整块，区分较小来源和较小同步起点。
 
-**允许两边走不同步数呢？** [限时相遇的排除](docs/EarlyMeeting.md) · [必须经过多少高点](docs/MeetingCost.md) · [延长未降窗口](docs/LongSurvival.md)
+**允许两边走不同步数呢？** [限时相遇的排除](docs/EarlyMeeting.md) · [必须经过多少高点](docs/MeetingCost.md) · [202 轮的精确相遇门槛](docs/MeetingTime.md) · [延长未降窗口](docs/LongSurvival.md)
 
 **获胜位置只在无限轨道上有规律吗？** [有限样本的相位误差与分布界](docs/WinnerWindows.md)利用单向舍入误差和同步压缩，区分允许重复的可计算界与互异样本的渐近界。
 
