@@ -94,7 +94,7 @@
 ## 从记录回到实际轨道
 
 - **重置能说明什么？** [短禁块](docs/ResetBlocks.md) · [到 1 的精确时限](docs/ResetHorizon.md) · [重置字频率](docs/ResetFrequencies.md) · [平窗中的奇轮数](docs/JointEnvelope.md)
-- **什么时候整段越界？** [纯折半](docs/PurePrefix.md) · [补前缀](docs/ResetCover.md) · [逆取样树](docs/InverseCover.md) · [同终点最小值](docs/LayerMinimum.md)
+- **什么时候整段越界？** [纯折半](docs/PurePrefix.md) · [补前缀](docs/ResetCover.md) · [原起点门槛与全部补法](docs/SplitProfile.md) · [逆取样树](docs/InverseCover.md) · [同终点最小值](docs/LayerMinimum.md)
 - **队尾赢家和队首赢家怎样互换？** [奇段桥与完整反查](docs/LayerMinimum.md)把 n 人的队尾获胜，转成从 2n+1 取样后队首获胜；由此提高越界检验的必要时限下界，并限制重复命中。
 - **能否排除最小反例？** [较小来源的密度](docs/AncestorDensity.md) · [按完整账本分组](docs/LedgerResolution.md) · [旋转间隙与还原比例](docs/GapProfile.md) · [最低误判率](docs/LedgerRisk.md) · [四点组的差异](docs/FourPointRisk.md)
 - **倍率与实际首降何时失配？** [奇段筛选](docs/CrossingCone.md) · [有限高度带](docs/CrossingBands.md) · [末点加权](docs/CrossingPressure.md)

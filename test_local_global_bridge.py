@@ -401,6 +401,67 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(sum(bits), 7)
         self.assertEqual(blocks.block_counts(bits, 24)[-1], 0)
 
+    def test_truncated_swaps(self):
+        from bisect import bisect_right
+        from fractions import Fraction as Q
+        b = Q(3, 2)
+        ds = windows.thresholds(10**30)
+        lo, hi = ds[100]/b**100, (ds[100]+1)/b**100
+        xs = [27]
+        for _ in range(23):
+            xs.append(self.step(xs[-1]))
+        self.assertEqual(xs[-1], 40)
+        actual = [int(3*winner(v) < v) for v in xs[1:]]
+        product, marks = Q(1), []
+        for i in reversed(range(len(xs))):
+            v = xs[i]
+            if i < len(actual):
+                product *= Q(2*v+2, 2*v+1)
+            phase = product*(2*v+1)/b**bisect_right(ds, 2*v)
+            self.assertFalse(lo < phase < hi)
+            if phase >= hi:
+                marks.append(i)
+        self.assertLess(product, b**2/2)
+        self.assertEqual(marks, [21, 14, 4])
+        # 直接取 ceil(H₀+iρ)，不用重置次数或各点标记还原旋转字。
+        ceilings = []
+        for i in range(len(xs)):
+            z = product*(2*xs[0]+1)/b**bisect_right(ds, 2*xs[0]) * (b**2/2)**i
+            j = 0
+            while z > hi*b**j:
+                j += 1
+            self.assertTrue(hi*b**(j-1) < z <= lo*b**j)
+            ceilings.append(j)
+        predicted = [q-p for p, q in zip(ceilings, ceilings[1:])]
+        for i in marks:
+            self.assertEqual(predicted[i-1:i+1], [1, 0])
+            predicted[i-1:i+1] = [0, 1]
+        self.assertEqual(predicted, actual)
+
+    def test_split_profile(self):
+        from scripts.reset_cover import split_profile
+        # 直接按圈淘汰，逐个起点走完 m 步；不用 D、奇轮累计数或对数。
+        for m in range(1, 16):
+            j = 0
+            while 3**(j+1) < 2**(m+j+1):
+                j += 1
+            for x in range(1, 81):
+                expected = []
+                for r in reversed(range(m)):
+                    y, count = x << r, 0
+                    for _ in range(m):
+                        y = self.step(y)
+                        count += 3*winner(y) < y
+                    expected.append(count - (2*m-j))
+                self.assertEqual(split_profile(x, m), expected, (x, m))
+        self.assertEqual(split_profile(3, 3), [1, 0, 1])
+        self.assertEqual(split_profile(15, 6), [0, -1, 0, 0, 1, 0])
+        p = split_profile(27, 24)
+        self.assertEqual([i for i, e in enumerate(p, 1) if e > 0], [1, 8, 11, 18])
+        for args in [(0, 2), (1, 0), (-2, 3)]:
+            with self.assertRaises(ValueError):
+                split_profile(*args)
+
     def test_reset_cover(self):
         from scripts.reset_cover import grid, prefix
         # 反向淘汰计算获胜位，逐次走真实轨道，不用相位误差下界作判据。

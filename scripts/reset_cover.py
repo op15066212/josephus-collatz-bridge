@@ -1,10 +1,31 @@
-"""只读起点相位，构造会使给定总长度整段越界的折半前缀。见 docs/ResetCover.md。"""
+"""按相位构造折半前缀，或正走轨道核算所有补法。见 ResetCover.md、SplitProfile.md。"""
 from fractions import Fraction as F
 from math import gcd
 
 from scripts.rational_bounds import log_bounds
 from scripts.record_pressure import LOG2, LOGB, record_ranges
-from scripts.winner_windows import thresholds
+from scripts.winner_windows import advance, thresholds
+
+
+def split_profile(x: int, m: int) -> list[int]:
+    """按真实轨道长度 n=1…m，列出补 m−n 次折半后的有符号越界量。"""
+    from bisect import bisect_right
+    if x < 1 or m < 1:
+        raise ValueError('positive start and length required')
+    j = m*LOG2[0]//LOGB[1]
+    if j != m*LOG2[1]//LOGB[0]:
+        raise ArithmeticError('insufficient precision for slope')
+    ds = thresholds(x << (m-1))
+    y, odd = x, 0
+    result = []
+    for r in reversed(range(m)):
+        y, b = advance(y)
+        odd += b
+        while ds[-1] <= 2*y:
+            ds.append((3*ds[-1]+1)//2)
+        result.append(bisect_right(ds, 2*y) + j - odd
+                      - bisect_right(ds, x << (r+1)))
+    return result
 
 
 def grid(m: int) -> tuple[int, F, int]:
