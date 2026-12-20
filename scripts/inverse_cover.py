@@ -155,11 +155,15 @@ def pooled_triples(k: int, horizon: int) -> int:
                for x in range(start+1, 2*start, 2))
 
 
-def peak_pairs(limit: int) -> tuple[int, dict[int, int]]:
-    """返回未接到 1 的异标对数，及按首次连通高度拆开的非零贡献。"""
+def peak_pairs(limit: int, *, audit: int | None = None) -> tuple[int, dict[int, int]]:
+    """计首通高度不超过 limit、到 audit 仍未接到 1 的异标对，按首通高度拆分。"""
+    if audit is None:
+        audit = limit
+    if audit < limit:
+        raise ValueError('audit ceiling below observation ceiling')
     if limit < 1:
         raise ValueError('positive ceiling required')
-    parent = list(range(limit+1))
+    parent = list(range(audit+1))
     counts = [[0, 0] for _ in parent]
     charges: dict[int, int] = {}
     ds = thresholds(limit)
@@ -171,9 +175,9 @@ def peak_pairs(limit: int) -> tuple[int, dict[int, int]]:
             x = parent[x]
         return x
 
-    for n in range(1, limit+1):
+    for n in range(1, audit+1):
         # 奇数且 3 整除：加入时没有任何旧邻点。
-        if n % 6 == 3:
+        if n <= limit and n % 6 == 3:
             while ds[idx] <= 2*n:
                 idx += 1
             counts[n][int(3*(3*n-ds[idx]) < n)] = 1
@@ -185,7 +189,7 @@ def peak_pairs(limit: int) -> tuple[int, dict[int, int]]:
                 continue
             p, q = counts[a]
             r, s = counts[b]
-            if p*s+q*r:
+            if n <= limit and p*s+q*r:
                 charges[n] = p*s+q*r
             parent[b] = a
             counts[a] = [p+r, q+s]
@@ -194,9 +198,9 @@ def peak_pairs(limit: int) -> tuple[int, dict[int, int]]:
     return sum(live.values()), live
 
 
-def peak_profile(limit: int) -> tuple[int, int, int, int]:
+def peak_profile(limit: int, *, audit: int | None = None) -> tuple[int, int, int, int]:
     """依次返回限高检验的 P、J、K 与 H；不重走已经合并的路径。"""
-    total, live = peak_pairs(limit)
+    total, live = peak_pairs(limit, audit=audit)
     recent = {h: q for h, q in live.items() if 2*h > limit}
     sparse = sorted((q for h, q in recent.items() if h % 72 == 68), reverse=True)
     width = sum(q >= i for i, q in enumerate(sparse, 1))

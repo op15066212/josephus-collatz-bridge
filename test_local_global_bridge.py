@@ -482,6 +482,66 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_peak_delayed_audit(self):
+        from scripts.inverse_cover import peak_pairs, peak_profile
+
+        # G(T) 给出全部首通高度。截取其中不超过 N 的项，不能重算成 (T/2,T]。
+        for audit in (1, 200, 530, 1024, 4615, 4616, 8192):
+            _, all_pairs = peak_pairs(audit)
+            for n in {1, (audit+1)//2, audit, max(1, audit-1)}:
+                live = {h: q for h, q in all_pairs.items() if h <= n}
+                self.assertEqual(peak_pairs(n, audit=audit), (sum(live.values()), live))
+                self.assertLessEqual(peak_profile(n, audit=audit)[-1], peak_profile(n)[-1])
+        with self.assertRaises(ValueError):
+            peak_pairs(20, audit=19)
+        for n, t, expected in [(4096, 4616, (5, 5, 4, 2)), (4096, 8192, (1, 1, 0, 0)),
+                               (65536, 131072, (481, 412, 113, 5)),
+                               (65536, 262144, (321, 271, 77, 5))]:
+            self.assertEqual(peak_profile(n, audit=t), expected)
+
+    def test_two_height_lifts(self):
+        from scripts.inverse_cover import bridge_odd
+
+        cases = set()
+        for y in range(5, 601, 2):
+            if not y % 3:
+                continue
+            for n in (y << 64, 1 << 100, 3**80):
+                e = (9*n//(4*y)).bit_length()-1
+                t, steps = y, e
+                if 7*(y << e) < 9*n:
+                    a = next(i for i in range(1, 5) if (y << i) % 9 in (4, 7))
+                    t, steps = ((y << a)-1)//3, e+2-a
+                cases.add((y % 9, t == y))
+                v = bridge_odd(t, steps, 2, 8)
+                self.assertTrue(8*v > n >= 4*v)
+                self.assertEqual(v % 18, 17)
+                x = v
+                for _ in range(e+2 if t != y else steps):
+                    x = (3*x+1)//2 if x % 2 else x//2
+                    self.assertLess(x, 4*v)
+                self.assertEqual(x, y)
+        self.assertEqual(len(cases), 12)
+
+    def test_odd_unit_charge(self):
+        from collections import Counter
+
+        charges = Counter()
+        for z in range(3, 300001, 6):
+            t = (3*z+1)//2
+            if t % 4 == 0:
+                u = (t//2-1)//3
+                self.assertEqual((3*u+1)//2, t//4)
+                self.assertEqual(u % 6, 5)
+            else:
+                u = t if t % 2 else t//2
+                self.assertEqual(u % 9, 5 if t % 2 else 7)
+            self.assertIn(u % 6, (1, 5))
+            self.assertLessEqual(u, t)
+            charges[u] += 1
+        self.assertEqual(max(charges.values()), 2)
+        self.assertEqual(charges[5], 2)  # z=3、21 都送到 5。
+
     def test_peak_lifts(self):
         from fractions import Fraction
         from scripts.winner_windows import thresholds
