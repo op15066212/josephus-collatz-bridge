@@ -230,17 +230,17 @@ def band_words(length: int, width: int) -> int:
     return sum(a*b for a, b in zip(sides(True), reversed(sides(False))))
 
 
-def inverse_ceiling(length: int, digits: int) -> int:
-    """F 逆词按偶前驱乘 2、奇前驱乘 3，求模三幂逐支上界。"""
-    if length < 0 or digits < 1:
-        raise ValueError('invalid depth or precision')
+def inverse_ceiling(length: int, digits: int, *, even: int = 2, odd: int = 3) -> int:
+    """F 逆词按偶前驱乘 even、奇前驱乘 odd，求模三幂逐支上界。"""
+    if length < 0 or digits < 1 or min(even, odd) < 1:
+        raise ValueError('invalid depth, precision or branch weight')
     size = 3**digits
     step = size//3
     weights = [int(i % 3 != 0) for i in range(size)]
     for _ in range(length):
         upper = [max(weights[j::step]) for j in range(step)]
-        weights = [2*weights[2*i % size] +
-                   (3*upper[((2*i-1)//3) % step] if i % 3 == 2 else 0)
+        weights = [even*weights[2*i % size] +
+                   (odd*upper[((2*i-1)//3) % step] if i % 3 == 2 else 0)
                    for i in range(size)]
     return max(weights)
 

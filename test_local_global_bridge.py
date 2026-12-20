@@ -482,6 +482,70 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_minimum_split_certificate(self):
+        from fractions import Fraction as Q
+        from scripts.inverse_cover import inverse_ceiling
+
+        # 按真实前驱展开，模数在每次反走奇轮时缩小一档。
+        def mass(x, length):
+            if length == 0:
+                return int(x % 3 != 0)
+            weight = 5 * mass(2*x, length-1)
+            if x % 3 == 2:
+                weight += 6 * mass((2*x-1)//3, length-1)
+            return weight
+
+        for i in range(7):
+            actual = max(mass(x, i) for x in range(1, 3**(i+1)+1))
+            self.assertEqual(inverse_ceiling(i, i+1, even=5, odd=6), actual)
+            self.assertGreaterEqual(inverse_ceiling(i, 2, even=5, odd=6), actual)
+        for even, odd in ((0, 1), (1, -1)):
+            with self.assertRaises(ValueError):
+                inverse_ceiling(3, 2, even=even, odd=odd)
+        bound = inverse_ceiling(300, 8, even=5, odd=6)
+        self.assertLess(bound, 2**101 * 5**111 * 6**189)
+        self.assertLess(3**63, 2**100)
+        self.assertLess(6**6, 3*5**6)
+        self.assertLess(3**200, 2**317)
+        a, t, s = Q(101, 300), Q(117, 200), Q(1, 6)
+        exponent = a*t/(a+t*(1-s))
+        self.assertEqual(exponent, Q(11817, 49450))
+        self.assertLess(exponent, Q(239, 1000))
+        self.assertLess(Q(239, 1000)*Q(12, 5), Q(23, 40))
+        self.assertLess(2**23*10000**40, 14903**40)
+        self.assertLess(Q(239, 1000)*Q(7, 2), Q(84, 100))
+        self.assertEqual(exponent/t, Q(404, 989))
+        self.assertLess(Q(239, 1000)*Q(2, 3)+exponent/t, Q(23, 40))
+        self.assertLess(Q(239, 1000)*Q(9, 5)+exponent/t, Q(84, 100))
+
+    def test_minimum_split_windows(self):
+        from fractions import Fraction as Q
+        from math import comb
+
+        # 先正走，再独立用整数不等式检查两个夹窗；同一条路的所有首次终点都算。
+        cuts = {}
+        depth = 35
+        for start in range(1, 2001):
+            x, power, seen = start, 1, set()
+            minimum, y, r, numerator = Q(1), start, 0, 1
+            for i in range(depth+1):
+                if x in seen:
+                    break
+                seen.add(x)
+                if Q(power, 2**i) < minimum:
+                    minimum, y, r, numerator = Q(power, 2**i), x, i, power
+                scale = power//numerator
+                delta = x*2**(i-r)-y*scale
+                self.assertTrue(0 <= 2*delta <= (i-r)*scale)
+                self.assertTrue(0 <= 2*(x*2**i-start*power)*numerator <= i*power*2**r)
+                cuts.setdefault(x, set()).add(y)
+                if x % 2:
+                    power *= 3
+                    x = 3*x+1
+                x //= 2
+        self.assertGreater(len(cuts[1]), 0)
+        self.assertTrue(all(len(group) <= comb(depth+3, 3) for group in cuts.values()))
+
     def test_exit_census(self):
         from scripts.inverse_cover import exit_census, inverse_ceiling
 
