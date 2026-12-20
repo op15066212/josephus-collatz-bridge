@@ -1,5 +1,7 @@
 # 回流与重排队列
 
+[文档 D00068](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00068) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 更新时间：2026-12-18。按来源版本和依赖逐项核对；这是一张队列，不等于成果发布或原创认证。
 
 | 候选 | 来源 | 证据状态 | 处理决定 |

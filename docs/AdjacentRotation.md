@@ -1,5 +1,7 @@
 # 两个相邻起点，完全一样的重置记录，完全相反的涨跌
 
+[文档 D00009](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00009) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 设定一个观察长度 N。有人把前 N 次单独折半的重置记录交给你，但没有告诉你起点和夹在中间的奇数轮数。你能从这份记录判定轨道是在涨还是在跌吗？即使已知两个候选起点只差 1，答案也可能相反。
 
 [Lean 声明与证明](../AdjacentRotation.lean) · [原来的相反方向构造](../OrbitMass.lean#L4527) · [重置坐标](ResetRotation.md)

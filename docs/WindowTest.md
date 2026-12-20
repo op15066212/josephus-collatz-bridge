@@ -1,5 +1,7 @@
 # 新工具候选｜用一个旋转纪录核对整个窗口
 
+[文档 D00083](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00083) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 如果一段轨道的最低高度已经知道，最多观察 N 次单独折半，能否一次判定所有长度的误差都够小？这里的工具是一个**充分条件的等价简化**。它不负责证明轨道未来不会跌破门槛。
 
 ## 输入与输出

@@ -1,5 +1,7 @@
 # 闭路高度与纪录整除：非整倍时的额外代价
 
+[文档 D00060](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00060) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../OrbitMass.lean#L9957) · [整数核对](../scripts/check-record-lattice.py) · [相邻上纪录](CycleEnvelope.md)
 
 设正整数考拉兹闭路有 n>0 次单独折半，所有值均不低于正整数 M。把奇数步及紧接的一次折半合成一轮，不计入 n。令 ρ=2−ln 2/ln(3/2)，把 {ρj} 严格创新高的正下标叫上纪录。取相邻上纪录 u≤n<s。

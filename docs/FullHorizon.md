@@ -1,5 +1,7 @@
 # 5754 步内，所有大于 1 的起点都能用倍率精确判断停时
 
+[文档 D00033](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00033) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../MultiExit.lean) · [原有高度证书](AnyLength.md) · [独立整数复算](../scripts/check-any-length.py)
 
 [后续：75234 轮的计算辅助核验](CrossingTree.md)改用最大截距和两种分组。此处的 5754 轮仍是本仓已有 Lean 证明范围，不能把二者合并标为形式化。

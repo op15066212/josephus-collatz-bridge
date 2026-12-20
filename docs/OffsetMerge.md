@@ -1,5 +1,7 @@
 # 不同步数到达同一条轨道，首降能相差多远？
 
+[文档 D00053](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00053) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **两条起点不同、时钟相差一步的轨道，可以在任意大的位置相遇。相遇前，一边已首次低于自己的起点，另一边仍高于起点。之后两边进入同一条轨道，首次下降时刻仍可相差任意大。**
 
 令起点 `x = 16t + 11`，`y = 2x + 1 = 32t + 23`，其中整数 `t ≥ 0`。由[轨道逐步公式](../OffsetMerge.lean#L119)可核对：

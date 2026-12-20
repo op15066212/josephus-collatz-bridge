@@ -1,5 +1,7 @@
 # 端点延伸与相位分支：改进折半记录的平均界
 
+[文档 D00026](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00026) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 2026-12-16。数学推导，非 Lean 证明，不主张首创。[有理数复算](../scripts/check-cycle-trim.py)核对常数，不核验渐近论证。
 
 沿用[加权计数](CyclePressure.md)的轨道、记号和前提。把奇数步和紧随的折半合成一轮，记录其余单独折半后的值加一，记作 z。固定 c₀>0，任取 N≥c₀ Z^(1/15) 个连续互异记录，均满足 z≥Z。沿这样的段列，Z→∞ 时

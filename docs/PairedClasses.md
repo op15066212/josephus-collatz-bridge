@@ -1,5 +1,7 @@
 # 同一对首降时刻，能同时容纳多少类起点？
 
+[文档 D00055](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00055) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 从 16q−1 走两步就到 24q−1。比如要求两边分别在第 32 步和第 8 步首次跌破各自的起点，下面五列都符合：
 
     q = 27117、18413、1005、31725 或 27629，再加任意非负整数倍的 65536。

@@ -1,5 +1,7 @@
 # 同一份约瑟夫账本，能否判断起点有较小来源？
 
+[文档 D00044](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00044) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **纸笔推导，依赖[旋转间隙公式](GapProfile.md)和[较小来源密度](AncestorDensity.md)。** 未做 Lean 形式化，未核实文献首创。只研究平均误判，不判定某个起点会不会下降。
 
 取整数 X≥2^m，T=X/2^m。F 在奇数处取 (3x+1)/2，偶数处折半。B 是 1≤x≤X 中前 m 轮始终不低于 x 的起点。用[从第 0 到第 m 轮的全部约瑟夫指标](LedgerResolution.md)分组，每组按 x 从小到大排列，公差 h=2^m。A 是存在严格较小正整数经若干轮 F 到达该点的目标集合。记标签为 1_A，P₀=|B|，Pᵣ 统计组内相距 rh 的起点对，Nₙ 数大小恰为 n 的组，U=N₁/P₀。各组分别选多数标签，用少数标签的总个数除以 P₀，得到只读账本的最小误判率 R。这是最优判定表的存在性问题，不假定能算出所有真实标签。

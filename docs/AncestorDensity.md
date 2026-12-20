@@ -1,5 +1,7 @@
 # 有多少正整数能从更小的起点到达？
 
+[文档 D00010](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00010) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 令 F 在偶数处折半，在奇数处取 (3x+1)/2。记
 
     A = {x≥1 : 存在 1≤s<x 和 n≥1，使 F^n(s)=x}。

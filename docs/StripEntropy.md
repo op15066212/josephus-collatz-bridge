@@ -1,5 +1,7 @@
 # 高度带内的旋转提升：有限逃离与渐近振幅
 
+[文档 D00074](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00074) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 2026-12-15 · 数学推导，未作 Lean 核验，不主张首创。[有理数复算](../scripts/check-strip-entropy.py) · [前一条桥](CycleEnvelope.md)
 
 以奇数整轮 x↦(3x+1)/2 和单独折半 x↦x/2 记录正整数轨道。记连续单独折半后的值为 yᵢ，zᵢ=yᵢ+1，b=3/2，α=log_b 2。以下高度带约束只针对 z，不要求中间的奇数轮留在带内。

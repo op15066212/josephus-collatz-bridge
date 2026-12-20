@@ -1,5 +1,7 @@
 # 重置字的出现次数：误差不随观察时长增长
 
+[文档 D00064](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00064) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 沿用[取样和旋转字](ResetBlocks.md)的定义。取 N+k−1 次连续取样转移，得到 N 个可重叠的长 k 窗（N,k≥1）。**若所有转移的输入样本互异**，则任意固定长 k 的字 w 有
 
     实际出现次数 = N·λ(w) + Oₖ(1)。

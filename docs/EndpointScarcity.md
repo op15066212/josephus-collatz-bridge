@@ -1,5 +1,7 @@
 # 首降终点筛选：为什么报三获胜只能覆盖越来越少的类？
 
+[文档 D00028](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00028) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 在[相连首降图册](PairedAtlas.md)的倍率类中，包含报三末位获胜终点的类占比随参数增大至多指数衰减。对每个 N≥20，都有整类不可能命中。N=20 对应首降对 (63,8)，8499580 个类中至少排除 110948 个。这里数的是**能否在整列中找到一次**，不是一个起点的概率。单个稀疏序列可能遍历所有同余类，密度零本身不能证明此结论。
 
 这是一般推导，有限起始范围附整数核验，尚未用 Lean 形式化，不主张首创。依赖[整列反查](EndpointTransfer.md)、[图册计数](PairedAtlas.md)与[前缀词数估计](SurvivalProfile.md)。

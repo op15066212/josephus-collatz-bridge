@@ -1,5 +1,7 @@
 # 延长窗口并继续筛掉已下降者，还剩多少种终点？
 
+[文档 D00047](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00047) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 沿用[首降前的同步汇合](SurvivorMerge.md)的记号。取任意连续 2^k 个正整数 I，F 在奇数处取 (3x+1)/2、在偶数处折半，令 h=k+r，r≥0 为整数。这一次，**每延长一轮都删除已低于起点的数**，并且允许先排除任何能由严格较小正整数经 F 到达的目标。以下研究其余起点在第 h 轮的不同终点，不需要同时保留奇轮数。
 
 **纸笔结论。** 定义 p=log₃2，H₂(u)=−u log₂u−(1−u)log₂(1−u)，β=H₂(p)。固定 0<δ<log₂3−1。对 0≤r≤(log₂3−1−δ)k、充分大的 k，上述不同终点数至少为

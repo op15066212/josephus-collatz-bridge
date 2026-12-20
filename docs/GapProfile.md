@@ -1,5 +1,7 @@
 # 从旋转间隙计算约瑟夫账本的还原比例
 
+[文档 D00035](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00035) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 沿用[账本定义](LedgerResolution.md)：F 在偶数处折半，奇数处取 (3x+1)/2。B 是 1≤x≤X 中前 m 轮始终不低于 x 的起点，H 记录从第 0 到第 m 轮的全部指标。取整数 X≥2^m，写 T=X/2^m（不向下取整），p=log₃2，L=ln(3/2)，ρ=2−ln 2/L。
 
 **纸笔结论。** 令 S=⌊(1−p)m⌋，将 0,−ρ,…,−Sρ 模 1 排序，取所有圆周间隙 g，按重数计，Σg=1。对固定整数 r≥1 定义

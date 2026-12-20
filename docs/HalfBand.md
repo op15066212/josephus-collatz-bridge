@@ -1,5 +1,7 @@
 # 3∶2 带：精确 33 项与有限周期界
 
+[文档 D00036](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00036) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 这是[双向同余](StripSharp.md)和[旋转包络](CycleEnvelope.md)的组合。数学推导与整数证书，未作 Lean 形式化。两个方向共用转移公式，不是两个独立证明器。
 
 ## 一、为什么研究 3∶2？

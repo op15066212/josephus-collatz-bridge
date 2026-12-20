@@ -1,5 +1,7 @@
 # 无界轨道等价于存在一条每个前缀都取最大倍率的路
 
+[文档 D00034](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00034) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **问题。** 两个起点可以在不同时刻走到同一个整数。只按净倍率比较，能否在假想的无界轨道所在的汇合类中，选出一条永远不会输的来路？答案是能。大范围计算和对数逼近都不是这个等价式的前提。未作 Lean 形式化，不认定首创。
 
 ## 1. 两条路如何比较

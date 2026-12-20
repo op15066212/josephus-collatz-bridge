@@ -1,5 +1,7 @@
 # 已经走在同一条轨道上，首次下降还能相差多少步？
 
+[文档 D00056](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00056) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **可以相差任意多步，而且两边的首次下降都确实发生。** 这里每次奇数乘三加一、每次偶数折半各算一步。记 τ(x) 为第一次严格低于起点 x 的步数。
 
 从 79 出发走两步就到 119。继续走下去：

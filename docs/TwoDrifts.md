@@ -1,5 +1,7 @@
 # 3x+1 未下降与 5x+1 未上升：从倍率词转回实际轨道
 
+[文档 D00079](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00079) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **纸笔结论，使用已发表的对数线性形式下界；未做 Lean 形式化，未认定首创。** 固定奇数 a≥3。每轮 Fₐ 在偶数处折半，奇数处取 (ax+1)/2。取正整数首项、正奇数公差的任意 2^n 项等差列。逐个按各自的起点 x 计：
 
 - a=3，数前 n 轮始终 ≥x 的起点；

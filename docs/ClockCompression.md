@@ -1,5 +1,7 @@
 # 同步汇合：把共同观察时钟从平方缩到 k log k
 
+[文档 D00014](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00014) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 考虑加速映射 F：偶数折半，奇数取 (3x+1)/2。Jₕ(x) 数前 h 个输入中的奇数。同步标签为 (F^h(x),Jₕ(x))。若两标签相同，则两轨道也在同一个标准时刻 h+Jₕ(x) 相遇。不同标签未必永不相遇。
 
 对正整数 m，设 Gₕ(m) 为所有长度 m 的非负整数区间中，不同同步标签数的最大值。写

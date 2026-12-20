@@ -1,5 +1,7 @@
 # 哪些报三记录能反推出考拉兹首降？
 
+[文档 D00062](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00062) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **全正整数起点、有限字长。** 按下文的取样规则，若从 x>1 开始的重置记录以一个长度不超过 24 的最小禁块开头，则标准考拉兹轨道在 **44 步内**严格低于 x。44 不能改小。若只知道前 24 位不是旋转字（禁块可能在中途），则从 x 至多再取样 **52 次**就到过 1。52 也不能改小。两种时钟不同。
 
 证明用[单步整数界](../WinnerStep.lean#L48)、下文的有限化推导及[整数枚举](../scripts/reset_blocks.py)。后两部分没有 Lean 形式化。结论不是说任意起点都有禁块；也不认定文献首创。

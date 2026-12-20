@@ -1,5 +1,7 @@
 # 两种取整问题：有限记录能维持多久？
 
+[文档 D00031](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00031) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [报三取整递推](../OW.lean) G(x)=⌈3x/2⌉ 恰好是检验 Mahler 的 Z 数时出现的整数递推。另一个问题是 Lagarias–Sloane 的近似平方。这两题都允许用同余类控制有限记录，但整列之间的关系不同：第一题要让**所有后缀**满足实数约束，第二题的每一步会消耗一位整除精度。
 
 **证据边界。** 以下是有限窗的一般性纸笔推导及指定范围的整数实验，未作 Lean 形式化，不主张文献首创，没有解决两项无限猜想。

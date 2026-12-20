@@ -1,5 +1,7 @@
 # 从报三重置字反查到 1：不再逐个枚举前驱
 
+[文档 D00065](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00065) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 从任意正整数 x 出发，做连续奇轮 y↦(3y+1)/2（可为零轮），再单独折半一次，算一次取样。取样输出 y 的报三零基获胜位置为 W(y)，记一位 [3W(y)<y]。取 ρ=2−ln 2/ln(3/2)。若存在共同的 0≤t<1，使前 m 位同时满足下式，就称其为旋转字：
 
     rᵢ=⌊t+(i+1)ρ⌋−⌊t+iρ⌋，0≤i<m。

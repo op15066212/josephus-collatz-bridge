@@ -1,5 +1,7 @@
 # 折半相位包络：把单步最坏值换成整圈平均值
 
+[文档 D00022](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00022) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 2026-12-15 · 数学推导，常数由[有理数脚本](../scripts/check-cycle-envelope.py)核对；尚未 Lean 形式化，不主张首创。
 
 设正整数闭路最低点 M≥100000，有 n>0 次单独折半（奇数步与紧接的折半配成一轮，不计入 n），o 个奇数轮。令 b=3/2，D=ln b，ρ=2−ln 2/D，f(j)={ρj}。若 u、s 是相邻上纪录（f 严格创新高的下标），u≤n<s，则

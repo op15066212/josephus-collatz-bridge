@@ -1,5 +1,7 @@
 # 考拉兹轨道首次离开约瑟夫层，往哪边走？
 
+[文档 D00040](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00040) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [留层公式](LayerCount.md) · [指标平衡](../OrbitMass.lean) · [整数检验](../scripts/check-layer-exit.py)
 
 在步长 3 的第 i 个约瑟夫层中均匀选一份起始记录 y。只看考拉兹的单独折半后记录。首次离层的指标差记为 J，向上为正；从不离层时另记为 0。这里讨论层号 i 趋于无穷的起点比例，不是对单条轨道的时间平均。以下为数学推导，尚未 Lean 形式化，不主张首创。

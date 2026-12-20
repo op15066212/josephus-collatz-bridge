@@ -1,5 +1,7 @@
 # 把奇轮数放回平窗估计
 
+[文档 D00038](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00038) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **纸笔条件定理。** 沿用[移窗下界](CycleShifts.md)的最小周期假设和记号：一圈 n=tu 次单独折半、ta 个奇轮，t≥2，u,a≥1，所有数至少为 M≥u。第 i 次取样后走 aᵢ 个奇轮再单独折半；若从 i 开始的 u 次转移共含 a 个奇轮，就称这个起点是平窗。m 数非平窗起点，按环形计数，允许重叠。它**不是** [Hercher 论文](https://arxiv.org/abs/2201.00406v3)中数局部极小值的 m。未做 Lean 形式化，不认定文献首创。
 
 原界中每个非平窗可承担的归一化权重至多 ⌈log₂ u⌉+3。本页将其换成至多

@@ -1,5 +1,7 @@
 # 允许反复出入的高度带：带外记录的正比例下界
 
+[文档 D00073](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00073) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 沿用[旋转提升与同余排斥](StripEntropy.md)。这是数学推导，不是 Lean 证明；[脚本](../scripts/check-strip-density.py)核对数值余量和短缺口计数，不核验渐近推理。不主张首创。
 
 ## 结论

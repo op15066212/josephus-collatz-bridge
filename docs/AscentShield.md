@@ -1,5 +1,7 @@
 # 主题 #45 · 报三上升段的不限时追赶密度
 
+[文档 D00012](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00012) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **计算辅助定理。** 固定任意 m≥1，在满足 3^100 | x、2^m | x+1 的正整数中，能被某个较小正整数赶上的比例有极限 Dₘ，且
 
     1/3^27 ≤ Dₘ ≤ z + (2/3)z² < 0.000021524，    z=3^100/2^174。

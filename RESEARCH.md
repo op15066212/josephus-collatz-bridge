@@ -1,5 +1,7 @@
 # 按问题查找研究
 
+[文档 D00008](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00008) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [中文首页](./README.md) · [来源与假设](REFERENCES.md) · [核验的定理](Audit.lean)
 
 **[证据台账与可废止推理](docs/EvidenceLedger.md)** · 公开证明、待回流模块、条件性结果和已撤回推理分开记录。

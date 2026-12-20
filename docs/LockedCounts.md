@@ -1,5 +1,7 @@
 # 纪录整倍分支：计数约分后还剩什么？
 
+[文档 D00045](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00045) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../OrbitMass.lean#L10057) · [复算与步序对照](../scripts/check-locked-counts.py) · [前一条二择](RecordLattice.md)
 
 令正整数考拉兹闭路有 n>0 次单独折半、o 个奇数合并轮，最低值不小于正整数 M。记 J 为重置数，ρ=2−ln 2/ln(3/2)，取相邻上纪录 u≤n<s，A=⌊ρu⌋+1。

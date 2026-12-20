@@ -1,5 +1,7 @@
 # 什么时候计数能推出提前返回？
 
+[文档 D00058](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00058) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../PrimitiveWindows.lean) · [二进制字穷举](../scripts/check-primitive-windows.py) · [纪录整倍分支](LockedCounts.md)
 
 **关键是每次只移一步。** 对标准考拉兹映射（奇数变 3x+1，偶数除以 2），设从 x 走 N>0 步返回 x。令 W(i) 是从第 i 步开始、长 p 的窗口中奇数步数。允许窗口跨越圈尾。

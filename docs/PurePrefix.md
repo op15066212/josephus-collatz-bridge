@@ -1,5 +1,7 @@
 # 报三首位获胜，等价于纯折半前缀能整段越界
 
+[文档 D00059](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00059) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **一般性结论。** 记 W(y) 为 y 人报三游戏的零基获胜位置。对每个正整数 y，以下三件事等价：
 
 1. W(y)=0，即最初报 1 的人获胜。

@@ -1,5 +1,7 @@
 # 找出第一个超期者：哪些起点不能删？
 
+[文档 D00086](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00086) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **要用同一份表回答所有不减期限下的首个超期起点，只需保留刷新纪录的起点，而且一个也不能少。** “不减”允许相等；常数期限也算。这里比较的是保留哪些起点，不是所有可能的数据编码或算法的最小成本。
 
 ## 先看一个可以逐项查的例子

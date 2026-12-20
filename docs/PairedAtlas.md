@@ -1,5 +1,7 @@
 # 相连起点的首降图册：从五类到恰好 113 类
 
+[文档 D00054](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00054) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 设 q 为正整数，X = 16q−1，Y = 24q−1。标准考拉兹映射 C 对奇数乘三加一，对偶数折半。Y = C²(X)。τ(x) 是从 x 出发首次严格低于 x 的标准步数，不发生就取无穷。
 
 **结果。** (τ(X), τ(Y)) = (32,8) 当且仅当 q 落在模 65536 的 113 个指定余类中。没有要删去的小初值。最小代表从 141、157、205、717、1005 开始。[旧构造](PairedClasses.md)的五类都在其中，它是下界而非错误结果。用 `sorted(residues(8))` 可生成完整表。

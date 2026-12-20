@@ -1,5 +1,7 @@
 # 用负整数的首次回程计算报三上升段的最早相遇
 
+[文档 D00052](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00052) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **一般性纸笔推导，具体数字由整数枚举得到。** [202 轮特例](MeetingTime.md)只处理 3^100 整除。本页给任意正整数指数 e 的有限算法。区别于对某个指定 x 求它的最短来路，以下在一整个同余条件下取最小。没有假设正或负整数的考拉兹猜想，不主张首创，未作 Lean 形式化。
 
 令 F(v) 在偶数处取 v/2，在奇数处取 (3v+1)/2，也在负整数上按此定义。给定 m≥1，取所有满足

@@ -1,5 +1,7 @@
 # 给窗口末点加权：首次倍率失配的 26 对外包
 
+[文档 D00019](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00019) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 取正整数 x>X=28·10^18。偶轮折半，奇轮取 (3x+1)/2。前 k 轮中有 j 次奇轮，第 k 轮第一次使 3^j/2^k<1。若 k≤114208327603，且第 k 轮的输出仍不小于 x，则[原始计数锥](CrossingCone.md)中的坐标 (a,b) 必须满足
 
     1≤a≤10，0≤2b<a，且 (a,b) 不在 {(5,2),(7,3),(9,4),(10,4)}。

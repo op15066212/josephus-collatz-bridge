@@ -1,5 +1,7 @@
 # 计数锁定后，只有一列能分裂
 
+[文档 D00021](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00021) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 在[计数锁定](LockedCounts.md)的正整数闭路上，按单独折半取样，设一圈 n=tu 次取样、J=tA 次重置。这里 u≤n<s 是[相邻上纪录](RecordLattice.md)，A=⌊uρ⌋+1，u≥2。允许窗口跨过圈尾，也允许绕多圈。则所有长度 u 的窗口，要么都含 A 次重置，要么只有**一个模 u 的起始位置类**会偏离 A。这一列内偏差只能是 ±1 或 0，非零偏差交替出现。按起点在整圈中任取，越过旋转上限的最短长度也完全确定：
 
 | 长 u 的滑窗 | 最短越界长度 | 该长度的越界起点数（一圈） |

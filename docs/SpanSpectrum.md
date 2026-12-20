@@ -1,5 +1,7 @@
 # 连续折半记录能挤得多紧？从无穷多个起点到 n 个剩余类
 
+[文档 D00071](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00071) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [精确分数程序](../scripts/check-span-spectrum.py) · [临界空隙与坐标约定](CriticalBand.md) · [先前的有限高度结果](HalfBand.md)
 
 固定记录数 n≥2。在正整数考拉兹轨道上，奇数步与紧随的折半配对，记录每次剩下的单独折半后的 y，置 z=y+1。本文的跨度是连续 n 个 z 的最大值除以最小值。首记录 x=z₀ 从 3 开始，排除一开始就在平凡循环的情形。

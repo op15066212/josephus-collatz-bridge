@@ -1,5 +1,7 @@
 # 同一终点、同一深度，纯折半使报三重置最少
 
+[文档 D00042](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00042) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 记 S 为连续做奇轮 (3x+1)/2 直到偶数，再单独折半一次。若输出 v 的报三零基获胜位置 W(v) 满足 3W(v)<v，记一次重置。Rₘ(z) 为前 m 次取样的重置总数。固定正整数 y、m，把所有满足 S^m(z)=y 的正整数 z 称为一层。则
 
     min Rₘ(z) = Rₘ(2^m y)。

@@ -1,4 +1,6 @@
-# 约瑟夫环与考拉兹轨道
+# 约瑟夫环与考拉兹轨道 · 中文旧入口
+
+[文档 D00006](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00006) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
 [打开中文首页](README.md) · [按问题查找全部专题](RESEARCH.md) · [来源与适用范围](REFERENCES.md)
 

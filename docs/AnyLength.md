@@ -1,5 +1,7 @@
 # 任意有限长度的精确停时计数：把长度限制换成起点门槛
 
+[文档 D00011](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00011) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 补证：[5754 步内的全起点判据](FullHorizon.md)已将这一有限时域的起点门槛降到 2。下文保留原来的大起点证明，任意长度的门槛仍随长度增长。
 
 [Lean 定理](../MultiExit.lean)（OrbitMass.MultiExit.Slope） · [整数数组核验](../scripts/check-any-length.py) · [前一版 317 步](SlopePath.md)

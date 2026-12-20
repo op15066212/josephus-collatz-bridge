@@ -1,5 +1,7 @@
 # 逆取样树：一个反例会产生多少个报三越界反例？
 
+[文档 D00037](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00037) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **条件性结论。** 若存在永不到 1 的正整数考拉兹轨道，则存在常数 C>0，使下列两件事同时成立。记 λ=14903/10000。
 
 - 对每个充分大的报三上纪录 m，至少 Cλ^m 个互不相同、与 6 互素的正整数起点永不到 1，且前 m 位重置总数大于 ⌈mρ⌉。

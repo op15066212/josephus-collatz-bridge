@@ -1,5 +1,7 @@
 # 更小起点要与上升段相遇，途中必须有多少个高点？
 
+[文档 D00048](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00048) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **纸笔推导，附有限整数证书。** 令 F 在偶数处折半、奇数处取 (3x+1)/2。设正整数 x 满足 2^m | x+1、3^e | x，m,e≥1。前 m 轮与约瑟夫取整递推重合，记 yᵢ=F^i(x)。从 0<s<x 正走，在时刻 t **首次**进入 {y₀,…,yₘ}，落点为 yⱼ。首次是指 s 这边最先遇到集合，不要求 j 最小。若不存在这样的来路，以下必要条件不保证它存在。
 
 [从高度转回最早相遇时间](MeetingTime.md)：若 3^100 整除 x，较小起点至少要走 202 个加速轮才可能首次进入这段轨道；给出全部取等条件。

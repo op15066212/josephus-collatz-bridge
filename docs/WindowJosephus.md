@@ -1,5 +1,7 @@
 # 一段奇偶记录能保证多少步对应？
 
+[文档 D00082](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00082) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../WindowJosephus.lean) · [一步对应的来源](../JnextC.lean) · [滑窗计数](PrimitiveWindows.md)
 
 记 C 为标准考拉兹映射，J 为本仓的约瑟夫递推 `JosephusW.jnext`，不是删人操作。计数从起点算起：前 j 步检查的是第 0 到第 j−1 步的输入。

@@ -1,5 +1,7 @@
 # 首降终点与报三末位获胜：整列反查
 
+[文档 D00029](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00029) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [首降图册](PairedAtlas.md)研究 X=16q−1、Y=24q−1，q 为正整数。标准步 C 在奇数处乘三加一，偶数处折半。τ(x) 是第一次严格低于 x 的步数，若不存在则记无穷。现在问的不是 X，而是 **Z=C^(τ(X))(X)** 能否写成 2m+1，且 m 人报三时末位获胜？
 
 - 首降对 (τ(X),τ(Y))=(32,8)：**113 个 q 类全都不行**。这包括 X 本身来自报三递推的例子。

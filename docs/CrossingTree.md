@@ -1,5 +1,7 @@
 # 首次倍率下穿与实际下降：有限时域推进至 75234 轮
 
+[文档 D00020](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00020) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **计算辅助结论，不是统一停时上限。** 令 F 对奇数做 (3x+1)/2，对偶数折半，j(i) 为前 i 轮中奇数输入个数。对任意整数 x≥2 和 0≤k≤75234，有
 
     对所有 0≤i≤k，F^i(x)≥x    ⇔    对所有 0≤i≤k，3^j(i)≥2^i。

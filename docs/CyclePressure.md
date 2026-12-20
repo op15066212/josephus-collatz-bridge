@@ -1,5 +1,7 @@
 # 折半高度的加权计数与约瑟夫重置差
 
+[文档 D00024](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00024) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 数学推导，未做 Lean 形式化。[有理数证书](../scripts/check-cycle-pressure.py)只检查常数和小规模转移，不证明极限。不主张首创。
 
 ## 结论与范围

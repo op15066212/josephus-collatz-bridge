@@ -1,5 +1,7 @@
 # 首降前的同步汇合：能删去正比例，但不能改变计数阶
 
+[文档 D00077](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00077) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 取任意连续 2^k 个正整数 I。F 在偶数处折半，在奇数处取 (3x+1)/2。令 Jⱼ(x) 为前 j 轮奇输入数。以下用同一个 k 表示区间宽度的二进制指数和观察轮数。定义
 
 - B：I 中前 k 轮均未严格低于自身起点的数；

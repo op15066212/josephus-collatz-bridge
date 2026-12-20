@@ -1,5 +1,7 @@
 # 补一段折半，使任何奇起点进入报三越界检验
 
+[文档 D00063](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00063) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 令 B=3/2，L=ln B，ρ=2−ln 2/L。正整数 x 做连续奇轮 (3x+1)/2 后再单独折半一次算一次取样（允许零次奇轮）。若输出 y 的报三零基获胜位置 W(y) 满足 3W(y)<y，就记一次重置。记 Rₘ(z) 为从 z 开始前 m 次取样的重置总数，称 Rₘ(z)>⌈mρ⌉ 为**整段越界**。这比仅要求内部某个子段越界更强。
 
 对每个奇数 x≥1 和每个充分大的报三上纪录 m，都有 0≤r<m 使 Rₘ(2^r x)>⌈mρ⌉。**选 r 只需 x 的初始报三相位与 m，不需知道轨道未来。** 从 2^r x 先折半 r 次回到 x，之后的 m−r 次取样是 x 的真实轨道。

@@ -1,5 +1,7 @@
 # 同一约瑟夫层能留多久？从赢家位置到考拉兹起点计数
 
+[文档 D00039](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00039) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [约瑟夫指标定义](../OW.lean) · [指标平衡与重置](../OrbitMass.lean) · [整数复算](../scripts/check-layer-count.py)
 
 选取约瑟夫步长 3。把正整数 y 当作考拉兹的一份单独折半后记录，再走 k 次单独折半。**多少个起点能让这 k+1 份记录的约瑟夫指标始终相同？** 只看取样时刻，不要求中间奇数轮留层，不要求记录互异。每个 y 都可由标准起点 2y 实现。

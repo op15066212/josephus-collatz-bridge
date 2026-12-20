@@ -1,5 +1,7 @@
 # 当 3^100 整除起点时，较小起点最早何时能与报三上升段相遇？
 
+[文档 D00050](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00050) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 设 F 是考拉兹加速轮（偶数折半，奇数取 (3x+1)/2），C 是标准步（奇数只乘三加一）。取任意 m≥1，正整数 x 满足
 
     2^m | x+1，  3^100 | x。令 u=x/3^100，yⱼ=F^j(x)。

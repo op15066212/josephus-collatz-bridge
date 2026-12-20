@@ -1,5 +1,7 @@
 # 周期长度如何改变约瑟夫纪录界
 
+[文档 D00023](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00023) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 2026-12-16。数学推导，未做 Lean 形式化，不主张首创。[有理数脚本](../scripts/check-cycle-length.py)仅检查常数。本文把[端点延伸](CycleTrim.md)中的长度指数作为变量，而不把 1/15 当成模型固有的限制。
 
 ## 结论与适用范围

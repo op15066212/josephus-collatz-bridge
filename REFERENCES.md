@@ -1,5 +1,7 @@
 # 参考资料与核验范围
 
+[文档 D00007](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00007) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 本仓用约瑟夫指标研究考拉兹轨道。这里列出部分数学背景，不主张经典工具、旋转恒等式或本仓定理为首创，也没有穷尽检索优先权。
 
 ## 数学背景

@@ -1,5 +1,7 @@
 # 约瑟夫指标能分辨多少个未下降起点？
 
+[文档 D00043](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00043) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 令 F 在奇数处取 (3x+1)/2，偶数处折半。对整数 X≥4，取 k=⌊log₂ X⌋，0≤m≤k，t=k−m，N=2^t。在 [1,X] 中只看前 m 轮始终不低于起点的集合 B。对 x∈B，观察完整账本
 
     H(x) = (I(x), I(Fx), …, I(F^m x))，

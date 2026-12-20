@@ -1,5 +1,7 @@
 # 317 个加速步的精确计数，和 517 个标准步的上界
 
+[文档 D00070](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00070) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../MultiExit.lean) · [上一版逐前缀筛选](PrefixPath.md)
 
 这次不再只给出候选集合。在起点至少 20000、长度不超过 317 个加速步时，能精确判定此前是否跌破起点，并精确计算整块起点的数量。常数只是足够条件，不声称最优或文献首创。

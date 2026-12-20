@@ -1,5 +1,7 @@
 # 证据台账与可废止推理
 
+[文档 D00030](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00030) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 更新时间：2026-12-18。公开仓基线：fee3ef6；数学总仓基线：约瑟夫环 f54de23、总仓登记 3e6616a。
 
 这份台账把已复核作品、总仓已有但公开仓尚未回流的结果、条件性推导和已撤回推理分开。它服务于重排和复用，不替代 Lean 定理、反例或独立运行。

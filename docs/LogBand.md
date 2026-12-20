@@ -1,5 +1,7 @@
 # 3∶2 带内，最长连续互异记录数是对数级
 
+[文档 D00046](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00046) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [旋转计数](StripEntropy.md) · [切法与逆向同余](SpanSpectrum.md) · [精确分数证书](../scripts/check-log-band.py)
 
 设 b=3/2，α=log_b 2，λ=2^(1+α)。每次单独折半后记 y，以 z=y+1 为坐标。令 T(Z) 为任意正整数轨道中，连续、两两不同且全部在 **指定带** [Z,bZ] 内的 z 的最大项数。允许选择起点，但不能移动带。写 t=log_λ Z。

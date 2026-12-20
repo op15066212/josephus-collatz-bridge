@@ -1,5 +1,7 @@
 # 用有限高度带从 30 对计数中排除两对
 
+[文档 D00017](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00017) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结论。** 沿用[首次倍率下穿](CrossingCone.md)的记号，起点 x>X=28·10^18，首次下穿在 k≤114208327603， j 为奇轮数，n=k−j。假如第 k 轮仍不低于 x，则 (k,j) 不可能是以下两对：
 
 | (a,b) | k | j | 2Xg/n 大于 |

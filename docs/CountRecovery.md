@@ -1,5 +1,7 @@
 # 只记步数、奇数步数和终点，能找回起点吗？
 
+[文档 D00015](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00015) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 在普通考拉兹规则下，偶数除以 2，奇数乘 3 再加 1。每次操作算一步。统计奇数步时，看的是这一步出发的数。以下结论允许自然数起点，包括 0。
 
 **试一试。** 下面两条路走了同样多的步，经过同样多的奇数步，最后也到了同一个数。

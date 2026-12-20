@@ -1,5 +1,7 @@
 # 允许不同步相遇，哪些起点仍无法用更小的数排除？
 
+[文档 D00027](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00027) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [长窗口构造](LongSurvival.md)中的起点虽然没有较小来源，却在第 56 轮与更小起点汇合。这里换一族起点，允许两边时钟完全不同，证明在指定预算内连这种汇合也不存在。
 
 **文献对照。** [Source floors and the least competing peak before the first Collatz descent](https://rstation.ai/problems/collatz/papers/177) §2 引理 2 已有相同的奇轮上升段与三幂整除条件，证明更小来源的奇轮数超过 e+j、峰值超过 ex/3。下文把辅助状态平移为 C，直接估计两边的总轮数，不主张这种辅助轨道方法首创。[竞争来路的分位数界](MeetingCost.md)另计必须有多少个高点。

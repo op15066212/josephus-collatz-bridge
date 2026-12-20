@@ -1,5 +1,7 @@
 # 用有限轨道给报三获胜分布加误差条
 
+[文档 D00084](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00084) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **结果。** 对正整数考拉兹轨道，按单独折半取样。每段连续 N 个互异样本，报三游戏零基获胜位置除以人数后的经验分布，与下式的最大偏差为 O(N^(−125/1077))，常数统一于起点、窗口位置和阈值：
 
     P(r)=ln(3/(3−r))/ln(3/2)，  0≤r≤1。

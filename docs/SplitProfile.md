@@ -1,5 +1,7 @@
 # 不补、补一次、补很多次：整段越界的精确门槛
 
+[文档 D00072](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00072) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [补前缀定理](ResetCover.md)保证大纪录上有正比例的补法。这里分别问：原起点自己会不会越界？把所有补法都算上，成功率是多少？二者的答案不同。以下为纸笔证明，未作 Lean 形式化，不认定首创。
 
 ## 1. 一个不需要知道未来也能复算的公式

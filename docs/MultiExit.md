@@ -1,5 +1,7 @@
 # 不重新抽样：连续多次离层后的净下降
 
+[文档 D00051](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00051) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [首次离层分布](LayerExit.md)只对起始层均匀选点，不能把抵达下一层的点再当成均匀样本。这里一次性筛选原起点。关键是：不需要预测下一次到达哪个位置，只要同时控制一整段取样时刻。[Lean 证明](../MultiExit.lean)已覆盖确定性下降，例外比例仍为数学推导，不主张首创。
 
 ## 一、有限定理

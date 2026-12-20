@@ -1,5 +1,7 @@
 # 闭路的最低高度与局部极小值密度
 
+[文档 D00081](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00081) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **条件性结论，纸笔推导加精确分数证书。** 取任意正整数考拉兹闭路，最低值 M≥100000，以奇数取 (3x+1)/2、偶数折半。n 是一圈的偶轮数，v 是局部极小值的个数，均按出现次数计。沿用[报三相邻上纪录](CycleEnvelope.md) u≤n<s，令 H=(2M+1)/(su)。则有下列严格界，**无需假设计数锁定或最小周期**：
 
 | H 至少 | v/n 严格大于 | 证书代价 p |

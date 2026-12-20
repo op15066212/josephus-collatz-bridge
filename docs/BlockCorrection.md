@@ -1,5 +1,7 @@
 # 任意长度、任意正起点：停时计数的有限修正公式
 
+[文档 D00013](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00013) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [Lean 证明](../MultiExit.lean) · [全起点 5754 步等价](FullHorizon.md) · [高度判据](AnyLength.md)
 
 固定任意有限加速步数 k。记 H(x) 表示从 x 开始，前 k 个加速端点都不低于 x。记 L(x) 表示全部前缀倍率都不低于 1，即每个 j≤k 都有 3^oⱼ≥2^j。T 对奇数乘三加一再折半，对偶数直接折半。L 蕴含 H，反向不能在任意长度下直接假定。

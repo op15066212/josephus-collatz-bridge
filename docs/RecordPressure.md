@@ -1,5 +1,7 @@
 # 报三纪录分段：高比值闭路的长度门槛
 
+[文档 D00061](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00061) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **定理。** 对正整数考拉兹闭路，奇轮取 (3x+1)/2，偶轮单独折半。设最低点 M≥100000，一圈有 n 次单独折半。令 D=ln(3/2)，ρ=2−ln 2/D，取小数部分 {ρj} 严格创新高的两个相邻下标 u≤n<s，从正下标 1 开始。这是[报三重置的上纪录](CycleEnvelope.md)。则
 
     n < 4645751367002721454388  ⇒  2M+1 < 1.9us。

@@ -1,5 +1,7 @@
 # 重置数只能偏一列，真实高度却必须偏很多列
 
+[文档 D00025](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00025) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **问题。** [单列分类](CycleColumns.md)约束了重置数，但重置数并不决定真实步序。这里用同一批窗口，比较三个数：奇轮总数、重置总数、报三指标增量。结果是：在高度足够大的整倍分支，奇轮总数不得不在多列偏离均值，其中除了至多一列，偏差必须全部由指标变化承担。
 
 纸笔条件定理，未形式化，未核实文献新颖性。它没有排除这些周期。这里一次移窗跨过一段奇轮和一次单独折半，不是[标准步移窗](PrimitiveWindows.md)的时钟。

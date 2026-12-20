@@ -1,5 +1,7 @@
 # 旋转空隙的方向决定临界带能否达到
 
+[文档 D00016](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00016) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 **全高度结论。** 只看考拉兹轨道每次单独折半后的正整数 y，记 z=y+1。任何连续七个 z 若最大值不超过最小值的 4/3，就只能全是 2（即 y=1）。六个则在任意高处都有例子。这不需要先验收敛范围，也不要求记录互异。
 
 这是[高度带计数](StripEntropy.md)的另一种用法：固定记录数，反求所需宽度。下面给出一般判据和整数证明。[复算脚本](../scripts/check-critical-band.py)只检查实例与有限部分。[Lean 证明](../CriticalBand.lean)覆盖全高度七项排除和六项无界构造，不覆盖一般方向判据。不主张首创。
