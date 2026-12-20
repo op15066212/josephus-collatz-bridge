@@ -435,6 +435,85 @@ class ResetBlockTests(unittest.TestCase):
                     if shift == 0:
                         self.assertEqual(same, 2**min(v, length))
 
+    def test_peak_pairs(self):
+        from collections import Counter
+        from scripts.inverse_cover import peak_pairs
+
+        # 不用并查集。按正向 F 边建图，逐层找分量，记录每对的首通高度。
+        first = {}
+        marks = {}
+        winner = 0
+        for n in range(1, 531):
+            winner = (winner+3) % n
+            if n % 6 == 3:
+                marks[n] = 3*winner < n
+            adj = [set() for _ in range(n+1)]
+            for x in range(1, n+1):
+                y = (3*x+1 if x % 2 else x)//2
+                if y <= n:
+                    adj[x].add(y)
+                    adj[y].add(x)
+            labels = {}
+            for x in range(1, n+1):
+                if x in labels:
+                    continue
+                stack = [x]
+                while stack:
+                    y = stack.pop()
+                    if y not in labels:
+                        labels[y] = x
+                        stack.extend(adj[y])
+            live = Counter()
+            for a in marks:
+                for b in marks:
+                    if marks[a] or not marks[b] or labels[a] != labels[b]:
+                        continue
+                    height = first.setdefault((a, b), n)
+                    self.assertEqual(height % 6, 2)
+                    if labels[a] != 1:
+                        live[height] += 1
+            self.assertEqual(peak_pairs(n), (sum(live.values()), dict(live)))
+        with self.assertRaises(ValueError):
+            peak_pairs(0)
+        from scripts.inverse_cover import peak_profile
+        for n, expected in [(4096, (2413, 1782, 337, 10)), (4615, (3748, 2977, 754, 14)),
+                            (4616, (10, 8, 4, 1)), (8192, (29, 28, 12, 2)),
+                            (65536, (2592, 2229, 567, 12))]:
+            self.assertEqual(peak_profile(n), expected)
+        self.assertEqual(peak_profile(1), (0, 0, 0, 0))
+
+    def test_peak_lifts(self):
+        from fractions import Fraction
+        from scripts.winner_windows import thresholds
+
+        base = Fraction(3, 2)
+        d = 64/base**10
+        for gap in (d, base/d**3):
+            self.assertTrue(1 < gap < Fraction(9, 8))
+        for y in range(1, 400, 2):
+            if y % 3 == 0:
+                continue
+            for bits in (80, 97, 180):
+                n = 2**bits
+                e = max(i for i in range(1, bits) if (y << i) <= n//2 and (y << i) % 9 == 1)
+                marks = set()
+                for j in range(4):
+                    z = ((y << (e-6*j))-1)//3
+                    self.assertEqual(z % 6, 3)
+                    self.assertTrue(n <= z*2**27 and 4*z <= n)
+                    t = (3*z+1)//2
+                    self.assertLessEqual(t, n//4)
+                    while t % 2 == 0:
+                        t //= 2
+                    self.assertEqual(t, y)
+                    marks.add(3*(3*z-thresholds(z)[-1]) < z)
+                self.assertEqual(marks, {False, True})
+        for v in range(17, 2000, 18):
+            h = 4*v
+            z = (2*h-1)//3
+            self.assertEqual((h % 72, z % 6, (3*z+1)//2), (68, 3, h))
+            self.assertGreater(2*z, h)
+
     def test_pooled_triples(self):
         from scripts.inverse_cover import pooled_triples, unresolved_triples
 

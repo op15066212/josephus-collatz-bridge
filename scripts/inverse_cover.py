@@ -155,6 +155,54 @@ def pooled_triples(k: int, horizon: int) -> int:
                for x in range(start+1, 2*start, 2))
 
 
+def peak_pairs(limit: int) -> tuple[int, dict[int, int]]:
+    """返回未接到 1 的异标对数，及按首次连通高度拆开的非零贡献。"""
+    if limit < 1:
+        raise ValueError('positive ceiling required')
+    parent = list(range(limit+1))
+    counts = [[0, 0] for _ in parent]
+    charges: dict[int, int] = {}
+    ds = thresholds(limit)
+    idx = 0
+
+    def root(x: int) -> int:
+        while x != parent[x]:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for n in range(1, limit+1):
+        # 奇数且 3 整除：加入时没有任何旧邻点。
+        if n % 6 == 3:
+            while ds[idx] <= 2*n:
+                idx += 1
+            counts[n][int(3*(3*n-ds[idx]) < n)] = 1
+        if n % 2 == 0:
+            parent[n] = root(n//2)
+        if n % 3 == 2:
+            a, b = root(n), root((2*n-1)//3)
+            if a == b:
+                continue
+            p, q = counts[a]
+            r, s = counts[b]
+            if p*s+q*r:
+                charges[n] = p*s+q*r
+            parent[b] = a
+            counts[a] = [p+r, q+s]
+    main = root(1)
+    live = {n: value for n, value in charges.items() if root(n) != main}
+    return sum(live.values()), live
+
+
+def peak_profile(limit: int) -> tuple[int, int, int, int]:
+    """依次返回限高检验的 P、J、K 与 H；不重走已经合并的路径。"""
+    total, live = peak_pairs(limit)
+    recent = {h: q for h, q in live.items() if 2*h > limit}
+    sparse = sorted((q for h, q in recent.items() if h % 72 == 68), reverse=True)
+    width = sum(q >= i for i, q in enumerate(sparse, 1))
+    return total, sum(recent.values()), sum(sparse), width
+
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:
