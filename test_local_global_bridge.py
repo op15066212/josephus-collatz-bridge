@@ -671,6 +671,79 @@ class WinnerTests(unittest.TestCase):
 
 
 class ClockTests(unittest.TestCase):
+    def test_survivor_merge(self):
+        # 用标准步推进；奇数乘三加一和紧跟的折半分别计时。
+        def walk(x, n):
+            y, odds, steps, mask = x, 0, 0, 0
+            for j in range(n):
+                if y % 2:
+                    mask |= 1 << j
+                    odds += 1
+                    y = 3*y+1
+                    steps += 1
+                y //= 2
+                steps += 1
+                self.assertGreater(y, x)
+                self.assertGreater(3**odds, 1 << (j+1))
+            return y, odds, steps, mask
+
+        for x, bits in ((311291, 0x3c7dcb69f576db), (311295, 0xa07e4bc67cbfff)):
+            self.assertEqual(walk(x, 56), (648425, 36, 92, bits))
+        self.assertGreater(3**38, 2**60)
+        stride = 3 << 56
+        for k, expected in ((60, 1), (61, 1), (64, 3), (68, 19), (72, 226)):
+            for start in (1, 311292, 2**180+37):
+                t0 = (start-311291+stride-1)//stride
+                tails = set()
+                for t in range(t0, t0+(1 << (k-58))):
+                    x = 311291+stride*t
+                    self.assertLessEqual(start, x)
+                    self.assertLess(x+4, start+(1 << k))
+                    self.assertEqual((x+4) % 3, 0)
+                    z = 648425+3**37*t
+                    if z % 4 != 3:  # 汇合后头两轮须均为奇轮
+                        continue
+                    z = (9*z+5)//4
+                    mask = odds = 0
+                    for j in range(k-60):
+                        mask |= (z % 2) << j
+                        odds += z % 2
+                        z = (3*z+1)//2 if z % 2 else z//2
+                        if 3**odds <= 1 << (j+1):
+                            break
+                    else:
+                        self.assertNotIn(mask, tails)
+                        tails.add(mask)
+                        self.assertEqual(walk(x, k)[:3], walk(x+4, k)[:3])
+                self.assertEqual(len(tails), expected)
+
+    def test_survivor_label_cost(self):
+        # 分母取 3^奇轮数，逐个比较标签和回推至起点的加法项。
+        cases = [(k, range(start, start+(1 << k)))
+                 for k in range(1, 14) for start in (1, 2**90+9)]
+        cases.append((56, range(311291, 311296, 4)))
+        for k, points in cases:
+            groups = {}
+            for x in points:
+                y, slope, bias = x, 1, 0
+                for j in range(k):
+                    if y % 2:
+                        y = 3*y+1
+                        slope *= 3
+                        bias = 3*bias+(1 << j)
+                    y //= 2
+                    if slope <= 1 << (j+1):
+                        break
+                else:
+                    self.assertEqual(y << k, slope*x+bias)
+                    groups.setdefault((y, slope), []).append(bias)
+            for (_, slope), biases in groups.items():
+                n = len(biases)
+                self.assertGreaterEqual(2*sum(biases), slope*n*(n-1))
+            if k == 56:
+                left, right = groups[648425, 3**36]
+                self.assertEqual(left-right, 4*3**36)
+
     def test_first_passage_by_trajectory(self):
         # 小门槛故意让短窗也触发停止，非大尺度归纳的替代。
         for k in range(2, 13):
