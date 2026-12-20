@@ -232,6 +232,36 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_short_tail(self):
+        from scripts.winner_windows import thresholds
+        from bisect import bisect_right
+        for y, s, x, k, pure in ((4, 1, 5, 3, 0), (31, 1, 41, 86, 0),
+                                 (70, 3, 373, 1346, 1), (355, 1, 473, 3291, 0),
+                                 (799, 3, 4261, 8737, 1), (9103, 1, 12137, 9126, 0)):
+            ds = thresholds(y << k)
+            i = bisect_right(ds, 2*y)
+            self.assertEqual(ds[i-1:i+1], [2*y, 3*y])
+            d = ds[i-2]
+            self.assertEqual((s, x), (1, d) if d % 3 else (3, 4*d+1))
+            self.assertIn(x % 6, (1, 5))
+            j, power = 0, 1
+            while 3*power < 1 << (k+j+1):
+                j, power = j+1, 3*power
+            gap = (1 << (k+j)) - power
+            self.assertGreater(gap, 0)
+            self.assertLess(gap*(3*x+1), power)
+            self.assertGreater(ds[i+j-2], x << (k-s+1))
+            self.assertEqual(ds[i+j-1] > y << (k+1), bool(pure))
+            for v, excess in ((x << (k-s), 1), (y << k, pure)):
+                count = 0
+                for _ in range(k):
+                    while v % 2:
+                        v = (3*v+1)//2
+                    v //= 2
+                    winner = 3*v - ds[bisect_right(ds, 2*v)]
+                    count += 3*winner < v
+                self.assertEqual((v, count), (y, 2*k-j+excess))
+
     def test_layer_minimum(self):
         from scripts.reset_blocks import predecessors
         # 直接递推零基获胜位置，不用 D 表、指标恒等式或相位近似。
