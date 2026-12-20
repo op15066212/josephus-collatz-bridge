@@ -99,6 +99,62 @@ def prescribe_prefix(y: int, steps: int, word: str, digits: int, residue: int) -
     middle = bridge_odd(y, steps, digits+word.count('1'), target)
     return ((middle << len(word))-offset)//scale
 
+
+def unresolved_triples(k: int, horizon: int) -> int:
+    """统计中路尚未与任一外路相遇的 n；允许两条路使用不同轮数。"""
+    if k < 0 or horizon < 0:
+        raise ValueError('negative layer or horizon')
+
+    def trace(x: int) -> set[int]:
+        seen = set()
+        for _ in range(horizon+1):
+            if x in seen:
+                break
+            seen.add(x)
+            x = (3*x+1)//2 if x % 2 else x//2
+        return seen
+
+    count = 0
+    left = trace(2 << k)
+    for n in range(1 << k, 2 << k):
+        middle = trace(2*n+1)
+        right = trace(2*n+2)
+        if left.isdisjoint(middle) and right.isdisjoint(middle):
+            count += 1
+        left = right
+    return count
+
+
+def pooled_triples(k: int, horizon: int) -> int:
+    """汇总整层轨迹的相等关系，再数未被迫同色的中路。"""
+    if k < 0 or horizon < 0:
+        raise ValueError('negative layer or horizon')
+    start = 2 << k
+    parent: dict[int, int] = {}
+
+    def root(x: int) -> int:
+        while x in parent:
+            y = parent[x]
+            parent[x] = parent.get(y, y)
+            x = parent[x]
+        return x
+
+    # 已展开过的尾段只在本次需要走得更远时才续算。
+    depth: dict[int, int] = {}
+    for x in range(start, 2*start+1):
+        for remaining in range(horizon, 0, -1):
+            if depth.get(x, 0) >= remaining:
+                break
+            depth[x] = remaining
+            y = (3*x+1)//2 if x % 2 else x//2
+            a, b = root(x), root(y)
+            if a != b:
+                parent[a] = b
+            x = y
+    return sum(root(x) not in (root(x-1), root(x+1))
+               for x in range(start+1, 2*start, 2))
+
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:

@@ -340,6 +340,137 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(trace(20, 4), (2, 2))
         self.assertEqual(trace(32, 4), (2, 1))
 
+    def test_invariant_boundary(self):
+        # 截断图只连接两端均在界内的真实 F 边；不推断整条轨道颜色。
+        limit = 30000
+        parent = list(range(limit+1))
+
+        def root(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for x in range(1, limit+1):
+            y = (3*x+1)//2 if x % 2 else x//2
+            if y <= limit:
+                parent[root(x)] = root(y)
+        colors = [root(x) == root(234) for x in range(limit+1)]
+        self.assertEqual(colors[702:705], [True, False, True])
+        self.assertTrue(all(colors[x] for x in (234, 468, 469)))
+        self.assertEqual(colors[702], colors[704])
+        self.assertNotEqual(colors[703], colors[234])
+        for f in (colors, [root(x) % 2 for x in range(limit+1)]):
+            def edge(x):
+                return int(f[x] != f[x+1])
+
+            def changes(k):
+                return sum(edge(x) for x in range(2**k, 2**(k+1)))
+
+            for k in range(12):  # 8 * 2^k <= limit
+                lo, hi = 2**k, 2**(k+1)
+                births = sum(f[n] == f[n+1] != f[3*n+2] for n in range(lo, hi))
+                self.assertEqual(changes(k+1), changes(k)+2*births)
+                mismatch = 0
+                for n in range(lo, hi):
+                    for r in range(3):
+                        err = int(f[3*n+r] != f[n])
+                        mismatch += err
+                        self.assertLessEqual(err, edge(2*n)+sum(edge(3*n+a) for a in range(r, 2)))
+                self.assertLessEqual(mismatch, 3*(2*changes(k+1)+changes(k+2)))
+        # 702、703、704 横跨两条异色边，所属层是 [512,1024]。
+        self.assertGreaterEqual(sum(colors[x] != colors[x+1] for x in range(512, 1024)), 2)
+
+    def test_triple_horizons(self):
+        from scripts.inverse_cover import unresolved_triples
+
+        def walk(x, h):
+            yield x
+            for _ in range(h):
+                if x & 1:
+                    x = 3*x+1
+                x //= 2
+                yield x
+
+        for k in range(9):
+            for h in (0, 1, k+1, 2*k+1, 80):
+                pending = 0
+                for n in range(2**k, 2**(k+1)):
+                    left, mid, right = (set(walk(2*n+i, h)) for i in range(3))
+                    pending += not (mid & (left | right))
+                self.assertEqual(unresolved_triples(k, h), pending)
+        for args in ((-1, 0), (0, -1)):
+            with self.assertRaises(ValueError):
+                unresolved_triples(*args)
+        # 10、11、12 前六轮末端及后续强制差；不拿小层估计渐近概率。
+        for r in range(11):
+            u = (-2*pow(9, -1, 2**r)) % 2**r
+            for extra in range(1, 9):
+                v = u + extra*2**r
+                x = 2+9*v
+                paths = [list(walk(10+64*v+i, 6+r)) for i in range(3)]
+                for i in range(r+1):
+                    outer = x // 2**i
+                    self.assertEqual([path[6+i] for path in paths],
+                                     [outer, 3**(i+1)*outer-1, outer])
+
+    def test_stall_tail(self):
+        # 直接比两路奇偶词；不预设等待相互独立。
+        for d in range(1, 18):
+            v = (3**d-1 & -(3**d-1)).bit_length()-1
+            self.assertEqual(v, 1 if d % 2 else 1+(d & -d).bit_length())
+            for length in range(1, 9):
+                for shift in (0, 1, 8, 24):
+                    same = 0
+                    for z in range(2**length):
+                        x, y = 2+9*z, 2+shift+9*3**d*z
+                        for _ in range(length):
+                            if (x ^ y) & 1:
+                                break
+                            x = (3*x+1)//2 if x & 1 else x//2
+                            y = (3*y+1)//2 if y & 1 else y//2
+                        else:
+                            same += 1
+                    self.assertIn(same, (0, 2**min(v, length)))
+                    if shift == 0:
+                        self.assertEqual(same, 2**min(v, length))
+
+    def test_pooled_triples(self):
+        from scripts.inverse_cover import pooled_triples, unresolved_triples
+
+        # 逐点建邻接表，洪泛标号，不用并查集和尾段缓存。
+        for k in range(7):
+            lo = 2 << k
+            for h in (0, 1, k+1, 2*k+1, 19):
+                adj = {}
+                for x in range(lo, 2*lo+1):
+                    adj.setdefault(x, set())
+                    for _ in range(h):
+                        y = (3*x+1 if x & 1 else x)//2
+                        adj[x].add(y)
+                        adj.setdefault(y, set()).add(x)
+                        x = y
+                label = {}
+                for x in adj:
+                    if x in label:
+                        continue
+                    todo = [x]
+                    while todo:
+                        y = todo.pop()
+                        if y not in label:
+                            label[y] = x
+                            todo.extend(adj[y])
+                w = sum(label[i] not in (label[i-1], label[i+1])
+                        for i in range(lo+1, 2*lo, 2))
+                self.assertEqual(pooled_triples(k, h), w)
+                self.assertLessEqual(w, unresolved_triples(k, h))
+        for k, h, u, w in [(6, 19, 23, 0), (9, 10, 234, 58), (12, 13, 1774, 357),
+                           (12, 25, 1568, 138), (12, 37, 1353, 61)]:
+            self.assertEqual((unresolved_triples(k, h), pooled_triples(k, h)), (u, w))
+        for args in ((-1, 0), (0, -1)):
+            with self.assertRaises(ValueError):
+                pooled_triples(*args)
+
     def test_inverse_bridge(self):
         from scripts.inverse_cover import bridge_odd, prescribe_prefix
         # 独立正走到下两个奇数；不是把闭式代回闭式。
