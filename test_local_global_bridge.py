@@ -824,6 +824,46 @@ class ClockTests(unittest.TestCase):
                     self.assertTrue(0 <= extra < 3**j)
                     self.assertEqual(groups.setdefault(b, j), j)
 
+    def test_early_meeting(self):
+        def step(x):
+            return (3*x+1)//2 if x%2 else x//2
+
+        # 直接在整数状态上穷举逆树，不使用证明中的平移常数项。
+        def verify(x, m, slack):
+            z = x
+            for j in range(m+1):
+                nodes = {z}
+                for t in range(max(m, j+slack)+1):
+                    self.assertGreaterEqual(min(nodes), x)
+                    if slack and j < t < j+slack:
+                        if not j:
+                            self.assertEqual(nodes, {x << t})
+                        self.assertGreaterEqual(min(nodes), 2*x)
+                    if t == j:
+                        self.assertIn(x, nodes)
+                    nodes = {2*v for v in nodes} | {(2*v-1)//3 for v in nodes if v%3 == 2}
+                z = step(z)
+
+        for m in range(1, 13):
+            power = 3
+            while power <= 1 << max(0, m-4):
+                power *= 3
+            period = (1 << m)*power
+            x = power*(-pow(power, -1, 1 << m) % (1 << m))
+            if m >= 4:
+                self.assertLessEqual(16*period, 3*4**m)
+            for seed in (x, x+period):
+                self.assertEqual(seed % power, 0)
+                self.assertEqual((seed+1) % (1 << m), 0)
+                verify(seed, m, 2+power.bit_length())
+        verify(255, 6, 0)
+        self.assertEqual(255 % 9, 3)
+        smaller = 736447
+        for _ in range(10):
+            smaller = step(smaller)
+        self.assertEqual(smaller, step((1 << 20)-1))
+        self.assertEqual(smaller, 1572863)
+
     def test_first_passage_by_trajectory(self):
         # 小门槛故意让短窗也触发停止，非大尺度归纳的替代。
         for k in range(2, 13):
