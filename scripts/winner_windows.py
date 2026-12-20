@@ -1,6 +1,7 @@
 """按单独折半取样，整数核验相位误差；浮点仅供展示。"""
 from bisect import bisect_right
 from fractions import Fraction
+from itertools import pairwise
 from math import gcd, log
 
 
@@ -53,15 +54,43 @@ def grid_ok(a: int, q: int) -> bool:
     return 2*3**(u-1) < 2**v and 2**(v+1) < 3**(u+1)
 
 
+def _check_window(states: list[int]) -> None:
+    if not states or min(states) < 1:
+        raise ValueError('positive samples required')
+    if any(advance(x)[0] != y for x, y in pairwise(states)):
+        raise ValueError('not consecutive samples')
+
+
 def grid_bound(states: list[int], a: int, q: int) -> Fraction:
     """有理数保守界：输入必须是连续的样本，允许重复。"""
-    if not states or min(states) < 1 or not grid_ok(a, q):
-        raise ValueError('invalid states or rational grid')
-    if any(advance(x)[0] != y for x, y in zip(states, states[1:])):
-        raise ValueError('not consecutive samples')
+    _check_window(states)
+    if not grid_ok(a, q):
+        raise ValueError('invalid rational grid')
     n = len(states)
     mass = sum((Fraction(1, x) for x in states), Fraction())
     return min(Fraction(1), Fraction(2, q)+Fraction(n % q, n)+Fraction(5*q, 2*n)*mass)
+
+
+def cut_bound(states: list[int], floor: int, grids: list[tuple[int, int]]) -> Fraction:
+    """低点单列，高段按可用分母由大到小切块。分母不合格则拒绝。"""
+    _check_window(states)
+    if floor < 1 or not grids or any(not grid_ok(a, q) for a, q in grids):
+        raise ValueError('invalid floor or rational grids')
+    sizes = sorted({q for _, q in grids}, reverse=True)
+    cost = Fraction()
+    start = 0
+    for end in range(len(states) + 1):
+        if end < len(states) and states[end] >= floor:
+            continue
+        for q in sizes:
+            while start + q <= end:
+                # q 个相位只有 q-1 次内部转移。最后一个输入不向组内传播误差。
+                mass = sum((Fraction(1, x) for x in states[start:start+q-1]), Fraction())
+                cost += min(q, 2 + Fraction(5*q, 2)*mass)
+                start += q
+        cost += end - start + int(end < len(states))
+        start = end + 1
+    return min(Fraction(1), cost / len(states))
 
 
 def measured(states: list[int]) -> float:

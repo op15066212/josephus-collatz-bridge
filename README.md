@@ -4,7 +4,7 @@
 
 [成果总榜 · 48 项](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
 
-**[七个研究方向](RESEARCH.md#按研究方向找主题)** · [#45 最新证据](docs/MeetingSpectrum.md)：同一条上升段，允许在前 40 个位置相遇，比只允许在第一处相遇，最短来路能省多少轮？这里比较一类起点的极值，不是给每个数规定下降期限。
+**[七个研究方向](RESEARCH.md#按研究方向找主题)** · [首尾获胜的等价](docs/LayerMinimum.md) · [分布误差的新界](docs/WinnerWindows.md) · [相遇时钟](docs/MeetingSpectrum.md)
 
 ## 从约瑟夫走到考拉兹
 

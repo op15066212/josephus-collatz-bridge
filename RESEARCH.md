@@ -1,6 +1,6 @@
 # 按问题查找研究
 
-[中文首页](README.md) · [来源与假设](REFERENCES.md) · [核验的定理](Audit.lean)
+[中文首页](./README.md) · [来源与假设](REFERENCES.md) · [核验的定理](Audit.lean)
 
 **[证据台账与可废止推理](docs/EvidenceLedger.md)** · 公开证明、待回流模块、条件性结果和已撤回推理分开记录。
 
@@ -55,7 +55,7 @@
 
 **整除指数改变，最早相遇时间怎样变？** [负整数首次回程](docs/NegativeReturn.md)给有限算法，区分至少与恰好整除。[首达奇轮比例与相遇平台](docs/MeetingSpectrum.md)给一般恒等式及前 40 个位置的统一节省上界。两项均补入 #45，不当作逐点收敛证明。
 
-**获胜位置只在无限轨道上有规律吗？** [有限样本的相位误差与分布界](docs/WinnerWindows.md)利用单向舍入误差和同步压缩，区分允许重复的可计算界与互异样本的渐近界。
+**获胜位置只在无限轨道上有规律吗？** [有限样本的相位误差与分布界](docs/WinnerWindows.md)利用单向舍入误差和同步压缩，区分允许重复的可计算界与互异样本的渐近界。 第 6 节把低点单列，按同一对数下界改进误差指数。
 
 **改成 5x+1 还能用吗？** [两种漂移的实际计数](docs/TwoDrifts.md)将前缀估计迁移到上升问题。真正的失配发生在从小值回升的路径上；一次上升不保证发散。
 
@@ -95,6 +95,7 @@
 
 - **重置能说明什么？** [短禁块](docs/ResetBlocks.md) · [到 1 的精确时限](docs/ResetHorizon.md) · [重置字频率](docs/ResetFrequencies.md) · [平窗中的奇轮数](docs/JointEnvelope.md)
 - **什么时候整段越界？** [纯折半](docs/PurePrefix.md) · [补前缀](docs/ResetCover.md) · [逆取样树](docs/InverseCover.md) · [同终点最小值](docs/LayerMinimum.md)
+- **队尾赢家和队首赢家怎样互换？** [奇段桥与完整反查](docs/LayerMinimum.md)把 n 人的队尾获胜，转成从 2n+1 取样后队首获胜；由此提高越界检验的必要时限下界，并限制重复命中。
 - **能否排除最小反例？** [较小来源的密度](docs/AncestorDensity.md) · [按完整账本分组](docs/LedgerResolution.md) · [旋转间隙与还原比例](docs/GapProfile.md) · [最低误判率](docs/LedgerRisk.md) · [四点组的差异](docs/FourPointRisk.md)
 - **倍率与实际首降何时失配？** [奇段筛选](docs/CrossingCone.md) · [有限高度带](docs/CrossingBands.md) · [末点加权](docs/CrossingPressure.md)
 - **假设闭路存在**：[计数分列](docs/CycleColumns.md) · [重置与高度错位](docs/CycleShifts.md) · [谷底密度](docs/ValleyDensity.md) · [纪录分段](docs/RecordPressure.md) · [双对数条件](docs/TwoLogBridge.md)

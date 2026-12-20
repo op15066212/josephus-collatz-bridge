@@ -232,6 +232,48 @@ class CycleColumnTests(unittest.TestCase):
 
 
 class ResetBlockTests(unittest.TestCase):
+    def test_run_bridge(self):
+        # 按人数直接递推报三赢家，正走奇轮，不用 D 指标公式判定赢家。
+        limit = 100000
+        wins = [0]
+        for n in range(1, limit + 1):
+            wins.append((wins[-1] + 3) % n)
+        ds = set(windows.thresholds(limit))
+        fibers = {}
+        for n in range(1, limit + 1):
+            d = 2*n + 1
+            end = d
+            while end % 2:
+                end = (3*end + 1)//2
+            y = end//2
+            last = wins[n] == n-1
+            self.assertEqual(last, d in ds, n)
+            if y <= limit:
+                self.assertEqual(last, wins[y] == 0, n)
+                if last:
+                    fibers.setdefault(y, []).append(n)
+            if last:
+                x = d if d % 3 else 4*d + 1
+                self.assertIn(x % 6, (1, 5))
+                for _ in range(1 if d % 3 else 3):
+                    x = windows.advance(x)[0]
+                self.assertEqual(x, y)
+        for y in range(2, limit + 1):
+            if wins[y]:
+                continue
+            # 任何前驱 d≤2y，所以上面的正走范围覆盖每组全部人数。
+            t, expected = 2*y + 1, []
+            while t % 3 == 0:
+                t //= 3
+                expected.append((t << len(expected)) - 1)
+            self.assertEqual(fibers.get(y, []), sorted(expected), y)
+        self.assertEqual(fibers[31], [13, 20])
+        self.assertNotIn(6, fibers)
+        self.assertNotIn(1, fibers)
+        # 旧版只处理紧挨偶数的奇项。多奇轮且须绕开 3 的倍数时：
+        self.assertEqual(windows.advance(27), (31, 2))
+        self.assertEqual([windows.advance(x)[0] for x in (109, 82, 41)], [82, 41, 31])
+
     def test_short_tail(self):
         from scripts.winner_windows import thresholds
         from bisect import bisect_right
@@ -654,6 +696,34 @@ class WinnerTests(unittest.TestCase):
         self.assertEqual(windows.certificate(6, ds), (0, 432, 432))
         with self.assertRaises(ValueError):
             windows.certificate(31, [1, 2])
+
+    def test_cut_bound(self):
+        from fractions import Fraction as Q
+        grids = [(2, 7), (7, 24), (9, 31), (52, 179)]
+        for states, floor, pairs in [([], 1, grids), ([1], 0, grids), ([2], 2, []),
+                                     ([2, 2], 1, grids), ([1], 2, [(3, 7)])]:
+            with self.assertRaises(ValueError):
+                windows.cut_bound(states, floor, pairs)
+        self.assertEqual(windows.cut_bound([1]*31, 2, grids), 1)
+        states = windows.sample(27, 30)
+        self.assertEqual([i for i, x in enumerate(states) if x < 32],
+                         [0, 1, 22, 24, 25, 26, 27, 28, 29])
+        # 两个完整七点组，另外十六点单列；第 8、15 号样本的出边都不收费。
+        mass = sum((Q(1, states[i]) for i in [*range(2, 8), *range(9, 15)]), Q())
+        cap = windows.cut_bound(states, 32, grids)
+        self.assertEqual(cap, (20 + Q(35, 2)*mass)/30)
+        self.assertLess(cap, Q(696, 1000))
+        self.assertEqual(min(windows.grid_bound(states, a, q) for a, q in grids), 1)
+        # 独立从游戏递推出 W；在全部跳点的两侧用整数幂比较误差，不取浮点对数。
+        coords = sorted(Q(3*x, 3*x-winner(x)) for x in states)
+        for i, ratio in enumerate(coords):
+            # |i/30-log_B(ratio)| 与 |(i+1)/30-log_B(ratio)| 均小于 1/6。
+            self.assertLess(Q(3, 2)**(i+1-5), ratio**30)
+            self.assertLess(ratio**30, Q(3, 2)**(i+5))
+        self.assertGreater(cap, Q(1, 6))
+        states = windows.sample(837799, 130)
+        self.assertLess(windows.cut_bound(states, 32, grids), Q(223, 1000))
+        self.assertGreater(min(windows.grid_bound(states, a, q) for a, q in grids), Q(307, 1000))
 
     def test_grid(self):
         for a, q in [(2, 7), (7, 24), (9, 31), (52, 179), (113, 389)]:

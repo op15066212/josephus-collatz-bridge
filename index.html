@@ -26,7 +26,7 @@
       <circle cx="12" cy="93.8" r="4" fill="#bb4e24"/><circle cx="29" cy="69.8" r="2.25" fill="currentColor"/><circle cx="46" cy="87.4" r="2.25" fill="currentColor"/><circle cx="63" cy="50.6" r="2.25" fill="currentColor"/><circle cx="80" cy="77.8" r="2.25" fill="currentColor"/><circle cx="97" cy="21.8" r="4" fill="#bb4e24"/><circle cx="114" cy="63.4" r="2.25" fill="currentColor"/><circle cx="131" cy="84.2" r="2.25" fill="currentColor"/><circle cx="148" cy="41.0" r="2.25" fill="currentColor"/><circle cx="165" cy="73.0" r="2.25" fill="currentColor"/><circle cx="182" cy="89.0" r="2.25" fill="currentColor"/><circle cx="199" cy="97.0" r="4" fill="#bb4e24"/><circle cx="216" cy="79.4" r="2.25" fill="currentColor"/><circle cx="233" cy="92.2" r="2.25" fill="currentColor"/><circle cx="250" cy="98.6" r="2.25" fill="currentColor"/><circle cx="267" cy="101.8" r="2.25" fill="currentColor"/><circle cx="284" cy="103.4" r="4" fill="#bb4e24"/>
       <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
   </div>
-  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-45">#45 相遇时钟与奇轮比例</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md">负整数回程算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md">前 40 个位置的节省上界 ↗</a></div>
+  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-41">#41 队尾与队首获胜等价</a><a href="#topic-46">#46 按高度切开误差</a><a href="#topic-45">#45 相遇时钟</a></div>
   <details class="rules" id="rules"><summary>怎样排名？</summary>
     <p>先按层级从高到低，同层按加权分降序，同分按固定主题编号升序。每项原始分 0–2，总分 34。分数是项目内的研究判断，不代表正确率、同行评审或猜想的完成度。</p>
     <ol><li>独立数学价值 × 5：基础整理、局部命题、跨对象联系或独立原理。</li><li>可复用性 × 4：单次计算、同一问题复用、可复用的判据或方法。</li><li>覆盖范围 × 3：单点、特殊类、多类或参数化体系。</li><li>证明推进 × 2：背景、局部情形、限制全域反例或归约。</li><li>形式化核验 × 3：未单独核对、部分核对或依赖计算、核心声明有标准公理核验。</li></ol>
@@ -46,7 +46,7 @@
         <input id="query" type="search" aria-label="搜索主题、内容或编号" placeholder="搜索主题、内容或 #编号">
         <select id="direction" aria-label="研究方向"><option value="">全部方向</option><option value="约瑟夫递推与获胜">约瑟夫递推与获胜 · 4</option><option value="奇偶编码与分块">奇偶编码与分块 · 10</option><option value="重置、旋转与高度">重置、旋转与高度 · 7</option><option value="周期与闭路排除">周期与闭路排除 · 8</option><option value="下降与停时">下降与停时 · 9</option><option value="来源、汇合与最小反例">来源、汇合与最小反例 · 3</option><option value="计数工具与外部复核">计数工具与外部复核 · 7</option></select>
         <select id="kind" aria-label="成果类型"><option value="">全部类型</option><option>新数学</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
-        <button id="recent" aria-pressed="false">近期更新 · 1</button><button id="reset">重置</button>
+        <button id="recent" aria-pressed="false">近期更新 · 3</button><button id="reset">重置</button>
         <output id="count" aria-live="polite">48 / 48 项</output>
       </div>
     </div>
@@ -233,17 +233,17 @@
         </div>
       </details>
     </article>
-    <article id="topic-41" data-tier="4" data-kind="新方法" data-direction="下降与停时">
+    <article id="topic-41" data-tier="4" data-kind="新方法" data-direction="下降与停时" data-new>
       <details>
         <summary><span class="position" aria-label="第 14 名">14</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新方法 / 全域归约</span><em>更新</em></span>
           <strong>把所有起点的问题归约到一列有限越界集</strong></span><span class="score">28<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>在奇起点前补一段折半，把它放进报三重置次数超过旋转上界的检验集。</p>
-          <p><b>为什么值得研究</b>考拉兹猜想等价于无穷多个报三上纪录长度的检验集全部到达 1。逆取样树还能估计一个反例会带来多少反例。</p>
+          <p><b>为什么值得研究</b>考拉兹猜想等价于无穷多个报三上纪录长度的检验集全部到达 1。末位获胜和下一取样首位获胜的对应，还提高了这类检验所需的时限下界。</p>
           <p><b>还有什么限制</b>每个集合有限，但没有证明能通过无穷多次检验。反例增殖是条件推论。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>2</b> × 2</span><span>形式化核验 <b>0</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-41">主题 #41</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetCover.md">ResetCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/InverseCover.md">InverseCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerMinimum.md">LayerMinimum.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PurePrefix.md">PurePrefix.md ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-41">主题 #41</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetCover.md">ResetCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/InverseCover.md">InverseCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/LayerMinimum.md">奇段桥与必要时限 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PurePrefix.md">PurePrefix.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -303,17 +303,17 @@
         </div>
       </details>
     </article>
-    <article id="topic-46" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度">
+    <article id="topic-46" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度" data-new>
       <details>
         <summary><span class="position" aria-label="第 19 名">19</span>
-          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span></span>
+          <span class="entry"><span class="meta"><span class="level">四层 · 原创研究候选</span><span>新数学 / 有限轨道分布</span><em>更新</em></span>
           <strong>报三记录的出现次数能偏离多少？</strong></span><span class="score">26<small> / 34</small></span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <p><b>是什么</b>固定一段重置字，比较它在真实轨道里的出现次数和旋转区间长度给出的预测。</p>
-          <p><b>为什么值得研究</b>输入样本互异时，固定字长的计数误差有统一上界，不随观察次数增长。</p>
+          <p><b>为什么值得研究</b>样本互异时，固定字长的计数误差一致有界。把低点单列，还能收紧获胜位置的分布误差。</p>
           <p><b>还有什么限制</b>纸笔结果。常数可以依赖字长；有重复的轨道不能直接套用互异样本的结论。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>0</b> × 3</span></div>
-          <div class="refs"><a class="permalink" href="#topic-46">主题 #46</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetFrequencies.md">ResetFrequencies.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/WinnerWindows.md">WinnerWindows.md ↗</a></div>
+          <div class="refs"><a class="permalink" href="#topic-46">主题 #46</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetFrequencies.md">ResetFrequencies.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/WinnerWindows.md">分布误差与分段证书 ↗</a></div>
         </div>
       </details>
     </article>
