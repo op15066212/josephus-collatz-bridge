@@ -169,6 +169,35 @@ class AncestorTests(unittest.TestCase):
         self.assertEqual(len(hit), 6561)
         self.assertEqual([check(hit, step) for step in (1, 16)], [1458, 1452])
 
+    def test_overlap_certificate(self):
+        from scripts.ancestor_density import sieve
+
+        # 短周期：直接数余 1 串中标签不同的位置，再按余 1、7 两列核对。
+        for depth in (3, 7, 12):
+            hit, _ = sieve(depth)
+            v, a, b = hit[1::3], hit[1::9], hit[7::9]
+            q = len(a)
+            for d in range(q):
+                shift = (3*d-2) % len(v)
+                changes = sum(x != y for x, y in zip(v, v[shift:]+v[:shift]))
+                overlap = sum(x*y for x, y in zip(b, a[d:]+a[:d]))
+                self.assertEqual(changes, 2*(q-overlap))
+
+        hit, _ = sieve(22)
+        a, b = hit[1::9], hit[7::9]
+        q = len(a)
+        self.assertEqual((q, sum(a), sum(b)), (531441, 101918, 5817))
+        self.assertTrue(all(hit[4::9]))
+        self.assertTrue(all(a[1::9]))
+        forced = sum(b[4::9])
+        self.assertEqual(forced, 3953)
+        self.assertGreaterEqual(sum(x*y for x, y in zip(b, a[6:]+a[:6])), forced)
+        scale = 10**9
+        u_num = 9*469454720 - 4*scale
+        self.assertGreater(2*sum(a)*scale, q*u_num)
+        self.assertGreater(forced*10**6, 7438*q)
+        self.assertLess(sum(a)*(q*u_num-sum(a)*scale), 6390*1000*q*q)
+
     def test_density_certificate(self):
         from scripts.ancestor_density import bounds, sieve
         lo, hi = bounds()
