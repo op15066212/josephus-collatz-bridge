@@ -262,6 +262,68 @@ def high_returns(cut: int) -> dict[int, int]:
     return returns
 
 
+def merger_profile(cut: int, minimum: int = 0) -> tuple[int, int, int, int]:
+    """旧分量数、合并后仍含旧点的分量数、返回边数、未接到 1 的最大直接入度。"""
+    from collections import Counter
+
+    if minimum < 0:
+        raise ValueError('negative source size')
+    edges = high_returns(cut)
+    parent = list(range(cut+1))
+
+    def root(x: int) -> int:
+        while x != parent[x]:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for x in range(1, cut+1):
+        y = (3*x+1)//2 if x % 2 else x//2
+        if y <= cut:
+            parent[root(x)] = root(y)
+    old = [root(x) for x in range(cut+1)]
+    sizes = Counter(old[x] for x in range(1, cut+1, 2) if x % 3)
+    # 先冻结旧标签，再合并；每个旧分量至多贡献一条出边。
+    incoming: Counter[int] = Counter()
+    for x, y in edges.items():
+        if old[x] != old[y] and sizes[old[x]] >= minimum:
+            incoming[old[y]] += 1
+        parent[root(x)] = root(y)
+    largest = max((q for v, q in incoming.items() if root(v) != root(1)), default=0)
+    classes = set(old[1:])
+    return len(classes), len({root(v) for v in classes}), len(edges), largest
+
+
+def return_density(depth: int) -> tuple[F, F]:
+    """高带首次返回密度的有理区间；误差只来自截尾。"""
+    if depth < 0:
+        raise ValueError('negative depth')
+    total = F(0)
+    power = 1
+    for r in range(1, depth+1):
+        # 第 r 个高点在 (1,2]，与初始 x/n 的范围 (2/3,1] 相交。
+        while power <= 2**r:
+            power *= 3
+        lo = max(F(2, 3), F(2**r, power))
+        hi = min(F(1), F(2**(r+1), power))
+        total += (hi-lo) / 2**(r+1)
+    return total, total + F(1, 6*2**depth)
+
+
+def donor_root(seed: int, steps: int, run: int) -> tuple[int, int, int]:
+    """构造一个旧出口 x，F²(x)=4u；x 后接 seed，前接 run 个奇轮。"""
+    if run < 1:
+        raise ValueError('positive run required')
+    # 选 x+1 使第 run 个奇前驱也不被 3 整除。
+    residue = 3**run * (2 if run % 2 == 0 else 1) - 1
+    modulus = 3**(run+2)
+    target = (3*residue+1)*pow(16, -1, modulus) % modulus
+    u = bridge_odd(seed, steps, run+2, target)
+    x = (16*u-1)//3
+    start = (2**run * (x+1))//3**run-1
+    return start, x, u
+
+
 if __name__ == '__main__':
     print('最小权、最大权、最小余量：', certify())
     for root, length in [(7, 2), (55, 2), (23, 30)]:

@@ -482,6 +482,63 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(peak_profile(n), expected)
         self.assertEqual(peak_profile(1), (0, 0, 0, 0))
 
+    def test_merger_profile(self):
+        from scripts.inverse_cover import merger_profile
+        self.assertEqual(merger_profile(1), (1, 1, 1, 0))  # 闭圈不合并
+        self.assertEqual(merger_profile(21), (5, 2, 3, 0))
+        self.assertEqual(merger_profile(109), (20, 4, 16, 2))
+        for n, old, new, edges, largest, thick in (
+                (1000, 168, 35, 133, 24, 7), (10000, 1668, 330, 1338, 9, 4),
+                (100000, 16668, 3276, 13392, 43, 7)):
+            self.assertEqual(merger_profile(n), (old, new, edges, largest))
+            self.assertEqual(merger_profile(n, 2), (old, new, edges, thick))
+        with self.assertRaises(ValueError):
+            merger_profile(10, -1)
+
+    def test_return_density(self):
+        from fractions import Fraction as Q
+        from itertools import product
+        from scripts.inverse_cover import return_density
+
+        # 不使用旋转公式。直接枚举从低处出来的奇偶词并求各个线性限制的交。
+        mass = Q(0)
+        for r in range(1, 11):
+            for word in product((1, 3), repeat=r-1):
+                lo, hi, slope = Q(2, 3), Q(1), Q(1)
+                for bit in (3, *word):
+                    slope *= Q(bit, 2)
+                    lo, hi = max(lo, 1/slope), min(hi, 3/slope)
+                mass += max(Q(0), min(hi, 2/slope)-lo)/2**(r+1)
+            self.assertEqual(return_density(r)[0], mass)
+        lo, hi = return_density(80)
+        self.assertTrue(Q(133914006275324683, 10**18) < lo < hi < Q(133914006275324684, 10**18))
+        self.assertLess(3**6309, 2**10000)
+        self.assertLess(10000**10000, 2**9500*6309**6309*3691**3691)
+        with self.assertRaises(ValueError):
+            return_density(-1)
+
+    def test_donor_paths(self):
+        from scripts.inverse_cover import donor_root
+        for run in range(1, 6):
+            for seed in (1, 5, 7, 11, 13, 17, 55):
+                steps = 2*3**(run+3)+7
+                w, x, u = donor_root(seed, steps, run)
+                n = 7*u
+                for _ in range(run):
+                    self.assertTrue(w % 2 and w % 3)
+                    w = (3*w+1)//2
+                self.assertEqual(w, x)
+                self.assertTrue(x % 2 and x % 3 and x <= n)
+                self.assertEqual((3*x+1)//2, 8*u)
+                self.assertTrue(n < 8*u <= 3*n and 4*u <= n)
+                w = u
+                for _ in range(steps):
+                    w = (3*w+1)//2 if w % 2 else w//2
+                    self.assertLessEqual(w, n)
+                self.assertEqual(w, seed)
+        with self.assertRaises(ValueError):
+            donor_root(7, 200, 0)
+
     def test_high_returns(self):
         from scripts.inverse_cover import high_returns
 
