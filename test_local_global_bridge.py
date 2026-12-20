@@ -187,6 +187,8 @@ class CycleColumnTests(unittest.TestCase):
                         if not ok:
                             self.assertIsNone(hits)
                             continue
+                        if hits is None:
+                            self.fail(f'未识别允许字 {w}')
                         allowed.add(w)
                         sums = [sum(ring[i:i+u]) for i in range(n)]
                         self.assertEqual(hits, tuple(i for i, s in enumerate(sums) if s > a))
@@ -551,15 +553,23 @@ class ResetBlockTests(unittest.TestCase):
                     17: (1769472, 688, {4: 401, 6: 1, 9: 1, 10: 217, 14: 12, 31: 1, 1822: 81}),
                     24: (343932928, 2105, {10: 2550, 14: 8261, 31: 16875, 47: 8098, 1822: 1589})}
         for k, (largest, bound, ends) in expected.items():
-            word, cap = blocks.obstruction(k)
+            obstruction = blocks.obstruction(k)
+            if obstruction is None:
+                self.fail(f'长度 {k} 未找到禁块')
+            word, cap = obstruction
             self.assertEqual(cap, bound)
             pairs = list(blocks.witnesses(k))
             self.assertEqual(Counter(y for _, y in pairs), ends)
             self.assertEqual(len({x for x, _ in pairs}), len(pairs))
             self.assertEqual(max(x for x, _ in pairs), largest)
             # 全部回放，获胜者按圈淘汰计算，不读 D 序列。
-            times = [drop(x, 44) for x, _ in pairs if x > 1]
-            self.assertNotIn(None, times)
+            times = []
+            for x, _ in pairs:
+                if x > 1:
+                    t = drop(x, 44)
+                    if t is None:
+                        self.fail(f'{x} 未在 44 次取样内首降')
+                    times.append(t)
             self.assertEqual(max(times), {2: 1, 3: 6, 10: 3, 17: 26, 24: 44}[k])
             if k == 24:
                 self.assertIn((45927, 47), pairs)
@@ -1046,7 +1056,7 @@ class AtlasTests(unittest.TestCase):
             self.assertEqual(atlas.count_classes(n), len(actual))
             self.assertEqual(len(actual), count)
         self.assertEqual(atlas.residues(3), {29, 77})
-        self.assertTrue({27117, 18413, 1005, 31725, 27629, 141, 42333} <= actual)
+        self.assertTrue({27117, 18413, 1005, 31725, 27629, 141, 42333} <= set(atlas.residues(8)))
 
     def test_overlapping_charts(self):
         # 另取模 65536 的正代表，按标准步验证完整的等差列，而非再走一遍树。
