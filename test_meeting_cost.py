@@ -67,6 +67,34 @@ class MeetingCostTests(unittest.TestCase):
             self.assertEqual(odd, expected)
             self.assertEqual(len(set(odd)), e+j-r)
 
+    def test_low_visits(self):
+        from scripts.meeting_cost import low_visits
+
+        for bound, maximum, longest in ((80, 12, 73), (1000, 44, 113),
+                                        (10000, 68, 165), (50000, 87, 204)):
+            self.assertEqual(low_visits(bound), (maximum, longest))
+        with self.assertRaises(ArithmeticError):
+            low_visits(80, 72)
+        with self.assertRaises(ValueError):
+            low_visits(1)
+
+        # 独立按正向轨道建表，再从根 1 逆走，用有理数逐轮恢复尺度。
+        for bound in (2, 4, 5, 12, 30, 80, 160, 400):
+            upper = 0
+            for v in range(1, bound, 2):
+                path = [v]
+                while path[-1] != 1:
+                    path.append(step(path[-1]))
+                low = len({x for x in path if x % 2 and x < bound})
+                scale = Fraction(3)
+                for x in reversed(path[:-1]):
+                    scale *= Fraction(2, 3) if x % 2 else 2
+                while scale*Fraction(4, 3) < bound:
+                    low += 1
+                    scale *= Fraction(4, 3)
+                upper = max(upper, low)
+            self.assertEqual(low_visits(bound).upper, upper)
+
     def test_lap_budget(self):
         # 反复绕 1、2，直接枚举 d<2K 的访问，与整数界对照。
         for k in (1, 2, 5, 40, 1000):

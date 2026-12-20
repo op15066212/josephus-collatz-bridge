@@ -55,5 +55,40 @@ def certify(depth: int = 40, budget: int = 600) -> Certificate:
     return Certificate(paths, checked, longest, peak)
 
 
+class LowVisits(NamedTuple):
+    upper: int
+    longest: int
+
+
+def low_visits(bound: int, budget: int = 250) -> LowVisits:
+    """逐个验证低奇数及允许的额外整圈数。超时抛错，不把漏算当成零。"""
+    if bound < 2 or budget < 0:
+        raise ValueError('阈值至少为 2，预算非负')
+    upper = longest = 0
+    for v in range(1, bound, 2):
+        y = v
+        n = odd = visits = 0
+        while y != 1:
+            if n == budget:
+                raise ArithmeticError(('低奇数未在预算内到 1', v, budget))
+            if y % 2:
+                visits += y < bound
+                odd += 1
+                y = 3*y+1
+            y //= 2
+            n += 1
+        longest = max(longest, n)
+        visits += 1  # 第一次到 1 本身
+        numerator, limit = 3 << n, bound*3**odd
+        while 4*numerator < 3*limit:
+            numerator *= 4
+            limit *= 3
+            visits += 1
+        upper = max(upper, visits)
+    return LowVisits(upper, longest)
+
+
 if __name__ == '__main__':
     print(certify())
+    for b in (80, 1000, 10000, 50000):
+        print(b, low_visits(b))
