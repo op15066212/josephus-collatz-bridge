@@ -14,6 +14,54 @@ from scripts import valley_density as valleys
 from scripts import winner_windows as windows
 
 
+class AncestorTests(unittest.TestCase):
+    def test_forward_residues(self):
+        from scripts.ancestor_density import sieve
+        for n in range(1, 14):
+            hit, front = sieve(n)
+            expected = bytearray(len(hit))
+            pending = []
+            # 正向扫描每个长度的完整奇偶词块，再倒读实际奇偶位。
+            for length in range(1, n+1):
+                for start in range(1, (1 << length)+1):
+                    y = start
+                    bits = []
+                    for _ in range(length):
+                        bits.append(y % 2)
+                        y = (3*y+1)//2 if y % 2 else y//2
+                    d = 1
+                    for j, odd in enumerate(reversed(bits), 1):
+                        if odd:
+                            d *= 3
+                        if d > 1 << j:
+                            if j == length:
+                                self.assertLess(start, y)
+                                for v in range(y % d, len(hit), d):
+                                    expected[v] = 1
+                            break
+                    else:
+                        if length == n:
+                            pending.append((sum(bits), y, d))
+            self.assertEqual(hit, expected)
+            counts = [0]*len(front)
+            for r, y, d in pending:
+                if 0 in expected[y % d::d]:
+                    counts[r] += 1
+            self.assertEqual(front, counts)
+
+    def test_density_certificate(self):
+        from scripts.ancestor_density import bounds, sieve
+        lo, hi = bounds()
+        self.assertEqual(lo*3**14, 2233499)
+        self.assertLess(lo, hi)
+        self.assertLess(hi*10**9, 469454720)
+        for n in (0, 23):
+            with self.assertRaises(ValueError):
+                sieve(n)
+        with self.assertRaises(ValueError):
+            bounds(5, 4)
+
+
 class ValleyTests(unittest.TestCase):
     def test_no_length_cutoff(self):
         # 穷举所有切法，允许块长超过 3；相位按原始分数直接归一。
