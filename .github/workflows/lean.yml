@@ -3,6 +3,20 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  reader:
+    name: 阅读页与公开原文一致
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build-reader.mjs --check
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90

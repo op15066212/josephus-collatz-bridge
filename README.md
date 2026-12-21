@@ -56,9 +56,11 @@
 
 ### 总榜筛选复核
 
-在仓库根目录运行 `npm --prefix scripts ci --ignore-scripts`，再运行 `npm --prefix scripts test`。需要 Node.js 20+ 和已安装的 Chrome。Playwright 操作页面，TanStack Table Core 独立复算分组，axe-core 检查筛选区的部分无障碍规则。依赖版本见 [锁文件](scripts/package-lock.json)，不在访客浏览器加载。搜索与重置图标来自 [Primer Octicons 19.15.3](https://github.com/primer/octicons/tree/v19.15.3)，保留原路径数据，添加无障碍和样式属性；MIT 许可见 [ranking.css](ranking.css)。
+在仓库根目录运行 `npm --prefix scripts ci --ignore-scripts`，再运行 `npm --prefix scripts test`。需要 Node.js 20.19+（建议 24） 和已安装的 Chrome。Playwright 操作页面，TanStack Table Core 独立复算分组，axe-core 检查筛选区的部分无障碍规则。依赖版本见 [锁文件](scripts/package-lock.json)，不在访客浏览器加载。搜索与重置图标来自 [Primer Octicons 19.15.3](https://github.com/primer/octicons/tree/v19.15.3)，保留原路径数据，添加无障碍和样式属性；MIT 许可见 [ranking.css](ranking.css)。
 总榜输入文档号（如 D00078）后按回车，或点击搜索结果上方的正式标题，即可在站内阅读。主题编号（如 #28）仍定位到成果卡片。分享正文可直接用 [D00078](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00078) 这样的链接。
 
 更新公开文档或目录后，用 `npm --prefix scripts run build` 从 `documents.html` 和 Markdown 重新生成目录与正文。正文使用 markdown-it 构建，只在阅读时加载，不需要在线解析服务。
+
+只检查阅读页是否过期，可运行 `node scripts/build-reader.mjs --check`，不需要 Chrome。[工作流](.github/workflows/lean.yml)的 `reader` 任务会对推送和拉取请求执行这项只读检查，独立于 Lean 构建。它比较生成的目录、正文与已提交文件，不验证证明、外部链接或 Pages 部署；直接推送后的检查不会拦截独立运行的 Pages 发布。
 
 由 op15066212 维护，AI 辅助研究、形式化与编写说明。这是可复现的研究源码，不是同行评审或原创性认证。原创代码及 Lean 文件采用 [Apache-2.0](LICENSE)，原创 Markdown 说明采用 [CC BY 4.0](LICENSE-DOCS)。外部依赖和引用作品沿用各自许可。引用时请附仓库地址和版本。
