@@ -1,4 +1,5 @@
 """报三取整链的边、首次出口与同链上升间隔，界的证明见 docs/ResetRotation.md。"""
+from collections.abc import Iterable
 from fractions import Fraction
 
 
@@ -127,6 +128,58 @@ def exit_counts(bound: int) -> tuple[int, int]:
                 result += max(0, upto(high, m, 18)-upto(low, m, 18))
         return result
     return count(False), count(True)
+
+
+def root_band(bound: int) -> range:
+    """Even Josephus roots r with B/4 < r <= B. No scan or materialization."""
+    if bound < 1:
+        raise ValueError('positive bound required')
+    return range(4+6*((bound//4+2)//6), bound+1, 6)
+
+
+def lift_root(z: int, bound: int) -> int:
+    """Lift an odd unit to its last even root below or at bound."""
+    if z <= 0 or not z % 2 or not z % 3:
+        raise ValueError('odd unit required')
+    first = (2 if z % 3 == 2 else 4)*z
+    if first > bound:
+        raise ValueError('no even root within bound')
+    pairs = ((bound//first).bit_length()-1)//2
+    return first * 4**pairs
+
+
+def sample_routes(bound: int, starts: Iterable[int], *, root_frame: bool = False
+                  ) -> tuple[dict[int, Fraction], set[tuple[int, ...]]]:
+    """Trace only supplied inputs. Keep an exit maximum and each cycle once.
+
+    Inputs may be any points of the box, not just the recommended band.
+    A root box at B uses height 2B. After the first step no extra root test
+    is needed by the leaf lemma. No heuristic time cutoff or float weights.
+    """
+    from scripts.winner_windows import advance
+
+    if bound < 1:
+        raise ValueError('positive bound required')
+    height = 2*bound if root_frame else bound
+    best = {}
+    cycles = set()
+    for x in starts:
+        if (x <= 2 or x > height or x % 2 or not x % 3
+                or (root_frame and max(division_edge(x)) > bound)):
+            raise ValueError('input outside the selected box')
+        seen = {}
+        y, cost = x, Fraction()
+        while 2 < y <= height and y not in seen:
+            seen[y] = len(seen)
+            cost += Fraction(1, y)
+            y = 2*advance(y//2)[0]
+        if y in seen:
+            cycle = tuple(seen)[seen[y]:]
+            i = cycle.index(min(cycle))
+            cycles.add(cycle[i:]+cycle[:i])
+        elif y > height:
+            best[y] = max(best.get(y, Fraction()), cost)
+    return best, cycles
 
 
 def short_exits(bound: int, clock: int, *, root_frame: bool = False) -> dict[int, Fraction]:

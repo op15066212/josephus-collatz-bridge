@@ -1605,6 +1605,67 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(escape_spectrum(bound, root_frame=True),
                              sorted(((v, y) for y, v in best.items()), reverse=True))
 
+    def test_root_band_lifting(self):
+        from scripts.rounding_chains import root_band, lift_root
+
+        for b in range(1, 513):
+            expected = {}
+            for r in range(4, b+1, 6):
+                z = r
+                while not z % 2:
+                    z //= 2
+                expected[z] = r
+            self.assertEqual(sorted(expected.values()), list(root_band(b)))
+            for z, r in expected.items():
+                self.assertEqual(lift_root(z, b), r)
+            for x in range(4, b//4+1, 2):
+                if x % 3:
+                    z = x//(x & -x)
+                    self.assertEqual(lift_root(z, b) % x, 0)
+        for z, b in [(2, 100), (3, 100), (5, 9), (0, 10), (1, 3)]:
+            with self.assertRaises(ValueError):
+                lift_root(z, b)
+
+    def test_sample_routes(self):
+        from fractions import Fraction as Q
+        from unittest.mock import patch
+        from scripts.rounding_chains import root_band, sample_routes, escape_spectrum
+
+        self.assertEqual(sample_routes(70, [70, 46, 46, 62, 4]),
+                         ({80: Q(1, 46), 242: Q(1, 62)}, set()))
+        for b in [4, 8, 14, 31, 70, 256, 4096]:
+            for frame in (False, True):
+                h = 2*b if frame else b
+                reference = {}
+                for start in root_band(b):
+                    y, cost = start, Q()
+                    while 2 < y <= h:
+                        cost += Q(1, y)
+                        y //= 2
+                        while y % 2:
+                            y = (3*y+1)//2
+                    if y > h:
+                        reference[y] = max(reference.get(y, 0), cost)
+                self.assertEqual(sample_routes(b, root_band(b), root_frame=frame),
+                                 (reference, set()))
+            starts = (x for x in range(4, b+1, 2) if x % 3)
+            best, cycles = sample_routes(b, starts)
+            self.assertFalse(cycles)
+            self.assertEqual(sorted(((v, y) for y, v in best.items()), reverse=True),
+                             escape_spectrum(b))
+        # Artificial 4 -> 8 -> 4, with a tail entering at 8; 14 exits to 26.
+        def fake(x):
+            return {2: (4, 0), 4: (2, 0), 8: (4, 0), 7: (13, 3)}[x]
+        with patch('scripts.winner_windows.advance', side_effect=fake):
+            self.assertEqual(sample_routes(16, [16, 8, 4, 14]),
+                             ({26: Q(1, 14)}, {(4, 8)}))
+            self.assertEqual(sample_routes(16, [8]), ({}, {(4, 8)}))
+        for x in (0, 2, 5, 6, 18, 22):
+            with self.assertRaises(ValueError):
+                sample_routes(16, [x])
+        with self.assertRaises(ValueError):
+            sample_routes(8, [10], root_frame=True)
+
     def test_exit_counts(self):
         from fractions import Fraction as Q
         from scripts.rounding_chains import exit_counts, escape_spectrum
