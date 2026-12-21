@@ -1323,6 +1323,104 @@ class ResetBlockTests(unittest.TestCase):
                     eliminated += 1
         self.assertGreater(eliminated, 0)
 
+    def test_cut_through_odd_runs(self):
+        from bisect import bisect_right
+        ds = windows.thresholds(1 << 52)
+        def index(x):
+            self.assertLess(2*x, ds[-1])
+            return bisect_right(ds, 2*x)
+        # 不以固定样本数为边界。先收集完整的各组，再按加速轮数横切。
+        cases = set()
+        for start in (1, 5, 7, 27, 97, 703, 6171, 837799, 2**32-1):
+            x, visited, groups = start, set(), []
+            while x not in visited:
+                visited.add(x)
+                y, a = windows.advance(x)
+                groups.append((x, y, a))
+                x = y
+            rounds = []
+            for i, (v, _, a) in enumerate(groups[:-1]):
+                for j in range(a+1):
+                    rounds.append((i, j, v))
+                    v = (3*v+1)//2 if v % 2 else v//2
+            self.assertEqual(len(rounds), len({v for _, _, v in rounds}))
+            width = (max(visited)-1).bit_length()+1
+            seen = set()
+            for offset in range(0, len(rounds)-width+1, width):
+                block = rounds[offset:offset+width]
+                code, word = [], []
+                for i in dict.fromkeys(i for i, _, _ in block):
+                    old, end, a = groups[i]
+                    js = [j for p, j, _ in block if p == i]
+                    if len(js) == a+1:
+                        r = int(3*winner(end) < end)
+                        delta = index(end)-index(old)
+                        code.append(('full', r, delta))
+                        word.extend([1]*(2-r+delta)+[0])
+                    elif js[-1] == a:
+                        code.append(('left', len(js)))
+                        word.extend([1]*(len(js)-1)+[0])
+                        cases.add('left')
+                    else:
+                        code.append(('right', len(js)))
+                        word.extend([1]*len(js))
+                        cases.add('right')
+                self.assertEqual(word, [v % 2 for _, _, v in block])
+                self.assertNotIn(tuple(code), seen)
+                seen.add(tuple(code))
+        self.assertEqual(cases, {'left', 'right'})
+        for d in range(1, 4097):
+            self.assertEqual(((3*d+1)//2+1)//2-(d+1)//2, d//4+int(d % 4 >= 2))
+
+    def test_layer_drop_code(self):
+        from fractions import Fraction as Q
+        from itertools import product
+        from math import prod
+        # α>1.709, ρ>0.29；用整数幂复算门槛，避免对数取整。
+        self.assertLess(3**1709, 2**2709)
+        self.assertLess(2**271, 3**171)
+        for power, t, s, rate in [(2, 5, 7, 1200), (3, 10, 10, 650),
+                                  (5, 18, 13, 320), (10, 36, 16, 130), (15, 72, 19, 78)]:
+            u = Q(t, t-1) + Q(t, 2**s)
+            v = u + Q(t*t, 2**s)
+            pressure = u**29 * v**71
+            self.assertLess(pressure**(100*power), 2**(27090-power*s*rate))
+
+        # 枚举截断增量，从几何尾恢复无穷乘积。重置位 1 时不得降两层。
+        for bits in product((0, 1), repeat=4):
+            t, z = 3, Q(1, 32)
+            mass = sum(Q(1, t)**sum(ds)*z**sum(d < 0 for d in ds)
+                       for ds in product(*(range(r-2, 4) for r in bits)))
+            self.assertEqual(mass, prod(Q(t, t-1)*(1-Q(1, t**4)) + t*z +
+                                        (1-r)*t*t*z for r in bits))
+
+        # 实际轨道：逐奇轮走，按报三赢家重建层差，检查同码两端的整除性。
+        from bisect import bisect_right
+        ds = windows.thresholds(10**12)
+        seen, signs = {}, set()
+        for start in range(1, 4097):
+            x, code, odd = start, [], 0
+            for _ in range(3):
+                old = x
+                count = 0
+                while x % 2:
+                    x = (3*x+1)//2
+                    count += 1
+                x //= 2
+                self.assertLess(2*max(old, x), ds[-1])
+                delta = bisect_right(ds, 2*x)-bisect_right(ds, 2*old)
+                reset = int(3*winner(x) < x)
+                self.assertEqual(count, 2+delta-reset)
+                if delta < 0:
+                    self.assertLess(x, old)
+                signs.add((delta < 0, x < old))
+                odd += count
+                code.append((reset, delta))
+            v, y = seen.setdefault(tuple(code), (start, x))
+            self.assertEqual((x-y)*2**(3+odd), (start-v)*3**odd)
+            self.assertEqual((start-v) % 2**(3+odd), 0)
+        self.assertEqual(signs, {(True, True), (False, True), (False, False)})
+
     def test_all_reset_words(self):
         from functools import lru_cache
         from itertools import accumulate, product
