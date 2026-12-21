@@ -1372,6 +1372,92 @@ class ResetBlockTests(unittest.TestCase):
         for d in range(1, 4097):
             self.assertEqual(((3*d+1)//2+1)//2-(d+1)//2, d//4+int(d % 4 >= 2))
 
+    def test_survivor_readings(self):
+        from itertools import product
+
+        def read_seats(seats, size):
+            # True means kept. Build the two rank lists from physical seats.
+            kept = [i for i, keep in enumerate(seats, 1) if keep]
+            out = {i: j for j, i in enumerate(
+                (i for i, keep in enumerate(seats, 1) if not keep), 1)}
+            self.assertGreater(len(kept), size)
+            right = [0] + [i+1 for i in kept[:size]]
+            return right, [out.get(i, i) for i in right]
+
+        def marked(bits):
+            seats = []
+            for bit in bits:
+                seats.append(True)
+                if bit:
+                    seats.append(False)
+            return read_seats(seats + [True], len(bits))
+
+        def route(step, x, count):
+            path = [x]
+            for _ in range(count):
+                path.append(step[path[-1]])
+            return path
+
+        for q in range(3, 10):
+            d = q-1
+            right, step = read_seats([i % q != 0 for i in range(1, 1300)], 800)
+            for n in range(1, 801):
+                self.assertEqual(right[n], (q*n+d-1)//d)
+                self.assertEqual(step[n], right[n] if n % d else n//d)
+                if q == 3:
+                    self.assertEqual(step[n], (3*n+1)//2 if n % 2 else n//2)
+            for n in range(1, 81):
+                ring = list(range(n))
+                pos = 0
+                while len(ring) > 1:
+                    pos = (pos+q-1) % len(ring)
+                    ring.pop(pos)
+                z = 1
+                while z <= d*n:
+                    z = right[z]
+                self.assertEqual(q*n-z, ring[0])
+            if q == 4:
+                self.assertEqual(route(step, 7, 9), [7, 10, 14, 19, 26, 35, 47, 63, 21, 7])
+
+        cuts = [1, 2, 3, 5, 8, 12]
+        for bits in product((0, 1), repeat=11):
+            right, step = marked(bits+(0,))
+            self.assertEqual([int(step[n] <= n) for n in range(1, 12)], list(bits))
+            self.assertEqual([right[n+1]-right[n]-1 for n in range(1, 12)], list(bits))
+            same = all(sum(bits[a-1:b-1]) == (b-1)//2-(a-1)//2
+                       for a, b in zip(cuts, cuts[1:]))
+            # G(12) is determined by the eleven preceding marks.
+            self.assertEqual(all(right[a] == b for a, b in zip(cuts, cuts[1:]))
+                             and right[12] == 18, same)
+
+        # Prescribe all 256 tables independently at eight consecutive thresholds.
+        points = [3, 5, 8, 12, 18, 27, 41, 62, 93]
+        for marks in product((0, 1), repeat=8):
+            bits = [0, 1]*48
+            for n, flag in zip(points, marks):
+                bits[n-1:n+1] = [flag, 1-flag]
+            right, step = marked(bits)
+            self.assertEqual(route(right, 1, 10), [1, 2]+points)
+            for n, nxt, flag in zip(points, points[1:], marks):
+                self.assertEqual(step[n], (n+1)//2 if flag else nxt)
+
+        bits = [0, 1]*4096
+        original, before = marked(bits)
+        bits[7:9] = [0, 1]
+        right, step = marked(bits)
+        self.assertEqual([n for n in range(len(step)) if step[n] != before[n]], [8, 9])
+        self.assertEqual(route(step, 8, 5), [8, 12, 6, 3, 5, 8])
+        self.assertEqual(route(before, 8, 3), [8, 4, 2, 1])
+        bits[7:9] = [1, 0]
+        cuts = route(original, 1, 21)
+        for n in cuts[8:]:
+            if n % 2 == 0:
+                bits[n-1:n+1] = [0, 1]
+        right, step = marked(bits)
+        self.assertEqual(route(right, 1, 21), cuts)
+        self.assertEqual(step[:cuts[8]], before[:cuts[8]])
+        self.assertEqual(route(step, cuts[8], 13), cuts[8:])
+
     def test_fixed_window_obstruction(self):
         # From the game and the ordinary odd/even rules, without logarithms.
         x = 27
