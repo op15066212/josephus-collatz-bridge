@@ -630,6 +630,36 @@ class ResetBlockTests(unittest.TestCase):
                               sum(b > 0 for _, _, b in values), max(a for _, a, _ in values)),
                              expected)
 
+    def test_outside_profile(self):
+        from scripts.inverse_cover import outside_profile
+        # Follow actual arrows until a first exit or a cycle. Distinct final
+        # interior sources (not merely their common outside image) stay separate.
+        from collections import Counter
+        for n in range(1, 241):
+            def label(x):
+                seen = {}
+                while x not in seen:
+                    seen[x] = len(seen)
+                    if x % 2:
+                        y = (3*x+1)//2
+                    else:
+                        y = x//2
+                    if y > n:
+                        return ('exit', x)
+                    x = y
+                return ('cycle', min(list(seen)[seen[x]:]))
+
+            main = label(1)
+            outside = {i: label(i) for i in range(1, n+1) if label(i) != main}
+            sizes = Counter(v for i, v in outside.items() if i % 6 in (1, 5))
+            self.assertEqual(outside_profile(n), (max(sizes.values(), default=0),
+                                                 sum(sizes.values()), min(outside, default=0)))
+        self.assertEqual(outside_profile(3), (0, 0, 3))
+        self.assertEqual(outside_profile(4096), (253, 1016, 27))
+        self.assertEqual(outside_profile(4616), (13, 871, 255))
+        with self.assertRaises(ValueError):
+            outside_profile(0)
+
     def test_merger_profile(self):
         from scripts.inverse_cover import merger_profile
         self.assertEqual(merger_profile(1), (1, 1, 1, 0))  # 闭圈不合并

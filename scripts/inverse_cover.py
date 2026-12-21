@@ -414,13 +414,12 @@ def exit_census(cut: int, depth: int) -> dict[int, tuple[int, int, int]]:
     return {x: (sink[edges[x]], near, far) for x, (near, far) in counts.items()}
 
 
-def merger_profile(cut: int, minimum: int = 0) -> tuple[int, int, int, int]:
-    """旧分量数、合并后仍含旧点的分量数、返回边数、未接到 1 的最大直接入度。"""
+def _components(cut: int):
+    """Partition G(cut) once. Return a frozen snapshot plus its mutable union-find."""
     from collections import Counter
 
-    if minimum < 0:
-        raise ValueError('negative source size')
-    edges = high_returns(cut)
+    if cut < 1:
+        raise ValueError('positive height required')
     parent = list(range(cut+1))
 
     def root(x: int) -> int:
@@ -435,6 +434,29 @@ def merger_profile(cut: int, minimum: int = 0) -> tuple[int, int, int, int]:
             parent[root(x)] = root(y)
     old = [root(x) for x in range(cut+1)]
     sizes = Counter(old[x] for x in range(1, cut+1, 2) if x % 3)
+    return old, sizes, parent, root
+
+
+def outside_profile(cut: int) -> tuple[int, int, int]:
+    """Largest and total odd-unit counts outside 1, then least outside vertex.
+
+    Zero denotes an empty complement. Only F edges with both ends <= cut count.
+    """
+    labels, sizes, _, _ = _components(cut)
+    main = labels[1]
+    sizes.pop(main, None)
+    least = next((x for x in range(2, cut+1) if labels[x] != main), 0)
+    return max(sizes.values(), default=0), sum(sizes.values()), least
+
+
+def merger_profile(cut: int, minimum: int = 0) -> tuple[int, int, int, int]:
+    """旧分量数、合并后仍含旧点的分量数、返回边数、未接到 1 的最大直接入度。"""
+    from collections import Counter
+
+    if minimum < 0:
+        raise ValueError('negative source size')
+    edges = high_returns(cut)
+    old, sizes, parent, root = _components(cut)
     # 先冻结旧标签，再合并；每个旧分量至多贡献一条出边。
     incoming: Counter[int] = Counter()
     for x, y in edges.items():
