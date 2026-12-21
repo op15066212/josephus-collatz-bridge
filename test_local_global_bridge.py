@@ -1372,6 +1372,47 @@ class ResetBlockTests(unittest.TestCase):
         for d in range(1, 4097):
             self.assertEqual(((3*d+1)//2+1)//2-(d+1)//2, d//4+int(d % 4 >= 2))
 
+    def test_fixed_window_obstruction(self):
+        # From the game and the ordinary odd/even rules, without logarithms.
+        x = 27
+        values, odds, bits = [], [], []
+        while x != 1 and len(values) < 30:
+            values.append(x)
+            count = 0
+            while x % 2:
+                x = (3*x + 1)//2
+                count += 1
+            x //= 2
+            odds.append(count)
+            bits.append(int(3*play(x) < x))
+        self.assertEqual((x, len(values), len(set(values))), (1, 29, 29))
+        for j, value, count in [(8, 167, 3), (15, 577, 1)]:
+            self.assertEqual((values[j], odds[j]), (value, count))
+            self.assertEqual(''.join(map(str, bits[j:j+11])), '00100010010')
+
+        # 16 starts, at most 15 names. Every collision forces a shorter conflict.
+        h, k, m = 7, 8, 14
+        words = [bits[j:j+m] for j in range(m+2)]
+        self.assertEqual(len(set(map(tuple, words))), 15)
+        for d in range(h):
+            starts = range(d, d+m+2)
+            height = max(values[j] for j in starts)
+            least = min(sum(odds[j:j+k]) for j in starts)
+            self.assertLessEqual(height, 2**(k+least))
+            for u, left in enumerate(words):
+                for v in range(u+1, len(words)):
+                    if left != words[v]:
+                        continue
+                    self.assertTrue(any(
+                        bits[u+j:u+j+h] == bits[v+j:v+j+h]
+                        and odds[u+j+d] != odds[v+j+d] for j in range(k)))
+
+        # Dropping the height condition: a repeat need not force a conflict.
+        # Three pure halvings give the same odd count, regardless of the bit.
+        self.assertEqual(values[23:26], [40, 20, 10])
+        self.assertEqual(odds[23:26], [0, 0, 0])
+        self.assertGreater(max(values[23:26]), 2)
+
     def test_layer_drop_code(self):
         from fractions import Fraction as Q
         from itertools import product
