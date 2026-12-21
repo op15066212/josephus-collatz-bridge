@@ -630,6 +630,61 @@ class ResetBlockTests(unittest.TestCase):
                               sum(b > 0 for _, _, b in values), max(a for _, a, _ in values)),
                              expected)
 
+    def test_late_transfer(self):
+        from collections import Counter
+        from scripts.inverse_cover import (early_interval, late_counts, late_transfer,
+                                           transfer_exceptions)
+        for n in range(4, 145):
+            # Find the basin by adding preimages until stable, without using labels.
+            nxt = {x: (3*x+1)//2 if x % 2 else x//2 for x in range(1, n+1)}
+            good = {1}
+            while True:
+                grown = good | {x for x, y in nxt.items() if y in good}
+                if grown == good:
+                    break
+                good = grown
+            roots = {x for x in nxt if x % 6 == 4 and 4*x > n}
+            alive = set(nxt)
+            for k in range(10):
+                low, high = early_interval(n, k)
+                self.assertTrue(low <= len(alive) <= high)
+                late = alive-good
+                self.assertEqual(late_counts(n, k), (len(late), len(late & roots)))
+                alive = {x for x, y in nxt.items() if y in alive}
+        self.assertEqual(late_counts(6, 2), (1, 0))
+        self.assertEqual(late_counts(4096, 12), (1017, 168))
+        self.assertEqual(late_counts(4616, 12), (29, 5))
+        self.assertEqual(early_interval(4096, 12), (2026, 3122))
+        for n in (24, 73, 256, 4096, 7200, 65536):
+            loads = Counter()
+            for y in range(1, n//24+1):
+                if y % 3 == 0:
+                    continue
+                r = late_transfer(y, n)
+                loads[r] += 1
+                self.assertTrue(n < 4*r <= 4*n and r % 6 == 4)
+                x = r
+                for _ in range(n.bit_length()+4):
+                    if x == y:
+                        break
+                    x = (3*x+1)//2 if x % 2 else x//2
+                    self.assertLessEqual(x, n)
+                self.assertEqual(x, y)
+            self.assertLessEqual(max(loads.values()), 4)
+            if n == 7200:
+                self.assertEqual(loads[2368], 4)
+            images = list(range(1, n+1))
+            for t in range(12):
+                exceptions = sum(y % 3 == 0 or 24*y > n for y in images)
+                self.assertLessEqual(exceptions, transfer_exceptions(n, t))
+                images = [(3*x+1)//2 if x % 2 else x//2 for x in images]
+        for y, n in ((0, 24), (1, 23), (3, 72)):
+            with self.assertRaises(ValueError):
+                late_transfer(y, n)
+        for fun in (early_interval, transfer_exceptions, late_counts):
+            with self.assertRaises(ValueError):
+                fun(24, -1)
+
     def test_peak_capacity(self):
         from fractions import Fraction as Q
         from itertools import product

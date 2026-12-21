@@ -504,6 +504,65 @@ def band_capacity(depth: int = 1024) -> tuple[F, F]:
     return max(F(0), lower), min(F(1), upper)
 
 
+def early_interval(cut: int, depth: int) -> tuple[int, int]:
+    """Count interval for starts not exiting by depth, without walking the graph."""
+    from scripts.survival_profile import counts
+    from math import ceil, floor
+    if cut < 1 or depth < 0:
+        raise ValueError('positive cut and nonnegative depth required')
+    records = sum(counts(depth)[1][1:])
+    means = [F(1)]
+    weights = [1-peak_loss(j) for j in range(1, depth+1)]
+    for i in range(1, depth+1):
+        means.append(sum((weights[j]*means[i-1-j] for j in range(i)), F(0))/i)
+    shift = F(3, 2)**depth-1
+    return (max(0, ceil(floor(cut-shift)*means[-1]-records)),
+            min(cut, floor(cut*means[-1]+records)))
+
+
+def late_transfer(y: int, cut: int) -> int:
+    """Send a low unit (even allowed) to a high root which visits it."""
+    from scripts.rounding_chains import lift_root
+    if y <= 0 or y % 3 == 0 or 24*y > cut:
+        raise ValueError('expected 0 < y <= cut/24, coprime to 3')
+    e = next(i for i in range(1, 5) if (y << i) % 9 in (4, 7))
+    return lift_root(((y << e)-1)//3, cut)
+
+
+def transfer_exceptions(cut: int, steps: int) -> int:
+    """Upper bound for targets after steps that cannot use late_transfer."""
+    from math import comb
+    if cut < 1 or steps < 0:
+        raise ValueError('positive cut and nonnegative steps required')
+    modulus = 1 << steps
+    bad = sum(comb(steps, j) for j in range(steps+1)
+              if 24*((cut*3**j)+3**steps-modulus) > cut*modulus)
+    blocks, rest = divmod(cut, modulus)
+    return min(cut, blocks*bad + min(rest, bad) + cut//(3*modulus))
+
+
+def late_counts(cut: int, depth: int) -> tuple[int, int]:
+    """Non-main starts surviving depth rounds: all and high roots (same clock)."""
+    from scripts.rounding_chains import root_band
+    if cut < 2 or depth < 0:
+        raise ValueError('cut >= 2 and nonnegative depth required')
+    labels, _, _, _ = _components(cut)
+    band = root_band(cut)
+    total = roots = 0
+    for x in range(1, cut+1):
+        if labels[x] == labels[1]:
+            continue
+        y = x
+        for _ in range(depth):
+            y = (3*y+1)//2 if y % 2 else y//2
+            if y > cut:
+                break
+        else:
+            total += 1
+            roots += int(x in band)
+    return total, roots
+
+
 def outside_profile(cut: int) -> tuple[int, int, int]:
     """Largest and total odd-unit counts outside 1, then least outside vertex.
 
