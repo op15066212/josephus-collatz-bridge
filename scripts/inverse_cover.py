@@ -437,6 +437,73 @@ def _components(cut: int):
     return old, sizes, parent, root
 
 
+def peak_loss(n: int) -> F:
+    """E[(1 - 1/Q_n)_+] for a uniform shortcut word. Integer common denominator."""
+    if n < 1:
+        raise ValueError('positive length required')
+    two = 1 << n
+    power, scale, multiplicity, total = 3**n, 1, 1, 0
+    for j in range(n, -1, -1):
+        if power <= two:
+            break
+        total += multiplicity*(power-two)*scale
+        multiplicity = multiplicity*j//(n-j+1)
+        power //= 3
+        scale *= 3
+    return F(total, 6**n)
+
+
+def peak_capacity(depth: int = 1024) -> tuple[F, F]:
+    """Certified interval for the reciprocal peak constant, not for basin density."""
+    if depth < 1:
+        raise ValueError('positive truncation required')
+    partial = sum((peak_loss(n)/n for n in range(1, depth+1)), F(0))
+    tail = F(97, 100)**(depth+1)*100/(3*(depth+1))
+    # exp(-x) lies between consecutive Taylor polynomials. Use only a
+    # rational upper bound for x in the lower polynomial, by monotonicity.
+    def polynomial(x: F, degree: int) -> F:
+        value = F(1)
+        for j in range(degree, 0, -1):
+            value = 1-x*value/j
+        return value
+    return max(F(0), polynomial(partial+tail, 15)), min(F(1), polynomial(partial, 16))
+
+
+def main_counts(cut: int) -> tuple[int, int, int]:
+    """Vertices, odd units and even report-three roots in the component of 1."""
+    from scripts.rounding_chains import root_band
+    labels, sizes, _, _ = _components(cut)
+    main = labels[1]
+    return labels.count(main), sizes[main], sum(labels[x] == main for x in root_band(cut))
+
+
+def peak_crossing(depth: int) -> tuple[F, F]:
+    """Probability and reciprocal-multiplier mass of first crossing 8 by depth."""
+    if depth < 0:
+        raise ValueError('negative depth')
+    live = [1]
+    weighted = F(0)
+    first, power = 2, 9  # least j with 3**j > 8*2**n at n=0
+    for n in range(1, depth+1):
+        if power < 8 << n:
+            first += 1
+            power *= 3
+        live = [1]+[a+b for a, b in zip(live, live[1:])]+[live[-1]]
+        if len(live) > first:
+            weighted += F(live.pop(), power)
+    return 1-F(sum(live), 1 << depth), weighted
+
+
+def band_capacity(depth: int = 1024) -> tuple[F, F]:
+    """Reciprocal-peak constant conditioned on the high even root band."""
+    lo, hi = peak_capacity(depth)
+    p, d = peak_crossing(depth)
+    tail = 100*F(97, 100)**(depth+1)/3
+    lower = F(4, 3)*(lo*(F(4, 3)-2*(d+tail/8))-(1-p)/4)
+    upper = F(4, 3)*(hi*(F(4, 3)-2*d)-(1-p-tail)/4)
+    return max(F(0), lower), min(F(1), upper)
+
+
 def outside_profile(cut: int) -> tuple[int, int, int]:
     """Largest and total odd-unit counts outside 1, then least outside vertex.
 

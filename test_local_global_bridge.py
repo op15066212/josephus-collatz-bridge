@@ -630,6 +630,66 @@ class ResetBlockTests(unittest.TestCase):
                               sum(b > 0 for _, _, b in values), max(a for _, a, _ in values)),
                              expected)
 
+    def test_peak_capacity(self):
+        from fractions import Fraction as Q
+        from itertools import product
+        from scripts.inverse_cover import peak_loss, peak_capacity, peak_crossing, band_capacity
+        # Independent word enumeration: track both the terminal and the peak
+        # of every word, and stop only the crossing charge on a first hit.
+        means = [Q(1)]
+        losses = [Q(0)]
+        for n in range(1, 11):
+            hit = weight = mean = loss = Q(0)
+            for bits in product((0, 1), repeat=n):
+                q = highest = Q(1)
+                for b in bits:
+                    q *= Q(1+2*b, 2)
+                    if highest <= 8 < q:
+                        hit += 1
+                        weight += 1/q
+                    highest = max(highest, q)
+                mean += 1/highest
+                loss += max(0, 1-1/q)
+            means.append(mean/2**n)
+            losses.append(loss/2**n)
+            self.assertEqual(losses[-1], peak_loss(n))
+            self.assertEqual((hit/2**n, weight/2**n), peak_crossing(n))
+            self.assertEqual(n*means[n], sum((1-losses[k])*means[n-k] for k in range(1, n+1)))
+        self.assertEqual(peak_crossing(6), (Q(1, 64), Q(1, 729)))
+        a, b = peak_capacity()
+        c, d = band_capacity()
+        self.assertTrue(Q(59298260011018, 10**14) < a <= b < Q(59298260011019, 10**14))
+        self.assertTrue(Q(738162300747, 10**12) < c <= d < Q(738162300748, 10**12))
+        self.assertLess(d, 5*a/4)
+        for fun in (peak_capacity, peak_loss, band_capacity):
+            with self.assertRaises(ValueError):
+                fun(0)
+
+    def test_main_counts(self):
+        from scripts.inverse_cover import main_counts
+        from scripts.rounding_chains import root_band
+        for n in range(1, 171):
+            good = set()
+            for start in range(1, n+1):
+                x, seen = start, set()
+                while 1 < x <= n and x not in seen:
+                    seen.add(x)
+                    x = (3*x+1)//2 if x % 2 else x//2
+                if x == 1:
+                    good.add(start)
+            self.assertEqual(main_counts(n), (len(good), sum(x % 6 in (1, 5) for x in good),
+                                               sum(x % 6 == 4 and 4*x > n for x in good)))
+        for k in range(1, 10):
+            words = set()
+            for r in root_band(8 << k):
+                x, bits = r//2, 0
+                for _ in range(k):
+                    bits = 2*bits+x%2
+                    x = (3*x+1)//2 if x % 2 else x//2
+                words.add(bits)
+            self.assertEqual(words, set(range(2**k)))
+        self.assertEqual(main_counts(4096), (1600, 349, 245))
+
     def test_outside_profile(self):
         from scripts.inverse_cover import outside_profile
         # Follow actual arrows until a first exit or a cycle. Distinct final
