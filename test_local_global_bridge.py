@@ -1795,6 +1795,121 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(step[:cuts[8]], before[:cuts[8]])
         self.assertEqual(route(step, cuts[8], 13), cuts[8:])
 
+    def test_cut_alphabet(self):
+        from fractions import Fraction as Q
+        from itertools import combinations, product
+        from scripts.rounding_chains import cut_label, minimum_colors
+        # Build chains forwards, including composite q. Do not call chain_root.
+        for q in range(3, 13):
+            d, limit = q-1, 2400
+            labels = {}
+            for root in range(1, limit+1, q):
+                x, cuts = root, 0
+                while x <= limit:
+                    self.assertNotIn(x, labels)
+                    labels[x] = (root, cuts)
+                    cuts += int(x % d == 0)
+                    x = x + (x+d-1)//d
+            self.assertEqual(len(labels), limit)
+            for x in range(1, limit+1):
+                self.assertEqual(cut_label(x, q), labels[x])
+            for m in range(1, 5):
+                bound = Q(q, d)**m
+                for strict in (False, True):
+                    colors = minimum_colors(bound, q, strict=strict)
+                    self.assertEqual(colors, m+int(not strict))
+                    clique = [q**j*d**(m+1-j) for j in range(colors)]
+                    self.assertEqual(len({cut_label(a, q)[0] for a in clique}), 1)
+                    self.assertEqual(len({cut_label(a, q)[1] for a in clique}), colors)
+                    for a, b in combinations(clique, 2):
+                        self.assertTrue(b < bound*a if strict else b <= bound*a)
+                        self.assertEqual((a % d, b % d), (0, 0))
+                    if colors > 1:
+                        self.assertFalse(any(len(set(c)) == colors for c in
+                                             product(range(colors-1), repeat=colors)))
+                    for x in range(1, 180):
+                        y = x
+                        while (y < bound*x if strict else y <= bound*x):
+                            if (labels[y][1]-labels[x][1]) % colors == 0:
+                                self.assertEqual(labels[x], labels[y])
+                            y += (y+d-1)//d
+        self.assertEqual(minimum_colors(Q(1)), 1)
+        with self.assertRaises(ValueError):
+            minimum_colors(Q(1), strict=True)
+        with self.assertRaises(ValueError):
+            minimum_colors(Q(1), q=2)
+
+    def test_target_swaps(self):
+        from itertools import accumulate, islice
+        from scripts.rounding_chains import cut_label, escape_swaps
+        def walk(start, a, b, steps):
+            x, path = start, [start]
+            for _ in range(steps):
+                x = (3*x+1)//2 if x % 2 else {a:b, b:a}.get(x//2, x//2)
+                path.append(x)
+            return path
+        for a, b, cycle in [(4, 6, [8, 6, 3, 5]),
+                            (4, 9, [8, 9, 14, 7, 11, 17, 26, 13, 20, 10, 5]),
+                            (22, 50, [44, 50, 25, 38, 19, 29])]:
+            self.assertEqual(cut_label(a)[0], cut_label(b)[0])
+            self.assertEqual(walk(2*a, a, b, len(cycle)), cycle+[2*a])
+        for x in range(1, 513):
+            original = walk(x, 1, 1, 80)
+            swapped = walk(x, 4, 6, 80)
+            self.assertEqual(list(accumulate(original, max)), list(accumulate(swapped, max)))
+            y = x
+            while y % 2 == 0:
+                y //= 2
+            self.assertEqual(1 in swapped, x in (1, 2, 4) or (y == 3 and x % 12 == 0))
+            self.assertEqual([v for v in original if v > 100],
+                             [v for v in walk(x, 22, 50, 80) if v > 100])
+        for seed in (8, 64, 256):
+            seen = set()
+            x = 2*seed
+            for t, w in islice(escape_swaps(seed), 64):
+                self.assertEqual(x, 2*t)
+                self.assertTrue(w > 4*t and w % 2 == 0 and w % 3 != 0)
+                self.assertFalse(seen.intersection((t, w)))
+                seen.update((t, w))
+                self.assertEqual(cut_label(t)[0], cut_label(w)[0])
+                x = w
+        with self.assertRaises(ValueError):
+            next(escape_swaps(3))
+
+    def test_swapped_component_law(self):
+        from collections import Counter
+        from fractions import Fraction as Q
+        from scripts.inverse_cover import component_law
+        for n in (16, 32, 256, 4096, 4616, 65536):
+            # Track first exit or cycle by memoized forward walks in the edited graph.
+            labels, counts, roots = {}, Counter(), Counter()
+            for start in range(1, n+1):
+                x, path = start, []
+                while x <= n and x not in labels and x not in path:
+                    path.append(x)
+                    x = {8:6, 12:4}.get(x, (3*x+1)//2 if x % 2 else x//2)
+                if x > n:
+                    key, steps = x, 0
+                elif x in labels:
+                    key, steps = labels[x]
+                else:
+                    key, steps = min(path[path.index(x):]), n+1
+                for v in reversed(path):
+                    steps += 1
+                    labels[v] = key, steps
+                if steps >= n.bit_length():
+                    counts[key] += 1
+                    roots[key] += int(start % 6 == 4 and 4*start > n)
+            size, band = sum(counts.values()), sum(roots.values())
+            s = 3+(n//12).bit_length()
+            self.assertEqual((counts[1], roots[1]), (s, 0))
+            _, aa, ar, rr = component_law(n, n.bit_length()-1)
+            self.assertEqual(aa*size**2-sum(v*v for v in counts.values()), 2*s*counts[3])
+            self.assertEqual(ar*size*band-sum(v*roots[i] for i, v in counts.items()), s*roots[3])
+            self.assertEqual(rr*band**2, sum(v*v for v in roots.values()))
+            if n == 4096:
+                self.assertEqual(Q(s*roots[3], size*band), Q(420, 154403))
+
     def test_chain_edges(self):
         from scripts.rounding_chains import chain_root, division_edge, edge_inputs
 
