@@ -1605,16 +1605,62 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(escape_spectrum(bound, root_frame=True),
                              sorted(((v, y) for y, v in best.items()), reverse=True))
 
+    def test_exit_counts(self):
+        from fractions import Fraction as Q
+        from scripts.rounding_chains import exit_counts, escape_spectrum
+
+        # Forward oracle for ALL cutoffs in a full period. Grow seats by G;
+        # an observed external target contributes on one interval of B's.
+        end = 2*7776+12
+        root = {}
+        for r in range(1, 2*end+1, 3):
+            x = r
+            while x <= 2*end:
+                root[x] = r
+                x += (x+1)//2
+        first = [{}, {}]
+        for x in range(4, 2*end+1, 2):
+            if not x % 3:
+                continue
+            y = x//2
+            while y % 2:
+                y = (3*y+1)//2
+            for box, start in zip(first, (x//2, max(root[x], root[x//2]))):
+                box[y] = min(box.get(y, end+1), start)
+        columns = []
+        for box in first:
+            changes = [0]*(end+2)
+            for y, start in box.items():
+                stop = min(y//2, end+1)
+                if start < stop:
+                    changes[start] += 1
+                    changes[stop] -= 1
+            from itertools import accumulate
+            columns.append(list(accumulate(changes)))
+        for b in range(end+1):
+            self.assertEqual(exit_counts(b), tuple(col[b] for col in columns))
+        for column, step, gain in zip(columns, (108, 7776), (4, 188)):
+            self.assertTrue(all(column[i+step]-column[i] == gain for i in range(end-step+1)))
+        self.assertEqual(exit_counts(10**12), (37037037037, 24176954732))
+        for b in [*range(1, 80), 256, 4096]:
+            a = {y: v for v, y in escape_spectrum(2*b)}
+            r = {y: v for v, y in escape_spectrum(b, root_frame=True)}
+            self.assertTrue(r.keys() <= a.keys())
+            self.assertTrue(all(0 <= v-r.get(y, 0) < Q(1, b) for y, v in a.items()))
+            self.assertEqual(exit_counts(b), (len(a), len(r)))
+        with self.assertRaises(ValueError):
+            exit_counts(-1)
+
     def test_short_exit_background(self):
         from fractions import Fraction as Q
         from math import fsum, log
-        from scripts.rounding_chains import background_terms, short_exits
+        from scripts.rounding_chains import background_terms, escape_spectrum, short_exits
 
         # Forward parity cylinders, independent of inverse residues. Use one
         # complete period at the INPUT for all words of length <= k, then
         # count distinct pairs (target residue, word) with the largest offer.
-        def oracle(k):
-            mod = 2*3**k
+        def oracle(k, roots=False):
+            mod = 2*3**(k+int(roots))
             offers = {}
             for x in range(2, mod*2**k+1, 2):
                 if not x % 3:
@@ -1625,7 +1671,12 @@ class ResetBlockTests(unittest.TestCase):
                         slope *= Q(3, 2)
                         y = (3*y+1)//2
                     else:
-                        largest = max(largest, slope)
+                        factor = 1
+                        if roots:
+                            # First root if y=1 mod 3, otherwise pull back
+                            # one seat; a second pullback is already < y/2.
+                            factor = 2 if y % 3 == 1 else (Q(4, 3) if (2*y//3) % 3 == 1 else 1)
+                        largest = max(largest, factor*slope)
                         mass += 1/slope
                         slope /= 2
                         y //= 2
@@ -1642,6 +1693,11 @@ class ResetBlockTests(unittest.TestCase):
 
         for k in range(6):
             self.assertEqual(background_terms(k), oracle(k))
+            self.assertEqual(background_terms(k, root_frame=True), oracle(k, True))
+        self.assertEqual(background_terms(3, root_frame=True), {Q(9, 8): Q(1, 72)})
+        for b in [16, 31, 100, 256]:
+            best = {y: v for v, y in escape_spectrum(b, root_frame=True)}
+            self.assertEqual(short_exits(b, 256, root_frame=True), best)
         self.assertEqual(background_terms(3), {Q(9, 8): Q(1, 24)})
         self.assertEqual(short_exits(14, 3), {})
         self.assertEqual(short_exits(14, 4), {26: Q(1, 14)})

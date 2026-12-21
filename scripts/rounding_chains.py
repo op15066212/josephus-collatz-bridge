@@ -87,33 +87,76 @@ def escape_spectrum(bound: int, *, root_frame: bool = False) -> list[tuple[Fract
                   reverse=True)
 
 
-def short_exits(bound: int, clock: int) -> dict[int, Fraction]:
+def _cap_twice(r: int) -> int:
+    """Twice the cap in units of B for a nonmultiple of 3."""
+    if r % 3 == 1:
+        return 2
+    return 3 if r % 9 == 2 else 4
+
+
+def exit_counts(bound: int) -> tuple[int, int]:
+    """Distinct exits for height 2B and root box B. No iteration over the box.
+
+    Count minimal predecessors, subtract all internal targets, then add back
+    targets whose minimal predecessor exceeded its cap. Only runs of 0..3
+    odd steps can require this correction. No test for internal cycles here.
+    """
+    if bound < 0:
+        raise ValueError('negative bound')
+    if bound < 2:
+        return 0, 0
+
+    def upto(limit: int, residue: int, step: int) -> int:
+        return (limit-residue)//step+1  # least positive representative
+
+    internal = bound-bound//3
+
+    def count(frame: bool) -> int:
+        result = -internal
+        for r in (2, 8, 10, 14):
+            cap = (_cap_twice(r)*bound+1)//2 if frame else 2*bound
+            result += upto(cap, r, 18)
+            for n in range(4):
+                # x+2 = 2^(n+1)*m, m odd; y+1 = 3^n*m.
+                a = 2**(n+1)
+                m = ((r+2)//2 * pow(2**n, -1, 9)) % 9
+                if not m % 2:
+                    m += 9
+                high = (2*bound+1)//3**n
+                low = (cap+2)//a
+                result += max(0, upto(high, m, 18)-upto(low, m, 18))
+        return result
+    return count(False), count(True)
+
+
+def short_exits(bound: int, clock: int, *, root_frame: bool = False) -> dict[int, Fraction]:
     """Best first-exit costs using at most clock accelerated steps, no cycle test."""
     from scripts.winner_windows import advance
 
     if bound < 0 or clock < 0:
         raise ValueError('negative bound or clock')
     best = {}
-    for x in range(4, bound+1, 2):
-        if not x % 3:
+    height = 2*bound if root_frame else bound
+    for x in range(4, height+1, 2):
+        if not x % 3 or (root_frame and max(division_edge(x)) > bound):
             continue
         y, remaining, cost = x, clock, Fraction()
-        while 2 < y <= bound and remaining:
+        while 2 < y <= height and remaining:
             z, odd = advance(y//2)
             remaining -= 1+odd
             if remaining < 0:
                 break
             cost += Fraction(1, y)
             y = 2*z
-        if y > bound:
+        if y > height:
             best[y] = max(best.get(y, Fraction()), cost)
     return best
 
 
-def background_terms(clock: int) -> dict[Fraction, Fraction]:
+def background_terms(clock: int, *, root_frame: bool = False) -> dict[Fraction, Fraction]:
     """C_clock as sum of coefficient*log(ratio). Exponential; small clocks only.
 
-    Work backwards from even y in a fixed residue modulo 2*3**clock.
+    Work backwards from even y in a residue class (one extra ternary digit for root caps).
     A branch stores the leading coefficient of t in y, the upper bound on
     y/B from the even inputs already used, and the scaled reciprocal cost.
     """
@@ -121,7 +164,7 @@ def background_terms(clock: int) -> dict[Fraction, Fraction]:
         raise ValueError('negative clock')
     if not clock:
         return {}
-    modulus = 2*3**clock
+    modulus = 2*3**(clock+int(root_frame))
     terms = {}
     for y in range(2, modulus, 2):
         if not y % 3:
@@ -134,7 +177,8 @@ def background_terms(clock: int) -> dict[Fraction, Fraction]:
             for length in range(1, left+1):
                 x, a = 2*t, 2*slope
                 if x % 3 and a < 1:
-                    upper = min(cap, 1/a) if cap is not None else 1/a
+                    limit = Fraction(_cap_twice(x), 4)/a if root_frame else 1/a
+                    upper = min(cap, limit) if cap is not None else limit
                     value = cost+1/a
                     offers[upper] = max(offers.get(upper, 0), value)
                     if length < left:
@@ -145,7 +189,7 @@ def background_terms(clock: int) -> dict[Fraction, Fraction]:
         # As the allowed ratio decreases, keep the running maximum offer.
         previous = 0
         for upper, value in sorted(offers.items(), reverse=True):
-            if value > previous:
+            if upper > 1 and value > previous:
                 terms[upper] = terms.get(upper, Fraction())+(value-previous)/modulus
                 previous = value
     return terms
