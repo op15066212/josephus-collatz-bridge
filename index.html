@@ -64,8 +64,8 @@
         <div class="body">
           <div class="aliases"><b>相关名称</b> 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理</div>
           <p><b>是什么</b>同一排报三座位，读右邻原座号得到约瑟夫递推；若右邻出局就改读其出局名次，得到加速考拉兹映射。只保留获胜公式的全部门槛，仍可在改动后的排法中造出无界轨道。</p>
-          <p><b>为什么值得研究</b>从 (B/4, B] 内的偶数报三链根均匀不放回抽取 ⌈B^(1/6)⌉ 个，只走抽中的路。随着 B 增大，按出口去重的倒数和几乎必然恢复无界轨道的总贡献，每个固定的非平凡周期也会被发现。</p>
-          <p><b>还有什么限制</b>两根恢复和部分计数界已有 Lean 证明。抽样和临界权重是纸笔推导。局部证书不能直接达到一次幂；逼近时，权重在每个固定精度上必须趋于三进 Syracuse 随机变量折半后的分布。仍未排除无界轨道或非平凡周期。</p>
+          <p><b>为什么值得研究</b>把抽过的报三链根乘以 4 的幂，旧路就成为新路的后段。每次上限翻倍只补一批新根，累计抽取 O(B^(497/3000)/log B) 个，就有一套方案几乎必然恢复无界类总贡献，并最终看见每个固定周期。</p>
+          <p><b>还有什么限制</b>两根恢复和部分计数界已有 Lean 证明。保留抽样是纸笔推导；更稀的日程另依赖外部正密度定理。保留的是走过的路，不是旧出口的判断。尚未排除无界轨道或非平凡周期。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>2</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
           <div class="refs"><a class="permalink" href="#topic-25">主题 #25</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/SyracuseLedger.lean">SyracuseLedger.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AdjacentRotation.md" title="两个相邻起点，完全一样的重置记录，完全相反的涨跌">D00009 · AdjacentRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RotationGrid.md" title="从记录反推起点：一个精确的区间宽度界">D00069 · RotationGrid.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FiniteWindows.md" title="两种取整问题：有限记录能维持多久？">D00031 · FiniteWindows.md ↗</a></div>
         </div>

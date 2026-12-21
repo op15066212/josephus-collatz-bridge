@@ -1,5 +1,5 @@
 """报三取整链的边、首次出口与同链上升间隔，界的证明见 docs/ResetRotation.md。"""
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from fractions import Fraction
 
 
@@ -146,6 +146,53 @@ def lift_root(z: int, bound: int) -> int:
         raise ValueError('no even root within bound')
     pairs = ((bound//first).bit_length()-1)//2
     return first * 4**pairs
+
+
+def carry_roots(bound: int, roots: Iterable[int]) -> set[int]:
+    """Move old even roots into the current band by multiplying by powers of 4.
+
+    This preserves the old paths as suffixes. Equal representatives are merged;
+    an old exit must be followed again, not counted as a permanent escape.
+    """
+    if bound < 1:
+        raise ValueError('positive bound required')
+    band = set()
+    for r in roots:
+        if r < 4 or r > bound or r % 6 != 4:
+            raise ValueError('expected an even root at most the new bound')
+        band.add(lift_root(r//(r & -r), bound))
+    return band
+
+
+def birth_count(level: int) -> int:
+    """Fresh draws at height 2**level, with a divergent harmonic budget."""
+    if type(level) is not int or level < 2:
+        raise ValueError('integer level >= 2 required')
+    return 1 + (1 << (497*level//3000))//level
+
+
+def root_history(levels: Iterable[int], *, seed: int) -> Iterator[tuple[int, set[int]]]:
+    """Replayable dyadic experiment, not an ideal randomness guarantee.
+
+    Supply every level 2..N for the harmonic schedule. Levels may be skipped
+    for controls; skipped draws are not silently filled in.
+    """
+    from random import Random
+
+    rng = Random(seed)
+    roots = set()
+    last = 1
+    for level in levels:
+        count = birth_count(level)
+        if level <= last:
+            raise ValueError('strictly increasing levels required')
+        bound = 1 << level
+        band = root_band(bound)
+        # randrange also works when the range has more than sys.maxsize terms.
+        roots = carry_roots(bound, roots)
+        roots.update(rng.randrange(band.start, band.stop, band.step) for _ in range(count))
+        last = level
+        yield bound, roots.copy()
 
 
 def sample_routes(bound: int, starts: Iterable[int], *, root_frame: bool = False

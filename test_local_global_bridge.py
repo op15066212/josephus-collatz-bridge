@@ -1776,6 +1776,45 @@ class ResetBlockTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lift_root(z, b)
 
+    def test_persistent_roots(self):
+        from scripts.rounding_chains import (birth_count, carry_roots, root_band,
+                                             root_history, sample_routes)
+
+        # Check every pair of small bounds by repeated multiplication instead
+        # of extracting an odd part or computing the next exponent.
+        for b in range(4, 129):
+            old = list(root_band(b))
+            for h in (b, b+1, 2*b, 4*b-1, 4*b, 16*b+3):
+                expected = set()
+                for r in old:
+                    while 4*r <= h:
+                        r *= 4
+                    expected.add(r)
+                self.assertEqual(carry_roots(h, old), expected)
+                self.assertEqual(carry_roots(h, carry_roots(b, old)), expected)
+                self.assertEqual(len(expected), len(old))
+        self.assertEqual(carry_roots(64, [4, 16, 64]), {64})
+        for r in [0, 2, 5, 6, 70]:
+            with self.assertRaises(ValueError):
+                carry_roots(64, [r])
+        # Retained reachability, not retained first-exit status.
+        for h, exit_point in [(256, 350), (1024, 3644), (4096, 4616), (16384, None)]:
+            scores, cycles = sample_routes(h, carry_roots(h, [124]))
+            self.assertEqual(set(scores), set() if exit_point is None else {exit_point})
+            self.assertFalse(cycles)
+        old = set()
+        for b, roots in root_history(range(2, 18), seed=25):
+            carried = carry_roots(b, old)
+            self.assertTrue(carried <= roots)
+            self.assertTrue(all(r in root_band(b) for r in roots))
+            self.assertLessEqual(len(roots-carried), birth_count(b.bit_length()-1))
+            old = roots.copy()
+            roots.clear()  # snapshots must not mutate the generator
+        self.assertEqual(birth_count(64), 17)
+        for levels in [[1], [5, 5], [6, 4]]:
+            with self.assertRaises(ValueError):
+                list(root_history(levels, seed=1))
+
     def test_sample_routes(self):
         from fractions import Fraction as Q
         from unittest.mock import patch
