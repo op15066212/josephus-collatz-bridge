@@ -1458,6 +1458,64 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(step[:cuts[8]], before[:cuts[8]])
         self.assertEqual(route(step, cuts[8], 13), cuts[8:])
 
+    def test_rounding_chains(self):
+        from scripts.rounding_chains import scan, start_cap
+
+        # Invert the two residues instead of testing membership by forward search.
+        def root(u):
+            while u % 3 != 1:
+                u = 2*u//3
+            return u
+
+        for u in range(1, 10001):
+            self.assertEqual(root(u), root((3*u+1)//2))
+        for q in range(1, 21):
+            cap = start_cap(q)
+            self.assertLess(cap, 2**(4*q+1))
+            rises = 0
+            first = (0, 0)
+            for x in range(2, min(cap, 4096)+1, 2):
+                y = x
+                for _ in range(q):
+                    y = 2*windows.advance(y//2)[0]
+                if y > x:
+                    rises += 1
+                    if root(y) == root(x):
+                        first = (x, y)
+                        break
+            self.assertEqual(scan(q, limit=4096), (*first, rises))
+            self.assertEqual(first, (54, 122) if q == 20 else (0, 0))
+        self.assertEqual(root(54), 16)
+        self.assertEqual(root(122), 16)
+        self.assertEqual(scan(20, limit=53), (0, 0, 0))
+        with self.assertRaises(ValueError):
+            scan(0)
+        with self.assertRaises(ValueError):
+            scan(1, limit=-1)
+
+        # Leave every point of the 1, 4, 7, 10 chains untouched, not just their roots.
+        seeds = {1, 4, 7, 10}
+        size = 12000
+        bits = [0, 1]*(size//2)
+        z = 100
+        while z < size:
+            if z % 2 == 0:
+                bits[z-1:z+1] = [0, 1]
+            z = (3*z+1)//2
+        route = {}
+        count = 0
+        for n, mark in enumerate(bits, 1):
+            seat = n+1+count
+            count += mark
+            route[n] = count if mark else seat
+            if root(n) in seeds or n < 100:
+                self.assertEqual(seat, (3*n+1)//2)
+                self.assertEqual(route[n], seat if n % 2 else n//2)
+        z = 100
+        while z < size:
+            self.assertEqual(route[z], (3*z+1)//2)
+            z = route[z]
+
     def test_fixed_window_obstruction(self):
         # From the game and the ordinary odd/even rules, without logarithms.
         x = 27
