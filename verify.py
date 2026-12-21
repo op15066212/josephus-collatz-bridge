@@ -55,6 +55,16 @@ REQUIRED = (
     'PairedClassBridge.odd_solution',
     'PairedClassBridge.position_class',
     'PairedClassBridge.unique_rep',
+    'ChainReading.root_jnext',
+    'ChainReading.root_spec',
+    'ChainReading.next_total',
+    'ChainReading.next_root',
+    'ChainReading.recover',
+    'ChainReading.next_unit',
+    'ChainReading.cover',
+    'ChainReading.disperse',
+    'ChainReading.disperse_closed',
+    'ChainReading.cycle_bound',
 )
 
 

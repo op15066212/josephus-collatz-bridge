@@ -18,7 +18,7 @@
 
 ## A. 已公开并有核验入口
 
-[自动核验](../Audit.lean)共 44 个声明：原 23 个入口，另加下表 21 个。新增入口不等于新增数学成果。脚本复算、定理前提和公理报告分别判断。
+[自动核验](../Audit.lean)共 54 个声明：原 23 个入口，另加下表 31 个。新增入口不等于新增数学成果。脚本复算、定理前提和公理报告分别判断。
 
 | 模块 | 新纳入的声明 |
 |---|---|
@@ -28,6 +28,9 @@
 | [OffsetMerge](../OffsetMerge.lean) | first_overlap、unbounded_gap |
 | [MultiExit.Slope](../MultiExit.lean) | classify、corrected_count、zero_short、one_extra、unique_extra（须 LogGap14）、stopping5754 |
 | [PairedClassBridge](../PairedClassReach.lean) | separate、zero_reduce、zero_iff、affine_class、odd_solution、position_class、unique_rep |
+| [ChainReading](../ChainReading.lean) | root_jnext、root_spec、next_total、next_root、recover、next_unit、cover、disperse、disperse_closed、cycle_bound |
+
+[取整链的两根恢复与计数](ResetRotation.md)：形式化范围限于报三。模三非零的互异折半记录满足 N≤2K+1；末根已出现时满足 N≤2K。互异闭段的 N≤2K 不另假设模三非零。任意起点 N≤4K+1、报四以上的碰撞与最小同链上升间隔不在这批 Lean 声明中。
 
 [两步相连的首降](PairedDescent.md)：many_pairs 给出无界时差的构造，exact19 则刻画了指定首降对 (19,8) 的全部正奇数参数。后者不是把前者代入一个数：取 N=3 时，parameters 要求 32 整除 27q+1，而 q 除以 256 余 29 时，27q+1 除以 32 余 16。这一整类满足分类，却取不到该构造所需的参数。
 

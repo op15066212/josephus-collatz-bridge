@@ -1,0 +1,234 @@
+import AcceleratedIter
+import JnextC
+
+/-! 报三取整链在单独折半前的读数。约瑟夫递推和加速考拉兹轮均复用原定义。 -/
+namespace ChainReading
+
+open Accelerated JosephusW Finset
+
+/-- 模三余一处停；其余正数沿唯一的取整前驱下降。零只作全函数的边界。 -/
+def root (n : ℕ) : ℕ :=
+  if n = 0 ∨ n % 3 = 1 then n else root (2 * n / 3)
+termination_by n
+decreasing_by omega
+
+/-- 取整链不会改变根。 -/
+theorem root_jnext (n : ℕ) : root (jnext n) = root n := by
+  by_cases h : n = 0
+  · subst n; rfl
+  have h₀ : ¬ (jnext n = 0 ∨ jnext n % 3 = 1) := by unfold jnext; omega
+  have h₁ : 2 * jnext n / 3 = n := by unfold jnext; omega
+  rw [root.eq_1 (jnext n), ite_eq_right h₀, h₁]
+
+/-- 链根不超过输入。 -/
+theorem root_le (n : ℕ) : root n ≤ n := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    rw [root.eq_1]
+    split
+    · exact Nat.le_refl _
+    · exact (ih _ (show 2 * n / 3 < n by omega)).trans (by omega)
+
+/-- 反查真的到达模三余一的根，并可从该根用报三取整走回输入。 -/
+theorem root_spec (n : ℕ) (pos : 0 < n) :
+    root n % 3 = 1 ∧ ∃ k : ℕ, jnext^[k] (root n) = n := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases h : n % 3 = 1
+    · rw [root.eq_1, ite_eq_left (Or.inr h)]
+      exact ⟨h, 0, rfl⟩
+    · have e : root n = root (2*n/3) := by rw [root.eq_1, ite_eq_right (by omega)]
+      obtain ⟨hr, k, hk⟩ := ih (2*n/3) (by omega) (by omega)
+      rw [e]
+      refine ⟨hr, k+1, ?_⟩
+      rw [Function.iterate_succ_apply', hk]
+      unfold jnext
+      omega
+
+/-- 从 x 先走偶轮，再走 k 个奇轮，正好在 y 再次遇到偶数。 -/
+def Next (x y : ℕ) : Prop :=
+  0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧ ∃ k : ℕ,
+    y = TcIter k (Tc x) ∧ ∀ i < k, TcIter i (Tc x) % 2 = 1
+
+/-- 每个起点沿奇轮必遇偶数；递减参数是输入加一所含的二因子数的上界。 -/
+private theorem reaches_even (n : ℕ) :
+    ∃ k : ℕ, TcIter k n % 2 = 0 ∧ ∀ i < k, TcIter i n % 2 = 1 := by
+  have aux : ∀ b x : ℕ, ¬ 2^b ∣ x+1 →
+      ∃ k : ℕ, TcIter k x % 2 = 0 ∧ ∀ i < k, TcIter i x % 2 = 1 := by
+    intro b
+    induction b with
+    | zero => simp
+    | succ b ih =>
+      intro x hx
+      by_cases he : x % 2 = 0
+      · exact ⟨0, he, by simp⟩
+      have hn : ¬ 2^b ∣ Tc x + 1 := by
+        intro hd
+        have h₁ : 2^(b+1) ∣ 3*(x+1) := by
+          rw [Nat.pow_succ, show 3*(x+1) = (Tc x + 1)*2 by rw [Tc, ite_eq_right he]; omega]
+          exact Nat.mul_dvd_mul_right hd 2
+        exact hx ((show Nat.Coprime (2^(b+1)) 3 from
+          (show Nat.Coprime 2 3 by decide).pow_left _).dvd_of_dvd_mul_left h₁)
+      have shift : ∀ i, TcIter (i+1) x = TcIter i (Tc x) := by
+        intro i
+        induction i with
+        | zero => rfl
+        | succ i hi => rw [TcIter_succ (i+1), hi, TcIter_succ]
+      obtain ⟨k, h, ho⟩ := ih (Tc x) hn
+      refine ⟨k+1, by rw [shift, h], ?_⟩
+      intro i hi
+      cases i with
+      | zero => change x % 2 = 1; omega
+      | succ i => rw [shift]; exact ho _ (by omega)
+  exact aux (n+1) n (Nat.not_dvd_of_pos_of_lt (by omega) (Nat.lt_two_pow_self))
+
+/-- 相邻记录条件对任何正偶数都可实现。 -/
+theorem next_exists {x : ℕ} (pos : 0 < x) (he : x % 2 = 0) : ∃ y, Next x y := by
+  obtain ⟨k, h, ho⟩ := reaches_even (Tc x)
+  exact ⟨_, pos, he, h, k, rfl, ho⟩
+
+/-- 两个不同的首次命中时刻会让同一次输入既是奇数又是偶数。 -/
+theorem next_unique {x y z : ℕ} (hy : Next x y) (hz : Next x z) : y = z := by
+  obtain ⟨_, _, ey, i, rfl, oy⟩ := hy
+  obtain ⟨_, _, ez, j, rfl, oz⟩ := hz
+  rcases lt_trichotomy i j with lt | eq | gt
+  · have := oz i lt; omega
+  · rw [eq]
+  · have := oy j gt; omega
+
+/-- 对每个正偶数给出唯一的下一条记录，不要求轨道先回到 1。 -/
+theorem next_total {x : ℕ} (pos : 0 < x) (he : x % 2 = 0) : ∃! y, Next x y := by
+  obtain ⟨y, h⟩ := next_exists pos he
+  exact ⟨y, h, fun _ h' => next_unique h' h⟩
+
+/-- 两次折半之间不必知道奇轮数；它不影响右根。 -/
+theorem next_root {x y : ℕ} (h : Next x y) : root y = root (x / 2) := by
+  obtain ⟨_, he, hy, k, rfl, ho⟩ := h
+  clear hy
+  induction k with
+  | zero => simp [TcIter, Tc, he]
+  | succ k ih =>
+    rw [TcIter_succ]
+    have step : ∀ v, v % 2 = 1 → Tc v = jnext v := by
+      intro v hv
+      exact (Tc_eq_collatz_collatz_of_odd hv).trans (JnextC.jnext_odd v hv).symm
+    rw [step _ (ho k (by omega)), root_jnext]
+    exact ih (fun i hi => ho i (by omega))
+
+/-- 两根恢复：不被三整除的折半输入由两次观测唯一决定。 -/
+theorem recover {x y : ℕ} (h : Next x y) (hu : x % 3 ≠ 0) :
+    x = max (root x) (2 * root y) := by
+  rw [next_root h]
+  have he := h.2.1
+  have hx := root_le x
+  have hy := root_le (x / 2)
+  by_cases hr : x % 3 = 1
+  · have e : root x = x := by rw [root.eq_1, ite_eq_left (Or.inr hr)]
+    omega
+  · have hq : x / 2 % 3 = 1 := by omega
+    have e : root (x / 2) = x / 2 := by rw [root.eq_1, ite_eq_left (Or.inr hq)]
+    omega
+
+/-- 从一项模三非零的记录到下一项，余类不会变回零。 -/
+theorem next_unit {x y : ℕ} (h : Next x y) (hu : x % 3 ≠ 0) : y % 3 ≠ 0 := by
+  obtain ⟨_, he, _, k, rfl, ho⟩ := h
+  cases k with
+  | zero => simp [TcIter, Tc, he]; omega
+  | succ k =>
+    rw [TcIter_succ]
+    have hodd := ho k (by omega)
+    rw [Tc, ite_eq_right (by omega)]
+    omega
+
+/-- 一段折半记录只可能落在 K、2K 和最后一个右根的两倍中。 -/
+theorem cover {N : ℕ} {v : ℕ → ℕ}
+    (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0) :
+    let K := (range N).image (fun i => root (v i))
+    (range N).image v ⊆ insert (2 * root (v N)) (K ∪ K.image (fun r => 2 * r)) := by
+  intro K
+  have unit : ∀ i ≤ N, v i % 3 ≠ 0 := by
+    intro i hi
+    induction i with
+    | zero => exact hu
+    | succ i ih => exact next_unit (steps i hi) (ih (by omega))
+  apply image_subset_iff.mpr
+  intro i hi
+  have lt := mem_range.mp hi
+  have eq := recover (steps i lt) (unit i (by omega))
+  by_cases l : 2 * root (v (i+1)) ≤ root (v i)
+  · rw [max_eq_left l] at eq
+    exact mem_insert_of_mem (mem_union_left _ (mem_image.mpr ⟨i, hi, eq.symm⟩))
+  · rw [max_eq_right (by omega)] at eq
+    by_cases last : i+1 = N
+    · rw [last] at eq
+      exact mem_insert.mpr (Or.inl eq)
+    · have right : root (v (i+1)) ∈ K := mem_image.mpr ⟨i+1, mem_range.mpr (by omega), rfl⟩
+      exact mem_insert_of_mem (mem_union_right _ (mem_image.mpr ⟨_, right, eq.symm⟩))
+
+/-- 最后一项的右根不计入 K，至多多出一项。 -/
+theorem disperse {N : ℕ} {v : ℕ → ℕ}
+    (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0)
+    (distinct : Set.InjOn v ↑(range N)) :
+    N ≤ 2 * ((range N).image (fun i => root (v i))).card + 1 := by
+  let K := (range N).image (fun i => root (v i))
+  let W := insert (2 * root (v N)) (K ∪ K.image (fun r => 2 * r))
+  have sub : (range N).image v ⊆ W := cover steps hu
+  calc
+    N = ((range N).image v).card := by rw [card_image_iff.mpr distinct, card_range]
+    _ ≤ W.card := card_le_card sub
+    _ ≤ (K ∪ K.image (fun r => 2 * r)).card + 1 := card_insert_le _ _
+    _ ≤ 2 * K.card + 1 := by
+      have a := card_union_le K (K.image (fun r => 2 * r))
+      have b : (K.image (fun r => 2 * r)).card ≤ K.card := card_image_le
+      omega
+
+/-- 末根若已出现，连额外的一项也不需要；没有要求末点与初点相等。 -/
+theorem disperse_closed {N : ℕ} {v : ℕ → ℕ}
+    (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0)
+    (distinct : Set.InjOn v ↑(range N))
+    (seen : root (v N) ∈ (range N).image (fun i => root (v i))) :
+    N ≤ 2 * ((range N).image (fun i => root (v i))).card := by
+  let K := (range N).image (fun i => root (v i))
+  have endpt : 2 * root (v N) ∈ K ∪ K.image (fun r => 2 * r) :=
+    mem_union_right _ (mem_image.mpr ⟨_, seen, rfl⟩)
+  have sub : (range N).image v ⊆ K ∪ K.image (fun r => 2 * r) := by
+    intro z hz
+    rcases mem_insert.mp (cover steps hu hz) with h | h
+    · exact h.symm ▸ endpt
+    · exact h
+  have a := card_le_card sub
+  rw [card_image_iff.mpr distinct, card_range] at a
+  have b := card_union_le K (K.image (fun r => 2 * r))
+  have c : (K.image (fun r => 2 * r)).card ≤ K.card := card_image_le
+  change N ≤ 2 * K.card
+  omega
+
+/-- 非空且互异的一整圈，末根自动计入；奇轮之后的输入不被三整除。 -/
+theorem cycle_bound {N : ℕ} {v : ℕ → ℕ} (pos : 0 < N)
+    (steps : ∀ i < N, Next (v i) (v (i+1)))
+    (distinct : Set.InjOn v ↑(range N)) (closed : v N = v 0) :
+    N ≤ 2 * ((range N).image (fun i => root (v i))).card := by
+  have dichotomy : ∀ i ≤ N, v i % 3 ≠ 0 ∨ (0 < i → v i < v 0) := by
+    intro i hi
+    induction i with
+    | zero => exact Or.inr (by omega)
+    | succ i ih =>
+      have prev := ih (by omega)
+      rcases prev with unit | smaller
+      · exact Or.inl (next_unit (steps i hi) unit)
+      obtain ⟨hp, he, _, k, hk, ho⟩ := steps i hi
+      cases k with
+      | zero =>
+        have hh : v (i+1) = v i / 2 := by simpa [TcIter, Tc, he] using hk
+        by_cases h0 : i = 0
+        · subst i; omega
+        · have := smaller (by omega); omega
+      | succ k =>
+        have hodd := ho k (by omega)
+        rw [TcIter_succ, Tc, ite_eq_right (by omega)] at hk
+        omega
+  have h := dichotomy N le_rfl
+  rw [closed] at h
+  exact disperse_closed steps (by omega) distinct (mem_image.mpr ⟨0, mem_range.mpr pos, by rw [closed]⟩)
+
+end ChainReading

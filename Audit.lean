@@ -6,6 +6,7 @@ import PairDrop
 import OffsetMerge
 import MultiExit
 import PairedClassReach
+import ChainReadingSpec
 
 -- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
@@ -101,3 +102,24 @@ import PairedClassReach
 #print axioms PairedClassBridge.position_class
 #check PairedClassBridge.unique_rep
 #print axioms PairedClassBridge.unique_rep
+
+#check ChainReading.root_jnext
+#print axioms ChainReading.root_jnext
+#check ChainReading.root_spec
+#print axioms ChainReading.root_spec
+#check ChainReading.next_total
+#print axioms ChainReading.next_total
+#check ChainReading.next_root
+#print axioms ChainReading.next_root
+#check ChainReading.recover
+#print axioms ChainReading.recover
+#check ChainReading.next_unit
+#print axioms ChainReading.next_unit
+#check ChainReading.cover
+#print axioms ChainReading.cover
+#check ChainReading.disperse
+#print axioms ChainReading.disperse
+#check ChainReading.disperse_closed
+#print axioms ChainReading.disperse_closed
+#check ChainReading.cycle_bound
+#print axioms ChainReading.cycle_bound

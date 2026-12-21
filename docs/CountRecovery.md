@@ -57,7 +57,7 @@
 | 周期、计数和顺序 | `pairEnd_period_iff`、`pairStart_period_iff`、`pairResidues_card`、`pairStart_card`、`pairStart_order` |
 | 修正量与分组 | `pairCut_formula`、`cut_periods`、`cutFiber_card`、`delta_recover_iff` |
 
-复用本仓 [滑窗计数](../PrimitiveWindows.lean)、[约瑟夫与考拉兹双步](../WindowJosephus.lean)、[约瑟夫递推](../JnextC.lean)和 Mathlib 的同余计数定理。公开模块把计数、反查、周期和修正量证明放在一起，补入所需的辅助引理。在仓库根目录运行 `lake build CountRecovery`，再运行 `lake env lean -DwarningAsError=true CountRecovery.lean`。本模块带有自己的公理检查，仓库的 [Audit.lean](../Audit.lean) 另选 44 项核验。
+复用本仓 [滑窗计数](../PrimitiveWindows.lean)、[约瑟夫与考拉兹双步](../WindowJosephus.lean)、[约瑟夫递推](../JnextC.lean)和 Mathlib 的同余计数定理。公开模块把计数、反查、周期和修正量证明放在一起，补入所需的辅助引理。在仓库根目录运行 `lake build CountRecovery`，再运行 `lake env lean -DwarningAsError=true CountRecovery.lean`。本模块带有自己的公理检查，仓库的 [Audit.lean](../Audit.lean) 另有[逐名核验清单](EvidenceLedger.md)，并非本模块的全量审计。
 
 若再指定前缀和首次倍率下穿时刻，反查结论会改变：[相连首降族的终点重数](EndpointScarcity.md)说明，部分范围内仅知终点余数就能区分所有允许的类。
 

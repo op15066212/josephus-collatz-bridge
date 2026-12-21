@@ -44,9 +44,9 @@
     python3 verify.py
 
 `numeric-gate.py` 逐个运行 `scripts/check-*.py` 和[取整链全范围枚举](scripts/rounding_chains.py)，同一路径只运行一次。若缺少 `check-paired-classes.py` 或 `rounding_chains.py`，或任一检查失败、超时，命令返回非零。数值复算只核对可执行检查，不等于 Lean 证明或对数学命题的完整证明；`verify.py` 仍单独检查声明类型与公理依赖。
-第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的 44 个指定声明，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
+第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的指定声明，具体范围见[证据台账](docs/EvidenceLedger.md)。其中包括[两根恢复与取整链计数](ChainReading.lean)，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 
-检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
+检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。[取整链的五项类型检查](ChainReadingSpec.lean)在构建时另外用 Lean 固定关键命题，避免仅凭名称相同就接受变弱的结论；其余声明的假设仍需人工核对。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
 
 **核对名称和公理不等于核对命题没有变弱。** 请阅读打印的完整类型。例如，`unique_extra` 仍要求 `LogGap14`；将 46,407 的复杂度用于所有避开 1 的轨道仍假设 14 亿以下正整数收敛。公理检查不证明这些前提。
 
