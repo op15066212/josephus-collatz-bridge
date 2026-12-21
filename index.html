@@ -64,8 +64,8 @@
         <div class="body">
           <div class="aliases"><b>相关名称</b> 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理</div>
           <p><b>是什么</b>同一排报三座位，读右邻原座号得到约瑟夫递推；若右邻出局就改读其出局名次，得到加速考拉兹映射。只保留获胜公式的全部门槛，仍可在改动后的排法中造出无界轨道。</p>
-          <p><b>为什么值得研究</b>第一次奇轮后，相邻链根能还原折半前的偶数。按整数大小或按两个链根划范围，给每个出口留下最大的一笔倒数和。两种排法的极限相同，每个正项代表一类最终汇合的无界轨道。</p>
-          <p><b>还有什么限制</b>两根恢复和模三非零段的链数界已有 Lean 证明。出口谱是纸笔推导，不能直接把各出口的值相加。尚未证明极限全为零，也未排除非平凡周期。</p>
+          <p><b>为什么值得研究</b>第一次奇轮后，相邻链根能还原折半前的偶数。每个出口只留最大的一笔倒数和。按高度截断时，总和的极限分成两笔：短路本身就会产生的常数，以及所有无界轨道按汇合分组后的总贡献。</p>
+          <p><b>还有什么限制</b>两根恢复和模三非零段的链数界已有 Lean 证明。出口谱和总量分解是纸笔推导。能估计短路常数的误差，但未证明无界轨道的贡献为零，也未排除非平凡周期。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>2</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
           <div class="refs"><a class="permalink" href="#topic-25">主题 #25</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/SyracuseLedger.lean">SyracuseLedger.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AdjacentRotation.md" title="两个相邻起点，完全一样的重置记录，完全相反的涨跌">D00009 · AdjacentRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RotationGrid.md" title="从记录反推起点：一个精确的区间宽度界">D00069 · RotationGrid.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FiniteWindows.md" title="两种取整问题：有限记录能维持多久？">D00031 · FiniteWindows.md ↗</a></div>
         </div>

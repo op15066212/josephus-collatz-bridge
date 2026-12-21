@@ -1605,6 +1605,53 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(escape_spectrum(bound, root_frame=True),
                              sorted(((v, y) for y, v in best.items()), reverse=True))
 
+    def test_short_exit_background(self):
+        from fractions import Fraction as Q
+        from math import fsum, log
+        from scripts.rounding_chains import background_terms, short_exits
+
+        # Forward parity cylinders, independent of inverse residues. Use one
+        # complete period at the INPUT for all words of length <= k, then
+        # count distinct pairs (target residue, word) with the largest offer.
+        def oracle(k):
+            mod = 2*3**k
+            offers = {}
+            for x in range(2, mod*2**k+1, 2):
+                if not x % 3:
+                    continue
+                y, slope, mass, largest = x, Q(1), Q(), Q(1)
+                for _ in range(k):
+                    if y % 2:
+                        slope *= Q(3, 2)
+                        y = (3*y+1)//2
+                    else:
+                        largest = max(largest, slope)
+                        mass += 1/slope
+                        slope /= 2
+                        y //= 2
+                    if y % 2 == 0 and slope > largest:
+                        offers.setdefault(y % mod, set()).add((slope/largest, mass*slope))
+            answer = {}
+            for options in offers.values():
+                for cap in {c for c, _ in options}:
+                    at = max(v for c, v in options if c >= cap)
+                    after = max((v for c, v in options if c > cap), default=0)
+                    if at > after:
+                        answer[cap] = answer.get(cap, 0)+(at-after)/mod
+            return answer
+
+        for k in range(6):
+            self.assertEqual(background_terms(k), oracle(k))
+        self.assertEqual(background_terms(3), {Q(9, 8): Q(1, 24)})
+        self.assertEqual(short_exits(14, 3), {})
+        self.assertEqual(short_exits(14, 4), {26: Q(1, 14)})
+        for k in [3, 6, 9]:
+            predicted = fsum(v*log(r) for r, v in background_terms(k).items())
+            self.assertAlmostEqual(fsum(short_exits(16384, k).values()), predicted, delta=0.0003)
+        for call in [lambda: background_terms(-1), lambda: short_exits(1, -1)]:
+            with self.assertRaises(ValueError):
+                call()
+
     def test_rounding_chains(self):
         from scripts.rounding_chains import scan, start_cap
 
