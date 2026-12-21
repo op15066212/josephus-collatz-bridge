@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: 逐一复算数值检查
+        run: |
+          python3 -B scripts/numeric-gate.py --selftest
+          python3 -B scripts/numeric-gate.py
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           auto-config: false
