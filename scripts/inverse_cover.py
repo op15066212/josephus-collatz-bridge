@@ -89,6 +89,36 @@ def check_height_weights(w: list[int]) -> tuple[int, int, int]:
     return low, high, margin
 
 
+def critical_density(digits: int) -> list[F]:
+    """Exact relative density on Z/(3^digits); only for small levels.
+
+    Sum the geometric tail on the doubling orbit, then solve backwards.
+    The orbit has length 2*3^(digits-1); rational denominators grow fast.
+    """
+    if type(digits) is not int or digits < 0:
+        raise ValueError('nonnegative integral precision required')
+    values = [F(1)]
+    for _ in range(digits):
+        m = len(values)
+        modulus = 3*m
+        orbit, z = [], 1
+        half = pow(2, -1, m)
+        for _ in range(2*m):
+            # Density at z equals half the one at 2*z plus this injection.
+            add = F(3, 2)*values[((4*z-1)//3*half) % m] if z % 3 == 1 else F(0)
+            orbit.append((z, add))
+            z = 2*z % modulus
+        first = F(0)
+        for _, add in reversed(orbit):
+            first = first/2+add
+        current = first/(1-F(1, 2**len(orbit)))
+        values = [F(0)]*modulus
+        for z, add in reversed(orbit):
+            current = current/2+add
+            values[z] = current
+    return values
+
+
 def stopped_mass(peak: int, steps: int) -> tuple[F, F, F, F, F]:
     """Two-barrier check: upper probability; upper, lower and live mass; E[min(tau,n)].
 

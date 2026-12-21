@@ -997,6 +997,45 @@ class ResetBlockTests(unittest.TestCase):
                 z = v // (v & -v)
             self.assertEqual(z, 1)
 
+    def test_critical_density(self):
+        from fractions import Fraction as Q
+        from scripts.inverse_cover import critical_density
+        self.assertEqual(critical_density(0), [1])
+        self.assertEqual(critical_density(1), [0, 2, 1])
+        self.assertEqual(critical_density(2)[4], Q(22, 7))
+        law = [Q(1)]
+        for n in range(1, 6):
+            size = 3**n
+            half = pow(2, -1, size)
+            # Direct Syracuse series: group e>=1 by its period modulo 3^n.
+            period = 2*size//3
+            expanded = [Q(0)]*size
+            for i, v in enumerate(law):
+                for j in range(1, period+1):
+                    target = (3*i+1)*pow(half, j, size) % size
+                    expanded[target] += 3*v*Q(2**(period-j), 2**period-1)
+            law = expanded
+            if n == 1:
+                self.assertEqual(law, [0, 1, 2])  # wrong if used without changing clocks
+            values = critical_density(n)
+            self.assertEqual(values, [law[2*i % size] for i in range(size)])
+            self.assertEqual(sum(values), size)
+            self.assertGreaterEqual(values[size//2], Q(3, 2)**n)
+            # Independent check in the first clock: apply a odd maps, then halve.
+            # Once a>=n all odd images agree, so merge the geometric tail exactly.
+            moved = [Q(0)]*size
+            for x, mass in enumerate(values):
+                y = x
+                for j in range(n):
+                    moved[y*half % size] += mass/2**(j+1)
+                    y = (3*y+1)*half % size
+                moved[y*half % size] += mass/2**n
+            self.assertEqual(moved, values)
+            self.assertEqual([sum(values[i::size//3])/3 for i in range(size//3)],
+                             critical_density(n-1))
+        with self.assertRaises(ValueError):
+            critical_density(-1)
+
     def test_stopped_mass(self):
         from fractions import Fraction as Q
         from scripts.inverse_cover import stopped_mass
