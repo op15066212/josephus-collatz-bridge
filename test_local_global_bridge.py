@@ -630,6 +630,48 @@ class ResetBlockTests(unittest.TestCase):
                               sum(b > 0 for _, _, b in values), max(a for _, a, _ in values)),
                              expected)
 
+    def test_survivor_components(self):
+        from fractions import Fraction as Q
+        from scripts.inverse_cover import component_law, survivor_components
+        for n in range(4, 100):
+            # Independent forward labels: first outside point or least cycle vertex.
+            labels, exits = {}, {}
+            for x in range(1, n+1):
+                path, y = [], x
+                while y <= n and y not in path:
+                    path.append(y)
+                    y = (3*y+1)//2 if y % 2 else y//2
+                exits[x] = len(path) if y > n else n+1
+                labels[x] = y if y > n else min(path[path.index(y):])
+            for k in (0, n.bit_length()-1, n):
+                live = [x for x in labels if exits[x] > k]
+                roots = [x for x in live if 4*x > n and x % 6 == 4]
+                expected = {}
+                for v in set(labels.values()):
+                    first = min(x for x in labels if labels[x] == v)
+                    a = sum(labels[x] == v for x in live)
+                    if a:
+                        expected[first] = (a, sum(labels[x] == v for x in roots))
+                self.assertEqual(survivor_components(n, k), expected)
+                def pairs(xs, ys):
+                    return Q(sum(labels[x] == labels[y] for x in xs for y in ys), len(xs)*len(ys))
+                if not roots:
+                    with self.assertRaises(ValueError):
+                        component_law(n, k)
+                    continue
+                tv, aa, ar, rr = component_law(n, k)
+                self.assertEqual((aa, ar, rr), (pairs(live, live), pairs(live, roots), pairs(roots, roots)))
+                self.assertEqual(tv, sum(max(Q(0), Q(a, len(live))-Q(b, len(roots)))
+                                         for a, b in expected.values()))
+                self.assertLessEqual(abs(aa-ar), tv)
+                self.assertLessEqual(abs(rr-ar), tv)
+        self.assertEqual(component_law(6, 2), (Q(1, 4), Q(5, 8), Q(3, 4), Q(1)))
+        self.assertEqual(survivor_components(4096, 12)[27], (1001, 165))
+        self.assertLess(component_law(4096, 12)[0], Q(1, 50))
+        self.assertLess(component_law(4096, 12)[2], Q(13, 25))
+        with self.assertRaises(ValueError):
+            component_law(3, 0)
+
     def test_late_transfer(self):
         from collections import Counter
         from scripts.inverse_cover import (early_interval, late_counts, late_transfer,

@@ -541,26 +541,47 @@ def transfer_exceptions(cut: int, steps: int) -> int:
     return min(cut, blocks*bad + min(rest, bad) + cut//(3*modulus))
 
 
-def late_counts(cut: int, depth: int) -> tuple[int, int]:
-    """Non-main starts surviving depth rounds: all and high roots (same clock)."""
+def survivor_components(cut: int, depth: int) -> dict[int, tuple[int, int]]:
+    """Minimum vertex -> (all survivors, high-root survivors); omit empty cells."""
     from scripts.rounding_chains import root_band
     if cut < 2 or depth < 0:
         raise ValueError('cut >= 2 and nonnegative depth required')
     labels, _, _, _ = _components(cut)
     band = root_band(cut)
-    total = roots = 0
+    minima: dict[int, int] = {}
+    cells: dict[int, tuple[int, int]] = {}
     for x in range(1, cut+1):
-        if labels[x] == labels[1]:
-            continue
+        label = minima.setdefault(labels[x], x)
         y = x
         for _ in range(depth):
             y = (3*y+1)//2 if y % 2 else y//2
             if y > cut:
                 break
         else:
-            total += 1
-            roots += int(x in band)
-    return total, roots
+            total, roots = cells.get(label, (0, 0))
+            cells[label] = (total+1, roots+int(x in band))
+    return cells
+
+
+def late_counts(cut: int, depth: int) -> tuple[int, int]:
+    """Non-main starts surviving depth rounds: all and high roots (same clock)."""
+    cells = survivor_components(cut, depth)
+    cells.pop(1)
+    return sum(a for a, _ in cells.values()), sum(b for _, b in cells.values())
+
+
+def component_law(cut: int, depth: int) -> tuple[F, F, F, F]:
+    """Total variation, then independent pair coincidences (all/all, all/root, root/root)."""
+    cells = survivor_components(cut, depth)
+    n = sum(a for a, _ in cells.values())
+    m = sum(b for _, b in cells.values())
+    if not m:
+        raise ValueError('no surviving root')
+    tv = sum(abs(a*m-b*n) for a, b in cells.values())
+    aa = sum(a*a for a, _ in cells.values())
+    ar = sum(a*b for a, b in cells.values())
+    rr = sum(b*b for _, b in cells.values())
+    return F(tv, 2*n*m), F(aa, n*n), F(ar, n*m), F(rr, m*m)
 
 
 def outside_profile(cut: int) -> tuple[int, int, int]:
