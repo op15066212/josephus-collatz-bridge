@@ -1,4 +1,5 @@
-"""同链上升的最小记录间隔，界的证明见 docs/ResetRotation.md。"""
+"""报三取整链的边、首次出口与同链上升间隔，界的证明见 docs/ResetRotation.md。"""
+from fractions import Fraction
 
 
 def chain_root(n: int, q: int = 3) -> int:
@@ -27,6 +28,63 @@ def edge_inputs(r: int, s: int) -> tuple[int, ...]:
         inputs.append(m)
         m = 3*m//2
     return tuple(inputs)
+
+
+def exit_inputs(y: int) -> tuple[int, ...]:
+    """Inputs in U routed to exit y, including 2 when y=2 (unpunctured graph)."""
+    from scripts.reset_blocks import predecessors
+
+    if y < 2 or y % 2 or not y % 3:
+        raise ValueError('expected a positive even exit not divisible by 3')
+    return tuple(2*z for z in predecessors(y//2) if z % 3)
+
+
+def exit_balance(flow: dict[int, int]) -> dict[int, int]:
+    """Incoming minus outgoing, retaining the sink 2. Omit zero balances."""
+    from collections import Counter
+    from scripts.winner_windows import advance
+
+    balances = Counter()
+    for x, mass in flow.items():
+        if x <= 2 or x % 2 or not x % 3 or mass < 0:
+            raise ValueError('nonnegative flow on U minus 2 required')
+        balances[x] -= mass
+        balances[2*advance(x//2)[0]] += mass
+    return {y: d for y, d in balances.items() if d}
+
+
+def exit_prices(bound: int, *, root_frame: bool = False) -> dict[int, Fraction]:
+    """Least nonnegative prices for a height or two-root cutoff, *including* outside targets.
+
+    Raises graphlib.CycleError if there is an internal cycle. Unlisted prices
+    are zero. The bound cuts off inputs, never the endpoint of a last step.
+    """
+    from graphlib import TopologicalSorter
+    from scripts.winner_windows import advance
+
+    if bound < 0:
+        raise ValueError('negative bound')
+    graph = TopologicalSorter()
+    successor = {}
+    for x in range(4, (2*bound if root_frame else bound)+1, 2):
+        if x % 3 and (not root_frame or max(division_edge(x)) <= bound):
+            successor[x] = y = 2*advance(x//2)[0]
+            graph.add(y, x)
+    prices = {}
+    for x in graph.static_order():
+        price = prices.setdefault(x, Fraction())
+        if x in successor:
+            y = successor[x]
+            prices[y] = max(prices.get(y, Fraction()), price+Fraction(1, x))
+    return prices
+
+
+def escape_spectrum(bound: int, *, root_frame: bool = False) -> list[tuple[Fraction, int]]:
+    """Return (price, first exit) pairs, largest first; exclude the sink 2."""
+    prices = exit_prices(bound, root_frame=root_frame)
+    return sorted(((v, y) for y, v in prices.items()
+                   if y != 2 and (max(division_edge(y)) if root_frame else y) > bound),
+                  reverse=True)
 
 
 def start_cap(q: int) -> int:

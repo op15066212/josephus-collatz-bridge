@@ -1510,6 +1510,101 @@ class ResetBlockTests(unittest.TestCase):
             if start == 12:
                 self.assertEqual((seen, roots), ({12, 6, 8, 4, 2}, {1, 4}))
 
+    def test_exit_routing(self):
+        from collections import defaultdict
+        from scripts.rounding_chains import exit_inputs, exit_balance
+
+        # Read the first even site by walking along the actual chain.
+        incoming = defaultdict(list)
+        for x in range(2, 4001, 2):
+            if x % 3:
+                y = x//2
+                while y % 2:
+                    y += (y+1)//2
+                incoming[y].append(x)
+        for y in range(2, 2001, 2):  # x <= 2*y, so no missing inputs
+            if y % 3:
+                self.assertEqual(exit_inputs(y), tuple(reversed(incoming[y])))
+        self.assertEqual(exit_inputs(26), (52, 34, 22, 14))
+        self.assertEqual(exit_balance({8: 1, 4: 1}), {8: -1, 2: 1})
+        self.assertEqual(exit_balance({14: 2, 22: 1, 26: 3}), {14: -2, 22: -1, 20: 3})
+        for bad in ({2: 1}, {6: 1}, {5: 1}, {8: -1}):
+            with self.assertRaises(ValueError):
+                exit_balance(bad)
+
+    def test_escape_spectrum(self):
+        from fractions import Fraction as Q
+        from graphlib import CycleError
+        from unittest.mock import patch
+        from scripts.rounding_chains import exit_prices, escape_spectrum
+
+        # Independent oracle: start everywhere, follow individual standard steps,
+        # no topological ordering, no compressed accelerator, no inverse formula.
+        for bound in [*range(65), 256, 4096, 4616]:
+            best = {}
+            paths = {}
+            for x in range(4, bound+1, 2):
+                if not x % 3:
+                    continue
+                y, total, seen = x, Q(), set()
+                while 2 < y <= bound:
+                    self.assertNotIn(y, seen)
+                    seen.add(y)
+                    best.setdefault(y, Q())
+                    total += Q(1, y)
+                    y //= 2
+                    while y % 2:
+                        y = (3*y+1)//2
+                    if total > best.get(y, 0):
+                        best[y] = total
+                        paths[y] = seen.copy()
+            self.assertEqual(exit_prices(bound), best)
+            exits = sorted(((v, y) for y, v in best.items() if y > bound), reverse=True)
+            self.assertEqual(escape_spectrum(bound), exits)
+            used = set()
+            for _, y in exits:
+                self.assertTrue(used.isdisjoint(paths[y]))
+                used.update(paths[y])
+            for x in range(6, bound+1, 16):
+                if x % 3 and 9*x > 8*bound:
+                    y = 18*(x//16)+8
+                    self.assertGreater(y, bound)
+                    self.assertGreaterEqual(best[y], Q(1, x))
+        self.assertEqual(escape_spectrum(14), [(Q(1, 14), 26)])
+        self.assertGreater(escape_spectrum(4096)[0][0], escape_spectrum(256)[0][0])
+        self.assertLess(escape_spectrum(4616)[0][0], escape_spectrum(4096)[0][0])
+        with patch('scripts.winner_windows.advance', return_value=(2, 0)):
+            with self.assertRaises(CycleError):  # artificial self-loop at 4
+                escape_spectrum(4)
+
+    def test_escape_root_frame(self):
+        from fractions import Fraction as Q
+        from scripts.rounding_chains import escape_spectrum
+
+        # Grow whole chains from their roots instead of decoding a pair.
+        for bound in [1, 4, 7, 10, 16, 31, 100, 512, 2048]:
+            seats = set()
+            for r in range(1, bound+1, 3):
+                while r <= 4*bound:
+                    seats.add(r)
+                    r += (r+1)//2
+            inside = {x for x in seats if x > 2 and x % 3 and not x % 2 and x//2 in seats}
+            self.assertTrue(all(x <= 2*bound for x in inside))
+            best = {}
+            for x in inside:
+                y, cost, seen = x, Q(), set()
+                while y in inside:
+                    self.assertNotIn(y, seen)
+                    seen.add(y)
+                    cost += Q(1, y)
+                    y //= 2
+                    while y % 2:
+                        y = (3*y+1)//2
+                if y != 2:
+                    best[y] = max(best.get(y, 0), cost)
+            self.assertEqual(escape_spectrum(bound, root_frame=True),
+                             sorted(((v, y) for y, v in best.items()), reverse=True))
+
     def test_rounding_chains(self):
         from scripts.rounding_chains import scan, start_cap
 
