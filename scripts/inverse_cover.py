@@ -6,12 +6,16 @@ from scripts.record_pressure import LOG2, LOGB
 from scripts.winner_windows import thresholds
 
 
-def transfer(weights: list[int], *, odd_only: bool = False) -> list[int]:
+def transfer(weights: list[int], *, odd_only: bool = False, factors: tuple[int, ...] = ()) -> list[int]:
     """模 3^b，各个合法分支分别对未知高位取最小值。"""
     size = len(weights)
     if size < 3 or min(weights) < 0:
         raise ValueError('nonnegative weights on a power of three >= 3 required')
-    result = [0]*size if odd_only else [weights[2*y % size] for y in range(size)]
+    if factors and (3**len(factors) != size or min(factors) < 0):
+        raise ValueError('one nonnegative multiplier per ternary digit required')
+    base = factors[0] if factors else 1
+    multipliers = iter(factors[1:])
+    result = [0]*size if odd_only else [base*weights[2*y % size] for y in range(size)]
     width, power, factor = size, 1, 1
     low = weights
     while width != 3:
@@ -20,10 +24,11 @@ def transfer(weights: list[int], *, odd_only: bool = False) -> list[int]:
         width //= 3
         power *= 3
         factor *= 2
+        multiplier = next(multipliers, 1)
         low = [min(low[i], low[i+width], low[i+2*width]) for i in range(width)]
         for y in range((power-1)//2, size, power):
             residue = (factor*((2*y+1)//power)-1) % width
-            result[y] += low[residue]
+            result[y] += multiplier*low[residue]
     return result
 
 
@@ -50,6 +55,38 @@ def certify() -> tuple[int, int, int]:
     if 11*lower < upper or lower <= 0 or margin <= 0 or any(w[::3]):
         raise ArithmeticError('insufficient expansion')
     return lower, upper, margin
+
+
+HEIGHT_FACTORS = (561231, 786836, 1103131, 1546570, 2168265, 3039871,
+                  4261848, 5975038, 8376901, 11744272, 16465268)
+
+
+def height_weights() -> list[int]:
+    """Deterministic candidate only. Verification uses the last vector, not convergence."""
+    w = units(11)
+    for _ in range(64):
+        image = transfer(w, factors=HEIGHT_FACTORS)
+        scale = max(image)
+        w = [10**10*v//scale for v in image]
+    return w
+
+
+def check_height_weights(w: list[int]) -> tuple[int, int, int]:
+    """Verify the 5/6 first-crossing certificate using integer arithmetic."""
+    if len(w) != 3**11 or any(type(v) is not int or v < 0 for v in w) or any(w[::3]):
+        raise ValueError('nonnegative integer weights modulo 3^11, zero on multiples of 3')
+    for a, c in enumerate(HEIGHT_FACTORS):
+        numerator, denominator = 10**36*3**(5*a), 2**(5*(a+1))
+        if not c**6*denominator <= numerator < (c+1)**6*denominator:
+            raise ArithmeticError('incorrect rounded branch factor')
+    low, high = min(v for i, v in enumerate(w) if i % 3), max(w)
+    if low <= 0 or high > 114*low:
+        raise ArithmeticError('height weight range')
+    image = transfer(w, factors=HEIGHT_FACTORS)
+    margin = min(image[i]-1000700*v for i, v in enumerate(w) if i % 3)
+    if margin < 0:
+        raise ArithmeticError('insufficient height expansion')
+    return low, high, margin
 
 
 def suffix_gap(x: int, n: int) -> tuple[F, F]:

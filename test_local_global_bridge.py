@@ -997,6 +997,88 @@ class ResetBlockTests(unittest.TestCase):
                 z = v // (v & -v)
             self.assertEqual(z, 1)
 
+    def test_height_weights(self):
+        from scripts import inverse_cover as inv
+        from fractions import Fraction as Q
+        self.assertGreater(10007**1000, 2*10000**1000)
+        self.assertEqual(Q(1, 6)+Q(1999, 2000)*Q(2503, 3000)-1, Q(3497, 6000000))
+        w = inv.height_weights()
+        self.assertEqual(inv.check_height_weights(w), (87752142, 10000000000, 1988262110))
+        # Independent last step: enumerate all higher digits for each branch;
+        # no grouping by smaller moduli and no use of transfer in this oracle.
+        size = 177147
+        self.assertEqual(len(w), size)
+        self.assertEqual(sum(w), 98023560898913)
+        self.assertEqual(len(inv.HEIGHT_FACTORS), 11)
+        total = 0
+        minimum = None
+        for y in range(size):
+            if not y % 3:
+                self.assertEqual(w[y], 0)
+                continue
+            value = 0
+            for a, coeff in enumerate(inv.HEIGHT_FACTORS):
+                power = 3**a
+                if (2*y+1) % power:
+                    break
+                child = min(w[((2*(y+j*size)+1)//power * 2**a-1) % size]
+                            for j in range(power))
+                value += coeff*child
+            total += value
+            diff = value-1000700*w[y]
+            minimum = diff if minimum is None else min(minimum, diff)
+        self.assertEqual(total, 98095354145014905101)
+        self.assertEqual(minimum, 1988262110)
+        with self.assertRaises(ArithmeticError):
+            inv.check_height_weights(inv.units(11))
+        bad = w.copy()
+        bad[3] = 1
+        with self.assertRaises(ValueError):
+            inv.check_height_weights(bad)
+        for factors in [(1, 1), (-1,)]:
+            with self.assertRaises(ValueError):
+                inv.transfer([0, 1, 1], factors=factors)
+
+    def test_first_crossing_roots(self):
+        from scripts.reset_blocks import predecessors
+        from scripts.rounding_chains import root_band
+        # In the S clock, 1 is periodic. The naive inverse tree repeats it.
+        self.assertIn(1, list(predecessors(1)))
+        for t in range(2, 42):
+            if not t % 3:
+                continue
+            bound = 128*t
+            # Independently read actual root paths, with no inverse formulas.
+            reached = set()
+            for root in root_band(bound):
+                x, seen = root, set()
+                while 2 < x <= bound and x not in seen:
+                    seen.add(x)
+                    if x == 2*t:
+                        reached.add(root)
+                        break
+                    x //= 2
+                    while x % 2:
+                        x = (3*x+1)//2
+            self.assertTrue(reached)
+            # Every first crossing of a smaller box yields a distinct odd
+            # part: two such points with the same odd part would be >2 apart
+            # in ratio or exactly a factor 2, impossible in (Y,2Y].
+            threshold = bound//8
+            frontier, seen, stack = set(), set(), [t]
+            while stack:
+                y = stack.pop()
+                if y in seen:
+                    self.fail('unexpected repeated inverse node')
+                seen.add(y)
+                if y > threshold:
+                    frontier.add(y)
+                else:
+                    stack.extend(x for x in predecessors(y) if x % 3)
+            self.assertTrue(all(threshold < y <= 2*threshold for y in frontier))
+            self.assertEqual(len(frontier), len({y//(y & -y) for y in frontier}))
+            self.assertTrue({r//(r & -r) for r in reached} >= {y//(y & -y) for y in frontier})
+
     def test_inverse_transfer(self):
         from scripts import inverse_cover as inv
         # 不用压缩递推：逐支扫描全部可能的高位，按逆像定义求最小权。
