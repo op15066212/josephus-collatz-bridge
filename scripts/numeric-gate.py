@@ -4,12 +4,13 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-REQUIRED = {"check-paired-classes.py"}
+REQUIRED = {"check-paired-classes.py", "rounding_chains.py"}
 
 
 def run(folder, required=REQUIRED, timeout=90):
-    files = sorted(folder.glob("check-*.py"))
-    missing = required - {path.name for path in files}
+    names = required | {p.name for p in folder.glob("check-*.py")}
+    files = [folder / name for name in sorted(names)]
+    missing = {p.name for p in files if not p.is_file()}
     if missing:
         print("Missing required checks:", sorted(missing), file=sys.stderr)
         return 2
@@ -35,20 +36,26 @@ def run(folder, required=REQUIRED, timeout=90):
 def selftest():
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
-        if run(root) != 2:
-            return 1
-        (root / "check-paired-classes.py").write_text("assert __debug__", encoding="utf8")
+        for name in sorted(REQUIRED):
+            (root / name).write_text("pass", encoding="utf8")
+        for name in sorted(REQUIRED):
+            path = root / name
+            path.unlink()
+            if run(root) != 2:
+                return 1
+            path.write_text("pass", encoding="utf8")
         if run(root) != 0:
             return 1
-        (root / "check-added.py").write_text('assert False, "intentional control"', encoding="utf8")
         (root / "check-added.py").write_text("raise SystemExit(1)", encoding="utf8")
         if run(root) != 1:
             return 1
-        (root / "check-added.py").write_text("pass", encoding="utf8")
-        (root / "check-slow.py").write_text("import time; time.sleep(1)", encoding="utf8")
-        if run(root, timeout=0.05) != 1:
+        # Isolate the timeout: slow interpreter startup on unrelated checks must not count.
+        slow = root / "timeout"
+        slow.mkdir()
+        (slow / "check-slow.py").write_text("import time; time.sleep(1)", encoding="utf8")
+        if run(slow, required=set(), timeout=0.05) != 1:
             return 1
-    print("PASS: required, success and discovered failure cases")
+    print("PASS: missing requirements, success, discovered failure and timeout")
     return 0
 
 
@@ -56,5 +63,5 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         sys.exit(selftest())
     if sys.argv[1:]:
-        sys.exit("usage: python scripts/check-numeric-gate.py [--selftest]")
+        sys.exit("usage: python scripts/numeric-gate.py [--selftest]")
     sys.exit(run(Path(__file__).resolve().parent))
