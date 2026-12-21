@@ -1458,6 +1458,58 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(step[:cuts[8]], before[:cuts[8]])
         self.assertEqual(route(step, cuts[8], 13), cuts[8:])
 
+    def test_chain_edges(self):
+        from scripts.rounding_chains import chain_root, division_edge, edge_inputs
+
+        # Build chains forward from the actual retained seats, with no inverse formula.
+        for q in range(3, 51):
+            d = q-1
+            limit = max(256, d*d)
+            root = list(range(limit+1))
+            rank = 0
+            for seat in range(1, limit):
+                if seat % q:
+                    rank += 1
+                    root[seat+1] = root[rank]
+            self.assertEqual(root[1:], [chain_root(n, q) for n in range(1, limit+1)])
+            pairs = [(root[d*i], root[i]) for i in range(1, d)]
+            self.assertEqual(len(set(pairs)) == len(pairs), q == 3)
+            self.assertEqual(pairs, [division_edge(d*i, q) for i in range(1, d)])
+
+        self.assertEqual(edge_inputs(10, 40), (80, 120, 180, 270))
+        self.assertEqual(edge_inputs(1, 1), (2,))
+        self.assertEqual(edge_inputs(4, 4), ())
+        self.assertEqual(edge_inputs(0, 1), ())
+        with self.assertRaises(ValueError):
+            division_edge(5)
+        with self.assertRaises(ValueError):
+            chain_root(1, 2)
+        groups = {}
+        for x in range(2, 8193, 2):
+            groups.setdefault(division_edge(x), []).append(x)
+        for pair, expected in groups.items():
+            self.assertEqual([x for x in edge_inputs(*pair) if x <= 8192], expected)
+
+        # Check each distinct prefix, including the transition out of multiples of 3.
+        for start in range(2, 1025, 2):
+            roots, seen = set(), set()
+            x = start
+            for _ in range(100):
+                if x in seen:
+                    break
+                seen.add(x)
+                r, s = division_edge(x)
+                roots.add(r)
+                if x % 3:
+                    self.assertEqual(x, max(r, 2*s))
+                self.assertLessEqual(len(seen), (2 if start % 3 else 4)*len(roots)+1)
+                x //= 2
+                while x % 2:
+                    x = (3*x+1)//2
+                self.assertEqual(chain_root(x), s)
+            if start == 12:
+                self.assertEqual((seen, roots), ({12, 6, 8, 4, 2}, {1, 4}))
+
     def test_rounding_chains(self):
         from scripts.rounding_chains import scan, start_cap
 
