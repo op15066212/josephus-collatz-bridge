@@ -66,6 +66,43 @@ def critical_count(bits: int) -> int:
     return a
 
 
+def critical_affine(word: str) -> tuple[int, int, int]:
+    """Return (A, C, D) for (A*x+C)/D along the critical O/E word."""
+    a, c, d = 1, 0, 1
+    for branch in word:
+        if branch == 'O':
+            a, c, d = 3*a, 3*c+d, 2*d
+        elif branch == 'E':
+            a, c, d = 9*a, 9*c, 8*d
+        else:
+            raise ValueError('expected O or E')
+    return a, c, d
+
+
+def critical_window(past: str, future: str) -> tuple[int, int]:
+    """Residue and modulus of the meeting point, for words in time order.
+
+    The congruence is exact over the integers. For a positive past,
+    also require the reconstructed start to be positive.
+    """
+    a, c, d = critical_affine(past)
+    af, cf, df = critical_affine(future)
+    past_residue = c*pow(d, -1, a) % a
+    future_residue = -cf*pow(af, -1, df) % df
+    t = (future_residue-past_residue)*pow(a, -1, df) % df
+    return past_residue + a*t, a*df
+
+
+def critical_repetitions(start: int, word: str) -> int:
+    """Exact number of consecutive full copies before the prescribed word fails."""
+    if start < 1 or not word:
+        raise ValueError('positive start and nonempty word required')
+    a, c, d = critical_affine(word)
+    n = (a-d)*start+c  # positive on the stated domain
+    valuation = (n & -n).bit_length()-1
+    return valuation//(d.bit_length()-1)
+
+
 def division_edge(x: int, q: int = 3) -> tuple[int, int]:
     """Roots immediately before and after a division in the q-seat rule."""
     if q < 3 or x < 1 or x % (q-1):

@@ -1951,6 +1951,62 @@ class ResetBlockTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             critical_count(-1)
 
+    def test_critical_windows(self):
+        from itertools import product
+        from scripts.rounding_chains import (critical_affine, critical_repetitions,
+                                             critical_window)
+
+        def forward(x):
+            if x % 2:
+                return (3*x+1)//2, 'O'
+            if x % 8 == 0:
+                return 9*x//8, 'E'
+            return None
+
+        def backward(y):
+            if y % 3 == 2:
+                return (2*y-1)//3, 'O'
+            if y % 9 == 0:
+                return 8*y//9, 'E'
+            return None
+
+        def read(x, n, step):
+            letters = []
+            for _ in range(n):
+                out = step(x)
+                if out is None:
+                    return None
+                x, branch = out
+                letters.append(branch)
+            return x, ''.join(letters)
+
+        words = [[''.join(w) for w in product('OE', repeat=k)] for k in range(7)]
+        self.assertEqual(critical_window('EO', 'OE'), (149, 432))
+        for p, q in product(range(4), repeat=2):
+            table = [(u, v, *critical_window(u, v), critical_affine(u)[1:])
+                     for u, v in product(words[p], words[q])]
+            for x in range(1, 601):
+                before, after = read(x, p, backward), read(x, q, forward)
+                expected = {(before[1][::-1], after[1])} if before and after else set()
+                actual = {(u, v) for u, v, r, m, (c, d) in table if x % m == r and d*x > c}
+                self.assertEqual(expected, actual, (x, p, q))
+        for p, q in ((0, 0), (1, 0), (0, 1), (2, 2), (3, 2)):
+            period = 9**p*8**q
+            total = sum(read(x, p, backward) is not None and read(x, q, forward) is not None
+                        for x in range(period+1, 2*period+1))
+            self.assertEqual(total, 4**p*5**q)
+        for k in range(1, 7):
+            for w in words[k]:
+                for x in range(1, 512):
+                    j, y = 0, x
+                    while (out := read(y, k, forward)) and out[1] == w:
+                        j, y = j+1, out[0]
+                    self.assertEqual(critical_repetitions(x, w), j, (x, w))
+        self.assertEqual(critical_window('', ''), (0, 1))
+        for x, w in ((0, 'O'), (1, ''), (1, 'X')):
+            with self.assertRaises(ValueError):
+                critical_repetitions(x, w)
+
     def test_chain_edges(self):
         from scripts.rounding_chains import chain_root, division_edge, edge_inputs
 
