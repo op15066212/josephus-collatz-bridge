@@ -1563,6 +1563,119 @@ class WinnerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             windows.certificate(31, [1, 2])
 
+    def test_half_window(self):
+        from fractions import Fraction as Q
+        with self.assertRaises(ValueError):
+            windows.half_window(0)
+        for n, lo, hi, m in [(1, 0, 1, 1), (7, 2, 4, 151), (10, 4, 5, 227),
+                              (16, 6, 8, 574), (24, 10, 11, 1827),
+                              (32, 13, 16, 3000), (64, 27, 30, 7640)]:
+            self.assertEqual(windows.half_window(n), (lo, hi, m))
+            # 不扫事件增量；逐个切点直接读整字，再逐对核对追赶距离。
+            b = Q(3, 2)
+            def wrap(t):
+                while t < 1:
+                    t *= b
+                while t >= b:
+                    t /= b
+                return t
+            steps = [wrap(Q(9, 8)**i) for i in range(n)]
+            cuts = [(i, wrap(c/u)) for i, u in enumerate(steps) for c in (1, Q(6, 5))]
+            words = {tuple(wrap(t*u) < Q(6, 5) for u in steps) for _, t in cuts}
+            if n == 64:
+                self.check_half_graph(words)
+            self.assertEqual((min(map(sum, words)), max(map(sum, words))), (lo, hi))
+            if n > 1:
+                gap = min(wrap(t/s) for i, s in cuts for j, t in cuts if i < j)
+                self.assertLess(Q(m+1, m)**(n-1), gap)
+                self.assertGreaterEqual(Q(m, m-1)**(n-1), gap)
+            for start in (m << (n-1), (m+1) << (n-1), 3*2**(3*n)-1):
+                self.assertGreaterEqual(min(windows.sample(start, n)), m)
+                self.assertIn(tuple(2*winner(x) < x for x in windows.sample(start, n)), words)
+
+        worst = (0, 0)
+        for start in range(1, 7640):
+            v = start
+            t = 0
+            while t < 261 and v != 1:
+                t += 1
+                v = 3*v+1 if v % 2 else v//2
+            self.assertEqual(v, 1)
+            worst = max(worst, (t, start))
+        self.assertEqual(worst, (261, 6171))
+        bad = []
+        for start in range(1, 50):
+            xs = windows.sample(start, 7)
+            if len(set(xs)) == 7 and not 2 <= sum(2*winner(x) < x for x in xs) <= 4:
+                bad.append(start)
+        self.assertEqual(bad, [24, 48, 49])
+
+    def check_half_graph(self, words):
+        from collections import defaultdict
+        graph = defaultdict(list)
+        for word in words:
+            graph[word[:-1]].append(word[1:])
+        self.assertEqual((len(words), len(graph)), (128, 126))
+        branch = {v for v in graph if len(graph[v]) == 2}
+        self.assertEqual(len(branch), 2)
+        seen, rows = set(), set()
+        for start in branch:
+            for nxt in graph[start]:
+                edge = nxt[-1]
+                path = [start]
+                while nxt not in branch:
+                    self.assertNotIn(nxt, path)
+                    path.append(nxt)
+                    nxt, = graph[nxt]
+                seen.update(path)
+                excess = [sum(not v[j] and v[j+1] for j in range(5))-1-int(v[5])
+                          for v in path]
+                self.assertTrue(set(excess) <= {0, 1})
+                rows.add((int(start[0]), int(edge), int(nxt[0]), len(path),
+                          sum(v[0] for v in path), sum(not v[0] and v[1] for v in path),
+                          tuple(i for i, e in enumerate(excess) if e)))
+        self.assertEqual(seen, set(graph))
+        self.assertEqual(rows, {(0, 0, 1, 5, 1, 2, ()), (0, 1, 0, 55, 25, 16, ()),
+                                (1, 0, 0, 81, 37, 23, (58,)), (1, 1, 0, 26, 13, 7, ())})
+
+    def test_small_floor_descent(self):
+        # 只检奇数，偶数一步下降。每个起点独立走标准步，超限即失败。
+        worst = (0, 0)
+        for start in range(3, 1 << 23, 2):
+            x, t = start, 0
+            while x >= start and t < 402:
+                x = 3*x+1 if x % 2 else x//2
+                t += 1
+            if x >= start:
+                self.fail(f'首降超限：{start}')
+            if t > worst[0]:
+                worst = (t, start)
+        self.assertEqual(worst, (401, 8088063))
+
+    def test_defect_clock(self):
+        from fractions import Fraction as Q
+        b, s, d = Q(3, 2), Q(9, 8), Q(6, 5)
+        c = 1+Q(1, 2**23)
+        g = s**5/b/d
+        self.assertEqual(g, Q(32805, 32768))
+        self.assertLess(s*c, d)
+        self.assertLess(d*s*c, b)
+        u, turns = [Q(1)], [0]
+        for j in range(1, 390):
+            x = u[-1]*s
+            turns.append(turns[-1]+int(x >= b))
+            u.append(x/b if x >= b else x)
+        pts = sorted(u[:-1]) + [b]
+        self.assertLess(max(y/x for x, y in zip(pts, pts[1:]))*c**388, g)
+        self.assertEqual([j for j in range(1, 390)
+                          if u[j] < g*c**5 or u[j]*c**(j+5) > b/g], [179, 210, 389])
+        self.assertEqual([turns[j] for j in (179, 210, 389)], [51, 61, 113])
+        self.assertGreater(u[389]**26, g*c**5)
+        self.assertLess(u[389]*g*c**394, b)
+        self.assertLess(u[210]*g*c**215, b)
+        self.assertGreater(u[179], g*c**5)
+        self.assertLess(u[179]*g*c**184, b**2)
+
     def test_cut_bound(self):
         from fractions import Fraction as Q
         grids = [(2, 7), (7, 24), (9, 31), (52, 179)]

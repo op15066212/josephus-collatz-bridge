@@ -93,6 +93,52 @@ def cut_bound(states: list[int], floor: int, grids: list[tuple[int, int]]) -> Fr
     return min(Fraction(1), cost / len(states))
 
 
+def half_window(n: int) -> tuple[int, int, int]:
+    """前半区间：纯旋转计数上下限、足以保住整字的样本下界。"""
+    if n < 1:
+        raise ValueError('positive length required')
+    base, step, cut = Fraction(3, 2), Fraction(9, 8), Fraction(6, 5)
+    events = {}
+    u = Fraction(1)
+    count = 0
+    gap = base
+    for j in range(n):
+        if j:
+            # 只需考虑编号较晚的切点从右边赶上较早者。
+            for ratio in (1/u, cut/u, 1/(cut*u)):
+                while ratio <= 1:
+                    ratio *= base
+                gap = min(gap, ratio)
+        count += u < cut
+        for boundary, change in ((1, 1), (cut, -1)):
+            point = boundary / u
+            if point < 1:
+                point *= base
+            events[point] = events.get(point, 0) + change
+        u *= step
+        if u >= base:
+            u /= base
+    points = sorted(events)
+    low = high = count  # 截距 0 已含左端，不能再加一次事件。
+    for point in points[1:]:
+        count += events[point]
+        low, high = min(low, count), max(high, count)
+
+    def safe(m):
+        return (m+1)**(n-1)*gap.denominator < m**(n-1)*gap.numerator
+
+    a, b = 0, 1
+    while not safe(b):
+        a, b = b, 2*b
+    while a+1 < b:
+        mid = (a+b)//2
+        if safe(mid):
+            b = mid
+        else:
+            a = mid
+    return low, high, b
+
+
 def measured(states: list[int]) -> float:
     """近似计算经验分布与理论分布的最大绝对差，不用于严格判定。"""
     ds = thresholds(max(states))
