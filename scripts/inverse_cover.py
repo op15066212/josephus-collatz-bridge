@@ -89,6 +89,37 @@ def check_height_weights(w: list[int]) -> tuple[int, int, int]:
     return low, high, margin
 
 
+def stopped_mass(peak: int, steps: int) -> tuple[F, F, F, F, F]:
+    """Two-barrier check: upper probability; upper, lower and live mass; E[min(tau,n)].
+
+    State (time, total odd count) suffices. Sum the unbounded final jump
+    exactly by geometric series. This computes no Collatz orbit probabilities.
+    """
+    if type(peak) is not int or type(steps) is not int or peak < 1 or steps < 0:
+        raise ValueError('positive integral peak and nonnegative steps required')
+    live = {0: F(1)}
+    hit = high = low = duration = F(0)
+    for n in range(steps):
+        nxt = {}
+        for j, probability in live.items():
+            duration += probability
+            a, prob = j, probability/2
+            product = F(3**a, 2**(n+1+a))
+            while product < 2*peak:
+                if product <= F(1, 2):
+                    low += prob*product
+                else:
+                    nxt[a] = nxt.get(a, F(0))+prob
+                a += 1
+                prob /= 2
+                product *= F(3, 2)
+            hit += 2*prob
+            high += 4*prob*product
+        live = nxt
+    remaining = sum((p*F(3**j, 2**(j+steps)) for j, p in live.items()), F(0))
+    return hit, high, low, remaining, duration
+
+
 def suffix_gap(x: int, n: int) -> tuple[F, F]:
     """用初始相位核验固定后缀长度 n，不需要实际走 n 次取样。"""
     if x < 1 or not x % 2 or n < 1:

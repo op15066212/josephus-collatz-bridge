@@ -997,6 +997,35 @@ class ResetBlockTests(unittest.TestCase):
                 z = v // (v & -v)
             self.assertEqual(z, 1)
 
+    def test_stopped_mass(self):
+        from fractions import Fraction as Q
+        from scripts.inverse_cover import stopped_mass
+        self.assertEqual(stopped_mass(1, 0), (0, 0, 0, 1, 0))
+        self.assertEqual(stopped_mass(1, 1), (Q(1, 16), Q(81, 256), Q(1, 4), Q(111, 256), 1))
+        for k in (1, 2, 8, 32, 128):
+            p, high, low, live, time = stopped_mass(k, 32)
+            self.assertEqual(high+low+live, 1)
+            self.assertTrue(4*k*p <= high < 6*k*p)
+            self.assertLessEqual(low, Q(1, 2))
+            self.assertTrue(high > Q(1, 2) and time < 5)
+        # Independent recursion: branch probability and product-weighted
+        # probability use different geometric laws. No aggregation by level.
+        def cross(x, n, ratio):
+            if n == 0:
+                return Q(0)
+            y, tail, total = x/2, Q(1), Q(0)
+            while y < 4:
+                if y > Q(1, 2):
+                    total += (1-ratio)*tail*cross(y, n-1, ratio)
+                y *= Q(3, 2)
+                tail *= ratio
+            return total+tail
+        self.assertEqual(stopped_mass(2, 5)[:2],
+                         (cross(Q(1), 5, Q(1, 2)), cross(Q(1), 5, Q(3, 4))))
+        for args in [(0, 1), (2, -1), (1.5, 3)]:
+            with self.assertRaises(ValueError):
+                stopped_mass(*args)
+
     def test_height_weights(self):
         from scripts import inverse_cover as inv
         from fractions import Fraction as Q
