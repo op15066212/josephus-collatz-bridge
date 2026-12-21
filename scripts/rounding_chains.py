@@ -44,6 +44,28 @@ def escape_swaps(seed: int) -> Iterator[tuple[int, int]]:
         t = w//2
 
 
+def rising_swaps(seed: int) -> Iterator[tuple[int, int]]:
+    """Disjoint swaps with jump ratio <= 9/4 + 5/(4*seed), ignoring 3-content."""
+    from scripts.winner_windows import advance
+    if seed < 512:
+        raise ValueError('seed below the proved no-collision threshold')
+    t = seed
+    while True:
+        w = (3*((3*t+1)//2)+1)//2
+        yield t, w
+        t = advance(w)[0]
+
+
+def critical_count(bits: int) -> int:
+    """Classes mod 2**bits still possible after reading bits, including partial 000."""
+    if bits < 0:
+        raise ValueError('negative bit budget')
+    a, b, c = 1, 2, 3
+    for _ in range(bits):
+        a, b, c = b, c, c+a
+    return a
+
+
 def division_edge(x: int, q: int = 3) -> tuple[int, int]:
     """Roots immediately before and after a division in the q-seat rule."""
     if q < 3 or x < 1 or x % (q-1):

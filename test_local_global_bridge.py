@@ -1910,6 +1910,47 @@ class ResetBlockTests(unittest.TestCase):
             if n == 4096:
                 self.assertEqual(Q(s*roots[3], size*band), Q(420, 154403))
 
+    def test_rising_threshold(self):
+        from fractions import Fraction as Q
+        from itertools import islice
+        from scripts.rounding_chains import rising_swaps, critical_count, chain_root
+        # Check the six gaps using only integer arithmetic.
+        self.assertGreater(9**6, 2*8**6)
+        for k, h in enumerate((1, 3, 5, 6, 8, 10), 1):
+            self.assertGreater(3**(h+1), 2**(h+1+k))
+            self.assertLess(3003**h, 2**k*2000**h)
+        for seed in (512, 513, 1024, 65536):
+            seen, x = set(), 2*seed
+            for t, w in islice(rising_swaps(seed), 512):
+                self.assertEqual(x, 2*t)
+                self.assertFalse(seen.intersection((t, w)))
+                seen.update((t, w))
+                self.assertEqual(chain_root(t), chain_root(w))
+                self.assertTrue(2 < Q(w, t) <= Q(9, 4)+Q(5, 4*seed))
+                x = w
+                while x % 2:
+                    x = (3*x+1)//2
+        with self.assertRaises(ValueError):
+            next(rising_swaps(8))
+        # Real iterations versus bits: at most 3L bits decide L steps.
+        def possible(x, steps):
+            for _ in range(steps):
+                if x % 2:
+                    x = (3*x+1)//2
+                elif x % 8 == 0:
+                    x = 9*x//8
+                else:
+                    return False
+            return True
+        for steps in range(6):
+            good = [x for x in range(1, 8**steps+1) if possible(x, steps)]
+            self.assertEqual(len(good), 5**steps)
+            self.assertEqual(len({x % 2**steps for x in good}), critical_count(steps))
+        self.assertTrue(possible(2*13984, 9))
+        self.assertEqual(critical_count(32), 269542)
+        with self.assertRaises(ValueError):
+            critical_count(-1)
+
     def test_chain_edges(self):
         from scripts.rounding_chains import chain_root, division_edge, edge_inputs
 
