@@ -219,6 +219,12 @@ import ChainReadingWords
 #print axioms ChainReading.oddLabelWord_exact_class
 #check ChainReading.no_infinite_zero_odd_labels
 #print axioms ChainReading.no_infinite_zero_odd_labels
+#check ChainReading.all_prefixes_iff_infinite_odd_labels
+#print axioms ChainReading.all_prefixes_iff_infinite_odd_labels
+#check ChainReading.leastOddPrefixStart_monotone
+#print axioms ChainReading.leastOddPrefixStart_monotone
+#check ChainReading.infinite_odd_labels_iff_bounded_minima
+#print axioms ChainReading.infinite_odd_labels_iff_bounded_minima
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

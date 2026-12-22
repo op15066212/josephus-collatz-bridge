@@ -208,4 +208,142 @@ theorem no_infinite_zero_odd_labels (v : ℕ → ℕ) :
   have le : 2^(v 0) ≤ 2^(v 0) * v (v 0) := Nat.le_mul_of_pos_right _ p
   exact (Nat.not_lt_of_ge (le.trans_eq e.symm)) (Nat.lt_two_pow_self (n := v 0))
 
+/-- 前 n 个逐边标签。 -/
+def oddLabelPrefix (label : ℕ → ℕ) (n : ℕ) : List ℕ := List.ofFn (fun i : Fin n ↦ label i)
+
+private theorem oddLabelPrefix_succ (label : ℕ → ℕ) (n : ℕ) :
+    oddLabelPrefix label (n+1) = label 0 :: oddLabelPrefix (fun i ↦ label (i+1)) n := by
+  simp [oddLabelPrefix, List.ofFn_succ, Fin.val_succ]
+
+private theorem hasOddLabelPrefix_mono (label : ℕ → ℕ) (n : ℕ) {x : ℕ}
+    (h : HasOddLabelWord (oddLabelPrefix label (n+1)) x) :
+    HasOddLabelWord (oddLabelPrefix label n) x := by
+  induction n generalizing label x with
+  | zero => trivial
+  | succ n ih =>
+    rw [oddLabelPrefix_succ] at h ⊢
+    obtain ⟨y, a, b⟩ := h
+    exact ⟨y, a, ih _ b⟩
+
+private theorem all_prefixes_step {label : ℕ → ℕ} {x : ℕ}
+    (h : ∀ n, HasOddLabelWord (oddLabelPrefix label n) x) :
+    ∃ y, NextWithOddCount x y (label 0) ∧
+      ∀ n, HasOddLabelWord (oddLabelPrefix (fun i ↦ label (i+1)) n) y := by
+  have h1 := h 1
+  rw [show 1 = 0+1 by decide, oddLabelPrefix_succ] at h1
+  obtain ⟨y, a, _⟩ := h1
+  refine ⟨y, a, fun n ↦ ?_⟩
+  have hn := h (n+1)
+  rw [oddLabelPrefix_succ] at hn
+  obtain ⟨z, b, tail⟩ := hn
+  have eq : z = y := next_unique (next_iff_exists_odd_count.mpr ⟨_, b⟩)
+    (next_iff_exists_odd_count.mpr ⟨_, a⟩)
+  rwa [eq] at tail
+
+/-- 要求每个前缀由同一起点实现，恰好给出一个无限正整数轨道。 -/
+theorem all_prefixes_iff_infinite_odd_labels (label : ℕ → ℕ) (x : ℕ) :
+    (∀ n, HasOddLabelWord (oddLabelPrefix label n) x) ↔
+    ∃ v : ℕ → ℕ, v 0 = x ∧ ∀ i, NextWithOddCount (v i) (v (i+1)) (label i) := by
+  constructor
+  · intro h
+    let S (i : ℕ) := {y : ℕ // ∀ n, HasOddLabelWord (oddLabelPrefix (fun j ↦ label (i+j)) n) y}
+    have step (i : ℕ) (y : S i) : ∃ z : S (i+1), NextWithOddCount y.val z.val (label i) := by
+      obtain ⟨z, a, b⟩ := all_prefixes_step y.property
+      refine ⟨⟨z, fun n ↦ ?_⟩, ?_⟩
+      · have e : (fun j : ℕ ↦ label (i+(j+1))) = (fun j : ℕ ↦ label (i+1+j)) := by
+          funext j
+          congr 1
+          omega
+        have hn := b n
+        rw [e] at hn
+        exact hn
+      · simpa only [Nat.add_zero] using a
+    let base : S 0 := ⟨x, by simpa only [Nat.zero_add] using h⟩
+    let orbit : (i : ℕ) → S i := Nat.rec base (fun i y ↦ Classical.choose (step i y))
+    exact ⟨fun i ↦ (orbit i).val, rfl, fun i ↦ Classical.choose_spec (step i (orbit i))⟩
+  · rintro ⟨v, hx, edges⟩ n
+    have block (i : ℕ) : HasOddLabelWord (oddLabelPrefix (fun j ↦ label (i+j)) n) (v i) := by
+      induction n generalizing i with
+      | zero => trivial
+      | succ n ih =>
+        rw [oddLabelPrefix_succ]
+        refine ⟨v (i+1), by simpa only [Nat.add_zero] using edges i, ?_⟩
+        have e : (fun j : ℕ ↦ label (i+1+j)) = (fun j : ℕ ↦ label (i+(j+1))) := by
+          funext j
+          congr 1
+          omega
+        have hn := ih (i+1)
+        rw [e] at hn
+        exact hn
+    simpa only [Nat.zero_add, hx] using block 0
+
+private theorem leastOddPrefix_exists (label : ℕ → ℕ) (n : ℕ) :
+    ∃ x, 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord (oddLabelPrefix label n) x :=
+  exists_hasOddLabelWord _
+
+/-- 第 n 个有限前缀的最小正偶实现。 -/
+noncomputable def leastOddPrefixStart (label : ℕ → ℕ) (n : ℕ) : ℕ := by
+  classical
+  exact Nat.find (leastOddPrefix_exists label n)
+
+private theorem leastOddPrefixStart_valid (label : ℕ → ℕ) (n : ℕ) :
+    0 < leastOddPrefixStart label n ∧ leastOddPrefixStart label n % 2 = 0 ∧
+      HasOddLabelWord (oddLabelPrefix label n) (leastOddPrefixStart label n) := by
+  classical
+  exact Nat.find_spec (leastOddPrefix_exists label n)
+
+private theorem leastOddPrefixStart_le (label : ℕ → ℕ) {n x : ℕ}
+    (h : 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord (oddLabelPrefix label n) x) :
+    leastOddPrefixStart label n ≤ x := by
+  classical
+  exact Nat.find_min' (leastOddPrefix_exists label n) h
+
+/-- 延长标签前缀只会缩小候选集合，因而最小见证单调。 -/
+theorem leastOddPrefixStart_monotone (label : ℕ → ℕ) : Monotone (leastOddPrefixStart label) := by
+  apply monotone_nat_of_le_succ
+  intro n
+  obtain ⟨hp, he, h⟩ := leastOddPrefixStart_valid label (n+1)
+  exact leastOddPrefixStart_le label ⟨hp, he, hasOddLabelPrefix_mono label n h⟩
+
+/-- 无限字有正整数实现，当且仅当所有有限前缀的最小起点有统一上界。 -/
+theorem infinite_odd_labels_iff_bounded_minima (label : ℕ → ℕ) :
+    (∃ v : ℕ → ℕ, ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) ↔
+    ∃ B, ∀ n, leastOddPrefixStart label n ≤ B := by
+  constructor
+  · rintro ⟨v, a⟩
+    have h := (all_prefixes_iff_infinite_odd_labels label (v 0)).mpr ⟨v, rfl, a⟩
+    exact ⟨v 0, fun n ↦ leastOddPrefixStart_le label ⟨(a 0).1, (a 0).2.1, h n⟩⟩
+  · rintro ⟨B, hb⟩
+    have attain (B : ℕ) (hb : ∀ n, leastOddPrefixStart label n ≤ B) :
+        ∃ t, ∀ n, leastOddPrefixStart label n ≤ leastOddPrefixStart label t := by
+      induction B with
+      | zero => exact ⟨0, fun n ↦ (hb n).trans (Nat.zero_le _)⟩
+      | succ B ih =>
+        by_cases e : ∃ t, B+1 = leastOddPrefixStart label t
+        · obtain ⟨t, h⟩ := e
+          exact ⟨t, fun n ↦ (hb n).trans_eq h⟩
+        · apply ih
+          intro n
+          have hn := hb n
+          have ne : B+1 ≠ leastOddPrefixStart label n := fun eq ↦ e ⟨n, eq⟩
+          omega
+    obtain ⟨t, ht⟩ := attain B hb
+    have reachable (n m : ℕ) (hn : n ≤ m) {x : ℕ}
+        (hx : HasOddLabelWord (oddLabelPrefix label m) x) : HasOddLabelWord (oddLabelPrefix label n) x := by
+      induction m with
+      | zero =>
+        have e : n = 0 := by omega
+        simpa only [e] using hx
+      | succ m ih =>
+        by_cases e : n = m+1
+        · rwa [e]
+        · exact ih (by omega) (hasOddLabelPrefix_mono label m hx)
+    have h (n : ℕ) : HasOddLabelWord (oddLabelPrefix label n) (leastOddPrefixStart label t) := by
+      let m := max n t
+      have e : leastOddPrefixStart label m = leastOddPrefixStart label t :=
+        (ht m).antisymm (leastOddPrefixStart_monotone label (le_max_right _ _))
+      exact reachable n m (le_max_left _ _) (e ▸ (leastOddPrefixStart_valid label m).2.2)
+    obtain ⟨v, _, hv⟩ := (all_prefixes_iff_infinite_odd_labels label _).mp h
+    exact ⟨v, hv⟩
+
 end ChainReading
