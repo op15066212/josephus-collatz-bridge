@@ -136,5 +136,7 @@ import ChainReadingCollatz
 #print axioms ChainReading.disperse
 #check ChainReading.disperse_closed
 #print axioms ChainReading.disperse_closed
+#check ChainReading.disperse_even_roots
+#print axioms ChainReading.disperse_even_roots
 #check ChainReading.cycle_bound
 #print axioms ChainReading.cycle_bound

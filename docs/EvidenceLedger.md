@@ -28,9 +28,9 @@
 | [OffsetMerge](../OffsetMerge.lean) | first_overlap、unbounded_gap |
 | [MultiExit.Slope](../MultiExit.lean) | classify、corrected_count、zero_short、one_extra、unique_extra（须 LogGap14）、stopping5754 |
 | [PairedClassBridge](../PairedClassReach.lean) | separate、zero_reduce、zero_iff、affine_class、odd_solution、position_class、unique_rep |
-| [ChainReading](../ChainReading.lean) | root_jnext、root_spec、next_total、next_root、recover、next_unit、cover、disperse、disperse_closed、cycle_bound |
+| [ChainReading](../ChainReading.lean) | root_jnext、root_spec、next_total、next_root、recover、next_unit、cover、disperse、disperse_closed、disperse_even_roots、cycle_bound |
 
-[取整链的两根恢复与计数](ResetRotation.md)：形式化范围限于报三。模三非零的互异折半记录满足 N≤2K+1；末根已出现时满足 N≤2K。互异闭段的 N≤2K 不另假设模三非零。任意起点 N≤4K+1、报四以上的碰撞与最小同链上升间隔不在这批 Lean 声明中。
+[取整链的两根恢复与计数](ResetRotation.md)：形式化范围限于报三。模三非零的互异折半记录满足 N≤2K+1；末根已出现时满足 N≤2K。`disperse_even_roots` 将这两个上界分别收紧为 N≤K+Kₑ+1 和 N≤K+Kₑ，其中 Kₑ 只数不同的偶根。互异闭段的 N≤2K 不另假设模三非零。任意起点 N≤4K+1、报四以上的碰撞与最小同链上升间隔不在这批 Lean 声明中。
 
 [三根窗口与唯一提升](ResetRotation.md#用三个相邻根检查轨道拼接)：next_iff_affine、root_splice_iff 和 root_path_iff 已形式化。窗口检验可还原整条模三非零的折半记录。root_bounded_iff_eventually_periodic 另证根序列有界当且仅当折半记录最终周期；既不保证有界，也不排除非平凡周期。
 

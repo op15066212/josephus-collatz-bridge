@@ -403,6 +403,39 @@ theorem disperse_closed {N : ℕ} {v : ℕ → ℕ}
   change N ≤ 2 * K.card
   omega
 
+/-- 在互异的折半记录中，只有偶根能以原值（而不是两倍）充当输入。 -/
+theorem disperse_even_roots {N : ℕ} {v : ℕ → ℕ}
+    (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0)
+    (distinct : Set.InjOn v ↑(range N)) :
+    let K := (range N).image (fun i => root (v i))
+    N ≤ K.card + (K.filter (fun r => r % 2 = 0)).card +
+      (if root (v N) ∈ K then 0 else 1) := by
+  intro K
+  let E := K.filter (fun r => r % 2 = 0)
+  let W := E ∪ K.image (fun r => 2*r)
+  have sub : (range N).image v ⊆ insert (2*root (v N)) W := by
+    intro z hz
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hz
+    have even := (steps i (mem_range.mp hi)).2.1
+    rcases mem_insert.mp (cover steps hu hz) with h | h
+    · exact mem_insert.mpr (Or.inl h)
+    rcases mem_union.mp h with h | h
+    · exact mem_insert_of_mem (mem_union_left _ (mem_filter.mpr ⟨h, even⟩))
+    · exact mem_insert_of_mem (mem_union_right _ h)
+  have a := card_le_card sub
+  rw [card_image_iff.mpr distinct, card_range] at a
+  have count : W.card ≤ E.card + K.card :=
+    (card_union_le _ _).trans (Nat.add_le_add_left card_image_le _)
+  change N ≤ K.card + E.card + (if root (v N) ∈ K then 0 else 1)
+  by_cases h : root (v N) ∈ K
+  · have e : 2*root (v N) ∈ W := mem_union_right _ (mem_image.mpr ⟨_, h, rfl⟩)
+    rw [insert_eq_of_mem e] at a
+    simp only [ite_eq_left h]
+    omega
+  · have b := card_insert_le (2*root (v N)) W
+    simp only [ite_eq_right h]
+    omega
+
 /-- 非空且互异的一整圈，末根自动计入；奇轮之后的输入不被三整除。 -/
 theorem cycle_bound {N : ℕ} {v : ℕ → ℕ} (pos : 0 < N)
     (steps : ∀ i < N, Next (v i) (v (i+1)))

@@ -71,6 +71,7 @@ REQUIRED = (
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',
+    'ChainReading.disperse_even_roots',
     'ChainReading.cycle_bound',
 )
 
