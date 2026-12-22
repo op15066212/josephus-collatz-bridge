@@ -990,4 +990,67 @@ theorem exists_tail_minimum_short_gain {v label : ℕ → ℕ}
     simp [oddWordGain, Nat.pow_mod]
   exact Nat.lt_of_le_of_ne (by omega) (fun e ↦ by rw [e] at denEven; omega)
 
+private theorem oddLabelPrefix_split (label : ℕ → ℕ) (a b : ℕ) :
+    oddLabelPrefix label (a+b) = oddLabelPrefix label a ++
+      oddLabelPrefix (fun t ↦ label (a+t)) b := by
+  simp [oddLabelPrefix, List.ofFn_add]
+
+private noncomputable def wordRatio (w : List ℕ) : ℝ := (oddWordGain w : ℝ) / oddWordDen w
+
+private theorem wordRatio_pos (w : List ℕ) : 0 < wordRatio w := by
+  unfold wordRatio oddWordGain oddWordDen
+  positivity
+
+private theorem wordRatio_append (u w : List ℕ) :
+    wordRatio (u ++ w) = wordRatio u * wordRatio w := by
+  simp only [wordRatio, oddWordGain, oddWordDen, oddLabelWordClock_eq_length_add_sum,
+    List.length_append, List.sum_append, Nat.cast_pow, Nat.cast_ofNat]
+  rw [show u.length + w.length + (u.sum + w.sum) =
+    (u.length + u.sum) + (w.length + w.sum) by omega, pow_add, pow_add]
+  exact mul_div_mul_comm _ _ _ _
+
+/-- 每个尾段中都能选同一个起点，使该点的所有非空标签前缀的净倍率严格大于一。 -/
+theorem exists_tail_all_prefix_gain {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a : ℕ) :
+    ∃ i ≥ a, ∀ n > 0,
+      let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+      oddWordDen w < oddWordGain w := by
+  let R := fun i ↦ wordRatio (oddLabelPrefix label i)
+  obtain ⟨C, hC⟩ := exists_nat_gt (R a)
+  obtain ⟨N, large⟩ := odd_label_prefix_gain_escapes h unit ap C
+  have late (j : ℕ) (hj : N ≤ j) : R a < R j := by
+    have lt := large j hj
+    have lt' : (C : ℝ) * oddWordDen (oddLabelPrefix label j) <
+        (oddWordGain (oddLabelPrefix label j) : ℝ) := by exact_mod_cast lt
+    exact hC.trans ((lt_div_iff₀ (by unfold oddWordDen; positivity)).mpr lt')
+  let S := Finset.Icc a (max a N)
+  have ha : a ∈ S := Finset.mem_Icc.mpr ⟨le_rfl, le_max_left _ _⟩
+  obtain ⟨i, hi, least⟩ := Finset.exists_min_image S R ⟨a, ha⟩
+  refine ⟨i, (Finset.mem_Icc.mp hi).1, fun n npos ↦ ?_⟩
+  have minR : R i ≤ R (i+n) := by
+    by_cases b : i+n ≤ max a N
+    · exact least _ (Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hi).1; omega, b⟩)
+    · exact (least _ ha).trans (late _ (by have := le_max_right a N; omega)).le
+  let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+  change R i ≤ wordRatio (oddLabelPrefix label (i+n)) at minR
+  rw [oddLabelPrefix_split, wordRatio_append] at minR
+  change R i ≤ R i * wordRatio w at minR
+  have one : 1 ≤ wordRatio w := by
+    apply le_of_mul_le_mul_left _ (wordRatio_pos (oddLabelPrefix label i))
+    simpa only [mul_one] using minR
+  have le : oddWordDen w ≤ oddWordGain w := by
+    have b := (le_div_iff₀ (show (0 : ℝ) < oddWordDen w by unfold oddWordDen; positivity)).mp one
+    rw [one_mul] at b
+    exact_mod_cast b
+  have even : oddWordDen w % 2 = 0 := by
+    unfold oddWordDen
+    apply CollatzIterate.two_pow_mod_two
+    rw [oddLabelWordClock_eq_length_add_sum]
+    have len : w.length = n := by simp [w, oddLabelPrefix]
+    omega
+  have odd : oddWordGain w % 2 = 1 := by simp [oddWordGain, Nat.pow_mod]
+  change oddWordDen w < oddWordGain w
+  exact Nat.lt_of_le_of_ne le (fun eq ↦ by rw [eq] at even; rw [odd] at even; contradiction)
+
 end ChainReading

@@ -379,6 +379,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_short_nondescending_bound
 #check ChainReading.exists_tail_minimum_short_gain
 #print axioms ChainReading.exists_tail_minimum_short_gain
+#check ChainReading.exists_tail_all_prefix_gain
+#print axioms ChainReading.exists_tail_all_prefix_gain
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

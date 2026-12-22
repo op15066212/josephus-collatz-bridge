@@ -192,6 +192,7 @@ REQUIRED = (
     'ChainReading.odd_label_tail_window_compare',
     'ChainReading.oddWordPath_short_nondescending_bound',
     'ChainReading.exists_tail_minimum_short_gain',
+    'ChainReading.exists_tail_all_prefix_gain',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',
