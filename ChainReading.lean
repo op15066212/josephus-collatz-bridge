@@ -618,6 +618,37 @@ theorem entry_ray_iff {d x y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
     obtain ⟨zp, ze, _, _⟩ := next_iff_affine.mp edge.1
     exact ⟨_, (nextN_target_multiple_three zp ze edge.2).mpr ex, edge.2, edge.1⟩
 
+/-- 限制到根对桥梁的定义域时，精确入度是全部入度扣掉唯一可能的外域来路。 -/
+theorem unit_predecessor_finset_card {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    let k := (y+1).factorization 3
+    let a := 2^k * ((y+1) / 3^k)
+    ∃ S : Finset ℕ, (∀ x, x ∈ S ↔ Next x y ∧ x % 3 ≠ 0) ∧
+      S.card = if a % 3 = 1 then k else k+1 := by
+  let k := (y+1).factorization 3
+  let a := 2^k * ((y+1) / 3^k)
+  let z := 2*(a-1)
+  change ∃ S : Finset ℕ, _ ∧ S.card = if a % 3 = 1 then k else k+1
+  obtain ⟨S, hS, hcard⟩ := predecessor_finset_card pos even
+  have ext (x : ℕ) : Next x y ∧ x % 3 = 0 ↔ x = z ∧ a % 3 = 1 :=
+    entry_predecessor_iff pos even
+  by_cases ha : a % 3 = 1
+  · have hz := (ext z).mpr ⟨rfl, ha⟩
+    have hm := (hS z).mpr hz.1
+    refine ⟨S.erase z, ?_, ?_⟩
+    · intro x
+      rw [mem_erase, hS]
+      constructor
+      · rintro ⟨ne, edge⟩
+        exact ⟨edge, fun h ↦ ne ((ext x).mp ⟨edge, h⟩).1⟩
+      · rintro ⟨edge, hu⟩
+        exact ⟨fun e ↦ hu (e.symm ▸ hz.2), edge⟩
+    · rw [card_erase_of_mem hm, hcard, ite_eq_left ha]
+      simp [k]
+  · refine ⟨S, ?_, by rw [hcard, ite_eq_right ha]⟩
+    intro x
+    rw [hS]
+    exact ⟨fun h ↦ ⟨h, fun h3 ↦ ha ((ext x).mp ⟨h, h3⟩).2⟩, And.left⟩
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)
@@ -744,6 +775,41 @@ theorem root_pair_reverse_level_exponential (n : ℕ)
   change NextN (4*n) (rootPairEquiv.symm (rootPairEquiv ⟨x.val, admissible x.property⟩)).val y.val
   rw [Equiv.symm_apply_apply]
   exact (hA x.val x.property).2
+
+/-- 合法根对的入度由解码值直接算出，不必枚举整个根对图。 -/
+theorem root_pair_predecessor_finset_card (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
+    let y := (rootPairEquiv.symm q).val
+    let k := (y+1).factorization 3
+    let a := 2^k * ((y+1) / 3^k)
+    ∃ S : Finset {p : ℕ × ℕ // RootEdge p.1 p.2},
+      (∀ p, p ∈ S ↔ p.val.2 = q.val.1 ∧ Splices p.val.1 p.val.2 q.val.2) ∧
+      S.card = if a % 3 = 1 then k else k+1 := by
+  let y := rootPairEquiv.symm q
+  obtain ⟨A, hA, count⟩ := unit_predecessor_finset_card y.property.1 y.property.2.1
+  have admissible {x : ℕ} (h : x ∈ A) : 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0 := by
+    obtain ⟨edge, unit⟩ := (hA x).mp h
+    exact ⟨edge.1, edge.2.1, unit⟩
+  let e : {x // x ∈ A} ↪ {p : ℕ × ℕ // RootEdge p.1 p.2} :=
+    ⟨fun x ↦ rootPairEquiv ⟨x.val, admissible x.property⟩, by
+      intro x z h
+      exact Subtype.ext (congrArg (fun a : {n : ℕ // 0 < n ∧ n % 2 = 0 ∧ n % 3 ≠ 0} ↦ a.val) (rootPairEquiv.injective h))⟩
+  refine ⟨A.attach.map e, ?_, by rw [card_map, card_attach]; exact count⟩
+  intro p
+  rw [← rootPairEquiv_next_iff p q]
+  constructor
+  · intro hp
+    obtain ⟨x, _, rfl⟩ := mem_map.mp hp
+    change Next (rootPairEquiv.symm (rootPairEquiv ⟨x.val, admissible x.property⟩)).val y.val
+    rw [Equiv.symm_apply_apply]
+    exact ((hA x.val).mp x.property).1
+  · intro edge
+    let x := rootPairEquiv.symm p
+    have hx : x.val ∈ A := (hA x.val).mpr ⟨edge, x.property.2.2⟩
+    refine mem_map.mpr ⟨⟨x.val, hx⟩, mem_attach _ _, ?_⟩
+    change rootPairEquiv ⟨x.val, admissible hx⟩ = p
+    have eq : (⟨x.val, admissible hx⟩ : {n : ℕ // 0 < n ∧ n % 2 = 0 ∧ n % 3 ≠ 0}) = x :=
+      Subtype.ext rfl
+    rw [eq, Equiv.apply_symm_apply]
 
 /-- 三个根能连续读到，当且仅当两条边有效且解码值满足仿射拼接式。 -/
 theorem root_splice_iff (r s t : ℕ) :

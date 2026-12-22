@@ -80,6 +80,8 @@ REQUIRED = (
     'ChainReading.nextN_multiple_three_iff_lt_factorization',
     'ChainReading.entry_predecessor_iff',
     'ChainReading.entry_ray_iff',
+    'ChainReading.unit_predecessor_finset_card',
+    'ChainReading.root_pair_predecessor_finset_card',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

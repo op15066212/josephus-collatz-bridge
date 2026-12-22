@@ -154,6 +154,10 @@ import ChainReadingCollatz
 #print axioms ChainReading.entry_predecessor_iff
 #check ChainReading.entry_ray_iff
 #print axioms ChainReading.entry_ray_iff
+#check ChainReading.unit_predecessor_finset_card
+#print axioms ChainReading.unit_predecessor_finset_card
+#check ChainReading.root_pair_predecessor_finset_card
+#print axioms ChainReading.root_pair_predecessor_finset_card
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv

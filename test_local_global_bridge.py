@@ -2160,6 +2160,9 @@ class ResetBlockTests(unittest.TestCase):
             a = scale * q
             outside = {x for x in actual[y] if x % 3 == 0}
             self.assertEqual(outside, {2 * (a - 1)} if a % 3 == 1 else set(), y)
+            if y % 3 != 0:
+                k = scale.bit_length() - 1
+                self.assertEqual(len(actual[y] - outside), k + (a % 3 != 1), y)
             if y % 3 == 0:
                 self.assertEqual(actual[y], {2 * y}, y)
             for x in actual[y]:
