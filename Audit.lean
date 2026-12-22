@@ -371,6 +371,10 @@ import ChainReadingWords
 #print axioms ChainReading.odd_label_prefix_gain_escapes
 #check ChainReading.odd_label_prefix_gain_escapes_iff
 #print axioms ChainReading.odd_label_prefix_gain_escapes_iff
+#check OrbitMass.tail_window_compare
+#print axioms OrbitMass.tail_window_compare
+#check ChainReading.odd_label_tail_window_compare
+#print axioms ChainReading.odd_label_tail_window_compare
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

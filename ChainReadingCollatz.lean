@@ -914,4 +914,34 @@ theorem odd_label_prefix_gain_escapes_iff {v label : ℕ → ℕ}
     omega
   · exact fun ap C ↦ odd_label_prefix_gain_escapes h unit ap C
 
+/-- 模三非零的非周期标签轨道上，同一相对误差界适用于充分靠后的任意标签窗口。 -/
+theorem odd_label_tail_window_compare {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i)
+    {ε : ℝ} (eps : 0 < ε) :
+    ∃ N, ∀ a ≥ N, ∀ n,
+      let w := oddLabelPrefix (fun i ↦ label (a+i)) n
+      (oddWordDen w : ℝ) * v (a+n) ≤ (oddWordGain w : ℝ) * v a * Real.exp ε := by
+  obtain ⟨N, bound⟩ := OrbitMass.tail_window_compare (h 0).1
+    (standard_injective_of_aperiodic_odd_labels h unit ap) eps
+  refine ⟨N, fun a ha n ↦ ?_⟩
+  let u := oddLabelPrefix label a
+  let w := oddLabelPrefix (fun i ↦ label (a+i)) n
+  let i := u.length + 2*u.sum
+  let p := w.length + 2*w.sum
+  have len : u.length = a := by simp [u, oddLabelPrefix]
+  have start : OddWordPath u (v 0) (v a) := by
+    simpa only [u, Nat.zero_add] using oddLabelPrefix_window h 0 a
+  have ei : citer i (v 0) = v a := (oddWordPath_standard_counts start).1
+  obtain ⟨ep, ho, he⟩ := oddWordPath_standard_counts (oddLabelPrefix_window h a n)
+  have b := bound i (show N ≤ i by dsimp [i]; omega) p
+  rw [← citer_add p i (v 0), ei] at b
+  change citer p (v a) = v (a+n) at ep
+  change countOdd p (v a) = w.sum at ho
+  change countEven p (v a) = w.length + w.sum at he
+  rw [ep, ho, he] at b
+  change (oddWordDen w : ℝ) * v (a+n) ≤ (oddWordGain w : ℝ) * v a * Real.exp ε
+  simpa only [oddWordDen, oddWordGain, oddLabelWordClock_eq_length_add_sum, Nat.cast_pow,
+    Nat.cast_ofNat] using b
+
 end ChainReading

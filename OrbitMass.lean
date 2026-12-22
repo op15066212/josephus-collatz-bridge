@@ -220,6 +220,26 @@ private theorem compare (p n : ℕ) (pos : 0 < n) :
       convert v using 1; ring
 
 open Filter
+
+/-- 无重复的标准轨道，充分靠后的任意窗口均可用同一个倍数误差界。 -/
+theorem tail_window_compare {x : ℕ} (pos : 0 < x)
+    (inj : Function.Injective (fun t ↦ citer t x)) {ε : ℝ} (eps : 0 < ε) :
+    ∃ N, ∀ i ≥ N, ∀ p : ℕ,
+      (2 : ℝ) ^ countEven p (citer i x) * citer (p+i) x ≤
+        3 ^ countOdd p (citer i x) * citer i x * Real.exp ε := by
+  let f := fun t ↦ (citer t x : ℝ)⁻¹
+  obtain ⟨N, hN⟩ := eventually_atTop.mp
+    ((tendsto_sum_nat_add f).eventually (gt_mem_nhds eps))
+  refine ⟨N, fun i hi p ↦ ?_⟩
+  have summable : Summable (fun k ↦ f (k+i)) :=
+    (reciprocal_summable x inj).comp_injective (i := fun k ↦ k+i)
+      (fun a b h ↦ Nat.add_right_cancel h)
+  have hs : (∑ k ∈ range p, (citer k (citer i x) : ℝ)⁻¹) < ε := by
+    simp only [citer_add]
+    exact (summable.sum_le_tsum (range p) (fun _ _ ↦ by positivity)).trans_lt (hN i hi)
+  rw [← citer_add]
+  exact (compare p (citer i x) (CycleMinimal.citer_pos x pos i)).trans
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hs.le) (by positivity))
 /-- 若没有重复，净倍率最终超过每个固定上限，不只是在某些时刻超过。 -/
 theorem escape (n : ℕ) (pos : 0 < n) (inj : Function.Injective fun t => citer t n) (C : ℕ) :
     ∃ N : ℕ, ∀ p ≥ N, C*2^countEven p n < 3^countOdd p n := by

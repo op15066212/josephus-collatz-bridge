@@ -188,6 +188,8 @@ REQUIRED = (
     'ChainReading.standard_injective_of_aperiodic_odd_labels',
     'ChainReading.odd_label_prefix_gain_escapes',
     'ChainReading.odd_label_prefix_gain_escapes_iff',
+    'OrbitMass.tail_window_compare',
+    'ChainReading.odd_label_tail_window_compare',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

@@ -122,6 +122,8 @@
 
 [前缀净倍率与标签非最终周期的充要条件](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_label_prefix_gain_escapes_iff` 用两根恢复和非负仿射偏移证明反向。
 
+[任意尾部窗口共用的倍数误差界](ResetRotation.md#用三个相邻根检查轨道拼接)：`tail_window_compare` 用倒数和的尾部控制任意长度；`odd_label_tail_window_compare` 把不等式迁移到模三非零、标签非最终周期的实际折半窗口。上界本身不保证首降。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。
