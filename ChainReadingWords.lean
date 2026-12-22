@@ -703,4 +703,46 @@ theorem oddWordCycleStart_rotate_iff (u v : List ℕ) :
     obtain ⟨x, _, _, hx⟩ := oddWordCycleStart_rotate v u hy
     exact ⟨x, hx⟩
 
+/-- 串接同一个标签字 n 次。 -/
+def oddWordPower (w : List ℕ) : ℕ → List ℕ
+  | 0 => []
+  | n+1 => w ++ oddWordPower w n
+
+private theorem oddWordPower_nil (n : ℕ) : oddWordPower [] n = [] := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simpa only [oddWordPower, List.nil_append] using ih
+
+private theorem oddWordPower_comm (w : List ℕ) (n : ℕ) :
+    oddWordPower w n ++ w = w ++ oddWordPower w n := by
+  induction n with
+  | zero => simp [oddWordPower]
+  | succ n ih => simp only [oddWordPower, List.append_assoc, ih]
+
+/-- 重复一个字任意正次数不会产生新的闭路，也不会改变闭路起点。 -/
+theorem oddWordCycleStart_power_eq_some (w : List ℕ) (n x : ℕ) :
+    oddWordCycleStart (oddWordPower w (n+1)) = some x ↔ oddWordCycleStart w = some x := by
+  constructor
+  · intro h
+    have hp : oddWordCycleStart (w ++ oddWordPower w n) = some x := h
+    obtain ⟨y, first, _, rotated⟩ := oddWordCycleStart_rotate w (oddWordPower w n) hp
+    rw [oddWordPower_comm] at rotated
+    have ey : x = y := Option.some.inj (hp.symm.trans rotated)
+    subst y
+    obtain ⟨hw, xp, xe, _⟩ := (oddWordCycleStart_eq_some _ _).mp hp
+    have wn : w ≠ [] := by
+      rintro rfl
+      exact hw (by simp only [List.nil_append, oddWordPower_nil])
+    exact (oddWordCycleStart_eq_some w x).mpr ⟨wn, xp, xe, first⟩
+  · intro h
+    obtain ⟨hw, xp, xe, base⟩ := (oddWordCycleStart_eq_some w x).mp h
+    have paths (m : ℕ) : OddWordPath (oddWordPower w m) x x := by
+      induction m with
+      | zero => exact ⟨rfl, xe⟩
+      | succ m ih => exact (oddWordPath_append_iff w (oddWordPower w m) xe).mpr ⟨x, base, ih⟩
+    have ne : oddWordPower w (n+1) ≠ [] := by
+      intro e
+      exact hw (List.append_eq_nil_iff.mp e).1
+    exact (oddWordCycleStart_eq_some _ _).mpr ⟨ne, xp, xe, paths (n+1)⟩
+
 end ChainReading

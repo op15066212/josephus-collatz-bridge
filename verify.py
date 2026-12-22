@@ -127,6 +127,7 @@ REQUIRED = (
     'ChainReading.oddWordPath_append_iff',
     'ChainReading.oddWordCycleStart_rotate',
     'ChainReading.oddWordCycleStart_rotate_iff',
+    'ChainReading.oddWordCycleStart_power_eq_some',
     'ChainReading.graftedSteps_closed_short_eq_two',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',

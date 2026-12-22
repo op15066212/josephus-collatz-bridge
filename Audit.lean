@@ -249,6 +249,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordCycleStart_rotate
 #check ChainReading.oddWordCycleStart_rotate_iff
 #print axioms ChainReading.oddWordCycleStart_rotate_iff
+#check ChainReading.oddWordCycleStart_power_eq_some
+#print axioms ChainReading.oddWordCycleStart_power_eq_some
 #check ChainReading.graftedSteps_closed_short_eq_two
 #print axioms ChainReading.graftedSteps_closed_short_eq_two
 #check ChainReading.nextWithOddCount_citer
