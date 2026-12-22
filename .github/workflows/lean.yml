@@ -32,7 +32,10 @@ jobs:
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
   build:
-    if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.run_lean == 'true' || inputs.run_lean == true) || github.event_name != 'workflow_dispatch' && contains(github.event.head_commit.message, '[lean]') }}
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_lean) ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[lean]'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
