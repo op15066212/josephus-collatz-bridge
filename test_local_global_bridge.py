@@ -2595,6 +2595,60 @@ class ResetBlockTests(unittest.TestCase):
             v = 1+t*z/(1-z)
             self.assertLess((v**1000 / z**1710 / t**e)**A, 2**(2709*(100-pct)//100))
 
+    def test_prefix_compatibility_gap(self):
+        from scripts.reset_language import double_cover_prefix, double_cover_start
+
+        records = [double_cover_prefix(n) for n in range(1, 65)]
+        self.assertTrue(all(records[i][0] == records[i+1][0][:i+1] and
+                            records[i][1] == records[i+1][1][:i+1]
+                            for i in range(63)))
+        starts = [double_cover_start(n) for n in range(1, 33)]
+        totals = [n+sum(a) for n, (_, a) in enumerate(records[:32], 1)]
+        self.assertTrue(all(x > 0 for x in starts))
+        self.assertTrue(all(totals[i] > totals[i-1] for i in range(1, len(totals))))
+        # Each finite record is realized independently; do not infer a common seed.
+        self.assertNotEqual(starts[0], starts[-1])
+        self.assertGreater(starts[-1].bit_length(), totals[-1]//2)
+        for n in (1, 4, 8, 16, 32):
+            self.assertEqual(double_cover_start(n), starts[n-1])
+
+    def test_double_cover(self):
+        from scripts.reset_language import double_cover_prefix, double_cover_start
+
+        # Independent target from direct comparisons of integer powers. Verify
+        # the actual path by single rounds and bulk elimination, not thresholds.
+        def read(x, n):
+            resets, counts = [], []
+            for _ in range(n):
+                c = 0
+                while x % 2:
+                    x = (3*x+1)//2
+                    c += 1
+                x //= 2
+                counts.append(c)
+                resets.append(int(3*winner(x) < x))
+            return tuple(resets), tuple(counts)
+
+        self.assertEqual(double_cover_prefix(0), ((), ()))
+        for n in (-1, 0):
+            with self.assertRaises(ValueError):
+                double_cover_start(n)
+        for n in (1, 2, 3, 4, 5, 6, 7, 8, 16, 23, 32, 64):
+            target = double_cover_prefix(n)
+            seed = double_cover_start(n)
+            self.assertEqual(read(seed, n), target)
+            total = 0
+            for j, (r, a) in enumerate(zip(*target), 1):
+                self.assertEqual(a, 2+(total % 2)*r)
+                total += r
+                self.assertLess(2**(3*j-total), 3**(2*j-total))
+                self.assertGreater(2**(3*j-total-1), 3**(2*j-total-1))
+        # Search all starting values in small cases, without using the residue.
+        for n, minimum in enumerate((11, 123, 4091, 4091), 1):
+            target = double_cover_prefix(n)
+            self.assertEqual(next(x for x in range(1, minimum+1) if read(x, n) == target), minimum)
+        self.assertEqual(read(3, 1), ((1,), (2,)))
+
     def test_centre_labels(self):
         from itertools import combinations, product
         from scripts.reset_language import _sample_bits, centre_labels
@@ -2672,11 +2726,6 @@ class ResetBlockTests(unittest.TestCase):
         self.assertEqual(return_conflicts(1, 10, 2, 0), [])
 
         # Independent grouped trajectory: single rounds and bulk Josephus deletion.
-        def winner(n):
-            if n < 3:
-                return n-1
-            z = winner(n-n//3)-n%3
-            return z+n if z < 0 else z+z//2
 
         for n in range(1, 100):
             self.assertEqual(winner(n), play(n))

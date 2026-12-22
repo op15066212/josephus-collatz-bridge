@@ -102,6 +102,34 @@ def word_capacity(rounds: int, errors: int) -> int:
     return sum(comb(rounds+1, 2*j) for j in range(min(errors, (rounds+1)//2)+1))
 
 
+def double_cover_prefix(length: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Rotation and its half-speed lift: (reset bits, numbers of odd rounds)."""
+    f = floors(length)
+    return (tuple(j-i for i, j in zip(f, f[1:])),
+            tuple(2+j//2-i//2 for i, j in zip(f, f[1:])))
+
+
+def double_cover_start(length: int) -> int:
+    """One positive integer realizing the prefix, not necessarily the smallest."""
+    if length < 1:
+        raise ValueError('positive prefix length required')
+    _, odds = double_cover_prefix(length)
+    # Along the accelerated parity word, the current affine map is (a*x+c)/step.
+    a, c, step = 1, 0, 1
+    for count in odds:
+        for _ in range(count):
+            a, c, step = 3*a, 3*c+step, 2*step
+        step *= 2
+    residue = (-c*pow(a, -1, step)) % step
+    # entry_cap controls the distance to every upper cut, including the last.
+    floor = 6*entry_cap(length)*(step+1)
+    d = 1
+    while d < floor:
+        d = (3*d+1)//2
+    left = (d+2)//3
+    return left+(residue-left) % step
+
+
 def centre_labels(bits: tuple[int, ...], answers: tuple[int, ...]) -> list[tuple[int, ...]]:
     """Finite prefix of the centre-label construction; rows give centre indices in label order.
 
