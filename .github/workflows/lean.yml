@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/build-reader.mjs --check
   build:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[lean]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       LEAN_NUM_THREADS: '3'
