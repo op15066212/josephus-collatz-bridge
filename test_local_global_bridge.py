@@ -2415,6 +2415,61 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(route[z], (3*z+1)//2)
             z = route[z]
 
+    def test_feedback_errors(self):
+        from scripts.reset_language import feedback_errors
+        from fractions import Fraction as Q
+        # Replay the original elimination game, then optimize by sorting groups
+        # of full reset strings and splitting recursively on the actual count.
+        def direct(x, n, width):
+            records = []
+            for _ in range(n // width):
+                bits, counts = [], []
+                for _ in range(width):
+                    a = 0
+                    while x % 2:
+                        x = (3*x+1)//2
+                        a += 1
+                    x //= 2
+                    bits.append(3*play(x) < x)
+                    counts.append(a)
+                records.append((bits, counts))
+
+            def cost(words):
+                if not words[0]:
+                    return 0
+                groups = [[w[1:] for w in words if w[0] == a]
+                          for a in {w[0] for w in words}]
+                best = min(sum(len(g) for g in groups if g is not chosen)
+                           for chosen in groups)
+                return best + sum(cost(g) for g in groups)
+
+            return sum(cost([w for b, w in records if tuple(b) == key])
+                       for key in {tuple(b) for b, _ in records})
+
+        for x in (1, 2, 7, 11, 19, 27):
+            for width in (1, 2, 3, 4, 6, 8):
+                self.assertEqual(feedback_errors(x, 24, width), direct(x, 24, width))
+        for x, n, expected in ((27, 24, [16, 8, 2, 0]), (6171, 64, [41, 34, 12, 2]),
+                               (837799, 128, [80, 65, 31, 10]),
+                               (670617279, 240, [154, 137, 73, 23])):
+            self.assertEqual([feedback_errors(x, n, k) for k in (1, 2, 4, 8)], expected)
+        for args in ((0, 2, 1), (1, 0, 1), (1, 3, 0), (1, 3, 2)):
+            with self.assertRaises(ValueError):
+                feedback_errors(*args)
+
+        self.assertLess(3**1709, 2**2709)
+        self.assertGreater(3**1710, 2**2710)
+        for A, pct, e, z, t in (
+            (2, 0, 150, Q(91, 100), Q(17, 1000)),
+            (2, 25, 90, Q(19, 20), Q(11, 2000)),
+            (2, 50, 55, Q(97, 100), Q(1, 500)),
+            (3, 0, 84, Q(19, 20), Q(47, 10000)),
+            (5, 0, 42, Q(977, 1000), Q(11, 10000)),
+            (10, 0, 17, Q(99, 100), Q(17, 100000)),
+        ):
+            v = 1+t*z/(1-z)
+            self.assertLess((v**1000 / z**1710 / t**e)**A, 2**(2709*(100-pct)//100))
+
     def test_fixed_window_obstruction(self):
         # From the game and the ordinary odd/even rules, without logarithms.
         x = 27

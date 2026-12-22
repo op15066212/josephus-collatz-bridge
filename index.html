@@ -229,8 +229,8 @@
         <div class="body">
           <div class="aliases"><b>相关名称</b> 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制</div>
           <p><b>是什么</b>把单独折半当作时钟，统计每种长度的累计重置记录，而不是只数奇偶步。</p>
-          <p><b>为什么值得研究</b>所有起点合计，长度 14 只有 62 种记录。若存在无界轨道，即使只看这一条路，任何固定长度的记录也不能逐步还原奇轮数。加入层差则能还原；互异长段最高样本若为 O(N²)，充分长时超过 12% 的转移必须降层。</p>
-          <p><b>还有什么限制</b>若最小反例的轨道无界，固定终点和单独折半次数，其他来路不能比它多走一个奇轮。还没排除这种轨道和非平凡周期。</p>
+          <p><b>为什么值得研究</b>若 N 个取样输入互异，最高样本为 O(N²)，只看报三重置位来猜每组奇轮数，即使每次猜完就知道答案，固定记忆的程序在充分长的段上仍会猜错超过 15%。</p>
+          <p><b>还有什么限制</b>这是有高度条件的纸笔下界，不给具体起算长度。短段可以全对，也不能假设无界轨道满足这个高度条件。尚未排除无界轨道和非平凡周期。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>1</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
           <div class="refs"><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与最短时钟 ↗</a></div>
         </div>

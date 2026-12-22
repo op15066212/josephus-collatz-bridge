@@ -67,6 +67,34 @@ def all_words(k: int) -> set[int]:
     return result
 
 
+def feedback_errors(start: int, length: int, width: int) -> int:
+    """Offline minimum mistakes; each aligned block starts with the same state.
+
+    Prediction at offset j sees the whole reset block and the true j past
+    counts within it. No block identifier or partial last block is allowed.
+    """
+    from collections import Counter, defaultdict
+    from scripts.winner_windows import certificate
+    if min(start, length, width) < 1 or length % width:
+        raise ValueError('positive inputs and complete blocks required')
+    x = start
+    ds = thresholds(start)
+    rows: dict[tuple[tuple[int, ...], tuple[int, ...]], Counter[int]] = defaultdict(Counter)
+    for _ in range(length // width):
+        bits, odds = [], []
+        for _ in range(width):
+            y, count = advance(x)
+            if ds[-1] <= 2*y:
+                ds = thresholds(y)
+            bits.append(certificate(x, ds)[0])
+            odds.append(count)
+            x = y
+        key = tuple(bits)
+        for j, a in enumerate(odds):
+            rows[key, tuple(odds[:j])][a] += 1
+    return length - sum(max(row.values()) for row in rows.values())
+
+
 if __name__ == '__main__':
     for length in range(1, 15):
         print(length, entry_cap(length), len(all_words(length)))
