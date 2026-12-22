@@ -102,18 +102,50 @@ def word_capacity(rounds: int, errors: int) -> int:
     return sum(comb(rounds+1, 2*j) for j in range(min(errors, (rounds+1)//2)+1))
 
 
+def first_returns(bits: tuple[int, ...], width: int) -> list[tuple[int, int]]:
+    """Consecutive occurrences of equal words, including overlapping windows."""
+    if width < 1 or any(bit not in (0, 1) for bit in bits):
+        raise ValueError('positive width and binary record required')
+    previous: dict[tuple[int, ...], int] = {}
+    pairs = []
+    for j in range(len(bits)-width+1):
+        word = bits[j:j+width]
+        if word in previous:
+            pairs.append((previous[word], j))
+        previous[word] = j
+    return pairs
+
+
+def return_conflicts(start: int, length: int, width: int, offset: int) -> list[tuple[int, int, int, int]]:
+    """(left start, first return, left odd count, right odd count); no height filter."""
+    if min(start, length) < 1 or not 0 <= offset < width:
+        raise ValueError('positive sample parameters and an offset inside the word required')
+    inputs, bits = _sample_bits(start, length)
+    out = []
+    for i, j in first_returns(bits, width):
+        a = advance(inputs[i+offset])[1]
+        b = advance(inputs[j+offset])[1]
+        if a != b:
+            out.append((i, j, a, b))
+    return out
+
+
+def _sample_bits(start: int, length: int) -> tuple[list[int], tuple[int, ...]]:
+    from scripts.winner_windows import certificate, sample
+    states = sample(start, length+1)
+    ds = thresholds(max(states))
+    inputs = states[:-1]
+    return inputs, tuple(certificate(x, ds)[0] for x in inputs)
+
+
 def visit_loads(start: int, length: int, ceiling: int) -> dict[tuple[int, ...], int]:
     """Group low samples by the next m reset bits, omitting incomplete windows."""
     from collections import Counter
-    from scripts.winner_windows import certificate, sample
     if min(start, length, ceiling) < 1:
         raise ValueError('positive start, sample count and ceiling required')
-    states = sample(start, length+1)
-    inputs = states[:-1]
+    inputs, bits = _sample_bits(start, length)
     if len(set(inputs)) != length:
         raise ValueError('sample inputs must be distinct')
-    ds = thresholds(max(states))
-    bits = tuple(certificate(x, ds)[0] for x in inputs)
     m = ceiling.bit_length()
     return dict(Counter(bits[i:i+m] for i in range(length-m+1) if inputs[i] <= ceiling))
 

@@ -2595,6 +2595,69 @@ class ResetBlockTests(unittest.TestCase):
             v = 1+t*z/(1-z)
             self.assertLess((v**1000 / z**1710 / t**e)**A, 2**(2709*(100-pct)//100))
 
+    def test_first_return_conflicts(self):
+        from collections import Counter
+        from itertools import product
+        from scripts.reset_language import entry_cap, first_returns, return_conflicts, rotation_words
+
+        # All binary strings up to length 8, not just admissible rotations.
+        for n in range(9):
+            for bits in product((0, 1), repeat=n):
+                s = ''.join(map(str, bits))
+                for width in range(1, n+2):
+                    pairs = [(i, s.find(s[i:i+width], i+1)) for i in range(n-width+1)]
+                    self.assertEqual(sorted(first_returns(bits, width)),
+                                     [(i, j) for i, j in pairs if j >= 0])
+        for r, q in ((1, 3), (3, 7), (7, 24), (24, 31), (31, 179)):
+            size = 2*q+r-1
+            counts = Counter()
+            for v in rotation_words(size):
+                bits = tuple(map(int, format(v, f'0{size}b')))
+                starts = [j for i, j in first_returns(bits, q-1) if i == 0]
+                self.assertEqual(len(starts), 1)
+                counts[starts[0]] += 1
+            self.assertEqual(counts, {r: r, q: q+r, q+r: q-r})
+        self.assertEqual(entry_cap(54), 4737)
+        for args in (((1, 2), 1), ((0,), 0)):
+            with self.assertRaises(ValueError):
+                first_returns(*args)
+        for args in ((1, 0, 1, 0), (1, 2, 2, 2), (0, 2, 1, 0), (1, 2, 2, -1)):
+            with self.assertRaises(ValueError):
+                return_conflicts(*args)
+        self.assertEqual(return_conflicts(1, 10, 2, 0), [])
+
+        # Independent grouped trajectory: single rounds and bulk Josephus deletion.
+        def winner(n):
+            if n < 3:
+                return n-1
+            z = winner(n-n//3)-n%3
+            return z+n if z < 0 else z+z//2
+
+        for n in range(1, 100):
+            self.assertEqual(winner(n), play(n))
+        for x, length, rows in [(670617279, 94, [(40, 47, 1, 3), (13, 37, 0, 4), (23, 54, 0, 1)]),
+                                (6171, 55, [(1, 18, 0, 3)])]:
+            inputs, odds, record = [], [], ''
+            for _ in range(length):
+                inputs.append(x)
+                a = 0
+                while x % 2:
+                    x = (3*x+1)//2
+                    a += 1
+                x //= 2
+                odds.append(a)
+                record += str(int(3*winner(x) < x))
+            actual = return_conflicts(inputs[0], length, 23, 11)
+            for i, j, left, right in rows:
+                self.assertIn((i, j, left, right), actual)
+                self.assertEqual(record.find(record[i:i+23], i+1), j)
+                self.assertEqual((odds[i+11], odds[j+11]), (left, right))
+                self.assertEqual(min(inputs[i:i+54]) >= 4737, length == 94)
+                for d in range(12):
+                    self.assertEqual(record[i+11-d:i+23-d], record[j+11-d:j+23-d])
+            i = rows[-1][0]
+            self.assertEqual(record[i:i+23], '00100100010010001001001')
+
     def test_fixed_window_obstruction(self):
         # From the game and the ordinary odd/even rules, without logarithms.
         x = 27
