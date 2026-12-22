@@ -130,6 +130,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.unit_branch_iff
 #check ChainReading.unit_branch_within_three
 #print axioms ChainReading.unit_branch_within_three
+#check ChainReading.NextN
+#print axioms ChainReading.NextN
+#check ChainReading.two_unit_predecessors_at_four
+#print axioms ChainReading.two_unit_predecessors_at_four
+#check ChainReading.reverse_level_exponential
+#print axioms ChainReading.reverse_level_exponential
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv

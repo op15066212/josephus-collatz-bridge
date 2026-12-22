@@ -331,6 +331,105 @@ theorem unit_branch_within_three {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
   · apply h 3 (by decide); rw [Nat.mul_mod, r]; decide
   · apply h 0 (by decide); rw [Nat.mul_mod, r]; decide
 
+/-- 恰走 n 条折半记录边；零步保留原状态。 -/
+def NextN : ℕ → ℕ → ℕ → Prop
+  | 0, x, y => x = y
+  | n+1, x, y => ∃ z, Next x z ∧ NextN n z y
+
+private theorem nextN_unique (n : ℕ) {x y z : ℕ}
+    (a : NextN n x y) (b : NextN n x z) : y = z := by
+  induction n generalizing x y z with
+  | zero => exact a.symm.trans b
+  | succ n ih =>
+    obtain ⟨u, hxu, huy⟩ := a
+    obtain ⟨v, hxv, hvz⟩ := b
+    rw [next_unique hxu hxv] at huy
+    exact ih huy hvz
+
+private theorem nextN_join {a b x y z : ℕ}
+    (h : NextN a x y) (g : NextN b y z) : NextN (a+b) x z := by
+  induction a generalizing x with
+  | zero =>
+    change x = y at h
+    subst x
+    simpa only [Nat.zero_add] using g
+  | succ a ih =>
+    obtain ⟨u, e, f⟩ := h
+    rw [Nat.succ_add]
+    exact ⟨u, e, ih f⟩
+
+private theorem doubled_nextN {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) (k : ℕ) :
+    NextN k (2^k*y) y := by
+  induction k with
+  | zero => simp [NextN]
+  | succ k ih =>
+    have hp : 0 < 2^k*y := Nat.mul_pos (Nat.pow_pos (by decide)) pos
+    have he : (2^k*y) % 2 = 0 := by rw [Nat.mul_mod, even, Nat.mul_zero, Nat.zero_mod]
+    have h : 2^(k+1)*y = 2*(2^k*y) := by rw [Nat.pow_succ]; ring
+    rw [h]
+    exact ⟨_, double_next hp he, ih⟩
+
+private theorem doubled_unit {y : ℕ} (unit : y % 3 ≠ 0) (n : ℕ) :
+    (2^n*y) % 3 ≠ 0 := by
+  induction n with
+  | zero => simpa using unit
+  | succ n ih =>
+    rw [show 2^(n+1)*y = 2*(2^n*y) by rw [Nat.pow_succ]; ring]
+    omega
+
+/-- 每个模三非零正偶状态，在恰好四步的逆向层中至少有两个不同的同域状态。 -/
+theorem two_unit_predecessors_at_four {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
+    (unit : y % 3 ≠ 0) :
+    ∃ a b, a ≠ b ∧ a % 3 ≠ 0 ∧ b % 3 ≠ 0 ∧ NextN 4 a y ∧ NextN 4 b y := by
+  obtain ⟨k, hk, x, hx, xu, ne⟩ := unit_branch_within_three pos even unit
+  let z := 2^k*y
+  let d := 3-k
+  have hp : 0 < z := Nat.mul_pos (Nat.pow_pos (by decide)) pos
+  have he : z % 2 = 0 := by dsimp [z]; rw [Nat.mul_mod, even, Nat.mul_zero, Nat.zero_mod]
+  have du : (2*z) % 3 ≠ 0 := by
+    have h := doubled_unit unit k
+    change z % 3 ≠ 0 at h
+    omega
+  have tail : NextN k z y := doubled_nextN pos even k
+  have first : NextN (k+1) x y := ⟨z, hx, tail⟩
+  have second : NextN (k+1) (2*z) y := ⟨z, double_next hp he, tail⟩
+  have pa := doubled_nextN hx.1 hx.2.1 d
+  have pb := doubled_nextN (show 0 < 2*z by omega) (show (2*z) % 2 = 0 by omega) d
+  have depth : d + (k+1) = 4 := by dsimp [d]; omega
+  refine ⟨_, _, ?_, doubled_unit xu d, doubled_unit du d, ?_, ?_⟩
+  · intro eq
+    exact ne (nextN_unique d pa (eq ▸ pb))
+  · simpa only [depth] using nextN_join pa first
+  · simpa only [depth] using nextN_join pb second
+
+
+
+/-- 每四步至少翻倍：在深度 4n 有至少 2^n 个不同的同域来路。 -/
+theorem reverse_level_exponential (n : ℕ) {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
+    (unit : y % 3 ≠ 0) :
+    ∃ S : Finset ℕ, S.card = 2^n ∧ ∀ x ∈ S, x % 3 ≠ 0 ∧ NextN (4*n) x y := by
+  induction n generalizing y with
+  | zero =>
+    refine ⟨{y}, by simp, ?_⟩
+    intro x hx
+    have e := mem_singleton.mp hx
+    subst x
+    exact ⟨unit, rfl⟩
+  | succ n ih =>
+    obtain ⟨a, b, ne, au, bu, ha, hb⟩ := two_unit_predecessors_at_four pos even unit
+    obtain ⟨_, astep, _⟩ := (show ∃ z, Next a z ∧ NextN 3 z y from ha)
+    obtain ⟨_, bstep, _⟩ := (show ∃ z, Next b z ∧ NextN 3 z y from hb)
+    obtain ⟨A, Ac, Am⟩ := ih astep.1 astep.2.1 au
+    obtain ⟨B, Bc, Bm⟩ := ih bstep.1 bstep.2.1 bu
+    have dis : Disjoint A B := disjoint_left.mpr fun {_} hx hy =>
+      ne (nextN_unique (4*n) (Am _ hx).2 (Bm _ hy).2)
+    refine ⟨A ∪ B, by rw [card_union_of_disjoint dis, Ac, Bc, Nat.pow_succ]; omega, ?_⟩
+    intro x hx
+    rw [Nat.mul_succ]
+    rcases mem_union.mp hx with hx | hx
+    · exact ⟨(Am x hx).1, nextN_join (Am x hx).2 ha⟩
+    · exact ⟨(Bm x hx).1, nextN_join (Bm x hx).2 hb⟩
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)
