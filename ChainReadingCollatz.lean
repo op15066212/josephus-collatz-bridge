@@ -643,32 +643,50 @@ private theorem scanFoldBlock_complete {w : List ℕ} {x y fuel : ℕ}
     rw [← hz] at scan
     simp only [List.length_cons, scanFoldBlock, scan]
     exact ih tail wb
+/-- 前半项验收仿射上界，后半项验收上界以内的所有非终点正偶数。 -/
+def foldBudgetCheck (n budget bound : ℕ) : Bool :=
+  (List.range (budget+1)).all (fun k ↦ decide
+    (3^k < 2^(n+k) ∧ 2^(n+k)+(2^n-2)*3^k < (2^(n+k)-3^k)*(bound+3))) &&
+  (List.range (bound+1)).all (fun x ↦ if 2 < x ∧ x % 2 = 0 then
+    (scanFoldBlock n budget x).all (fun y ↦ decide (y < x)) else true)
+
+/-- 核验器接受一组参数，便保证所有同长度、满足预算的实际路径严格下降（起点 2 除外）。 -/
+theorem foldBudgetCheck_descend {n budget bound : ℕ} (ok : foldBudgetCheck n budget bound = true)
+    {w : List ℕ} {x y : ℕ} (h : OddWordPath w x y) (len : w.length = n)
+    (cost : w.sum ≤ budget) (xp : 0 < x) (xe : x % 2 = 0) (ne : x ≠ 2) : y < x := by
+  by_contra! rise
+  simp only [foldBudgetCheck, Bool.and_eq_true_iff] at ok
+  obtain ⟨large, small⟩ := ok
+  have a := List.all_eq_true.mp large w.sum (List.mem_range.mpr (by omega))
+  let D := 2^(n+w.sum)
+  let A := 3^w.sum
+  have den : oddWordDen w = D := by simp only [D, oddWordDen, oddLabelWordClock_eq_length_add_sum, len]
+  have gain : oddWordGain w = A := rfl
+  have aa : A < D ∧ D+(2^n-2)*A < (D-A)*(bound+3) := of_decide_eq_true a
+  have gt : oddWordGain w < oddWordDen w := by simpa only [den,gain] using aa.1
+  have low := oddWordPath_nondescending_source_bound h gt rise
+  rw [den, gain, len] at low
+  have xb : x ≤ bound := by
+    by_contra! big
+    have mult := Nat.mul_le_mul_left (D-A) (show bound+3 ≤ x+2 by omega)
+    exact (not_lt_of_ge (mult.trans low)) aa.2
+  have c := List.all_eq_true.mp small x (List.mem_range.mpr (by omega))
+  have ex : 2 < x := by omega
+  have scan := scanFoldBlock_complete h cost
+  rw [len] at scan
+  simp [ex, xe, scan, not_lt_of_ge rise] at c
+
 /-- 四条折半边合计至多六次奇轮，除状态 2 外必严格下降。 -/
 theorem four_fold_word_descend_of_ne_two {w : List ℕ} {x y : ℕ}
     (h : OddWordPath w x y) (len : w.length = 4) (budget : w.sum ≤ 6)
-    (xp : 0 < x) (xe : x % 2 = 0) (ne : x ≠ 2) : y < x := by
-  by_contra! rise
-  have den : oddWordDen w = 2^(4+w.sum) := by
-    simp only [oddWordDen, oddLabelWordClock_eq_length_add_sum, len]
-  have gain : oddWordGain w < oddWordDen w := by
-    rw [den]
-    change 3^w.sum < 2^(4+w.sum)
-    generalize w.sum = k at budget ⊢
-    interval_cases k <;> decide
-  have small := oddWordPath_nondescending_source_bound h gain rise
-  rw [den, len] at small
-  change (2^(4+w.sum)-3^w.sum)*(x+2) ≤ 2^(4+w.sum)+(2^(4:ℕ)-2)*3^w.sum at small
-  have bound : x ≤ 36 := by
-    generalize w.sum = k at budget small
-    interval_cases k <;> norm_num at small <;> omega
-  let vals := List.range 37
-  have all : vals.all (fun n ↦ if 2 < n ∧ n % 2 = 0 then
-      (scanFoldBlock 4 6 n).all (fun m ↦ decide (m < n)) else true) = true := by decide
-  have c := List.all_eq_true.mp all x (List.mem_range.mpr (by omega))
-  have ex : 2 < x := by omega
-  have scan := scanFoldBlock_complete h budget
-  rw [len] at scan
-  simp [ex, xe, scan, not_lt_of_ge rise] at c
+    (xp : 0 < x) (xe : x % 2 = 0) (ne : x ≠ 2) : y < x :=
+  foldBudgetCheck_descend (bound := 36) (by decide) h len budget xp xe ne
+
+/-- 五条折半边的总奇轮预算为八时，非终点起点严格下降。 -/
+theorem five_fold_word_descend_of_ne_two {w : List ℕ} {x y : ℕ}
+    (h : OddWordPath w x y) (len : w.length = 5) (budget : w.sum ≤ 8)
+    (xp : 0 < x) (xe : x % 2 = 0) (ne : x ≠ 2) : y < x :=
+  foldBudgetCheck_descend (bound := 124) (by decide) h len budget xp xe ne
 
 /-- 四边预算允许前两边暂时上升；这段的总奇轮数为五。 -/
 theorem four_fold_budget_six_not_two_fold_budget :

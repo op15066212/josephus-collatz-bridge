@@ -112,6 +112,8 @@
 
 [四条折半边的合计预算](ResetRotation.md#用三个相邻根检查轨道拼接)：`four_fold_word_descend_of_ne_two` 将非下降情形压至有限起点，再由 Lean 内核验算；`exists_vertex_two_of_four_fold_edge_budget` 给出尾段到 2 的充分条件，另有局部上升的明确实例。
 
+[参数化折半预算核验器](ResetRotation.md#用三个相邻根检查轨道拼接)：`foldBudgetCheck_descend` 统一传递解析界与有限检查；`five_fold_word_descend_of_ne_two` 验收五边预算 8。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。

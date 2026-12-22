@@ -175,6 +175,8 @@ REQUIRED = (
     'ChainReading.two_fold_edge_budget_four_counterexample',
     'ChainReading.hits_one_of_two_fold_edge_budget',
     'ChainReading.four_fold_word_descend_of_ne_two',
+    'ChainReading.foldBudgetCheck_descend',
+    'ChainReading.five_fold_word_descend_of_ne_two',
     'ChainReading.four_fold_budget_six_not_two_fold_budget',
     'ChainReading.exists_vertex_two_of_four_fold_edge_budget',
     'ChainReading.cover',

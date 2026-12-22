@@ -345,6 +345,10 @@ import ChainReadingWords
 #print axioms ChainReading.hits_one_of_two_fold_edge_budget
 #check ChainReading.four_fold_word_descend_of_ne_two
 #print axioms ChainReading.four_fold_word_descend_of_ne_two
+#check ChainReading.foldBudgetCheck_descend
+#print axioms ChainReading.foldBudgetCheck_descend
+#check ChainReading.five_fold_word_descend_of_ne_two
+#print axioms ChainReading.five_fold_word_descend_of_ne_two
 #check ChainReading.four_fold_budget_six_not_two_fold_budget
 #print axioms ChainReading.four_fold_budget_six_not_two_fold_budget
 #check ChainReading.exists_vertex_two_of_four_fold_edge_budget
