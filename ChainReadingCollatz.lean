@@ -695,30 +695,70 @@ theorem four_fold_budget_six_not_two_fold_budget :
   exact ⟨nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide),
     nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide), by decide⟩
 
+/-- 沿真实轨道截取指定长度的标签字，保留两端。 -/
+theorem oddLabelPrefix_window {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a n : ℕ) :
+    OddWordPath (oddLabelPrefix (fun i ↦ label (a+i)) n) (v a) (v (a+n)) := by
+  induction n generalizing a with
+  | zero => exact ⟨rfl, (h a).2.1⟩
+  | succ n ih =>
+    unfold oddLabelPrefix
+    rw [List.ofFn_succ]
+    refine ⟨v (a+1), h a, ?_⟩
+    have shift : (fun i : Fin n ↦ label (a + (i.succ : ℕ))) =
+        (fun i : Fin n ↦ label ((a+1) + (i : ℕ))) := by
+      funext i
+      congr 1
+      simp only [Fin.val_succ]
+      omega
+    rw [shift]
+    simpa only [oddLabelPrefix, show a+1+n = a+(n+1) by omega] using ih (a+1)
+
+/-- 通过核验的预算用于任意固定长度的尾段分块，迫使某个块端点到 2。 -/
+theorem exists_vertex_two_of_foldBudgetCheck {n budget bound : ℕ}
+    (ok : foldBudgetCheck n budget bound = true) {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
+    (cost : ∀ i, (oddLabelPrefix (fun t ↦ label (a+n*i+t)) n).sum ≤ budget) :
+    ∃ i, v (a+n*i) = 2 := by
+  by_contra! notTwo
+  have drop (i : ℕ) : v (a+n*(i+1)) < v (a+n*i) := by
+    let t := a+n*i
+    rw [show a+n*(i+1) = t+n by simp [t, Nat.mul_succ, Nat.add_assoc]]
+    exact foldBudgetCheck_descend ok (oddLabelPrefix_window h t n)
+      (by simp [oddLabelPrefix]) (cost i) (h t).1 (h t).2.1 (notTwo i)
+  have bound (i : ℕ) : v (a+n*i) + i ≤ v a := by
+    induction i with
+    | zero => simp
+    | succ i ih => have d := drop i; omega
+  have bad := bound (v a+1)
+  omega
+
+/-- 对任一通过核验的参数，避开 1 的轨道在每个对齐方式下都反复超预算。 -/
+theorem infinitely_often_exceeds_foldBudgetCheck {n budget bound : ℕ}
+    (ok : foldBudgetCheck n budget bound = true) {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (miss : ¬ ∃ t, CollatzIterate.citer t (v 0) = 1) (a : ℕ) :
+    ∀ N, ∃ i ≥ N, budget < (oddLabelPrefix (fun t ↦ label (a+n*i+t)) n).sum := by
+  intro N
+  by_contra! small
+  have cost (i : ℕ) : (oddLabelPrefix (fun t ↦ label ((a+n*N)+n*i+t)) n).sum ≤ budget := by
+    simpa only [Nat.mul_add, ← Nat.add_assoc] using small (N+i) (by omega)
+  obtain ⟨i, e⟩ := exists_vertex_two_of_foldBudgetCheck ok h (a+n*N) cost
+  exact miss ((odd_labels_eventually_one_iff_hits_one h).mp
+    ⟨_, (odd_labels_one_from_iff_vertex_two h ((a+n*N)+n*i)).mpr e⟩)
+
 /-- 四边分段的尾段预算足以到达折半终点 2。 -/
 theorem exists_vertex_two_of_four_fold_edge_budget {v label : ℕ → ℕ}
     (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
     (budget : ∀ i, let t := a+4*i; label t + label (t+1) + label (t+2) + label (t+3) ≤ 6) :
     ∃ i, v (a+4*i) = 2 := by
-  by_contra! notTwo
-  have drop (i : ℕ) : v (a+4*(i+1)) < v (a+4*i) := by
-    let t := a+4*i
-    let w := [label t, label (t+1), label (t+2), label (t+3)]
-    have path : OddWordPath w (v t) (v (t+4)) := by
-      refine ⟨v (t+1), h t, v (t+2), h (t+1), v (t+3), h (t+2), v (t+4), h (t+3), ?_⟩
-      exact ⟨rfl, (h (t+4)).2.1⟩
-    have b : w.sum ≤ 6 := by
-      have e := budget i
-      change label t + label (t+1) + label (t+2) + label (t+3) ≤ 6 at e
-      change label t + (label (t+1) + (label (t+2) + (label (t+3) + 0))) ≤ 6
-      omega
-    rw [show a+4*(i+1) = t+4 by dsimp [t]; omega]
-    exact four_fold_word_descend_of_ne_two path rfl b (h t).1 (h t).2.1 (notTwo i)
-  have bound (i : ℕ) : v (a+4*i) + i ≤ v a := by
-    induction i with
-    | zero => simp
-    | succ i ih => have d := drop i; omega
-  have bad := bound (v a+1)
+  apply exists_vertex_two_of_foldBudgetCheck (budget := 6) (bound := 36) (by decide) h a
+  intro i
+  have eq : oddLabelPrefix (fun t ↦ label (a+4*i+t)) 4 =
+      [label (a+4*i), label (a+4*i+1), label (a+4*i+2), label (a+4*i+3)] := rfl
+  rw [eq]
+  have b := budget i
+  change label (a+4*i) + (label (a+4*i+1) + (label (a+4*i+2) + (label (a+4*i+3) + 0))) ≤ 6
   omega
 
 end ChainReading

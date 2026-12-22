@@ -353,6 +353,12 @@ import ChainReadingWords
 #print axioms ChainReading.four_fold_budget_six_not_two_fold_budget
 #check ChainReading.exists_vertex_two_of_four_fold_edge_budget
 #print axioms ChainReading.exists_vertex_two_of_four_fold_edge_budget
+#check ChainReading.oddLabelPrefix_window
+#print axioms ChainReading.oddLabelPrefix_window
+#check ChainReading.exists_vertex_two_of_foldBudgetCheck
+#print axioms ChainReading.exists_vertex_two_of_foldBudgetCheck
+#check ChainReading.infinitely_often_exceeds_foldBudgetCheck
+#print axioms ChainReading.infinitely_often_exceeds_foldBudgetCheck
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

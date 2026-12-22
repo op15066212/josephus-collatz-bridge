@@ -114,6 +114,8 @@
 
 [参数化折半预算核验器](ResetRotation.md#用三个相邻根检查轨道拼接)：`foldBudgetCheck_descend` 统一传递解析界与有限检查；`five_fold_word_descend_of_ne_two` 验收五边预算 8。
 
+[核验预算在整条轨道上的推论](ResetRotation.md#用三个相邻根检查轨道拼接)：`infinitely_often_exceeds_foldBudgetCheck` 证明避开 1 的轨道，在任意对齐方式下都有无穷多个超预算块。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。
