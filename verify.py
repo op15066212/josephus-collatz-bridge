@@ -167,6 +167,8 @@ REQUIRED = (
     'ChainReading.oddWordPath_varying_blocks_bounded',
     'ChainReading.odd_labels_periodic_of_bounded_affine_blocks',
     'ChainReading.odd_labels_periodic_iff_bounded_affine_blocks',
+    'ChainReading.two_fold_edges_descend_above_sixteen',
+    'ChainReading.hits_one_of_two_fold_edge_budget',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

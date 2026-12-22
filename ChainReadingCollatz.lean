@@ -539,4 +539,41 @@ theorem odd_labels_periodic_iff_bounded_affine_blocks {v label : ℕ → ℕ}
     exact odd_labels_periodic_of_bounded_affine_blocks h unit cuts cofinal w B
       (fun i ↦ (hBlocks i).2.1) (fun i ↦ (hBlocks i).2.2.1) (fun i ↦ (hBlocks i).2.2.2)
 
+/-- 两条边合计至多三次奇轮时，越过 16 的起点严格下降。 -/
+theorem two_fold_edges_descend_above_sixteen {x y z k l : ℕ}
+    (a : NextWithOddCount x y k) (b : NextWithOddCount y z l)
+    (budget : k+l ≤ 3) (large : 16 < x) : z < x := by
+  obtain ⟨_, xe, _, ea⟩ := nextWithOddCount_iff_affine.mp a
+  obtain ⟨_, ye, _, eb⟩ := nextWithOddCount_iff_affine.mp b
+  have hk : k ≤ 3 := by omega
+  have hl : l ≤ 3 := by omega
+  interval_cases k <;> interval_cases l <;> norm_num at ea eb budget <;> omega
+
+/-- 若尾段每对连续且不重叠的折半边合计至多三次奇轮，则标准迭代命中 1。 -/
+theorem hits_one_of_two_fold_edge_budget {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
+    (budget : ∀ i, label (a+2*i) + label (a+2*i+1) ≤ 3) : ∃ t, citer t (v 0) = 1 := by
+  have small : ∃ i, v (a+2*i) ≤ 16 := by
+    by_contra! large
+    have drop (i : ℕ) : v (a+2*(i+1)) < v (a+2*i) := by
+      have e : a+2*(i+1) = a+2*i+1+1 := by omega
+      rw [e]
+      exact two_fold_edges_descend_above_sixteen (h _) (h _) (budget i) (large i)
+    have bound (i : ℕ) : v (a+2*i) + i ≤ v a := by
+      induction i with
+      | zero => simp
+      | succ i ih => have d := drop i; omega
+    have bad := bound (v a+1)
+    omega
+  obtain ⟨i, small⟩ := small
+  let idx := a+2*i
+  have pos : 0 < v idx := (h idx).1
+  have even : v idx % 2 = 0 := (h idx).2.1
+  have hit (x : ℕ) (xp : 0 < x) (xe : x % 2 = 0) (xs : x ≤ 16) : ∃ s ≤ 20, citer s x = 1 := by
+    interval_cases x <;> first | omega | exact ⟨1, by decide, by decide⟩ | exact ⟨2, by decide, by decide⟩ | exact ⟨3, by decide, by decide⟩ | exact ⟨4, by decide, by decide⟩ | exact ⟨6, by decide, by decide⟩ | exact ⟨9, by decide, by decide⟩ | exact ⟨17, by decide, by decide⟩
+  obtain ⟨s, _, hs⟩ := hit (v idx) pos even small
+  have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+  obtain ⟨t, _, ht⟩ := citer_chain step idx
+  exact ⟨s+t, by rw [← citer_add, ht, hs]⟩
+
 end ChainReading

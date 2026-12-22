@@ -108,6 +108,8 @@
 
 [小标签尾段必到 2](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_vertex_two_of_odd_labels_eventually_le_one` 证明最终只有 0 或 1 标签足以收敛；`infinitely_often_odd_labels_ge_two_of_avoids_one` 给出反例轨道的必要条件。
 
+[两条折半边的合计预算](ResetRotation.md#用三个相邻根检查轨道拼接)：`two_fold_edges_descend_above_sixteen` 给出统一的严格下降界，`hits_one_of_two_fold_edge_budget` 将任意满足尾段预算的真实轨道归约到独立核验的小状态。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [共同仿射上界的反向构造](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_bounded_affine_blocks` 从最终周期构造严格递增的闭路分段，建立充要条件。

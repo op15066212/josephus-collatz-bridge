@@ -329,6 +329,10 @@ import ChainReadingWords
 #print axioms ChainReading.odd_labels_periodic_of_bounded_affine_blocks
 #check ChainReading.odd_labels_periodic_iff_bounded_affine_blocks
 #print axioms ChainReading.odd_labels_periodic_iff_bounded_affine_blocks
+#check ChainReading.two_fold_edges_descend_above_sixteen
+#print axioms ChainReading.two_fold_edges_descend_above_sixteen
+#check ChainReading.hits_one_of_two_fold_edge_budget
+#print axioms ChainReading.hits_one_of_two_fold_edge_budget
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
