@@ -2415,6 +2415,55 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(route[z], (3*z+1)//2)
             z = route[z]
 
+    def test_clipped_word_capacity(self):
+        from functools import lru_cache
+        from itertools import product
+        from scripts.reset_language import visit_loads, word_capacity
+
+        @lru_cache(None)
+        def optimum(m, e):
+            if e < 0:
+                return 0
+            if m == 0:
+                return 1
+            # Try every first guess, allowing a new strategy on each branch.
+            return max(int(g == m or e > 0) + sum(
+                optimum(m-j-1, e-int(g != j)) for j in range(m)) for g in range(m+1))
+
+        for m in range(13):
+            histogram = [0]*(m+1)
+            for bits in product((0, 1), repeat=m):
+                runs = sum(bit and (i == 0 or not bits[i-1]) for i, bit in enumerate(bits))
+                histogram[runs] += 1
+            for e in range(m+1):
+                self.assertEqual(word_capacity(m, e), optimum(m, e))
+                self.assertEqual(word_capacity(m, e), sum(histogram[:e+1]))
+        for args in ((-1, 0), (1, -1)):
+            with self.assertRaises(ValueError):
+                word_capacity(*args)
+        for args in ((0, 2, 4), (2, 0, 2), (2, 4, 0), (1, 3, 5)):
+            with self.assertRaises(ValueError):
+                visit_loads(*args)
+        self.assertEqual(visit_loads(27, 1, 27), {})
+        rows = visit_loads(6171, 69, 69**2)
+        self.assertEqual((len(rows), sum(rows.values()), max(rows.values())), (17, 34, 4))
+        self.assertEqual(rows[tuple(map(int, '0010010001001'))], 4)
+        # Use the literal game rather than the threshold formula on short examples.
+        for seed in (7, 27):
+            samples, resets, x = [], [], seed
+            while x != 1:
+                samples.append(x)
+                while x % 2:
+                    x = (3*x+1)//2
+                x //= 2
+                resets.append(int(3*play(x) < x))
+            for bound in (1, 7, 32, 841):
+                width = bound.bit_length()
+                keys = [tuple(resets[i:i+width]) for i, v in enumerate(samples)
+                        if v <= bound and i+width <= len(samples)]
+                self.assertEqual(visit_loads(seed, len(samples), bound),
+                                 {w: keys.count(w) for w in set(keys)})
+
     def test_low_visit_blocks(self):
         from scripts.reset_language import low_visit_blocks
         # Expand one real round at a time. All cut points are literal positions,

@@ -230,7 +230,7 @@
           <div class="aliases"><b>相关名称</b> 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制</div>
           <p><b>是什么</b>把单独折半当作时钟，统计每种长度的累计重置记录，而不是只数奇偶步。</p>
           <p><b>为什么值得研究</b>N 个取样输入互异、至少一半不超过 C N² 时，固定记忆的程序只看报三重置位猜每组奇轮数，即使每次都获知答案，充分长时仍会猜错超过 7.4%。中间峰值不限。</p>
-          <p><b>还有什么限制</b>超出 C N² 的输入只有 o(N) 个时，下界提高到 15%。这是纸笔推导，没有给出起算长度，也没有排除很少回到低处的无界轨道。</p>
+          <p><b>还有什么限制</b>超过 C N² 的输入只有 o(N) 个时，错逾 15%。全对时另有回访次数上界，不能当成每个时刻的高度下界。纸笔推导尚未排除快速逃逸。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>1</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
           <div class="refs"><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与最短时钟 ↗</a></div>
         </div>

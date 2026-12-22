@@ -67,6 +67,30 @@ def all_words(k: int) -> set[int]:
     return result
 
 
+def word_capacity(rounds: int, errors: int) -> int:
+    """Maximum m-bit outputs with feedback; count the clipped final prediction."""
+    from math import comb
+    if min(rounds, errors) < 0:
+        raise ValueError('nonnegative round and error budgets required')
+    return sum(comb(rounds+1, 2*j) for j in range(min(errors, (rounds+1)//2)+1))
+
+
+def visit_loads(start: int, length: int, ceiling: int) -> dict[tuple[int, ...], int]:
+    """Group low samples by the next m reset bits, omitting incomplete windows."""
+    from collections import Counter
+    from scripts.winner_windows import certificate, sample
+    if min(start, length, ceiling) < 1:
+        raise ValueError('positive start, sample count and ceiling required')
+    states = sample(start, length+1)
+    inputs = states[:-1]
+    if len(set(inputs)) != length:
+        raise ValueError('sample inputs must be distinct')
+    ds = thresholds(max(states))
+    bits = tuple(certificate(x, ds)[0] for x in inputs)
+    m = ceiling.bit_length()
+    return dict(Counter(bits[i:i+m] for i in range(length-m+1) if inputs[i] <= ceiling))
+
+
 def low_visit_blocks(start: int, length: int, ceiling: int) -> tuple[int, int, int, int]:
     """Low samples, low round inputs, block width and greedy full blocks.
 
