@@ -130,6 +130,8 @@
 
 [同一扩张起点也是严格状态尾段最小点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain_and_rise` 由严格扩张和非负仿射偏移推出各后继状态都大于该起点。
 
+[固定长度窗口最终全部收缩的周期判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_eventual_window_contraction` 将同长窗口的净倍率与实际轨道的最终周期性双向联系。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。

@@ -1071,4 +1071,31 @@ theorem exists_tail_all_prefix_gain_and_rise {v label : ℕ → ℕ}
   have small := Nat.mul_le_mul_left (oddWordDen w) (show v (i+n)+2 ≤ v i+2 by omega)
   omega
 
+/-- 标签最终周期恰好等价于存在一个固定长度，其所有充分靠后的窗口都严格收缩。 -/
+theorem odd_labels_periodic_iff_eventual_window_contraction {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) ↔
+    ∃ a p, 0 < p ∧ ∀ i ≥ a,
+      let w := oddLabelPrefix (fun t ↦ label (i+t)) p
+      oddWordGain w < oddWordDen w := by
+  constructor
+  · rintro ⟨a, p, hp, periodic⟩
+    have state := (eventually_periodic_odd_labels_iff v label h a p).mp periodic
+    refine ⟨a, p, hp, fun i hi ↦ ?_⟩
+    let w := oddLabelPrefix (fun t ↦ label (i+t)) p
+    change oddWordGain w < oddWordDen w
+    have path : OddWordPath w (v i) (v (i+p)) := oddLabelPrefix_window h i p
+    rw [state i hi] at path
+    have fixed := (oddWordPath_closed_iff w (h i).1 (h i).2.1).mp path
+    have len : w.length = p := by simp [w, oddLabelPrefix]
+    have ne : w ≠ [] := by intro e; simp [e] at len; omega
+    have offset := oddWordOffset_pos ne
+    by_contra! bad
+    have mul := Nat.mul_le_mul_right (v i+2) bad
+    omega
+  · rintro ⟨a, p, hp, contract⟩
+    by_contra np
+    obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h unit np a
+    exact (not_lt_of_ge (gain p hp).le) (contract i hi)
+
 end ChainReading

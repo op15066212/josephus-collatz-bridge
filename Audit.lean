@@ -383,6 +383,8 @@ import ChainReadingWords
 #print axioms ChainReading.exists_tail_all_prefix_gain
 #check ChainReading.exists_tail_all_prefix_gain_and_rise
 #print axioms ChainReading.exists_tail_all_prefix_gain_and_rise
+#check ChainReading.odd_labels_periodic_iff_eventual_window_contraction
+#print axioms ChainReading.odd_labels_periodic_iff_eventual_window_contraction
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

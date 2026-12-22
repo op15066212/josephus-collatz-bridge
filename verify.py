@@ -194,6 +194,7 @@ REQUIRED = (
     'ChainReading.exists_tail_minimum_short_gain',
     'ChainReading.exists_tail_all_prefix_gain',
     'ChainReading.exists_tail_all_prefix_gain_and_rise',
+    'ChainReading.odd_labels_periodic_iff_eventual_window_contraction',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',
