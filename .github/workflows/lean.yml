@@ -19,7 +19,7 @@ jobs:
       - run: node scripts/build-reader.mjs --check
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     env:
       LEAN_NUM_THREADS: '3'
     steps:
