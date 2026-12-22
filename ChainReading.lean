@@ -430,6 +430,42 @@ theorem reverse_level_exponential (n : ℕ) {y : ℕ} (pos : 0 < y) (even : y % 
     · exact ⟨(Am x hx).1, nextN_join (Am x hx).2 ha⟩
     · exact ⟨(Bm x hx).1, nextN_join (Bm x hx).2 hb⟩
 
+/-- 逆走一次折半记录，前驱至多是末点的两倍。 -/
+theorem next_source_le_double {x y : ℕ} (h : Next x y) : x ≤ 2*y := by
+  obtain ⟨_, even, _, k, eq⟩ := next_iff_affine.mp h
+  have p : 0 < 2^k := Nat.pow_pos (by decide)
+  have le : 2^k ≤ 3^k := Nat.pow_le_pow_left (by decide) _
+  have mult : 2^k * (x / 2 + 1) ≤ 2^k * (y+1) := by
+    rw [eq]
+    exact Nat.mul_le_mul_right _ le
+  have xx := Nat.le_of_mul_le_mul_left mult p
+  omega
+
+/-- 给定逆向深度和末点，就有统一的起点上界。 -/
+theorem nextN_source_le {x y n : ℕ} (h : NextN n x y) : x ≤ 2^n*y := by
+  induction n generalizing x with
+  | zero =>
+    change x = y at h
+    simp [h]
+  | succ n ih =>
+    obtain ⟨z, first, rest⟩ := h
+    calc
+      x ≤ 2*z := next_source_le_double first
+      _ ≤ 2*(2^n*y) := Nat.mul_le_mul_left _ (ih rest)
+      _ = 2^(n+1)*y := by rw [Nat.pow_succ]; ring
+
+/-- 指数多个逆向来路全在显式有界的区间内。 -/
+theorem reverse_level_exponential_bounded (n : ℕ) {y : ℕ} (pos : 0 < y)
+    (even : y % 2 = 0) (unit : y % 3 ≠ 0) :
+    ∃ S : Finset ℕ, S.card = 2^n ∧
+      ∀ x ∈ S, x % 3 ≠ 0 ∧ NextN (4*n) x y ∧ x ≤ 16^n*y := by
+  obtain ⟨S, count, hS⟩ := reverse_level_exponential n pos even unit
+  refine ⟨S, count, fun x hx => ?_⟩
+  obtain ⟨u, h⟩ := hS x hx
+  refine ⟨u, h, ?_⟩
+  have bound := nextN_source_le h
+  simpa only [pow_mul, show (2 : ℕ)^4 = 16 by decide] using bound
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)

@@ -136,6 +136,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.two_unit_predecessors_at_four
 #check ChainReading.reverse_level_exponential
 #print axioms ChainReading.reverse_level_exponential
+#check ChainReading.next_source_le_double
+#print axioms ChainReading.next_source_le_double
+#check ChainReading.nextN_source_le
+#print axioms ChainReading.nextN_source_le
+#check ChainReading.reverse_level_exponential_bounded
+#print axioms ChainReading.reverse_level_exponential_bounded
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv

@@ -50,6 +50,8 @@
 
 [固定深度的逆向增长](ResetRotation.md#用三个相邻根检查轨道拼接)：`two_unit_predecessors_at_four` 与 `reverse_level_exponential` 给出同域四步分岔及深度 4n 的 2ⁿ 个不同来路。
 
+[固定深度的高度界](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextN_source_le` 给出深度 d 的起点上界 2ᵈy；`reverse_level_exponential_bounded` 结合计数，在 16ⁿy 以内给出至少 2ⁿ 个同域来路。
+
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
 
 [标准猜想的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`ChainReading.collatz_iff_root_path_hits_one` 证明，正整数考拉兹猜想等价于所有合法无限报三根路径都出现根对 (1,1)。覆盖全部正起点；未证明根对必然出现。
