@@ -252,4 +252,101 @@ theorem collatz_iff_grafted_reaches_two :
     rw [← citer_add, ← citer_add, hs]
     decide
 
+/-- 在模三非零的折半轨道上，约瑟夫根有界恰当且仅当奇轮标签最终周期。 -/
+theorem root_bounded_iff_odd_labels_periodic {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (∃ B, ∀ i, root (v i) ≤ B) ↔
+      ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  rw [root_bounded_iff_eventually_periodic
+    (fun i ↦ next_iff_exists_odd_count.mpr ⟨_, h i⟩) unit]
+  constructor
+  · rintro ⟨a, b, lt, hist⟩
+    refine ⟨a, b-a, by omega, (eventually_periodic_odd_labels_iff v label h a (b-a)).mpr ?_⟩
+    intro i hi
+    have eq := hist (i-a)
+    rw [show a + (i-a) = i by omega, show b + (i-a) = i+(b-a) by omega] at eq
+    exact eq.symm
+  · rintro ⟨a, p, hp, labels⟩
+    have hist := (eventually_periodic_odd_labels_iff v label h a p).mp labels
+    refine ⟨a, a+p, by omega, fun n ↦ ?_⟩
+    have eq := (hist (a+n) (by omega)).symm
+    simpa only [show a+n+p = a+p+n by omega] using eq
+
+/-- 若奇轮标签不最终周期，约瑟夫相邻根对最终离开每个有界方框。 -/
+theorem root_pairs_escape_of_aperiodic_odd_labels {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
+    ∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1))) := by
+  have steps (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+  apply root_pairs_escape_of_not_eventually_periodic steps unit
+  intro per
+  exact ap ((root_bounded_iff_odd_labels_periodic h unit).mp
+    ((root_bounded_iff_eventually_periodic steps unit).mpr per))
+
+/-- 从任意时刻起，所有标签都是 1 当且仅当该时刻已到折半终点 2。 -/
+theorem odd_labels_one_from_iff_vertex_two {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ) :
+    (∀ i ≥ a, label i = 1) ↔ v a = 2 := by
+  have fixed : NextWithOddCount 2 2 1 := nextWithOddCount_iff_affine.mpr (by decide)
+  constructor
+  · intro all
+    have steps (i : ℕ) : NextWithOddCount (v (a+i)) (v (a+(i+1))) 1 := by
+      simpa only [← Nat.add_assoc, all (a+i) (by omega)] using h (a+i)
+    have e := same_infinite_odd_labels_start (fun i ↦ v (a+i)) (fun _ ↦ 2)
+      (fun _ ↦ 1) steps (fun _ ↦ fixed)
+    simpa only [Nat.add_zero] using e
+  · intro atTwo i hi
+    have runs (n : ℕ) : v (a+n) = 2 := by
+      induction n with
+      | zero => simpa only [Nat.add_zero] using atTwo
+      | succ n ih =>
+        have s := next_iff_exists_odd_count.mpr ⟨_, h (a+n)⟩
+        rw [ih] at s
+        exact next_unique s (next_iff_exists_odd_count.mpr ⟨_, fixed⟩)
+    have e : v i = 2 := by simpa only [show a+(i-a) = i by omega] using runs (i-a)
+    rw [nextWithOddCount_eq_factorization (h i), e, ← nextWithOddCount_eq_factorization fixed]
+
+/-- 在已有折半轨道上，标签最终全为 1 恰当且仅当标准迭代命中 1。 -/
+theorem odd_labels_eventually_one_iff_hits_one {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∃ a, ∀ i ≥ a, label i = 1) ↔ ∃ t, citer t (v 0) = 1 := by
+  have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+  constructor
+  · rintro ⟨a, labels⟩
+    have e := (odd_labels_one_from_iff_vertex_two h a).mp labels
+    obtain ⟨s, hs⟩ := nextN_citer (chain_window step 0 a)
+    rw [Nat.zero_add, e] at hs
+    exact ⟨1+s, by rw [← citer_add, hs]; decide⟩
+  · rintro ⟨t, ht⟩
+    obtain ⟨s, hs, he⟩ := citer_chain step t
+    have e : v t = citer (s-t) 1 := by
+      rw [← ht, citer_add, Nat.sub_add_cancel hs, he]
+    have parity := (h t).2.1
+    have v24 : v t = 2 ∨ v t = 4 := by
+      rcases citer_one_cycle (s-t) with h₁ | h₂ | h₄ <;> omega
+    have fixed : Next 2 2 := next_iff_exists_odd_count.mpr ⟨1,
+      nextWithOddCount_iff_affine.mpr (by decide)⟩
+    have e2 : v (t+1) = 2 := next_unique (step t)
+      (v24.elim (· ▸ fixed) (· ▸ double_next (y := 2) (by decide) (by decide)))
+    exact ⟨t+1, (odd_labels_one_from_iff_vertex_two h (t+1)).mpr e2⟩
+
+/-- 只在真实的正偶折半轨道上量化：标准考拉兹猜想等价于这些标签最终全为 1。 -/
+theorem collatz_iff_realized_odd_labels_eventually_one :
+    (∀ x : ℕ, 0 < x → ∃ t, citer t x = 1) ↔
+      ∀ v label : ℕ → ℕ, (∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) →
+        ∃ a, ∀ i ≥ a, label i = 1 := by
+  constructor
+  · intro hc v label h
+    exact odd_labels_eventually_one_iff_hits_one h |>.mpr (hc (v 0) (h 0).1)
+  · intro hc x hx
+    obtain ⟨t, hp, he, _⟩ := even_unit_entry x hx
+    obtain ⟨v, hv, step⟩ := chain_from hp he
+    have labeled (i : ℕ) := next_iff_exists_odd_count.mp (step i)
+    let label (i : ℕ) := Classical.choose (labeled i)
+    have h (i : ℕ) : NextWithOddCount (v i) (v (i+1)) (label i) :=
+      Classical.choose_spec (labeled i)
+    obtain ⟨s, hs⟩ := (odd_labels_eventually_one_iff_hits_one h).mp (hc v label h)
+    rw [hv] at hs
+    exact ⟨s+t, by rw [← citer_add, hs]⟩
+
 end ChainReading

@@ -259,6 +259,16 @@ import ChainReadingWords
 #print axioms ChainReading.collatz_iff_root_path_hits_one
 #check ChainReading.collatz_iff_grafted_reaches_two
 #print axioms ChainReading.collatz_iff_grafted_reaches_two
+#check ChainReading.root_bounded_iff_odd_labels_periodic
+#print axioms ChainReading.root_bounded_iff_odd_labels_periodic
+#check ChainReading.root_pairs_escape_of_aperiodic_odd_labels
+#print axioms ChainReading.root_pairs_escape_of_aperiodic_odd_labels
+#check ChainReading.odd_labels_one_from_iff_vertex_two
+#print axioms ChainReading.odd_labels_one_from_iff_vertex_two
+#check ChainReading.odd_labels_eventually_one_iff_hits_one
+#print axioms ChainReading.odd_labels_eventually_one_iff_hits_one
+#check ChainReading.collatz_iff_realized_odd_labels_eventually_one
+#print axioms ChainReading.collatz_iff_realized_odd_labels_eventually_one
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
