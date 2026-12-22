@@ -36,6 +36,57 @@ theorem graftedNext_citer_exact {p q : GraftedVertex} (h : GraftedNext p q) :
   rw [← nextWithOddCount_eq_factorization edge]
   exact nextWithOddCount_citer edge
 
+/-- 同时记录边数 n、加速奇轮总数 k；同一个 k 决定两种时钟。 -/
+def GraftedCountedSteps : ℕ → ℕ → GraftedVertex → GraftedVertex → Prop
+  | 0, k, p, q => k = 0 ∧ p = q
+  | n+1, k, p, q => ∃ r j, GraftedNext p r ∧ GraftedCountedSteps n j r q ∧
+      k = ((graftedDecode p).val / 2 + 1).factorization 2 + j
+
+/-- 忘记加速奇轮的总次数，恰好得到原来的等长路径。 -/
+theorem graftedSteps_iff_exists_count {n : ℕ} {p q : GraftedVertex} :
+    GraftedSteps n p q ↔ ∃ k, GraftedCountedSteps n k p q := by
+  induction n generalizing p q with
+  | zero =>
+    change p = q ↔ ∃ k, k = 0 ∧ p = q
+    exact ⟨fun e ↦ ⟨0, rfl, e⟩, fun ⟨_, _, e⟩ ↦ e⟩
+  | succ n ih =>
+    constructor
+    · rintro ⟨r, step, tail⟩
+      obtain ⟨j, count⟩ := ih.mp tail
+      exact ⟨_, r, j, step, count, rfl⟩
+    · rintro ⟨_, r, j, step, tail, _⟩
+      exact ⟨r, step, ih.mpr ⟨j, tail⟩⟩
+
+private theorem tcIter_add_clock (a b x : ℕ) :
+    TcIter a (TcIter b x) = TcIter (a+b) x := by
+  induction a with
+  | zero => simp [TcIter]
+  | succ a ih => rw [TcIter_succ, Nat.succ_add, TcIter_succ, ih]
+
+/-- n 条折半边与 k 次加速奇轮，对应加速 n+k 步、标准 n+2k 步。 -/
+theorem graftedCountedSteps_clocks {n k : ℕ} {p q : GraftedVertex}
+    (path : GraftedCountedSteps n k p q) :
+    TcIter (n+k) (graftedDecode p).val = (graftedDecode q).val ∧
+      citer (n+2*k) (graftedDecode p).val = (graftedDecode q).val := by
+  induction n generalizing k p q with
+  | zero =>
+    obtain ⟨rfl, rfl⟩ := path
+    exact ⟨rfl, rfl⟩
+  | succ n ih =>
+    obtain ⟨r, j, edge, tail, rfl⟩ := path
+    let w := ((graftedDecode p).val / 2 + 1).factorization 2
+    obtain ⟨k₀, first⟩ := next_iff_exists_odd_count.mp ((graftedDecode_next_iff p r).mpr edge)
+    have hv : k₀ = w := nextWithOddCount_eq_factorization first
+    have ha : TcIter (w+1) (graftedDecode p).val = (graftedDecode r).val :=
+      hv ▸ (nextWithOddCount_TcIter first).1
+    have hs := graftedNext_citer_exact edge
+    obtain ⟨ta, ts⟩ := ih tail
+    constructor
+    · rw [show n+1+(w+j) = (n+j)+(w+1) by omega, ← tcIter_add_clock, ha]
+      exact ta
+    · rw [show n+1+2*(w+j) = (n+2*j)+(2*w+1) by omega, ← citer_add, hs]
+      exact ts
+
 private theorem next_citer {x y : ℕ} (h : Next x y) : ∃ t, 0 < t ∧ citer t x = y := by
   obtain ⟨k, edge⟩ := next_iff_exists_odd_count.mp h
   exact ⟨2*k+1, by omega, nextWithOddCount_citer edge⟩

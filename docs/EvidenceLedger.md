@@ -72,6 +72,8 @@
 
 [带步数的边](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextWithOddCount_eq_factorization` 从起点恢复奇轮数；`nextWithOddCount_TcIter` 给出首次重遇偶数的加速步数 k+1，`graftedNext_citer_exact` 给出对应的标准考拉兹步数 2k+1。
 
+[整条路径的两种时钟](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedCountedSteps_clocks` 把 n 条折半边与 k 次加速奇轮分别换成 n+k 个加速步和 n+2k 个标准步。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。

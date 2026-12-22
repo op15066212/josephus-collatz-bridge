@@ -206,6 +206,10 @@ import ChainReadingCollatz
 #print axioms ChainReading.nextWithOddCount_TcIter
 #check ChainReading.graftedNext_citer_exact
 #print axioms ChainReading.graftedNext_citer_exact
+#check ChainReading.graftedSteps_iff_exists_count
+#print axioms ChainReading.graftedSteps_iff_exists_count
+#check ChainReading.graftedCountedSteps_clocks
+#print axioms ChainReading.graftedCountedSteps_clocks
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
