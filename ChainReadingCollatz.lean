@@ -1,4 +1,4 @@
-import ChainReading
+import ChainReadingWords
 import CollatzBridgeNoMeet
 
 namespace ChainReading
@@ -347,6 +347,76 @@ theorem collatz_iff_realized_odd_labels_eventually_one :
       Classical.choose_spec (labeled i)
     obtain ⟨s, hs⟩ := (odd_labels_eventually_one_iff_hits_one h).mp (hc v label h)
     rw [hv] at hs
+    exact ⟨s+t, by rw [← citer_add, hs]⟩
+
+/-- 模三非零轨道避开 1 的两种方式：进入长闭路，或根对逃离每个有界方框。 -/
+theorem avoids_one_iff_long_period_or_root_escape {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (¬ ∃ t, citer t (v 0) = 1) ↔
+      (∃ a p, 4 < p ∧ v a ≠ 2 ∧ ∀ i ≥ a, label (i+p) = label i) ∨
+        (∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) := by
+  constructor
+  · intro miss
+    by_cases per : ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i
+    · obtain ⟨a, p, pp, periods⟩ := per
+      have ne : v a ≠ 2 := fun e ↦ miss ((odd_labels_eventually_one_iff_hits_one h).mp
+        ⟨a, (odd_labels_one_from_iff_vertex_two h a).mpr e⟩)
+      have state := (eventually_periodic_odd_labels_iff v label h a p).mp periods
+      have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+      have path := chain_window step a p
+      rw [state a le_rfl] at path
+      let q := graftedDecode.symm ⟨v a, (h a).1, (h a).2.1⟩
+      have dec : (graftedDecode q).val = v a := by simp [q]
+      have closed : GraftedSteps p q q := (graftedDecode_nextN p q q).mp (by simpa only [dec] using path)
+      have long : 4 < p := by
+        by_contra! short
+        exact ne (dec.symm.trans (graftedSteps_closed_short_eq_two pp short closed))
+      exact Or.inl ⟨a, p, long, ne, periods⟩
+    · exact Or.inr (root_pairs_escape_of_aperiodic_odd_labels h unit per)
+  · intro cases hit
+    obtain ⟨b, ones⟩ := (odd_labels_eventually_one_iff_hits_one h).mpr hit
+    rcases cases with ⟨a, p, pp, ne, periods⟩ | escape
+    · have state := (eventually_periodic_odd_labels_iff v label h a p).mp periods
+      have repeatState (k : ℕ) : v (a+k*p) = v a := by
+        induction k with
+        | zero => simp
+        | succ k ih =>
+          rw [Nat.succ_mul, ← Nat.add_assoc, state (a+k*p) (by omega), ih]
+      have hb : b ≤ a+b*p := (Nat.le_mul_of_pos_right b (by omega : 0 < p)).trans (by omega)
+      have atTwo := (odd_labels_one_from_iff_vertex_two h (a+b*p)).mp (fun i hi ↦ ones i (hb.trans hi))
+      exact ne ((repeatState b).symm.trans atTwo)
+    · have bounded := (root_bounded_iff_odd_labels_periodic h unit).mpr
+        ⟨b, 1, by decide, fun i hi ↦ (ones (i+1) (by omega)).trans (ones i hi).symm⟩
+      obtain ⟨B, hB⟩ := bounded
+      obtain ⟨N, hN⟩ := escape B
+      exact (not_lt_of_ge (max_le (hB N) (hB (N+1)))) (hN N le_rfl)
+
+/-- 要证明标准猜想，只需在模三非零域排除两类障碍，而且两项各自都是必要的。 -/
+theorem collatz_iff_excludes_root_obstructions :
+    (∀ x : ℕ, 0 < x → ∃ t, citer t x = 1) ↔
+      ∀ v label : ℕ → ℕ, (∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) →
+        v 0 % 3 ≠ 0 →
+          (¬ ∃ a p, 4 < p ∧ v a ≠ 2 ∧ ∀ i ≥ a, label (i+p) = label i) ∧
+          (¬ ∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) := by
+  constructor
+  · intro hc v label h unit
+    have hit := hc (v 0) (h 0).1
+    have exclude (bad : _) : False := hit.elim fun t eq ↦
+      (avoids_one_iff_long_period_or_root_escape h unit).mpr bad ⟨t, eq⟩
+    exact ⟨fun bad ↦ exclude (Or.inl bad), fun bad ↦ exclude (Or.inr bad)⟩
+  · intro hc x hx
+    obtain ⟨t, hp, he, hu⟩ := even_unit_entry x hx
+    obtain ⟨v, start, step⟩ := chain_from hp he
+    have unit : v 0 % 3 ≠ 0 := start ▸ hu
+    let label (i : ℕ) := Classical.choose (next_iff_exists_odd_count.mp (step i))
+    have h (i : ℕ) : NextWithOddCount (v i) (v (i+1)) (label i) :=
+      Classical.choose_spec (next_iff_exists_odd_count.mp (step i))
+    obtain ⟨noCycle, noEscape⟩ := hc v label h unit
+    have hit : ∃ s, citer s (v 0) = 1 := by
+      by_contra miss
+      exact ((avoids_one_iff_long_period_or_root_escape h unit).mp miss).elim noCycle noEscape
+    obtain ⟨s, hs⟩ := hit
+    rw [start] at hs
     exact ⟨s+t, by rw [← citer_add, hs]⟩
 
 end ChainReading

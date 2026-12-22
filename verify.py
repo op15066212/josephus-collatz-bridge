@@ -147,6 +147,8 @@ REQUIRED = (
     'ChainReading.odd_labels_one_from_iff_vertex_two',
     'ChainReading.odd_labels_eventually_one_iff_hits_one',
     'ChainReading.collatz_iff_realized_odd_labels_eventually_one',
+    'ChainReading.avoids_one_iff_long_period_or_root_escape',
+    'ChainReading.collatz_iff_excludes_root_obstructions',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

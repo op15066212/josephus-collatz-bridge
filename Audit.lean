@@ -289,6 +289,10 @@ import ChainReadingWords
 #print axioms ChainReading.odd_labels_eventually_one_iff_hits_one
 #check ChainReading.collatz_iff_realized_odd_labels_eventually_one
 #print axioms ChainReading.collatz_iff_realized_odd_labels_eventually_one
+#check ChainReading.avoids_one_iff_long_period_or_root_escape
+#print axioms ChainReading.avoids_one_iff_long_period_or_root_escape
+#check ChainReading.collatz_iff_excludes_root_obstructions
+#print axioms ChainReading.collatz_iff_excludes_root_obstructions
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
