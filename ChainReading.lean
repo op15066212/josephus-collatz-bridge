@@ -881,6 +881,158 @@ theorem nextN_after_first_root_pair_iff {n x : ℕ} (pos : 0 < x) (even : x % 2 
     have len : v + (n - v) = n := by omega
     exact len ▸ nextN_join entry ((rootPairEquiv_nextN (n - v) p q).mpr tail)
 
+abbrev RayFoot := {b : ℕ // b % 12 = 6}
+abbrev OuterEven := {x : ℕ // 0 < x ∧ x % 2 = 0 ∧ x % 3 = 0}
+
+private def rayDecode (p : RayFoot × ℕ) : OuterEven := by
+  have h := p.1.property
+  refine ⟨2 ^ p.2 * p.1.val, Nat.mul_pos (Nat.pow_pos (by decide)) (by omega), ?_, ?_⟩
+  · rw [Nat.mul_mod, show p.1.val % 2 = 0 by omega, mul_zero, Nat.zero_mod]
+  · rw [Nat.mul_mod, show p.1.val % 3 = 0 by omega, mul_zero, Nat.zero_mod]
+
+private theorem rayDecode_depth (b : RayFoot) (d : ℕ) :
+    (rayDecode (b, d)).val.factorization 2 = d + 1 := by
+  have hb := b.property
+  have hp : 0 < b.val / 2 := by omega
+  have odd : ¬ 2 ∣ b.val / 2 := by rw [Nat.dvd_iff_mod_eq_zero]; omega
+  have eq : (rayDecode (b,d)).val = 2 ^ (d+1) * (b.val / 2) := by
+    change 2^d * b.val = _
+    rw [Nat.pow_succ, mul_assoc, ← show b.val = 2 * (b.val / 2) by omega]
+  rw [eq, Nat.factorization_mul (Nat.pow_pos (by decide : 0 < 2)).ne' hp.ne',
+    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd odd, add_zero,
+    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self (by decide)]
+  simp
+
+/-- 每个正偶三倍数有唯一坐标：模十二余六的射线底点，及其上的倍增层数。 -/
+noncomputable def outerRayEquiv : (RayFoot × ℕ) ≃ OuterEven :=
+  Equiv.ofBijective rayDecode (by
+    constructor
+    · rintro ⟨b,d⟩ ⟨c,e⟩ h
+      have de : d = e := by
+        have he := congrArg (fun x : OuterEven ↦ x.val.factorization 2) h
+        rw [rayDecode_depth, rayDecode_depth] at he
+        omega
+      subst e
+      have h' : 2^d * b.val = 2^d * c.val := congrArg Subtype.val h
+      have bc : b = c := Subtype.ext (Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide)) h')
+      subst c
+      rfl
+    · intro x
+      let v := x.val.factorization 2
+      have div (k : ℕ) : 2^k ∣ x.val ↔ k ≤ v :=
+        Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 2) x.property.1.ne'
+      have vp : 1 ≤ v := (div 1).mp (by simpa [Nat.dvd_iff_mod_eq_zero] using x.property.2.1)
+      obtain ⟨q, hq⟩ := (div v).mpr le_rfl
+      have odd : q % 2 = 1 := by
+        by_contra! h
+        have e : q = 2 * (q / 2) := by omega
+        have bad : 2^(v+1) ∣ x.val := ⟨q/2, by rw [hq, Nat.pow_succ, mul_assoc, ← e]⟩
+        have := (div (v+1)).mp bad
+        omega
+      have three : q % 3 = 0 := by
+        rw [← Nat.dvd_iff_mod_eq_zero]
+        apply (show Nat.Coprime 3 (2^v) from (show Nat.Coprime 3 2 by decide).pow_right _).dvd_of_dvd_mul_left
+        rw [← hq, Nat.dvd_iff_mod_eq_zero]
+        exact x.property.2.2
+      have foot : (2*q) % 12 = 6 := by omega
+      refine ⟨(⟨2*q, foot⟩, v-1), Subtype.ext ?_⟩
+      change 2^(v-1) * (2*q) = x.val
+      rw [← mul_assoc, ← Nat.pow_succ, show (v-1).succ = v by omega, ← hq])
+
+abbrev RootVertex := {p : ℕ × ℕ // RootEdge p.1 p.2}
+abbrev FoldedVertex := {x : ℕ // 0 < x ∧ x % 2 = 0}
+/-- 全折半图的坐标：根对，或一条外域射线及其层数。 -/
+abbrev GraftedVertex := RootVertex ⊕ (RayFoot × ℕ)
+
+/-- 将根对或射线坐标解回正偶折半状态。 -/
+noncomputable def graftedDecode : GraftedVertex ≃ FoldedVertex :=
+  (Equiv.sumCongr rootPairEquiv.symm outerRayEquiv).trans
+    (Equiv.ofBijective (fun
+      | Sum.inl (x : {x : ℕ // 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0}) =>
+          (⟨x.val, x.property.1, x.property.2.1⟩ : FoldedVertex)
+      | Sum.inr (x : OuterEven) => ⟨x.val, x.property.1, x.property.2.1⟩) (by
+        constructor
+        · intro a b h
+          cases a with
+          | inl a =>
+            cases b with
+            | inl b => exact congrArg Sum.inl (Subtype.ext (congrArg (fun x : FoldedVertex ↦ x.val) h))
+            | inr b => exact (a.property.2.2 ((congrArg (fun x : FoldedVertex ↦ x.val) h).symm ▸ b.property.2.2)).elim
+          | inr a =>
+            cases b with
+            | inl b => exact (b.property.2.2 ((congrArg (fun x : FoldedVertex ↦ x.val) h) ▸ a.property.2.2)).elim
+            | inr b => exact congrArg Sum.inr (Subtype.ext (congrArg (fun x : FoldedVertex ↦ x.val) h))
+        · intro x
+          by_cases hu : x.val % 3 = 0
+          · exact ⟨Sum.inr ⟨x.val, x.property.1, x.property.2, hu⟩, rfl⟩
+          · exact ⟨Sum.inl ⟨x.val, x.property.1, x.property.2, hu⟩, rfl⟩))
+
+/-- 射线内降一层；底点按三进判据接入根对图；根对图内仍用三根拼接。 -/
+def GraftedNext : GraftedVertex → GraftedVertex → Prop
+  | .inl p, .inl q => p.val.2 = q.val.1 ∧ Splices p.val.1 p.val.2 q.val.2
+  | .inl _, .inr _ => False
+  | .inr (b,d), .inr (c,e) => b = c ∧ d = e + 1
+  | .inr (b,d), .inl q =>
+    let y := (rootPairEquiv.symm q).val
+    let k := (y+1).factorization 3
+    let a := 2^k * ((y+1)/3^k)
+    d = 0 ∧ b.val = 2*(a-1) ∧ a % 3 = 1
+
+/-- 全部正偶折半状态的有向图同构，包括根对定义域外的三倍数。 -/
+theorem graftedDecode_next_iff (p q : GraftedVertex) :
+    Next (graftedDecode p).val (graftedDecode q).val ↔ GraftedNext p q := by
+  cases p with
+  | inl p =>
+    cases q with
+    | inl q => exact rootPairEquiv_next_iff p q
+    | inr a =>
+      change Next (rootPairEquiv.symm p).val (rayDecode a).val ↔ False
+      exact ⟨fun h ↦ next_unit h (rootPairEquiv.symm p).property.2.2 (rayDecode a).property.2.2,
+        False.elim⟩
+  | inr a =>
+    obtain ⟨b,d⟩ := a
+    cases q with
+    | inr a =>
+      obtain ⟨c,e⟩ := a
+      let y := rayDecode (c,e)
+      change Next (rayDecode (b,d)).val y.val ↔ b = c ∧ d = e+1
+      rw [next_target_multiple_three y.property.1 y.property.2.1 y.property.2.2]
+      have he : (rayDecode (c,e+1)).val = 2*y.val := by
+        change 2^(e+1) * c.val = 2*(2^e*c.val)
+        rw [Nat.pow_succ']; ring
+      rw [← he]
+      constructor
+      · intro h
+        have eq : (b,d) = (c,e+1) := outerRayEquiv.injective (Subtype.ext h)
+        exact ⟨congrArg Prod.fst eq, congrArg Prod.snd eq⟩
+      · rintro ⟨rfl,rfl⟩
+        rfl
+    | inl q =>
+      let y := rootPairEquiv.symm q
+      let x := rayDecode (b,d)
+      change Next x.val y.val ↔ _
+      constructor
+      · intro step
+        have m := (next_from_multiple_three_enters_unit_iff step x.property.2.2).mp y.property.2.2
+        have dz : d = 0 := by
+          cases d with
+          | zero => rfl
+          | succ d =>
+            have hb := b.property
+            have e : x.val = 4 * (2^d * (b.val / 2)) := by
+              change 2^(d+1)*b.val = _
+              calc
+                2^(d+1)*b.val = 2^(d+1)*(2*(b.val/2)) :=
+                  congrArg (fun w : ℕ ↦ 2^(d+1)*w) (by omega)
+                _ = _ := by rw [Nat.pow_succ']; ring
+            omega
+        subst d
+        have h := (entry_predecessor_iff y.property.1 y.property.2.1).mp ⟨step, x.property.2.2⟩
+        exact ⟨rfl, by simpa [x, rayDecode] using h.1, h.2⟩
+      · rintro ⟨rfl, hb, ha⟩
+        exact ((entry_predecessor_iff y.property.1 y.property.2.1).mpr
+          ⟨by simpa [x, rayDecode] using hb, ha⟩).1
+
 /-- 合法根对的入度由解码值直接算出，不必枚举整个根对图。 -/
 theorem root_pair_predecessor_finset_card (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
     let y := (rootPairEquiv.symm q).val

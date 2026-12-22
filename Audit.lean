@@ -164,6 +164,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.first_root_pair_unique
 #check ChainReading.nextN_after_first_root_pair_iff
 #print axioms ChainReading.nextN_after_first_root_pair_iff
+#check ChainReading.outerRayEquiv
+#print axioms ChainReading.outerRayEquiv
+#check ChainReading.graftedDecode
+#print axioms ChainReading.graftedDecode
+#check ChainReading.graftedDecode_next_iff
+#print axioms ChainReading.graftedDecode_next_iff
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
