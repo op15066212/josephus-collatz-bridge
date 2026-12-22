@@ -88,6 +88,7 @@ REQUIRED = (
     'ChainReading.outerRayEquiv',
     'ChainReading.graftedDecode',
     'ChainReading.graftedDecode_next_iff',
+    'ChainReading.graftedDecode_nextN',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

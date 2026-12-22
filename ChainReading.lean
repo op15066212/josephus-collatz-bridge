@@ -1033,6 +1033,33 @@ theorem graftedDecode_next_iff (p q : GraftedVertex) :
         exact ((entry_predecessor_iff y.property.1 y.property.2.1).mpr
           ⟨by simpa [x, rayDecode] using hb, ha⟩).1
 
+/-- 根对与射线坐标中的等长有限路径。 -/
+def GraftedSteps : ℕ → GraftedVertex → GraftedVertex → Prop
+  | 0, p, q => p = q
+  | n+1, p, q => ∃ r, GraftedNext p r ∧ GraftedSteps n r q
+
+/-- 全折半图与根对射线图逐条对应，保留每条有限路径的长度。 -/
+theorem graftedDecode_nextN (n : ℕ) (p q : GraftedVertex) :
+    NextN n (graftedDecode p).val (graftedDecode q).val ↔ GraftedSteps n p q := by
+  induction n generalizing p q with
+  | zero =>
+    change (graftedDecode p).val = (graftedDecode q).val ↔ p = q
+    exact ⟨fun h ↦ graftedDecode.injective (Subtype.ext h),
+      congrArg (fun r ↦ (graftedDecode r).val)⟩
+  | succ n ih =>
+    constructor
+    · rintro ⟨z, step, tail⟩
+      have bound := next_source_le_double step
+      have hp := (graftedDecode p).property.1
+      have pos : 0 < z := by omega
+      let z₀ : FoldedVertex := ⟨z, pos, step.2.2.1⟩
+      let r := graftedDecode.symm z₀
+      have e : (graftedDecode r).val = z := by simp [r, z₀]
+      exact ⟨r, (graftedDecode_next_iff p r).mp (by simpa only [e] using step),
+        (ih r q).mp (by simpa only [e] using tail)⟩
+    · rintro ⟨r, step, tail⟩
+      exact ⟨_, (graftedDecode_next_iff p r).mpr step, (ih r q).mpr tail⟩
+
 /-- 合法根对的入度由解码值直接算出，不必枚举整个根对图。 -/
 theorem root_pair_predecessor_finset_card (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
     let y := (rootPairEquiv.symm q).val

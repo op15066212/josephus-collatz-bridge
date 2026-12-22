@@ -170,6 +170,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.graftedDecode
 #check ChainReading.graftedDecode_next_iff
 #print axioms ChainReading.graftedDecode_next_iff
+#check ChainReading.graftedDecode_nextN
+#print axioms ChainReading.graftedDecode_nextN
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
