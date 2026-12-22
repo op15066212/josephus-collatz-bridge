@@ -522,6 +522,41 @@ theorem rootPairEquiv_nextN (n : ℕ) (p q : {r : ℕ × ℕ // RootEdge r.1 r.2
     · rintro ⟨r, edge, tail⟩
       exact ⟨(rootPairEquiv.symm r).val, (rootPairEquiv_next_iff p r).mpr edge, (ih r q).mpr tail⟩
 
+/-- 每个合法根对，在恰好 4n 步的逆向层中至少有 2^n 个不同的合法根对。 -/
+theorem root_pair_reverse_level_exponential (n : ℕ)
+    (q : {r : ℕ × ℕ // RootEdge r.1 r.2}) :
+    ∃ S : Finset {r : ℕ × ℕ // RootEdge r.1 r.2},
+      S.card = 2^n ∧ ∀ p ∈ S, RootPairSteps (4*n) p q := by
+  let y := rootPairEquiv.symm q
+  obtain ⟨A, hcard, hA⟩ :=
+    reverse_level_exponential n y.property.1 y.property.2.1 y.property.2.2
+  have admissible {x : ℕ} (hx : x ∈ A) : 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0 := by
+    obtain ⟨hu, hpath⟩ := hA x hx
+    have hp : ∀ k, NextN k x y.val → 0 < x ∧ x % 2 = 0 := by
+      intro k step
+      cases k with
+      | zero =>
+        change x = y.val at step
+        rw [step]
+        exact ⟨y.property.1, y.property.2.1⟩
+      | succ k =>
+        obtain ⟨_, first, _⟩ := step
+        exact ⟨first.1, first.2.1⟩
+    obtain ⟨hpos, heven⟩ := hp (4*n) hpath
+    exact ⟨hpos, heven, hu⟩
+  let e : {x // x ∈ A} ↪ {r : ℕ × ℕ // RootEdge r.1 r.2} :=
+    ⟨fun x => rootPairEquiv ⟨x.val, admissible x.property⟩, by
+      intro a b he
+      exact Subtype.ext (congrArg (fun x : {x : ℕ // 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0} => x.val)
+        (rootPairEquiv.injective he))⟩
+  refine ⟨A.attach.map e, by rw [card_map, card_attach, hcard], ?_⟩
+  intro p hp
+  obtain ⟨x, _, rfl⟩ := mem_map.mp hp
+  apply (rootPairEquiv_nextN (4*n) (e x) q).mp
+  change NextN (4*n) (rootPairEquiv.symm (rootPairEquiv ⟨x.val, admissible x.property⟩)).val y.val
+  rw [Equiv.symm_apply_apply]
+  exact (hA x.val x.property).2
+
 /-- 三个根能连续读到，当且仅当两条边有效且解码值满足仿射拼接式。 -/
 theorem root_splice_iff (r s t : ℕ) :
     (∃ x y z, Next x y ∧ Next y z ∧ x % 3 ≠ 0 ∧

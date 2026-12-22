@@ -146,6 +146,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.RootPairSteps
 #check ChainReading.rootPairEquiv_nextN
 #print axioms ChainReading.rootPairEquiv_nextN
+#check ChainReading.root_pair_reverse_level_exponential
+#print axioms ChainReading.root_pair_reverse_level_exponential
 #check ChainReading.root_path_iff
 #print axioms ChainReading.root_path_iff
 #check ChainReading.root_bounded_iff_eventually_periodic
