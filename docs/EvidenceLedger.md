@@ -80,6 +80,8 @@
 
 [有限上升与固定模板的边界](ResetRotation.md#用三个相邻根检查轨道拼接)：`arbitrarily_long_increasing_unit_folded_prefix` 允许前缀任意长，但起点随长度改变；`twice_odd_folded_prefix_divisibility` 和 `no_infinite_twice_odd_folded_template` 排除一个起点无限重复同一模板。
 
+[固定模板的精确入口条件](ResetRotation.md#用三个相邻根检查轨道拼接)：`twice_odd_folded_prefix_iff` 给出连续 n 条两奇轮折半边的充要条件 2·8ⁿ ∣ x+10，补上仅有 8ⁿ 整除时丢掉的末点偶性。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

@@ -75,6 +75,7 @@ REQUIRED = (
     'ChainReading.eventual_two_iff_all_finite_unit_quotients',
     'ChainReading.arbitrarily_long_increasing_unit_folded_prefix',
     'ChainReading.twice_odd_folded_prefix_divisibility',
+    'ChainReading.twice_odd_folded_prefix_iff',
     'ChainReading.no_infinite_twice_odd_folded_template',
     'ChainReading.unit_branch_iff',
     'ChainReading.unit_branch_within_three',

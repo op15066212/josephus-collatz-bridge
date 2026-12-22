@@ -398,6 +398,62 @@ theorem twice_odd_folded_prefix_divisibility (v : ℕ → ℕ)
   rw [← affine n le_rfl]
   exact dvd_mul_right _ _
 
+/-- 偶数起点连续走 n 条「折半、奇轮、奇轮」边的精确判据。 -/
+theorem twice_odd_folded_prefix_iff {x n : ℕ} (even : x % 2 = 0) :
+    (∃ v : ℕ → ℕ, v 0 = x ∧ ∀ i < n, Next (v i) (v (i+1)) ∧
+        8 * (v (i+1) + 10) = 9 * (v i + 10)) ↔ 2 * 8^n ∣ x + 10 := by
+  constructor
+  · rintro ⟨v, start, h⟩
+    have ve (i : ℕ) (hi : i ≤ n) : v i % 2 = 0 := by
+      cases i with
+      | zero => simpa only [start] using even
+      | succ i => exact (h i (by omega)).1.2.2.1
+    let w (i : ℕ) := (v i + 10) / 2
+    have recurrence' : ∀ i < n,
+        8 * ((v (i+1) + 10) / 2) = 9 * ((v i + 10) / 2) := by
+      intro i hi
+      have g := (h i hi).2
+      have a := ve i (by omega)
+      have b := ve (i+1) (by omega)
+      omega
+    have closed (i : ℕ) (hi : i ≤ n) : 8^i * (w i) = 9^i * (w 0) := by
+      induction i with
+      | zero => simp
+      | succ i ih =>
+        calc
+          8^(i+1) * w (i+1) = 8^i * (8 * w (i+1)) := by rw [Nat.pow_succ, mul_assoc]
+          _ = 9 * (8^i * w i) := by rw [show 8 * w (i+1) = 9 * w i from recurrence' i (by omega)]; ring
+          _ = 9^(i+1) * w 0 := by rw [ih (by omega), Nat.pow_succ']; ring
+    have cop : Nat.Coprime (8^n) (9^n) := ((by decide : Nat.Coprime 8 9).pow_left _).pow_right _
+    obtain ⟨q, eq⟩ := cop.dvd_of_dvd_mul_left (show 8^n ∣ 9^n * w 0 from ⟨w n, (closed n le_rfl).symm⟩)
+    refine ⟨q, ?_⟩
+    have e : x+10 = 2*w 0 := by dsimp [w]; omega
+    rw [e, eq, mul_assoc]
+  · rintro ⟨q, eq⟩
+    have qp : 0 < q := by
+      apply Nat.pos_of_ne_zero
+      intro h
+      simp [h] at eq
+    let a (i : ℕ) := 2 * (9^i * 8^(n-i) * q)
+    let v (i : ℕ) := a i - 10
+    have start : v 0 = x := by
+      simp only [v, a, pow_zero, one_mul, Nat.sub_zero]
+      rw [← mul_assoc, ← eq, Nat.add_sub_cancel]
+    refine ⟨v, start, ?_⟩
+    intro i hi
+    let b := 9^i * 8^(n-(i+1)) * q
+    have bp : 0 < b := Nat.mul_pos (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))) qp
+    have h₀ : a i = 16*b := by
+      dsimp only [a, b]
+      rw [show n-i = (n-(i+1))+1 by omega, Nat.pow_succ]; ring
+    have h₁ : a (i+1) = 18*b := by
+      dsimp only [a, b]
+      rw [Nat.pow_succ]; ring
+    simp only [v, h₀, h₁]
+    refine ⟨next_iff_affine.mpr ⟨by omega, by omega, by omega, 2, ?_⟩, by omega⟩
+    norm_num
+    omega
+
 /-- 任意长的有限上升段不能拼成一个永远重复这同一仿射模板的正整数轨道。 -/
 theorem no_infinite_twice_odd_folded_template (v : ℕ → ℕ) :
     ¬ ∀ i, 8 * (v (i+1) + 10) = 9 * (v i + 10) := by

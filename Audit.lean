@@ -144,6 +144,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.arbitrarily_long_increasing_unit_folded_prefix
 #check ChainReading.twice_odd_folded_prefix_divisibility
 #print axioms ChainReading.twice_odd_folded_prefix_divisibility
+#check ChainReading.twice_odd_folded_prefix_iff
+#print axioms ChainReading.twice_odd_folded_prefix_iff
 #check ChainReading.no_infinite_twice_odd_folded_template
 #print axioms ChainReading.no_infinite_twice_odd_folded_template
 #check ChainReading.unit_branch_iff
