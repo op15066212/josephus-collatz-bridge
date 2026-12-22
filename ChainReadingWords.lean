@@ -570,16 +570,9 @@ theorem oddLabelWordClock_eq_length_add_sum (w : List ℕ) :
     change k+1+oddLabelWordClock w = w.length+1+(k+w.sum)
     omega
 
-/-- 任何非空闭路的奇轮总数，严格小于折半边数的两倍。 -/
-theorem oddWordCycleStart_sum_lt_twice_length {w : List ℕ} {x : ℕ}
-    (h : oddWordCycleStart w = some x) : w.sum < 2*w.length := by
-  obtain ⟨hn, hp, he, path⟩ := (oddWordCycleStart_eq_some w x).mp h
-  have pos := oddWordOffset_pos hn
-  have fixed := (oddWordPath_closed_iff w hp he).mp path
-  have gt : oddWordGain w < oddWordDen w := by
-    by_contra! hle
-    have mult := Nat.mul_le_mul_right (x+2) hle
-    omega
+/-- 净倍率严格收缩的标签字，奇轮总数严格小于字长的两倍。 -/
+private theorem oddWord_contracting_sum_bound {w : List ℕ}
+    (gt : oddWordGain w < oddWordDen w) : w.sum < 2*w.length := by
   change 3^w.sum < 2^oddLabelWordClock w at gt
   rw [oddLabelWordClock_eq_length_add_sum] at gt
   by_contra! ge
@@ -593,6 +586,18 @@ theorem oddWordCycleStart_sum_lt_twice_length {w : List ℕ} {x : ℕ}
     rw [split, show w.length+(2*w.length+d) = 3*w.length+d by omega, pow_add, pow_add]
     exact Nat.mul_le_mul base extra
   omega
+
+/-- 任何非空闭路的奇轮总数，严格小于折半边数的两倍。 -/
+theorem oddWordCycleStart_sum_lt_twice_length {w : List ℕ} {x : ℕ}
+    (h : oddWordCycleStart w = some x) : w.sum < 2*w.length := by
+  obtain ⟨hn, hp, he, path⟩ := (oddWordCycleStart_eq_some w x).mp h
+  have pos := oddWordOffset_pos hn
+  have fixed := (oddWordPath_closed_iff w hp he).mp path
+  have gt : oddWordGain w < oddWordDen w := by
+    by_contra! hle
+    have mult := Nat.mul_le_mul_right (x+2) hle
+    omega
+  exact oddWord_contracting_sum_bound gt
 
 /-- 逐层枚举长度恰为 n、总标签不超过预算的非负整数字。 -/
 def oddWordsWithin : ℕ → ℕ → List (List ℕ)
@@ -911,5 +916,23 @@ theorem oddWordPath_nondescending_source_bound {w : List ℕ} {x y : ℕ}
   have bound := oddWordOffset_le_den_add_gain w
   rw [Nat.sub_mul]
   omega
+
+/-- 给定字长上限，可为所有收缩却不下降的路径取同一个起点上界。 -/
+theorem oddWordPath_short_nondescending_bound {w : List ℕ} {x y L : ℕ}
+    (path : OddWordPath w x y) (contract : oddWordGain w < oddWordDen w)
+    (rise : x ≤ y) (len : w.length ≤ L) : x+2 ≤ 2^(3*L) + 2^L * 2^(3*L) := by
+  have sum := oddWord_contracting_sum_bound contract
+  have den : oddWordDen w ≤ 2^(3*L) := by
+    unfold oddWordDen
+    rw [oddLabelWordClock_eq_length_add_sum]
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  have pow : 2^w.length-2 ≤ 2^L :=
+    (Nat.sub_le _ _).trans (Nat.pow_le_pow_right (by decide) len)
+  calc
+    x+2 = 1*(x+2) := by simp
+    _ ≤ (oddWordDen w - oddWordGain w)*(x+2) := Nat.mul_le_mul_right _ (by omega)
+    _ ≤ oddWordDen w + (2^w.length-2)*oddWordGain w :=
+      oddWordPath_nondescending_source_bound path contract rise
+    _ ≤ _ := Nat.add_le_add den (Nat.mul_le_mul pow (contract.le.trans den))
 
 end ChainReading

@@ -944,4 +944,50 @@ theorem odd_label_tail_window_compare {v label : ℕ → ℕ}
   simpa only [oddWordDen, oddWordGain, oddLabelWordClock_eq_length_add_sum, Nat.cast_pow,
     Nat.cast_ofNat] using b
 
+/-- 非周期的真实轨道在任意靠后的尾段中有一个共同起点，其所有非空短前缀的净倍率都大于一。 -/
+theorem exists_tail_minimum_short_gain {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a L : ℕ) :
+    ∃ i ≥ a, (∀ j ≥ i, v i ≤ v j) ∧ ∀ n, 0 < n → n ≤ L →
+      let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+      oddWordDen w < oddWordGain w := by
+  classical
+  let B : ℕ := 2^(3*L) + 2^L * 2^(3*L)
+  have lim := (standard_injective_of_aperiodic_odd_labels h unit ap).tendsto_cofinite
+  rw [Nat.cofinite_eq_atTop] at lim
+  obtain ⟨N, big⟩ := Filter.eventually_atTop.mp (Filter.tendsto_atTop.mp lim (B+1))
+  have late (i : ℕ) (hi : N ≤ i) : B+1 ≤ v i := by
+    let u := oddLabelPrefix label i
+    have len : u.length = i := by simp [u, oddLabelPrefix]
+    have path : OddWordPath u (v 0) (v i) := by
+      simpa only [u, Nat.zero_add] using oddLabelPrefix_window h 0 i
+    rw [← (oddWordPath_standard_counts path).1]
+    exact big _ (by omega)
+  let m := max a N
+  let P (x : ℕ) : Prop := ∃ i ≥ m, v i = x
+  have ex : ∃ x, P x := ⟨v m, m, le_rfl, rfl⟩
+  obtain ⟨i, hi, hv⟩ := Nat.find_spec ex
+  have least (j : ℕ) (hj : i ≤ j) : v i ≤ v j := by
+    rw [hv]
+    exact Nat.find_min' ex ⟨j, hi.trans hj, rfl⟩
+  refine ⟨i, (le_max_left a N).trans hi, least, fun n pos le ↦ ?_⟩
+  let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+  change oddWordDen w < oddWordGain w
+  have len : w.length = n := by simp [w, oddLabelPrefix]
+  have path : OddWordPath w (v i) (v (i+n)) := oddLabelPrefix_window h i n
+  have notContract : ¬ oddWordGain w < oddWordDen w := by
+    intro contract
+    have bound := oddWordPath_short_nondescending_bound path contract (least _ (by omega)) (len.le.trans le)
+    have large := late i ((le_max_right a N).trans hi)
+    change v i+2 ≤ B at bound
+    omega
+  have denEven : oddWordDen w % 2 = 0 := by
+    unfold oddWordDen
+    apply CollatzIterate.two_pow_mod_two
+    rw [oddLabelWordClock_eq_length_add_sum]
+    omega
+  have gainOdd : oddWordGain w % 2 = 1 := by
+    simp [oddWordGain, Nat.pow_mod]
+  exact Nat.lt_of_le_of_ne (by omega) (fun e ↦ by rw [e] at denEven; omega)
+
 end ChainReading
