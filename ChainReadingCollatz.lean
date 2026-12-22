@@ -57,6 +57,24 @@ theorem graftedSteps_iff_exists_count {n : ℕ} {p q : GraftedVertex} :
     · rintro ⟨_, r, j, step, tail, _⟩
       exact ⟨r, step, ih.mpr ⟨j, tail⟩⟩
 
+/-- 给定起点与折半边数，末点和两种时钟均唯一。 -/
+theorem graftedCountedSteps_unique {n k l : ℕ} {p q s : GraftedVertex}
+    (a : GraftedCountedSteps n k p q) (b : GraftedCountedSteps n l p s) :
+    q = s ∧ k = l := by
+  induction n generalizing k l p q s with
+  | zero =>
+    obtain ⟨rfl, hq⟩ := a
+    obtain ⟨rfl, hs⟩ := b
+    exact ⟨hq.symm.trans hs, rfl⟩
+  | succ n ih =>
+    obtain ⟨u, i, hu, au, rfl⟩ := a
+    obtain ⟨v, j, hv, bv, rfl⟩ := b
+    have eq : u = v := graftedDecode.injective (Subtype.ext
+      (next_unique ((graftedDecode_next_iff p u).mpr hu) ((graftedDecode_next_iff p v).mpr hv)))
+    subst v
+    obtain ⟨rfl, rfl⟩ := ih au bv
+    exact ⟨rfl, rfl⟩
+
 private theorem tcIter_add_clock (a b x : ℕ) :
     TcIter a (TcIter b x) = TcIter (a+b) x := by
   induction a with

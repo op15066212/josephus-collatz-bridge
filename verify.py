@@ -108,6 +108,7 @@ REQUIRED = (
     'ChainReading.graftedNext_citer_exact',
     'ChainReading.graftedSteps_iff_exists_count',
     'ChainReading.graftedCountedSteps_clocks',
+    'ChainReading.graftedCountedSteps_unique',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

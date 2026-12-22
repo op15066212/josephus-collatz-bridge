@@ -210,6 +210,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.graftedSteps_iff_exists_count
 #check ChainReading.graftedCountedSteps_clocks
 #print axioms ChainReading.graftedCountedSteps_clocks
+#check ChainReading.graftedCountedSteps_unique
+#print axioms ChainReading.graftedCountedSteps_unique
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
