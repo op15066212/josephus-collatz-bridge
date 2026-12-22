@@ -570,6 +570,28 @@ theorem oddLabelWordClock_eq_length_add_sum (w : List ℕ) :
     change k+1+oddLabelWordClock w = w.length+1+(k+w.sum)
     omega
 
+/-- 标签字拼接时，分子与分母分别相乘。 -/
+theorem oddWordGain_append (u v : List ℕ) :
+    oddWordGain (u ++ v) = oddWordGain u * oddWordGain v := by
+  simp only [oddWordGain, List.sum_append, pow_add]
+
+theorem oddWordDen_append (u v : List ℕ) :
+    oddWordDen (u ++ v) = oddWordDen u * oddWordDen v := by
+  simp only [oddWordDen, oddLabelWordClock_eq_length_add_sum, List.length_append, List.sum_append]
+  rw [show u.length + v.length + (u.sum + v.sum) =
+    (u.length + u.sum) + (v.length + v.sum) by omega, pow_add]
+
+/-- 标签字按先左后右运行，仿射偏移按右字增益与左字分母加权。 -/
+theorem oddWordOffset_append (u v : List ℕ) :
+    oddWordOffset (u ++ v) = oddWordGain v * oddWordOffset u +
+      oddWordDen u * oddWordOffset v := by
+  induction u with
+  | nil => simp [oddWordOffset, oddWordDen, oddLabelWordClock_eq_length_add_sum]
+  | cons k u ih =>
+    simp only [List.cons_append, oddWordOffset, oddWordGain_append, ih]
+    rw [oddWordDen_cons]
+    ring
+
 /-- 净倍率严格收缩的标签字，奇轮总数严格小于字长的两倍。 -/
 private theorem oddWord_contracting_sum_bound {w : List ℕ}
     (gt : oddWordGain w < oddWordDen w) : w.sum < 2*w.length := by

@@ -1006,10 +1006,7 @@ private theorem wordRatio_pos (w : List ℕ) : 0 < wordRatio w := by
 
 private theorem wordRatio_append (u w : List ℕ) :
     wordRatio (u ++ w) = wordRatio u * wordRatio w := by
-  simp only [wordRatio, oddWordGain, oddWordDen, oddLabelWordClock_eq_length_add_sum,
-    List.length_append, List.sum_append, Nat.cast_pow, Nat.cast_ofNat]
-  rw [show u.length + w.length + (u.sum + w.sum) =
-    (u.length + u.sum) + (w.length + w.sum) by omega, pow_add, pow_add]
+  simp only [wordRatio, oddWordGain_append, oddWordDen_append, Nat.cast_mul]
   exact mul_div_mul_comm _ _ _ _
 
 /-- 每个尾段中都能选同一个起点，使该点的所有非空标签前缀的净倍率严格大于一。 -/

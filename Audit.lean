@@ -377,6 +377,12 @@ import ChainReadingWords
 #print axioms OrbitMass.tail_window_compare
 #check ChainReading.odd_label_tail_window_compare
 #print axioms ChainReading.odd_label_tail_window_compare
+#check ChainReading.oddWordGain_append
+#print axioms ChainReading.oddWordGain_append
+#check ChainReading.oddWordDen_append
+#print axioms ChainReading.oddWordDen_append
+#check ChainReading.oddWordOffset_append
+#print axioms ChainReading.oddWordOffset_append
 #check ChainReading.oddWordPath_short_nondescending_bound
 #print axioms ChainReading.oddWordPath_short_nondescending_bound
 #check ChainReading.exists_tail_minimum_short_gain
