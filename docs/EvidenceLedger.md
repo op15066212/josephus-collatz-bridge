@@ -54,6 +54,8 @@
 
 [正偶三倍数的来路与入口](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextN_target_multiple_three` 给出深度 d 的唯一来路 2ᵈy；`next_from_multiple_three_enters_unit_iff` 判定哪一步进入根对桥梁的定义域。
 
+[首次进入的精确步数](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextN_multiple_three_iff_lt_factorization` 对所有正偶三倍数起点给出首次进入深度 v₂(x)，计折半记录边而不计边内奇轮。
+
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
 
 [标准猜想的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`ChainReading.collatz_iff_root_path_hits_one` 证明，正整数考拉兹猜想等价于所有合法无限报三根路径都出现根对 (1,1)。覆盖全部正起点；未证明根对必然出现。

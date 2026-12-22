@@ -77,6 +77,7 @@ REQUIRED = (
     'ChainReading.next_target_multiple_three',
     'ChainReading.nextN_target_multiple_three',
     'ChainReading.next_from_multiple_three_enters_unit_iff',
+    'ChainReading.nextN_multiple_three_iff_lt_factorization',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

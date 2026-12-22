@@ -2172,6 +2172,19 @@ class ResetBlockTests(unittest.TestCase):
                           for z in (16, 32, 64)], [[32], [64], [128]])
         self.assertEqual(sorted(x for x in actual[128] if x % 3), [170, 256])
 
+    def test_first_unit_record_depth(self):
+        for start in range(6, 12_001, 6):
+            value = start
+            depth = 0
+            # Bound the independent simulation: the tested inputs are below 2**14.
+            while value % 3 == 0 and depth < 14:
+                value //= 2
+                while value % 2:
+                    value = (3 * value + 1) // 2
+                depth += 1
+            self.assertNotEqual(value % 3, 0, start)
+            self.assertEqual(depth, (start & -start).bit_length() - 1, start)
+
     def test_exit_routing(self):
         from collections import defaultdict
         from scripts.rounding_chains import exit_inputs, exit_balance

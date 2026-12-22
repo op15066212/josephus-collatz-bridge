@@ -482,22 +482,23 @@ theorem next_target_multiple_three {x y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
   exact ⟨fun h => source_eq_double_of_target_multiple_three h three,
     fun e => e ▸ double_next pos even⟩
 
+private theorem source_pow_of_target_multiple_three {x y n : ℕ}
+    (path : NextN n x y) (three : y % 3 = 0) : x = 2^n*y := by
+  induction n generalizing x with
+  | zero => change x = y at path; simpa using path
+  | succ n ih =>
+    obtain ⟨z, first, rest⟩ := path
+    have ez := ih rest
+    subst z
+    have ht : (2^n*y) % 3 = 0 := by rw [Nat.mul_mod, three, Nat.mul_zero, Nat.zero_mod]
+    rw [source_eq_double_of_target_multiple_three first ht, Nat.pow_succ]
+    ring
+
 /-- 正偶三倍数的每一层逆向来路恰有一个。 -/
 theorem nextN_target_multiple_three {x y n : ℕ} (pos : 0 < y) (even : y % 2 = 0)
     (three : y % 3 = 0) : NextN n x y ↔ x = 2^n*y := by
-  constructor
-  · intro path
-    induction n generalizing x with
-    | zero => simpa [NextN] using path
-    | succ n ih =>
-      obtain ⟨z, first, rest⟩ := path
-      have ez := ih rest
-      subst z
-      have ht : (2^n*y) % 3 = 0 := by rw [Nat.mul_mod, three, Nat.mul_zero, Nat.zero_mod]
-      rw [source_eq_double_of_target_multiple_three first ht, Nat.pow_succ]
-      ring
-  · rintro rfl
-    exact doubled_nextN pos even n
+  exact ⟨fun path ↦ source_pow_of_target_multiple_three path three,
+    fun e ↦ e ▸ doubled_nextN pos even n⟩
 
 /-- 三倍数输入恰在折半得到奇数时进入根对桥梁的定义域。 -/
 theorem next_from_multiple_three_enters_unit_iff {x y : ℕ}
@@ -514,6 +515,41 @@ theorem next_from_multiple_three_enters_unit_iff {x y : ℕ}
   · intro hx hy
     have := source_eq_double_of_target_multiple_three step hy
     omega
+
+private theorem nextN_target_even {n x y : ℕ} (even : x % 2 = 0) (path : NextN n x y) :
+    y % 2 = 0 := by
+  induction n generalizing x with
+  | zero => change x = y at path; exact path ▸ even
+  | succ n ih =>
+    obtain ⟨z, first, rest⟩ := path
+    exact ih (next_iff_affine.mp first).2.2.1 rest
+
+/-- 对正偶三倍数，走 n 条折半记录边后仍在三倍数域，当且仅当 n 小于起点的二进赋值。 -/
+theorem nextN_multiple_three_iff_lt_factorization {n x y : ℕ}
+    (pos : 0 < x) (even : x % 2 = 0) (three : x % 3 = 0) (path : NextN n x y) :
+    y % 3 = 0 ↔ n < x.factorization 2 := by
+  have d : 2^(n+1) ∣ x ↔ n < x.factorization 2 := by
+    rw [Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 2) pos.ne']
+    omega
+  rw [← d]
+  constructor
+  · intro ty
+    have he := nextN_target_even even path
+    have ex := source_pow_of_target_multiple_three path ty
+    refine ⟨y / 2, ?_⟩
+    rw [Nat.pow_succ, mul_assoc, ← show y = 2 * (y / 2) by omega]
+    exact ex
+  · rintro ⟨q, eq⟩
+    have ex : x = 2^n*(2*q) := by rw [eq, Nat.pow_succ]; ring
+    have pq : 0 < q := by
+      by_contra! h
+      have : q = 0 := by omega
+      simp [this] at ex
+      omega
+    have cop : Nat.Coprime 3 (2^n) := (show Nat.Coprime 3 2 by decide).pow_right n
+    have dz : 3 ∣ 2*q := cop.dvd_of_dvd_mul_left (by rw [← ex, Nat.dvd_iff_mod_eq_zero]; exact three)
+    have p : NextN n x (2*q) := ex.symm ▸ doubled_nextN (by omega) (by omega) n
+    simpa only [nextN_unique n path p, ← Nat.dvd_iff_mod_eq_zero] using dz
 
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=

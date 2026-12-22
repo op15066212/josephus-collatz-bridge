@@ -148,6 +148,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.nextN_target_multiple_three
 #check ChainReading.next_from_multiple_three_enters_unit_iff
 #print axioms ChainReading.next_from_multiple_three_enters_unit_iff
+#check ChainReading.nextN_multiple_three_iff_lt_factorization
+#print axioms ChainReading.nextN_multiple_three_iff_lt_factorization
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
