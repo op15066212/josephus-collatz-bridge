@@ -2125,6 +2125,35 @@ class ResetBlockTests(unittest.TestCase):
                     self.assertEqual(y, max(s, 2 * t))
                     self.assertEqual(affine(x, y), expected == y)
 
+    def test_folded_predecessors(self):
+        from collections import defaultdict
+
+        limit = 20_000
+        actual = defaultdict(set)
+        # Every predecessor of y is at most 2*y: after the first halving,
+        # the remaining accelerated odd steps strictly increase the value.
+        for x in range(2, 2 * limit + 1, 2):
+            y = x // 2
+            while y % 2:
+                y = (3 * y + 1) // 2
+            if y <= limit:
+                actual[y].add(x)
+
+        self.assertEqual(actual[8], {6, 10, 16})
+        self.assertEqual(actual[26], {14, 22, 34, 52})
+        for y in range(2, limit + 1, 2):
+            q, scale, expected = y + 1, 1, []
+            while True:
+                expected.append(2 * (scale * q - 1))
+                if q % 3:
+                    break
+                q //= 3
+                scale *= 2
+            self.assertEqual(actual[y], set(expected), y)
+            self.assertEqual(len(actual[y]), len(expected), y)
+            self.assertEqual(any(x < y and x % 3 != 0 for x in actual[y]),
+                             y % 27 in (17, 26), y)
+
     def test_exit_routing(self):
         from collections import defaultdict
         from scripts.rounding_chains import exit_inputs, exit_balance
