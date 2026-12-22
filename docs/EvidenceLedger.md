@@ -88,6 +88,8 @@
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。
 
+[可执行的闭路判定](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_eq_some` 证明直接从标签字算出的候选恰好是它的正偶闭路起点。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。

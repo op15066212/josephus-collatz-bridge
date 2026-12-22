@@ -480,4 +480,69 @@ example : ¬ ∃ x, 0 < x ∧ x % 2 = 0 ∧ OddWordPath [2] x x := by
   omega
 
 
+/-- 非空有限标签字的闭路候选；不模拟轨道。 -/
+def oddWordCycleStart (w : List ℕ) : Option ℕ :=
+  let d := oddWordDen w - oddWordGain w
+  let c := oddWordOffset w
+  let q := c / d
+  if w ≠ [] ∧ 0 < d ∧ c % d = 0 ∧ 2 < q ∧ q % 2 = 0 then some (q - 2) else none
+
+/-- 候选计算返回 x 当且仅当 x 是该非空字的正偶闭路起点。 -/
+theorem oddWordCycleStart_eq_some (w : List ℕ) (x : ℕ) :
+    oddWordCycleStart w = some x ↔ w ≠ [] ∧ 0 < x ∧ x % 2 = 0 ∧ OddWordPath w x x := by
+  let d := oddWordDen w - oddWordGain w
+  let c := oddWordOffset w
+  let q := c / d
+  change (if w ≠ [] ∧ 0 < d ∧ c % d = 0 ∧ 2 < q ∧ q % 2 = 0 then some (q-2) else none) = some x ↔ _
+  split
+  · rename_i h
+    obtain ⟨hn, hd, hm, hq, he⟩ := h
+    have dc : d*q = c := by
+      have e := Nat.mod_add_div c d
+      change c % d + d*q = c at e
+      simpa only [hm, zero_add] using e
+    have gt : oddWordGain w < oddWordDen w := by omega
+    constructor
+    · intro hx
+      have e : q-2 = x := Option.some.inj hx
+      have xp : 0 < x := by omega
+      have xe : x % 2 = 0 := by omega
+      refine ⟨hn, xp, xe, (oddWordPath_closed_iff w xp xe).mpr ?_⟩
+      have eq : x+2 = q := by omega
+      have mul := Nat.mul_le_mul_right q gt.le
+      rw [Nat.sub_mul] at dc
+      rw [eq]
+      omega
+    · rintro ⟨_, xp, xe, h⟩
+      have e := (oddWordPath_closed_iff w xp xe).mp h
+      have mul := Nat.mul_le_mul_right (x+2) gt.le
+      have hdc : d*(x+2) = c := by dsimp [d, c]; rw [Nat.sub_mul]; omega
+      have heq := Nat.eq_of_mul_eq_mul_left hd (dc.trans hdc.symm)
+      congr 1
+      omega
+  · rename_i h
+    refine ⟨by simp, ?_⟩
+    rintro ⟨hn, xp, xe, path⟩
+    exfalso
+    have e := (oddWordPath_closed_iff w xp xe).mp path
+    have pos := oddWordOffset_pos hn
+    have gt : oddWordGain w < oddWordDen w := by
+      by_contra! le
+      have mul := Nat.mul_le_mul_right (x+2) le
+      omega
+    have hd : 0 < d := by omega
+    have mul := Nat.mul_le_mul_right (x+2) gt.le
+    have eq : d*(x+2) = c := by dsimp [d, c]; rw [Nat.sub_mul]; omega
+    have hm : c % d = 0 := Nat.dvd_iff_mod_eq_zero.mp ⟨x+2, eq.symm⟩
+    have dq : d*q = c := by
+      have a := Nat.mod_add_div c d
+      change c % d + d*q = c at a
+      simpa only [hm, zero_add] using a
+    have heq := Nat.eq_of_mul_eq_mul_left hd (dq.trans eq.symm)
+    exact h ⟨hn, hd, hm, by omega, by omega⟩
+
+example : oddWordCycleStart [1,1,1] = some 2 := by decide
+example : oddWordCycleStart [0,2] = none := by decide
+example : oddWordCycleStart [2] = none := by decide
+
 end ChainReading
