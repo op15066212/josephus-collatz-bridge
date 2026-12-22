@@ -64,6 +64,7 @@ REQUIRED = (
     'ChainReading.next_iff_affine',
     'ChainReading.root_splice_iff',
     'ChainReading.root_path_iff',
+    'ChainReading.root_bounded_iff_eventually_periodic',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

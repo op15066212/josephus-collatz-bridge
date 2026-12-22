@@ -32,7 +32,7 @@
 
 [取整链的两根恢复与计数](ResetRotation.md)：形式化范围限于报三。模三非零的互异折半记录满足 N≤2K+1；末根已出现时满足 N≤2K。互异闭段的 N≤2K 不另假设模三非零。任意起点 N≤4K+1、报四以上的碰撞与最小同链上升间隔不在这批 Lean 声明中。
 
-[三根窗口与唯一提升](ResetRotation.md#用三个相邻根检查轨道拼接)：next_iff_affine、root_splice_iff 和 root_path_iff 已形式化。窗口检验可还原整条模三非零的折半记录，不能推出其收敛。
+[三根窗口与唯一提升](ResetRotation.md#用三个相邻根检查轨道拼接)：next_iff_affine、root_splice_iff 和 root_path_iff 已形式化。窗口检验可还原整条模三非零的折半记录。root_bounded_iff_eventually_periodic 另证根序列有界当且仅当折半记录最终周期；既不保证有界，也不排除非平凡周期。
 
 [两根以下的循环排除](ResetRotation.md#只经过一两个链根的非平凡循环被排除)：纸笔证明根图的唯一自环与唯一二环，并用真实拼接条件排除二环。任何非平凡正整数循环至少经过三个链根；不排除更大循环或无界轨道。有限复算不替代全称证明。
 

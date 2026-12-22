@@ -1,5 +1,6 @@
 import AcceleratedIter
 import JnextC
+import CollatzBoundedOrbit
 
 /-! 报三取整链在单独折半前的读数。约瑟夫递推和加速考拉兹轮均复用原定义。 -/
 namespace ChainReading
@@ -240,6 +241,49 @@ theorem root_path_iff (r : ℕ → ℕ) :
     exact (root_splice_iff (r i) (r (i+1)) (r (i+2))).mp
       ⟨v i, v (i+1), v (i+2), step i, step (i+1), units v step unit i,
         observed i, observed (i+1), observed (i+2)⟩
+
+/-- 根序列有界，恰当且仅当模三非零的折半记录最终周期。 -/
+theorem root_bounded_iff_eventually_periodic {v : ℕ → ℕ}
+    (step : ∀ i, Next (v i) (v (i+1))) (unit : v 0 % 3 ≠ 0) :
+    (∃ B, ∀ i, root (v i) ≤ B) ↔
+      ∃ a b, a < b ∧ ∀ n, v (a+n) = v (b+n) := by
+  constructor
+  · rintro ⟨B, hB⟩
+    have hu : ∀ i, v i % 3 ≠ 0 := by
+      intro i
+      induction i with
+      | zero => exact unit
+      | succ i ih => exact next_unit (step i) ih
+    have hv (i : ℕ) : v i ≤ 2 * B := by
+      rw [recover (step i) (hu i)]
+      have h₁ := hB i
+      have h₂ := hB (i+1)
+      omega
+    let f : Fin (2*B+2) → Fin (2*B+1) := fun i => ⟨v i.val, by have := hv i.val; omega⟩
+    obtain ⟨a,b,hab,he⟩ := CollatzBoundedOrbit.pigeon (2*B) f
+    refine ⟨a.val,b.val,hab,?_⟩
+    intro n
+    induction n with
+    | zero => exact congrArg Fin.val he
+    | succ n ih =>
+      apply next_unique (step (a.val+n))
+      rw [ih]
+      exact step (b.val+n)
+  · rintro ⟨a,b,hab,h⟩
+    let B := (Finset.range b).sum (fun i => v i)
+    have hb (i : ℕ) (hi : i < b) : v i ≤ B :=
+      Finset.single_le_sum (f := v) (fun j _ => Nat.zero_le (v j)) (Finset.mem_range.mpr hi)
+    have hv (i : ℕ) : v i ≤ B := by
+      induction i using Nat.strong_induction_on with
+      | h i ih =>
+        by_cases hi : i < b
+        · exact hb i hi
+        · have e := h (i-b)
+          have eq : b + (i-b) = i := by omega
+          rw [eq] at e
+          rw [← e]
+          exact ih _ (by omega)
+    exact ⟨B, fun i => (root_le _).trans (hv i)⟩
 
 /-- 一段折半记录只可能落在 K、2K 和最后一个右根的两倍中。 -/
 theorem cover {N : ℕ} {v : ℕ → ℕ}
