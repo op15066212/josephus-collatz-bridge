@@ -651,4 +651,56 @@ theorem graftedSteps_closed_short_eq_two {n : ℕ} {p : GraftedVertex}
   obtain ⟨w, len, result⟩ := (graftedSteps_closed_iff_cycle_word hp p).mp h
   exact oddWordCycleStart_short_eq_two (len.trans_le hb) result
 
+/-- 偶数起点处，标签路径可以在任意两个子字的接缝处切开或拼合。 -/
+theorem oddWordPath_append_iff (u v : List ℕ) {x z : ℕ} (xe : x % 2 = 0) :
+    OddWordPath (u ++ v) x z ↔ ∃ y, OddWordPath u x y ∧ OddWordPath v y z := by
+  induction u generalizing x with
+  | nil =>
+    change OddWordPath v x z ↔ ∃ y, (x = y ∧ y % 2 = 0) ∧ OddWordPath v y z
+    exact ⟨fun h ↦ ⟨x, ⟨rfl, xe⟩, h⟩, fun ⟨_, ⟨rfl, _⟩, h⟩ ↦ h⟩
+  | cons k u ih =>
+    change (∃ y, NextWithOddCount x y k ∧ OddWordPath (u ++ v) y z) ↔
+      ∃ s, (∃ y, NextWithOddCount x y k ∧ OddWordPath u y s) ∧ OddWordPath v s z
+    constructor
+    · rintro ⟨y, edge, rest⟩
+      obtain ⟨s, pre, suf⟩ := (ih edge.2.2.1).mp rest
+      exact ⟨s, ⟨y, edge, pre⟩, suf⟩
+    · rintro ⟨s, ⟨y, edge, pre⟩, suf⟩
+      exact ⟨y, edge, (ih edge.2.2.1).mpr ⟨s, pre, suf⟩⟩
+
+/-- 换闭路起点等于旋转标签字；判定器返回的不是任意点，而是切口处的实际状态。 -/
+theorem oddWordCycleStart_rotate (u v : List ℕ) {x : ℕ}
+    (h : oddWordCycleStart (u ++ v) = some x) :
+    ∃ y, OddWordPath u x y ∧ OddWordPath v y x ∧ oddWordCycleStart (v ++ u) = some y := by
+  obtain ⟨hw, xp, xe, closed⟩ := (oddWordCycleStart_eq_some _ _).mp h
+  obtain ⟨y, pre, suf⟩ := (oddWordPath_append_iff u v xe).mp closed
+  have bound := nextN_source_le (oddWordPath_nextN pre)
+  have yp : 0 < y := by
+    by_contra! npos
+    have : y = 0 := by omega
+    simp [this] at bound
+    omega
+  have ye : y % 2 = 0 := by
+    cases v with
+    | nil => exact suf.1 ▸ xe
+    | cons k v => obtain ⟨z, edge, _⟩ := suf; exact edge.2.1
+  have hn : v ++ u ≠ [] := by
+    intro eq
+    obtain ⟨rfl, rfl⟩ := List.append_eq_nil_iff.mp eq
+    exact hw rfl
+  exact ⟨y, pre, suf, (oddWordCycleStart_eq_some _ _).mpr
+    ⟨hn, yp, ye, (oddWordPath_append_iff v u ye).mpr ⟨x, suf, pre⟩⟩⟩
+
+/-- 能否闭合不依赖循环字的切口。 -/
+theorem oddWordCycleStart_rotate_iff (u v : List ℕ) :
+    (∃ x, oddWordCycleStart (u ++ v) = some x) ↔
+      ∃ y, oddWordCycleStart (v ++ u) = some y := by
+  constructor
+  · rintro ⟨x, hx⟩
+    obtain ⟨y, _, _, hy⟩ := oddWordCycleStart_rotate u v hx
+    exact ⟨y, hy⟩
+  · rintro ⟨y, hy⟩
+    obtain ⟨x, _, _, hx⟩ := oddWordCycleStart_rotate v u hy
+    exact ⟨x, hx⟩
+
 end ChainReading

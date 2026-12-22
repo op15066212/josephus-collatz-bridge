@@ -96,6 +96,8 @@
 
 [任意非空闭路与标签字的双向对应](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_iff_cycle_word` 保留闭路长度和起点，并允许把标签判定器的结果译回约瑟夫根对射线图。
 
+[换闭路起点等于旋转标签字](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_rotate` 保留切口状态，`oddWordCycleStart_rotate_iff` 证明接受性与切口无关。
+
 [考拉兹反例的两类障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_excludes_root_obstructions` 把全局猜想等价地拆成排除长非平凡周期与排除约瑟夫根对逃逸两项；两项均未得到证明。
 
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
