@@ -335,6 +335,84 @@ theorem next_mod_not_deterministic (m : ℕ) (hm : 2 < m) :
   obtain ⟨x, x', y, y', h, h', _, _, eq, ne⟩ := unit_next_mod_not_deterministic m hm
   exact ⟨x, x', y, y', h, h', eq, ne⟩
 
+/-- 任意长的有限严格上升前缀。初值依赖长度；不主张有无限上升轨道。 -/
+theorem arbitrarily_long_increasing_unit_folded_prefix (N : ℕ) :
+    ∃ v : ℕ → ℕ, v 0 % 3 ≠ 0 ∧ 0 < v 0 ∧ v 0 % 2 = 0 ∧
+      ∀ i < N, Next (v i) (v (i+1)) ∧ v i < v (i+1) ∧
+        8 * (v (i+1) + 10) = 9 * (v i + 10) := by
+  let t := 2 * 8^N
+  let v (i : ℕ) := 16 * (9^i * 8^(N-i) * t) - 10
+  have ht : 0 < t := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))
+  refine ⟨v, ?_, ?_, ?_, ?_⟩
+  · have e : ∀ n : ℕ, (8^n * (2 * 8^n) : ℕ) % 3 = 2 := by
+      intro n
+      induction n with
+      | zero => decide
+      | succ n ih =>
+        rw [show (8^(n+1)*(2*8^(n+1)) : ℕ) = 64*(8^n*(2*8^n)) by rw [Nat.pow_succ]; ring]
+        rw [Nat.mul_mod, ih]
+    have a : 0 < (8^N : ℕ)*t := Nat.mul_pos (Nat.pow_pos (by decide)) ht
+    have m := e N
+    simp only [v, Nat.pow_zero, one_mul, Nat.sub_zero, t] at *
+    omega
+  · have a : 0 < (9^0 : ℕ)*8^(N-0)*t := Nat.mul_pos
+      (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))) ht
+    change 0 < 16 * (9^0 * 8^(N-0) * t) - 10
+    omega
+  · have a : 0 < (9^0 : ℕ)*8^(N-0)*t := Nat.mul_pos
+      (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))) ht
+    change (16 * (9^0 * 8^(N-0) * t) - 10) % 2 = 0
+    omega
+  · intro i hi
+    let q := 9^i * 8^(N-(i+1)) * t
+    have qp : 0 < q := Nat.mul_pos
+      (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))) ht
+    have h₀ : v i = 128*q-10 := by
+      dsimp only [v, q]
+      rw [show N-i = (N-(i+1))+1 by omega, Nat.pow_succ]
+      ring_nf
+    have h₁ : v (i+1) = 144*q-10 := by
+      dsimp only [v, q]
+      rw [Nat.pow_succ]
+      ring_nf
+    rw [h₀, h₁]
+    refine ⟨next_iff_affine.mpr ⟨by omega, by omega, by omega, 2, ?_⟩, by omega, by omega⟩
+    norm_num
+    omega
+
+/-- 重复两次奇轮的折半边，平移十以后满足 8(z+10)=9(x+10)。 -/
+theorem twice_odd_folded_prefix_divisibility (v : ℕ → ℕ)
+    (n : ℕ) (h : ∀ i < n, 8 * (v (i+1) + 10) = 9 * (v i + 10)) :
+    8^n ∣ v 0 + 10 := by
+  have affine (k : ℕ) (hk : k ≤ n) : 8^k * (v k + 10) = 9^k * (v 0 + 10) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc
+        8^(k+1) * (v (k+1) + 10) = 8^k * (8 * (v (k+1) + 10)) := by
+          rw [Nat.pow_succ, mul_assoc]
+        _ = 9 * (8^k * (v k + 10)) := by rw [h k (by omega)]; ring
+        _ = 9^(k+1) * (v 0 + 10) := by rw [ih (by omega), Nat.pow_succ']; ring
+  have cop : Nat.Coprime (8^n) (9^n) := ((by decide : Nat.Coprime 8 9).pow_left _).pow_right _
+  apply cop.dvd_of_dvd_mul_left
+  rw [← affine n le_rfl]
+  exact dvd_mul_right _ _
+
+/-- 任意长的有限上升段不能拼成一个永远重复这同一仿射模板的正整数轨道。 -/
+theorem no_infinite_twice_odd_folded_template (v : ℕ → ℕ) :
+    ¬ ∀ i, 8 * (v (i+1) + 10) = 9 * (v i + 10) := by
+  intro h
+  let n := v 0 + 10
+  have lower : n < (8 : ℕ)^n := by
+    induction n with
+    | zero => decide
+    | succ k ih =>
+      rw [Nat.pow_succ]
+      omega
+  have upper : (8 : ℕ)^n ≤ n := Nat.le_of_dvd (by dsimp [n]; omega)
+    (twice_odd_folded_prefix_divisibility v n (fun i _ ↦ h i))
+  omega
+
 /-- 模三非零的折半图恰在两个模九余类有非倍增前驱。 -/
 theorem unit_branch_iff {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
     (∃ x, Next x y ∧ x % 3 ≠ 0 ∧ x ≠ 2*y) ↔ y % 9 = 2 ∨ y % 9 = 8 := by

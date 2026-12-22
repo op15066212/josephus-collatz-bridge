@@ -78,6 +78,8 @@
 
 [有限商的区分能力](ResetRotation.md#用三个相邻根检查轨道拼接)：`finite_unit_quotient_step_injective` 证明有限商后继为置换，`eventual_two_iff_all_finite_unit_quotients` 证明到 2 的点恰是与 2 在所有这类商中同码的点；分离非收敛点的二值标签使用可达性本身，不给出算法。
 
+[有限上升与固定模板的边界](ResetRotation.md#用三个相邻根检查轨道拼接)：`arbitrarily_long_increasing_unit_folded_prefix` 允许前缀任意长，但起点随长度改变；`twice_odd_folded_prefix_divisibility` 和 `no_infinite_twice_odd_folded_template` 排除一个起点无限重复同一模板。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

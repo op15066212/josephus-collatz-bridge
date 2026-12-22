@@ -140,6 +140,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.next_preserves_eventual_two
 #check ChainReading.eventual_two_iff_all_finite_unit_quotients
 #print axioms ChainReading.eventual_two_iff_all_finite_unit_quotients
+#check ChainReading.arbitrarily_long_increasing_unit_folded_prefix
+#print axioms ChainReading.arbitrarily_long_increasing_unit_folded_prefix
+#check ChainReading.twice_odd_folded_prefix_divisibility
+#print axioms ChainReading.twice_odd_folded_prefix_divisibility
+#check ChainReading.no_infinite_twice_odd_folded_template
+#print axioms ChainReading.no_infinite_twice_odd_folded_template
 #check ChainReading.unit_branch_iff
 #print axioms ChainReading.unit_branch_iff
 #check ChainReading.unit_branch_within_three
