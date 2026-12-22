@@ -1,5 +1,7 @@
 name: Lean 证明核验
 on: [push, pull_request, workflow_dispatch]
+env:
+  LEAN_NUM_THREADS: '3'
 concurrency:
   group: lean-${{ github.ref }}
   cancel-in-progress: true
