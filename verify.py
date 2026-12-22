@@ -187,6 +187,7 @@ REQUIRED = (
     'ChainReading.oddWordPath_standard_counts',
     'ChainReading.standard_injective_of_aperiodic_odd_labels',
     'ChainReading.odd_label_prefix_gain_escapes',
+    'ChainReading.odd_label_prefix_gain_escapes_iff',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

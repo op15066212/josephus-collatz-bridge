@@ -369,6 +369,8 @@ import ChainReadingWords
 #print axioms ChainReading.standard_injective_of_aperiodic_odd_labels
 #check ChainReading.odd_label_prefix_gain_escapes
 #print axioms ChainReading.odd_label_prefix_gain_escapes
+#check ChainReading.odd_label_prefix_gain_escapes_iff
+#print axioms ChainReading.odd_label_prefix_gain_escapes_iff
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

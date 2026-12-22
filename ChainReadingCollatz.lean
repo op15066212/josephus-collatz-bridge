@@ -881,4 +881,37 @@ theorem odd_label_prefix_gain_escapes {v label : ℕ → ℕ}
   rw [he, ho] at e
   simpa only [w, oddWordDen, oddWordGain, oddLabelWordClock_eq_length_add_sum] using e
 
+/-- 在模三非零的真实折半轨道上，前缀净倍率趋于无穷恰好刻画标签非最终周期。 -/
+theorem odd_label_prefix_gain_escapes_iff {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (∀ C : ℕ, ∃ N, ∀ n ≥ N,
+      C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n)) ↔
+    ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  constructor
+  · intro escapes periodic
+    obtain ⟨B, rootBound⟩ := (root_bounded_iff_odd_labels_periodic h unit).mpr periodic
+    have step (i : ℕ) : Next (v i) (v (i+1)) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+    have units (i : ℕ) : v i % 3 ≠ 0 := by
+      induction i with
+      | zero => exact unit
+      | succ i ih => exact next_unit (step i) ih
+    obtain ⟨N, large⟩ := escapes (2*B+2)
+    let w := oddLabelPrefix label N
+    have path : OddWordPath w (v 0) (v N) := by
+      simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 N
+    have aff := (oddWordPath_iff_affine w (h 0).1 (h 0).2.1 (h N).2.1).mp path
+    have bounded : v N ≤ 2*B := by
+      rw [recover (step N) (units N)]
+      exact max_le ((rootBound N).trans (by omega)) (by have := rootBound (N+1); omega)
+    have lo : oddWordGain w ≤ oddWordGain w * (v 0+2) := by
+      simpa only [Nat.mul_one] using Nat.mul_le_mul_left (oddWordGain w)
+        (show 1 ≤ v 0+2 by omega)
+    have hi := Nat.mul_le_mul_left (oddWordDen w) (show v N+2 ≤ 2*B+2 by omega)
+    rw [aff] at hi
+    have lt := large N le_rfl
+    change (2*B+2)*oddWordDen w < oddWordGain w at lt
+    rw [Nat.mul_comm (2*B+2)] at lt
+    omega
+  · exact fun ap C ↦ odd_label_prefix_gain_escapes h unit ap C
+
 end ChainReading
