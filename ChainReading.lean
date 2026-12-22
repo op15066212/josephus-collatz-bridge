@@ -466,6 +466,55 @@ theorem reverse_level_exponential_bounded (n : ℕ) {y : ℕ} (pos : 0 < y)
   have bound := nextN_source_le h
   simpa only [pow_mul, show (2 : ℕ)^4 = 16 by decide] using bound
 
+/- 若末点仍是三的倍数，折半之后便没有奇轮。 -/
+private theorem source_eq_double_of_target_multiple_three {x y : ℕ}
+    (step : Next x y) (three : y % 3 = 0) : x = 2*y := by
+  obtain ⟨_, k, q, _, eq, hx⟩ := next_iff_predecessor.mp step
+  cases k with
+  | zero => simp at eq hx; omega
+  | succ k =>
+    have e : y+1 = 3*(3^k*q) := by rw [eq, Nat.pow_succ]; ring
+    omega
+
+/-- 正偶三倍数只有一个前驱。 -/
+theorem next_target_multiple_three {x y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
+    (three : y % 3 = 0) : Next x y ↔ x = 2*y := by
+  exact ⟨fun h => source_eq_double_of_target_multiple_three h three,
+    fun e => e ▸ double_next pos even⟩
+
+/-- 正偶三倍数的每一层逆向来路恰有一个。 -/
+theorem nextN_target_multiple_three {x y n : ℕ} (pos : 0 < y) (even : y % 2 = 0)
+    (three : y % 3 = 0) : NextN n x y ↔ x = 2^n*y := by
+  constructor
+  · intro path
+    induction n generalizing x with
+    | zero => simpa [NextN] using path
+    | succ n ih =>
+      obtain ⟨z, first, rest⟩ := path
+      have ez := ih rest
+      subst z
+      have ht : (2^n*y) % 3 = 0 := by rw [Nat.mul_mod, three, Nat.mul_zero, Nat.zero_mod]
+      rw [source_eq_double_of_target_multiple_three first ht, Nat.pow_succ]
+      ring
+  · rintro rfl
+    exact doubled_nextN pos even n
+
+/-- 三倍数输入恰在折半得到奇数时进入根对桥梁的定义域。 -/
+theorem next_from_multiple_three_enters_unit_iff {x y : ℕ}
+    (step : Next x y) (three : x % 3 = 0) : y % 3 ≠ 0 ↔ x % 4 = 2 := by
+  obtain ⟨hp, he, _, _⟩ := next_iff_affine.mp step
+  constructor
+  · intro hu
+    by_contra ht
+    have ex : x = 2*(x/2) := by omega
+    have t : Next (2*(x/2)) (x/2) := double_next (by omega) (by omega)
+    rw [← ex] at t
+    have := next_unique step t
+    omega
+  · intro hx hy
+    have := source_eq_double_of_target_multiple_three step hy
+    omega
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)

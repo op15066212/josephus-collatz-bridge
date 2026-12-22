@@ -2141,6 +2141,8 @@ class ResetBlockTests(unittest.TestCase):
 
         self.assertEqual(actual[8], {6, 10, 16})
         self.assertEqual(actual[26], {14, 22, 34, 52})
+        for x, y in ((24, 12), (12, 6), (6, 8)):
+            self.assertIn(x, actual[y])
         for y in range(2, limit + 1, 2):
             q, scale, expected = y + 1, 1, []
             while True:
@@ -2154,6 +2156,11 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(any(x < y and x % 3 != 0 for x in actual[y]),
                              y % 27 in (17, 26), y)
             self.assertIn(2 * y, actual[y])
+            if y % 3 == 0:
+                self.assertEqual(actual[y], {2 * y}, y)
+            for x in actual[y]:
+                if x % 3 == 0:
+                    self.assertEqual(y % 3 != 0, x % 4 == 2, (x, y))
             self.assertEqual(any(x != 2 * y and x % 3 != 0 for x in actual[y]),
                              y % 9 in (2, 8), y)
             if y % 3 and 8 * y <= limit:

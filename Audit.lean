@@ -142,6 +142,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.nextN_source_le
 #check ChainReading.reverse_level_exponential_bounded
 #print axioms ChainReading.reverse_level_exponential_bounded
+#check ChainReading.next_target_multiple_three
+#print axioms ChainReading.next_target_multiple_three
+#check ChainReading.nextN_target_multiple_three
+#print axioms ChainReading.nextN_target_multiple_three
+#check ChainReading.next_from_multiple_three_enters_unit_iff
+#print axioms ChainReading.next_from_multiple_three_enters_unit_iff
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
