@@ -33,9 +33,9 @@ jobs:
       - uses: leanprover/lean-action@c544e89643240c6b398f14a431bcdc6309e36b3e # v1
         with:
           auto-config: false
-          use-mathlib-cache: false
+          use-mathlib-cache: true
           use-github-cache: false
-          reinstall-transient-toolchain: true
+          reinstall-transient-toolchain: false
           build: true
       - name: 核对首降分类、整列证书、有限窗与检查器正反例
         run: python3 -B -m unittest discover -v
