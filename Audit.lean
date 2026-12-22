@@ -124,6 +124,12 @@ import ChainReadingCollatz
 #print axioms ChainReading.predecessor_finset_card
 #check ChainReading.smaller_unit_next_iff
 #print axioms ChainReading.smaller_unit_next_iff
+#check ChainReading.double_next
+#print axioms ChainReading.double_next
+#check ChainReading.unit_branch_iff
+#print axioms ChainReading.unit_branch_iff
+#check ChainReading.unit_branch_within_three
+#print axioms ChainReading.unit_branch_within_three
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv

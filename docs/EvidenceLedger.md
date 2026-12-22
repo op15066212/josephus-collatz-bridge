@@ -42,6 +42,8 @@
 
 [更小的模三非零前驱](ResetRotation.md#用三个相邻根检查轨道拼接)：`smaller_unit_next_iff` 对偶数末点给出模 27 余 17 或 26 的充要条件；其余余类不能用一次逆向折半在该状态图中下降。
 
+[模三非零逆图的分岔](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_branch_iff` 给出非倍增前驱的模 9 充要条件；`unit_branch_within_three` 证明至多三次逆向倍增即可遇到分岔。
+
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
 
 [标准猜想的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`ChainReading.collatz_iff_root_path_hits_one` 证明，正整数考拉兹猜想等价于所有合法无限报三根路径都出现根对 (1,1)。覆盖全部正起点；未证明根对必然出现。

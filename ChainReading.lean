@@ -281,6 +281,56 @@ theorem smaller_unit_next_iff {y : ℕ} (even : y % 2 = 0) :
     apply next_iff_predecessor.mpr
     exact ⟨even, 2, q, by norm_num; omega, by simpa using hq, by norm_num⟩
 
+/-- 倍增总是正偶折半状态的一条反向边。 -/
+theorem double_next {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    Next (2*y) y := by
+  apply next_iff_predecessor.mpr
+  exact ⟨even, 0, y+1, by simp; omega, by simp, by simp⟩
+
+/-- 模三非零的折半图恰在两个模九余类有非倍增前驱。 -/
+theorem unit_branch_iff {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    (∃ x, Next x y ∧ x % 3 ≠ 0 ∧ x ≠ 2*y) ↔ y % 9 = 2 ∨ y % 9 = 8 := by
+  constructor
+  · rintro ⟨x, h, unit, other⟩
+    obtain ⟨_, k, q, _, hq, hx⟩ := next_iff_predecessor.mp h
+    rcases k with _ | _ | k
+    · simp at hq hx
+      omega
+    · norm_num at hq hx
+      omega
+    · have h9 : y + 1 = 9 * (3^k * q) := by
+        rw [hq]
+        simp only [Nat.pow_succ]
+        ring
+      omega
+  · intro h
+    let q := (y+1)/3
+    have hq : y+1 = 3*q := by dsimp [q]; omega
+    have hu : q % 3 ≠ 2 := by dsimp [q]; omega
+    refine ⟨2*(2*q-1), ?_, by omega, by omega⟩
+    apply next_iff_predecessor.mpr
+    exact ⟨even, 1, q, by norm_num; omega, by simpa using hq, by norm_num⟩
+
+/-- 沿逆向倍增走至多三步，必到达有非倍增的模三非零前驱的状态。 -/
+theorem unit_branch_within_three {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
+    (unit : y % 3 ≠ 0) :
+    ∃ k ≤ 3, ∃ x, Next x (2^k*y) ∧ x % 3 ≠ 0 ∧ x ≠ 2*(2^k*y) := by
+  have h (k : ℕ) (hk : k ≤ 3) (hr : (2^k*y) % 9 = 2 ∨ (2^k*y) % 9 = 8) :
+      ∃ k ≤ 3, ∃ x, Next x (2^k*y) ∧ x % 3 ≠ 0 ∧ x ≠ 2*(2^k*y) := by
+    have hp : 0 < 2^k*y := Nat.mul_pos (Nat.pow_pos (by decide)) pos
+    have he : (2^k*y) % 2 = 0 := by rw [Nat.mul_mod, even, Nat.mul_zero, Nat.zero_mod]
+    exact ⟨k, hk, (unit_branch_iff hp he).mpr hr⟩
+  have hm : y % 9 % 3 = y % 3 := Nat.mod_mod_of_dvd y (by decide)
+  have hr : y % 9 = 1 ∨ y % 9 = 2 ∨ y % 9 = 4 ∨
+      y % 9 = 5 ∨ y % 9 = 7 ∨ y % 9 = 8 := by omega
+  rcases hr with r | r | r | r | r | r
+  · apply h 1 (by decide); rw [Nat.mul_mod, r]; decide
+  · apply h 0 (by decide); rw [Nat.mul_mod, r]; decide
+  · apply h 1 (by decide); rw [Nat.mul_mod, r]; decide
+  · apply h 2 (by decide); rw [Nat.mul_mod, r]; decide
+  · apply h 3 (by decide); rw [Nat.mul_mod, r]; decide
+  · apply h 0 (by decide); rw [Nat.mul_mod, r]; decide
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)

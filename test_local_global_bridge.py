@@ -2153,6 +2153,17 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(len(actual[y]), len(expected), y)
             self.assertEqual(any(x < y and x % 3 != 0 for x in actual[y]),
                              y % 27 in (17, 26), y)
+            self.assertIn(2 * y, actual[y])
+            self.assertEqual(any(x != 2 * y and x % 3 != 0 for x in actual[y]),
+                             y % 9 in (2, 8), y)
+            if y % 3 and 8 * y <= limit:
+                self.assertTrue(any(
+                    any(x != 2 * z and x % 3 != 0 for x in actual[z])
+                    for z in (y, 2 * y, 4 * y, 8 * y)
+                ), y)
+        self.assertEqual([sorted(x for x in actual[z] if x % 3)
+                          for z in (16, 32, 64)], [[32], [64], [128]])
+        self.assertEqual(sorted(x for x in actual[128] if x % 3), [170, 256])
 
     def test_exit_routing(self):
         from collections import defaultdict
