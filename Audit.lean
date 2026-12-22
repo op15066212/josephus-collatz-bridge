@@ -361,6 +361,14 @@ import ChainReadingWords
 #print axioms ChainReading.infinitely_often_exceeds_foldBudgetCheck
 #check ChainReading.exists_tail_minimum_exceeds_all_foldBudgets
 #print axioms ChainReading.exists_tail_minimum_exceeds_all_foldBudgets
+#check ChainReading.nextWithOddCount_countOdd
+#print axioms ChainReading.nextWithOddCount_countOdd
+#check ChainReading.oddWordPath_standard_counts
+#print axioms ChainReading.oddWordPath_standard_counts
+#check ChainReading.standard_injective_of_aperiodic_odd_labels
+#print axioms ChainReading.standard_injective_of_aperiodic_odd_labels
+#check ChainReading.odd_label_prefix_gain_escapes
+#print axioms ChainReading.odd_label_prefix_gain_escapes
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

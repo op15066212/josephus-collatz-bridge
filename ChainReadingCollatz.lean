@@ -1,5 +1,6 @@
 import ChainReadingWords
 import CollatzBridgeNoMeet
+import OrbitMass
 
 namespace ChainReading
 
@@ -782,5 +783,102 @@ theorem exists_tail_minimum_exceeds_all_foldBudgets {v label : ℕ → ℕ}
   have drop := foldBudgetCheck_descend ok (oddLabelPrefix_window h i n)
     (by simp [oddLabelPrefix]) cost (h i).1 (h i).2.1 ne
   exact (not_lt_of_ge (least (i+n) (by omega))) drop
+
+private theorem countOdd_fold_append (a b x : ℕ) :
+    countOdd (a+b) x = countOdd a x + countOdd b (citer a x) := by
+  induction a generalizing x with
+  | zero => simp [countOdd, citer]
+  | succ a ih =>
+    have e : citer (a+1) x = citer a (collatz x) := (citer_add a 1 x).symm
+    rw [Nat.succ_add, e, countOdd, countOdd, ih]
+    omega
+
+private theorem countOdd_accel_clock (k x : ℕ) :
+    countOdd (k+oddCount k x) x = oddCount k x := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    let t := k+oddCount k x
+    let y := TcIter k x
+    have e : citer t x = y := (TcIter_eq_citer k x).symm
+    have old : countOdd t x = oddCount k x := ih
+    have o : oddCount (k+1) x = oddCount k x + (if y%2=0 then 0 else 1) := rfl
+    by_cases hi : y%2 = 0
+    · have len : (k+1)+oddCount (k+1) x = t+1 := by
+        rw [o, ite_eq_left hi]; dsimp [t]; omega
+      rw [len, countOdd_fold_append, old, e, o]
+      simp [countOdd, hi]
+    · have len : (k+1)+oddCount (k+1) x = t+2 := by
+        rw [o, ite_eq_right hi]; dsimp [t]; omega
+      have hy : y%2 = 1 := by omega
+      have hz : collatz y % 2 = 0 := by rw [collatz_odd hy]; omega
+      rw [len, countOdd_fold_append, old, e, o]
+      simp [countOdd, hi, hz]
+
+/-- 一条带标签边的标准奇步数等于标签，不只是末点与耗时相同。 -/
+theorem nextWithOddCount_countOdd {x y k : ℕ} (h : NextWithOddCount x y k) :
+    countOdd (1+2*k) x = k := by
+  obtain ⟨_, he, _, _, odds⟩ := h
+  have cnt (n : ℕ) (hn : n ≤ k) : oddCount n (Tc x) = n := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [oddCount_succ, ih (by omega), ite_eq_right (by have := odds n (by omega); omega)]
+  have count := countOdd_accel_clock k (Tc x)
+  rw [cnt k le_rfl] at count
+  rw [countOdd_fold_append, show citer 1 x = Tc x from (Tc_eq_collatz_of_even he).symm,
+    two_mul, count]
+  simp [countOdd, he]
+
+/-- 有限标签字保持标准时钟的奇、偶步数及末点。 -/
+theorem oddWordPath_standard_counts {w : List ℕ} {x y : ℕ} (h : OddWordPath w x y) :
+    let t := w.length+2*w.sum
+    citer t x = y ∧ countOdd t x = w.sum ∧ countEven t x = w.length+w.sum := by
+  have aux : citer (w.length+2*w.sum) x = y ∧ countOdd (w.length+2*w.sum) x = w.sum := by
+    induction w generalizing x with
+    | nil => exact ⟨h.1, rfl⟩
+    | cons k w ih =>
+      obtain ⟨z, edge, tail⟩ := h
+      obtain ⟨e, c⟩ := ih tail
+      have len : (k::w).length+2*(k::w).sum = (1+2*k)+(w.length+2*w.sum) := by
+        simp only [List.length_cons, List.sum_cons]; omega
+      have step : citer (1+2*k) x = z := by
+        rw [Nat.add_comm]; exact nextWithOddCount_citer edge
+      refine ⟨?_, ?_⟩
+      · rw [len, Nat.add_comm (1+2*k), ← citer_add, step, e]
+      · rw [len, countOdd_fold_append, step, nextWithOddCount_countOdd edge, c]; rfl
+  exact ⟨aux.1, aux.2, by have e := count_add x (w.length+2*w.sum); omega⟩
+
+/-- 模三非零轨道若标签不最终周期，则标准轨道无重复。 -/
+theorem standard_injective_of_aperiodic_odd_labels {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
+    Function.Injective (fun t ↦ citer t (v 0)) := by
+  by_contra repeated
+  obtain ⟨B, hB⟩ := PeriodBridge.bounded_of_repeat repeated
+  apply ap ((root_bounded_iff_odd_labels_periodic h unit).mp ⟨B, ?_⟩)
+  intro i
+  let w := oddLabelPrefix label i
+  have path : OddWordPath w (v 0) (v i) := by
+    simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 i
+  have e := (oddWordPath_standard_counts path).1
+  exact (root_le _).trans (e ▸ hB (w.length+2*w.sum))
+
+/-- 在不最终周期的模三非零折半轨道上，标签前缀的净倍率最终超过每个固定上界。 -/
+theorem odd_label_prefix_gain_escapes {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (C : ℕ) :
+    ∃ N, ∀ n ≥ N, C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n) := by
+  obtain ⟨N, hN⟩ := OrbitMass.escape (v 0) (h 0).1
+    (standard_injective_of_aperiodic_odd_labels h unit ap) C
+  refine ⟨N, fun n hn ↦ ?_⟩
+  let w := oddLabelPrefix label n
+  have len : w.length = n := by simp [w, oddLabelPrefix]
+  have path : OddWordPath w (v 0) (v n) := by
+    simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 n
+  obtain ⟨_, ho, he⟩ := oddWordPath_standard_counts path
+  have e := hN (w.length+2*w.sum) (by omega)
+  rw [he, ho] at e
+  simpa only [w, oddWordDen, oddWordGain, oddLabelWordClock_eq_length_add_sum] using e
 
 end ChainReading

@@ -118,6 +118,8 @@
 
 [尾段最小状态处同时超越全部核验预算](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_minimum_exceeds_all_foldBudgets` 先选一个共同起点，再对所有通过核验的参数量化。
 
+[标准奇偶步数与净倍率的迁移](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_standard_counts` 同时保存端点和奇偶步数；`odd_label_prefix_gain_escapes` 将 `OrbitMass.escape` 迁移到非周期标签前缀。
+
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。
