@@ -419,4 +419,43 @@ theorem collatz_iff_excludes_root_obstructions :
     rw [start] at hs
     exact ⟨s+t, by rw [← citer_add, hs]⟩
 
+/-- 标签 0 或 1 的记录边，除起点 2 外，严格降低状态。 -/
+theorem nextWithOddCount_lt_of_le_one {x y k : ℕ}
+    (h : NextWithOddCount x y k) (hk : k ≤ 1) (hne : x ≠ 2) : y < x := by
+  obtain ⟨hp, he, _, eq⟩ := nextWithOddCount_iff_affine.mp h
+  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
+  · norm_num at eq
+    omega
+  · norm_num at eq
+    omega
+
+/-- 若从某一时刻起奇轮次数至多为 1，轨道必在该时刻之后到达 2。 -/
+theorem exists_vertex_two_of_odd_labels_eventually_le_one {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
+    (small : ∀ i ≥ a, label i ≤ 1) : ∃ i ≥ a, v i = 2 := by
+  by_contra! notTwo
+  have drop (n : ℕ) : v (a+n+1) < v (a+n) :=
+    nextWithOddCount_lt_of_le_one (h (a+n)) (small (a+n) (by omega))
+      (notTwo (a+n) (by omega))
+  have bound (n : ℕ) : v (a+n) + n ≤ v a := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have step : v (a+(n+1)) < v (a+n) := by
+        simpa only [Nat.add_assoc] using drop n
+      omega
+  have bad := bound (v a+1)
+  omega
+
+/-- 每一条避开 1 的实际轨道都无穷多次出现至少两次奇轮的折半边。 -/
+theorem infinitely_often_odd_labels_ge_two_of_avoids_one {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (miss : ¬ ∃ t, citer t (v 0) = 1) : ∀ a, ∃ i ≥ a, 2 ≤ label i := by
+  intro a
+  by_contra! noneLarge
+  obtain ⟨i, _, e⟩ := exists_vertex_two_of_odd_labels_eventually_le_one h a
+    (fun i hi ↦ by have hl := noneLarge i hi; omega)
+  exact miss ((odd_labels_eventually_one_iff_hits_one h).mp
+    ⟨i, (odd_labels_one_from_iff_vertex_two h i).mpr e⟩)
+
 end ChainReading

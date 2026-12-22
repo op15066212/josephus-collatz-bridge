@@ -313,6 +313,12 @@ import ChainReadingWords
 #print axioms ChainReading.avoids_one_iff_long_period_or_root_escape
 #check ChainReading.collatz_iff_excludes_root_obstructions
 #print axioms ChainReading.collatz_iff_excludes_root_obstructions
+#check ChainReading.nextWithOddCount_lt_of_le_one
+#print axioms ChainReading.nextWithOddCount_lt_of_le_one
+#check ChainReading.exists_vertex_two_of_odd_labels_eventually_le_one
+#print axioms ChainReading.exists_vertex_two_of_odd_labels_eventually_le_one
+#check ChainReading.infinitely_often_odd_labels_ge_two_of_avoids_one
+#print axioms ChainReading.infinitely_often_odd_labels_ge_two_of_avoids_one
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

@@ -106,6 +106,8 @@
 
 [考拉兹反例的两类障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_excludes_root_obstructions` 把全局猜想等价地拆成排除长非平凡周期与排除约瑟夫根对逃逸两项；两项均未得到证明。
 
+[小标签尾段必到 2](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_vertex_two_of_odd_labels_eventually_le_one` 证明最终只有 0 或 1 标签足以收敛；`infinitely_often_odd_labels_ge_two_of_avoids_one` 给出反例轨道的必要条件。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。
