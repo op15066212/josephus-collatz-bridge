@@ -786,6 +786,35 @@ private theorem nextN_split_at {a b x y : ℕ} (h : NextN (a+b) x y) :
     obtain ⟨z, pre, post⟩ := ih tail
     exact ⟨z, ⟨u, first, pre⟩, post⟩
 
+private theorem nextN_exists_positive (n : ℕ) {x : ℕ} (pos : 0 < x) (even : x % 2 = 0) :
+    ∃ y, 0 < y ∧ y % 2 = 0 ∧ NextN n x y := by
+  induction n generalizing x with
+  | zero => exact ⟨x, pos, even, rfl⟩
+  | succ n ih =>
+    obtain ⟨z, first⟩ := next_exists pos even
+    have zp : 0 < z := by
+      by_contra! h
+      have hz : z = 0 := by omega
+      have eq := source_eq_double_of_target_multiple_three first (show z % 3 = 0 by simp [hz])
+      omega
+    obtain ⟨y, yp, ye, tail⟩ := ih zp first.2.2.1
+    exact ⟨y, yp, ye, z, first, tail⟩
+
+/-- 每个正偶三倍数起点在精确的入口深度确定唯一一对合法根。 -/
+theorem first_root_pair_unique {x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
+    (three : x % 3 = 0) :
+    ∃! p : {r : ℕ × ℕ // RootEdge r.1 r.2},
+      NextN (x.factorization 2) x (rootPairEquiv.symm p).val := by
+  obtain ⟨y, yp, ye, path⟩ := nextN_exists_positive (x.factorization 2) pos even
+  have unit : y % 3 ≠ 0 := fun h ↦
+    (Nat.lt_irrefl _) ((nextN_multiple_three_iff_lt_factorization pos even three path).mp h)
+  let w : {z : ℕ // 0 < z ∧ z % 2 = 0 ∧ z % 3 ≠ 0} := ⟨y, yp, ye, unit⟩
+  have entry : NextN (x.factorization 2) x (rootPairEquiv.symm (rootPairEquiv w)).val := by
+    rw [Equiv.symm_apply_apply]
+    exact path
+  refine ⟨rootPairEquiv w, entry, fun p hp ↦ ?_⟩
+  exact rootPairEquiv.symm.injective (Subtype.ext (nextN_unique _ hp entry))
+
 /-- 从正偶三倍数到合法根对的路径，精确分为倍增射线前缀、入口边和根对后缀。 -/
 theorem nextN_to_root_pair_iff {n x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
     (three : x % 3 = 0) (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :

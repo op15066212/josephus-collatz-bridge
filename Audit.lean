@@ -160,6 +160,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.root_pair_predecessor_finset_card
 #check ChainReading.nextN_to_root_pair_iff
 #print axioms ChainReading.nextN_to_root_pair_iff
+#check ChainReading.first_root_pair_unique
+#print axioms ChainReading.first_root_pair_unique
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv
