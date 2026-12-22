@@ -549,31 +549,45 @@ theorem two_fold_edges_descend_above_sixteen {x y z k l : ℕ}
   have hl : l ≤ 3 := by omega
   interval_cases k <;> interval_cases l <;> norm_num at ea eb budget <;> omega
 
+/-- 合计至多三次奇轮的两条折半边，从任一非终点正偶数出发都严格下降。 -/
+theorem two_fold_edges_descend_of_ne_two {x y z k l : ℕ}
+    (a : NextWithOddCount x y k) (b : NextWithOddCount y z l)
+    (budget : k+l ≤ 3) (ne : x ≠ 2) : z < x := by
+  by_cases large : 16 < x
+  · exact two_fold_edges_descend_above_sixteen a b budget large
+  obtain ⟨xp, xe, _, ea⟩ := nextWithOddCount_iff_affine.mp a
+  obtain ⟨_, ye, ze, eb⟩ := nextWithOddCount_iff_affine.mp b
+  have hk : k ≤ 3 := by omega
+  have hl : l ≤ 3 := by omega
+  interval_cases k <;> interval_cases l <;> norm_num at ea eb budget <;> omega
+
+/-- 两边预算直接迫使轨道到达 2，不再需要独立验收小状态的标准轨道。 -/
+theorem exists_vertex_two_of_two_fold_edge_budget {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
+    (budget : ∀ i, label (a+2*i) + label (a+2*i+1) ≤ 3) :
+    ∃ i, v (a+2*i) = 2 := by
+  by_contra! notTwo
+  have drop (i : ℕ) : v (a+2*(i+1)) < v (a+2*i) := by
+    rw [show a+2*(i+1) = a+2*i+1+1 by omega]
+    exact two_fold_edges_descend_of_ne_two (h _) (h _) (budget i) (notTwo i)
+  have bound (i : ℕ) : v (a+2*i) + i ≤ v a := by
+    induction i with
+    | zero => simp
+    | succ i ih => have d := drop i; omega
+  have bad := bound (v a+1)
+  omega
+
+/-- 预算加一就不能保证两条边严格下降。 -/
+theorem two_fold_edge_budget_four_counterexample :
+    NextWithOddCount 14 26 3 ∧ NextWithOddCount 26 20 1 ∧ 14 < 20 :=
+  ⟨nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide), by decide⟩
+
 /-- 若尾段每对连续且不重叠的折半边合计至多三次奇轮，则标准迭代命中 1。 -/
 theorem hits_one_of_two_fold_edge_budget {v label : ℕ → ℕ}
     (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
     (budget : ∀ i, label (a+2*i) + label (a+2*i+1) ≤ 3) : ∃ t, citer t (v 0) = 1 := by
-  have small : ∃ i, v (a+2*i) ≤ 16 := by
-    by_contra! large
-    have drop (i : ℕ) : v (a+2*(i+1)) < v (a+2*i) := by
-      have e : a+2*(i+1) = a+2*i+1+1 := by omega
-      rw [e]
-      exact two_fold_edges_descend_above_sixteen (h _) (h _) (budget i) (large i)
-    have bound (i : ℕ) : v (a+2*i) + i ≤ v a := by
-      induction i with
-      | zero => simp
-      | succ i ih => have d := drop i; omega
-    have bad := bound (v a+1)
-    omega
-  obtain ⟨i, small⟩ := small
-  let idx := a+2*i
-  have pos : 0 < v idx := (h idx).1
-  have even : v idx % 2 = 0 := (h idx).2.1
-  have hit (x : ℕ) (xp : 0 < x) (xe : x % 2 = 0) (xs : x ≤ 16) : ∃ s ≤ 20, citer s x = 1 := by
-    interval_cases x <;> first | omega | exact ⟨1, by decide, by decide⟩ | exact ⟨2, by decide, by decide⟩ | exact ⟨3, by decide, by decide⟩ | exact ⟨4, by decide, by decide⟩ | exact ⟨6, by decide, by decide⟩ | exact ⟨9, by decide, by decide⟩ | exact ⟨17, by decide, by decide⟩
-  obtain ⟨s, _, hs⟩ := hit (v idx) pos even small
-  have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
-  obtain ⟨t, _, ht⟩ := citer_chain step idx
-  exact ⟨s+t, by rw [← citer_add, ht, hs]⟩
+  obtain ⟨i, atTwo⟩ := exists_vertex_two_of_two_fold_edge_budget h a budget
+  exact (odd_labels_eventually_one_iff_hits_one h).mp
+    ⟨a+2*i, (odd_labels_one_from_iff_vertex_two h (a+2*i)).mpr atTwo⟩
 
 end ChainReading

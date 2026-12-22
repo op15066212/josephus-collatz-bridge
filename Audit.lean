@@ -331,6 +331,12 @@ import ChainReadingWords
 #print axioms ChainReading.odd_labels_periodic_iff_bounded_affine_blocks
 #check ChainReading.two_fold_edges_descend_above_sixteen
 #print axioms ChainReading.two_fold_edges_descend_above_sixteen
+#check ChainReading.two_fold_edges_descend_of_ne_two
+#print axioms ChainReading.two_fold_edges_descend_of_ne_two
+#check ChainReading.exists_vertex_two_of_two_fold_edge_budget
+#print axioms ChainReading.exists_vertex_two_of_two_fold_edge_budget
+#check ChainReading.two_fold_edge_budget_four_counterexample
+#print axioms ChainReading.two_fold_edge_budget_four_counterexample
 #check ChainReading.hits_one_of_two_fold_edge_budget
 #print axioms ChainReading.hits_one_of_two_fold_edge_budget
 #check ChainReading.cover
