@@ -67,6 +67,33 @@ def all_words(k: int) -> set[int]:
     return result
 
 
+def phase_witness(index: int = 525, terms: int = 620) -> tuple[int, int, int]:
+    """Candidate p/q and a strict lower bound on 1/(q*|q*rho-p|)."""
+    from fractions import Fraction as F
+    from scripts.rational_bounds import log_bounds
+    if index < 0:
+        raise ValueError('nonnegative convergent index required')
+    a, b = log_bounds(F(2), terms)
+    c, d = log_bounds(F(3, 2), terms)
+    lo, hi = 2-b/c, 2-a/d
+    # Only a candidate comes from the midpoint. Verify it on the entire enclosure.
+    t = (lo+hi)/2
+    u, v, p, q = 0, 1, 1, 0
+    for i in range(index+1):
+        digit = t.numerator//t.denominator
+        u, p = p, digit*p+u
+        v, q = q, digit*q+v
+        if i < index:
+            if t == digit:
+                raise ValueError('precision exhausted')
+            t = 1/(t-digit)
+    err = max(abs(q*lo-p), abs(q*hi-p))*q
+    score = (err.denominator-1)//err.numerator
+    if score < 3:
+        raise ValueError('not certified; increase terms or try a different index')
+    return p, q, score
+
+
 def word_capacity(rounds: int, errors: int) -> int:
     """Maximum m-bit outputs with feedback; count the clipped final prediction."""
     from math import comb

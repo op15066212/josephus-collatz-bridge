@@ -2415,6 +2415,35 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(route[z], (3*z+1)//2)
             z = route[z]
 
+    def test_phase_witness(self):
+        from fractions import Fraction as F
+        from math import gcd
+        from scripts.reset_language import phase_witness
+
+        self.assertEqual(phase_witness(6, 18), (113, 389, 23))
+        self.assertEqual(phase_witness(11, 27), (32377, 111457, 56))
+        for args in ((-1, 10), (525, 1), (6, 1)):
+            with self.assertRaises(ValueError):
+                phase_witness(*args)
+        p, q, score = phase_witness()
+        self.assertEqual((q.bit_length(), gcd(p, q), score), (904, 1, 3309))
+        # Independent series: ln x = sum (1-1/x)^i/i. Bound the omitted
+        # terms by a geometric tail with a common denominator n+1.
+        def check_log(t, n):
+            lo = sum(F(1, i*t**i) for i in range(1, n+1))
+            return lo, lo+F(1, (n+1)*(t-1)*t**n)
+
+        a, b = check_log(2, 1850)
+        c, d = check_log(3, 1200)
+        self.assertLess(F(1, 3310), q*(p-q*(2-a/d)))
+        self.assertLess(q*(p-q*(2-b/c)), F(1, 3309))
+        self.assertLess(3*3310, 10000)
+        self.assertLess((3**8+256)**4, 2**51)
+        self.assertLess(15+2*q.bit_length(), q)
+        for start, length in ((0, 530), (531, 2560)):
+            self.assertGreater(length-110, 1+F(15, 4)*(start+110))
+        self.assertLess(531+2560, 3309)
+
     def test_clipped_word_capacity(self):
         from functools import lru_cache
         from itertools import product
