@@ -88,6 +88,8 @@
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。
 
+[有限标签路径的仿射充要条件](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_iff_affine` 覆盖不同起末点，要求正偶起点和偶末点；闭路定理是 y=x 的特例。
+
 [可执行的闭路判定](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_eq_some` 证明直接从标签字算出的候选恰好是它的正偶闭路起点。
 
 [四条折半边以内的闭路](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_sum_lt_twice_length` 给出无经验截断的有限枚举范围；`oddWordCycleStart_short_eq_two` 核验该范围内起点只能为 2。

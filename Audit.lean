@@ -227,6 +227,8 @@ import ChainReadingWords
 #print axioms ChainReading.infinite_odd_labels_iff_bounded_minima
 #check ChainReading.oddWordPath_closed_iff
 #print axioms ChainReading.oddWordPath_closed_iff
+#check ChainReading.oddWordPath_iff_affine
+#print axioms ChainReading.oddWordPath_iff_affine
 #check ChainReading.oddWordPath_closed_unique
 #print axioms ChainReading.oddWordPath_closed_unique
 #check ChainReading.oddWordCycleStart_eq_some

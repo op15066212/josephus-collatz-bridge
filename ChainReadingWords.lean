@@ -406,10 +406,11 @@ private theorem oddWordPath_affine (w : List ℕ) {x y : ℕ} (h : OddWordPath w
       _ = oddWordGain w * (2^(k+1)*(z+2)) + 2^(k+1)*oddWordOffset w := by ring
       _ = _ := by rw [eq]; ring
 
-/-- 对正偶候选点，仿射不动点等式已足以认证闭路。 -/
-theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2 = 0) :
-    OddWordPath w x x ↔
-      oddWordDen w * (x+2) = oddWordGain w * (x+2) + oddWordOffset w := by
+/-- 对正偶起点和偶末点，仿射等式已足以认证整段标签路径。 -/
+theorem oddWordPath_iff_affine (w : List ℕ) {x y : ℕ}
+    (xp : 0 < x) (xe : x % 2 = 0) (ye : y % 2 = 0) :
+    OddWordPath w x y ↔
+      oddWordDen w * (y+2) = oddWordGain w * (x+2) + oddWordOffset w := by
   refine ⟨oddWordPath_affine w, fun hf ↦ ?_⟩
   obtain ⟨u, _, ue, uw⟩ := exists_hasOddLabelWord w
   obtain ⟨v, huv⟩ := oddWordPath_of_word w ue uw
@@ -417,14 +418,14 @@ theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2
   have hv := oddWordPath_even w huv
   let D := oddWordDen w
   let A := oddWordGain w
-  have eq : (A : ℤ) * ((x : ℤ) - u) = (D : ℤ) * ((x : ℤ) - v) := by
-    have h₁ : (D : ℤ) * ((x : ℤ) + 2) = (A : ℤ) * ((x : ℤ) + 2) + (oddWordOffset w : ℤ) := by exact_mod_cast hf
+  have eq : (A : ℤ) * ((x : ℤ) - u) = (D : ℤ) * ((y : ℤ) - v) := by
+    have h₁ : (D : ℤ) * ((y : ℤ) + 2) = (A : ℤ) * ((x : ℤ) + 2) + (oddWordOffset w : ℤ) := by exact_mod_cast hf
     have h₂ : (D : ℤ) * ((v : ℤ) + 2) = (A : ℤ) * ((u : ℤ) + 2) + (oddWordOffset w : ℤ) := by exact_mod_cast av
     linear_combination h₂ - h₁
-  have xve : (x : ℤ) - v = 2 * ((x / 2 : ℕ) - (v / 2 : ℕ) : ℤ) := by omega
+  have yve : (y : ℤ) - v = 2 * ((y / 2 : ℕ) - (v / 2 : ℕ) : ℤ) := by omega
   have hdiv : ((2*D : ℕ) : ℤ) ∣ (A : ℤ) * ((x : ℤ) - u) := by
-    refine ⟨((x / 2 : ℕ) - (v / 2 : ℕ) : ℤ), ?_⟩
-    rw [eq, xve]; push_cast; ring
+    refine ⟨((y / 2 : ℕ) - (v / 2 : ℕ) : ℤ), ?_⟩
+    rw [eq, yve]; push_cast; ring
   have hc : (2*D).Coprime A := by
     change (2*2^(oddLabelWordClock w)).Coprime (3^w.sum)
     rw [← Nat.pow_succ']
@@ -437,13 +438,20 @@ theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2
     apply Int.natAbs_dvd_natAbs.mp
     simpa only [Int.natAbs_natCast, Nat.pow_succ', D, oddWordDen] using hd
   have xw := (hasOddLabelWord_iff_modEq w ue xe xp uw).mpr hmod
-  obtain ⟨y, hxy⟩ := oddWordPath_of_word w xe xw
-  have ay := oddWordPath_affine w hxy
-  have ep : oddWordDen w * (y+2) = oddWordDen w * (x+2) := ay.trans hf.symm
+  obtain ⟨z, hxz⟩ := oddWordPath_of_word w xe xw
+  have ay := oddWordPath_affine w hxz
+  have ep : oddWordDen w * (z+2) = oddWordDen w * (y+2) := ay.trans hf.symm
   have pos : 0 < oddWordDen w := by unfold oddWordDen; positivity
   have e := Nat.eq_of_mul_eq_mul_left pos ep
-  have ey : y = x := by omega
-  exact ey ▸ hxy
+  have ez : z = y := by omega
+  exact ez ▸ hxz
+
+/-- 对正偶候选点，仿射不动点等式已足以认证闭路。 -/
+theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2 = 0) :
+    OddWordPath w x x ↔
+      oddWordDen w * (x+2) = oddWordGain w * (x+2) + oddWordOffset w :=
+  oddWordPath_iff_affine w xp xe xe
+
 /-- 非空标签字的仿射偏移严格为正。 -/
 theorem oddWordOffset_pos {w : List ℕ} (h : w ≠ []) : 0 < oddWordOffset w := by
   cases w with
