@@ -129,4 +129,83 @@ example : HasOddLabelWord [1] 2 ∧ ¬ HasOddLabelWord [1] 6 := by
   exact ⟨a, fun b ↦ (by decide : ¬ (2 ≡ 6 [MOD 8]))
     ((hasOddLabelWord_iff_modEq [1] rfl rfl (by decide) a).mp b)⟩
 
+/-- 每个有限标签字都有一个正偶实现。 -/
+theorem exists_hasOddLabelWord (w : List ℕ) : ∃ x, 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord w x := by
+  induction w with
+  | nil => exact ⟨2, by decide, rfl, trivial⟩
+  | cons k w ih =>
+    obtain ⟨y, _, ye, hw⟩ := ih
+    let m := 2^(oddLabelWordClock w+1)
+    let n := 3^k
+    have hm : 0 < m := by dsimp [m]; positivity
+    have hn : 0 < n := by dsimp [n]; positivity
+    have cop : m.Coprime n := ((by decide : Nat.Coprime 2 3).pow_left _).pow_right _
+    obtain ⟨z, zy, zn⟩ := Nat.chineseRemainder cop y (n-1)
+    let v := z + n*m
+    have vy : v ≡ y [MOD m] := by
+      have block : n*m ≡ 0 [MOD m] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left m n)
+      simpa only [add_zero] using zy.add block
+    have vn : v ≡ n-1 [MOD n] := by
+      have block : n*m ≡ 0 [MOD n] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right n m)
+      simpa only [add_zero] using zn.add block
+    have evenMod : 2 ∣ m := by
+      dsimp [m]
+      simpa only [pow_one] using Nat.pow_dvd_pow 2 (by omega : 1 ≤ oddLabelWordClock w+1)
+    have ve : v % 2 = 0 := by
+      have h := vy.of_dvd evenMod
+      change v % 2 = y % 2 at h
+      exact h.trans ye
+    have hv : 0 < v := by dsimp [v]; positivity
+    have dvs : n ∣ v+1 := by
+      apply Nat.modEq_zero_iff_dvd.mp
+      have h := vn.add_right 1
+      rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at h
+      exact h.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl n))
+    obtain ⟨q, eq⟩ := dvs
+    have ht : 1 < 2^k * q := by
+      have positive : q ≠ 0 := by intro hz; simp [hz] at eq
+      by_cases hk : k = 0
+      · subst k; simp [n] at eq; simp; omega
+      · have two : 2 ≤ 2^k := by
+          simpa only [pow_one] using Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 1 ≤ k)
+        have ge := Nat.le_mul_of_pos_right (2^k) (Nat.pos_of_ne_zero positive)
+        omega
+    let x := 2 * (2^k * q - 1)
+    have xp : 0 < x := by dsimp [x]; omega
+    have xe : x % 2 = 0 := by dsimp [x]; omega
+    have a : NextWithOddCount x v k := by
+      refine nextWithOddCount_iff_affine.mpr ⟨xp, xe, ve, ?_⟩
+      have hx : x/2+1 = 2^k*q := by dsimp [x]; omega
+      rw [eq,hx]; dsimp [n]; ring
+    exact ⟨x, xp, xe, v, a, (hasOddLabelWord_iff_modEq w ye ve hv hw).mpr vy.symm⟩
+
+/-- 不必预先给出见证：每个有限标签字都定义非空的正偶起点余类。 -/
+theorem oddLabelWord_exact_class (w : List ℕ) :
+    ∃ x, 0 < x ∧ x % 2 = 0 ∧ ∀ u, 0 < u → u % 2 = 0 →
+      (HasOddLabelWord w u ↔ x ≡ u [MOD 2^(oddLabelWordClock w+1)]) := by
+  obtain ⟨x, xp, xe, a⟩ := exists_hasOddLabelWord w
+  exact ⟨x, xp, xe, fun u up ue ↦ hasOddLabelWord_iff_modEq w xe ue up a⟩
+
+/-- 每一条标签 0 的折半边就是一次单独除以 2。 -/
+private theorem zeroWord_start_eq (v : ℕ → ℕ) (n : ℕ)
+    (h : ∀ i < n, NextWithOddCount (v i) (v (i+1)) 0) : v 0 = 2^n * v n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have a := ih (fun i hi ↦ h i (by omega))
+    obtain ⟨_, even, _, e⟩ := nextWithOddCount_iff_affine.mp (h n (by omega))
+    have b : v n = 2 * v (n+1) := by
+      simp at e
+      omega
+    rw [a, b, Nat.pow_succ, mul_assoc]
+
+/-- 无限零字不能实现，虽然任意有限前缀都有正偶实现。 -/
+theorem no_infinite_zero_odd_labels (v : ℕ → ℕ) :
+    ¬ (∀ i, NextWithOddCount (v i) (v (i+1)) 0) := by
+  intro h
+  have e := zeroWord_start_eq v (v 0) (fun i _ ↦ h i)
+  have p := (h (v 0)).1
+  have le : 2^(v 0) ≤ 2^(v 0) * v (v 0) := Nat.le_mul_of_pos_right _ p
+  exact (Nat.not_lt_of_ge (le.trans_eq e.symm)) (Nat.lt_two_pow_self (n := v 0))
+
 end ChainReading

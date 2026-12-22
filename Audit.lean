@@ -213,6 +213,12 @@ import ChainReadingWords
 #print axioms ChainReading.eventually_periodic_odd_labels_iff
 #check ChainReading.hasOddLabelWord_iff_modEq
 #print axioms ChainReading.hasOddLabelWord_iff_modEq
+#check ChainReading.exists_hasOddLabelWord
+#print axioms ChainReading.exists_hasOddLabelWord
+#check ChainReading.oddLabelWord_exact_class
+#print axioms ChainReading.oddLabelWord_exact_class
+#check ChainReading.no_infinite_zero_odd_labels
+#print axioms ChainReading.no_infinite_zero_odd_labels
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
