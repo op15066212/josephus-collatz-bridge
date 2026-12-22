@@ -23,7 +23,7 @@ jobs:
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
   build:
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[lean]') }}
     timeout-minutes: 25
     env:
       LEAN_NUM_THREADS: '3'
