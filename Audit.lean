@@ -325,6 +325,10 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_le_barrier
 #check ChainReading.oddWordPath_varying_blocks_bounded
 #print axioms ChainReading.oddWordPath_varying_blocks_bounded
+#check ChainReading.oddWordOffset_le_den_add_gain
+#print axioms ChainReading.oddWordOffset_le_den_add_gain
+#check ChainReading.oddWordPath_nondescending_source_bound
+#print axioms ChainReading.oddWordPath_nondescending_source_bound
 #check ChainReading.odd_labels_periodic_of_bounded_affine_blocks
 #print axioms ChainReading.odd_labels_periodic_of_bounded_affine_blocks
 #check ChainReading.odd_labels_periodic_iff_bounded_affine_blocks

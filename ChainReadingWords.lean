@@ -867,4 +867,49 @@ theorem oddWordPath_varying_blocks_bounded (w : ℕ → List ℕ) (v : ℕ → �
   | zero => exact le_max_left _ _
   | succ i ih => exact oddWordPath_le_barrier (path i) (hg i) (hM i) ih
 
+/-- 标签字的仿射偏移有一个只依赖字长和总次数的上界。 -/
+theorem oddWordOffset_le_den_add_gain (w : List ℕ) :
+    oddWordOffset w ≤ oddWordDen w + (2^w.length - 2) * oddWordGain w := by
+  induction w with
+  | nil => decide
+  | cons k w ih =>
+    cases w with
+    | nil => simp [oddWordOffset, oddWordGain, oddWordDen, oddLabelWordClock]
+    | cons l t =>
+      let w := l :: t
+      change oddWordOffset (k :: w) ≤ _
+      have pow : (2 : ℕ) ≤ 2^w.length := by
+        have hlen : 1 ≤ w.length := by simp [w]
+        exact Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hlen
+      have c : 1+(2^w.length-2) = 2^w.length-1 := by omega
+      have f : 2^(k+1) ≤ 2*3^k := by
+        rw [pow_succ']
+        exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (by decide) k)
+      have e : 2^(k::w).length-2 = 2*(2^w.length-1) := by
+        rw [List.length_cons, pow_succ]
+        omega
+      change 2^(k+1) * (oddWordGain w + oddWordOffset w) ≤
+        oddWordDen (k :: w) + (2^(k :: w).length - 2) * oddWordGain (k :: w)
+      rw [oddWordDen_cons k w, oddWordGain_cons k w, e]
+      calc
+        _ ≤ 2^(k+1) * (oddWordGain w + (oddWordDen w + (2^w.length-2)*oddWordGain w)) :=
+          Nat.mul_le_mul_left _ (Nat.add_le_add_left ih _)
+        _ = 2^(k+1) * oddWordDen w + 2^(k+1) * ((2^w.length-1)*oddWordGain w) := by
+          rw [← c]; ring
+        _ ≤ 2^(k+1) * oddWordDen w + (2*3^k) * ((2^w.length-1)*oddWordGain w) :=
+          Nat.add_le_add_left (Nat.mul_le_mul_right _ f) _
+        _ = _ := by ring
+
+/-- 若收缩字仍未使端点下降，起点必落在可由字长与总次数计算的有限范围。 -/
+theorem oddWordPath_nondescending_source_bound {w : List ℕ} {x y : ℕ}
+    (h : OddWordPath w x y) (gain : oddWordGain w < oddWordDen w) (rise : x ≤ y) :
+    (oddWordDen w - oddWordGain w) * (x+2) ≤
+      oddWordDen w + (2^w.length-2)*oddWordGain w := by
+  have aff := oddWordPath_affine w h
+  have le := Nat.mul_le_mul_left (oddWordDen w) (show x+2 ≤ y+2 by omega)
+  have mul := Nat.mul_le_mul_right (x+2) gain.le
+  have bound := oddWordOffset_le_den_add_gain w
+  rw [Nat.sub_mul]
+  omega
+
 end ChainReading
