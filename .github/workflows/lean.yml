@@ -31,6 +31,7 @@ jobs:
           package-manager-cache: false
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
+      - run: node scripts/check-shared-lean-dependencies.mjs --selftest
   build:
     if: >-
       github.event_name == 'pull_request' ||

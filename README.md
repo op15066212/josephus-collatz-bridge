@@ -50,6 +50,8 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。[取整链的五项类型检查](ChainReadingSpec.lean)在构建时另外用 Lean 固定关键命题，避免仅凭名称相同就接受变弱的结论；其余声明的假设仍需人工核对。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
 
+若两个本地 Lean 工作树共用整个 Lake 包目录，用 [共享依赖检查](scripts/check-shared-lean-dependencies.mjs) 核对它们的工具链、依赖锁定条目和已检出的包提交。运行 `node scripts/check-shared-lean-dependencies.mjs "工作树一" "工作树二"`，或加 `--selftest` 跑正反例。目录独立时报告不适用；不检查编译产物、工作树内容或个别包的共享，也不会删缓存。退出码：0 通过或不适用，1 检查不符，2 无法核验。
+
 **核对名称和公理不等于核对命题没有变弱。** 请阅读打印的完整类型。例如，`unique_extra` 仍要求 `LogGap14`；将 46,407 的复杂度用于所有避开 1 的轨道仍假设 14 亿以下正整数收敛。公理检查不证明这些前提。
 
 [46,407 界](OrbitMass.lean#L9475)要求轨道始终不低于 14 亿；[避开 1 的推论](OrbitMass.lean#L9483)另需有限收敛假设。[近二次界](OrbitMass.lean#L9598)依赖无理性指数假设，[有效多项式界](OrbitMass.lean#L9669)依赖对数间隙假设。[下降筛](OrbitMass.lean#L7225)的例外比例很小，不代表没有例外。
