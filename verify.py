@@ -182,6 +182,7 @@ REQUIRED = (
     'ChainReading.oddLabelPrefix_window',
     'ChainReading.exists_vertex_two_of_foldBudgetCheck',
     'ChainReading.infinitely_often_exceeds_foldBudgetCheck',
+    'ChainReading.exists_tail_minimum_exceeds_all_foldBudgets',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

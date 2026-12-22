@@ -761,4 +761,26 @@ theorem exists_vertex_two_of_four_fold_edge_budget {v label : ℕ → ℕ}
   change label (a+4*i) + (label (a+4*i+1) + (label (a+4*i+2) + (label (a+4*i+3) + 0))) ≤ 6
   omega
 
+/-- 每个尾段都有一个最小状态；在同一处，所有已验收的折半预算都必须被超过。 -/
+theorem exists_tail_minimum_exceeds_all_foldBudgets {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (miss : ¬ ∃ t, CollatzIterate.citer t (v 0) = 1) (a : ℕ) :
+    ∃ i ≥ a, (∀ j ≥ a, v i ≤ v j) ∧
+      ∀ n budget bound, foldBudgetCheck n budget bound = true →
+        budget < (oddLabelPrefix (fun t ↦ label (i+t)) n).sum := by
+  classical
+  let P (x : ℕ) : Prop := ∃ i ≥ a, v i = x
+  have ex : ∃ x, P x := ⟨v a, a, le_rfl, rfl⟩
+  obtain ⟨i, hi, hv⟩ := Nat.find_spec ex
+  have least (j : ℕ) (hj : a ≤ j) : v i ≤ v j := by
+    rw [hv]
+    exact Nat.find_min' ex ⟨j, hj, rfl⟩
+  have ne : v i ≠ 2 := fun e ↦ miss ((odd_labels_eventually_one_iff_hits_one h).mp
+    ⟨i, (odd_labels_one_from_iff_vertex_two h i).mpr e⟩)
+  refine ⟨i, hi, least, fun n budget bound ok ↦ ?_⟩
+  by_contra! cost
+  have drop := foldBudgetCheck_descend ok (oddLabelPrefix_window h i n)
+    (by simp [oddLabelPrefix]) cost (h i).1 (h i).2.1 ne
+  exact (not_lt_of_ge (least (i+n) (by omega))) drop
+
 end ChainReading

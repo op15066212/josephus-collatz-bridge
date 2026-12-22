@@ -359,6 +359,8 @@ import ChainReadingWords
 #print axioms ChainReading.exists_vertex_two_of_foldBudgetCheck
 #check ChainReading.infinitely_often_exceeds_foldBudgetCheck
 #print axioms ChainReading.infinitely_often_exceeds_foldBudgetCheck
+#check ChainReading.exists_tail_minimum_exceeds_all_foldBudgets
+#print axioms ChainReading.exists_tail_minimum_exceeds_all_foldBudgets
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
