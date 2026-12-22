@@ -2059,6 +2059,36 @@ class ResetBlockTests(unittest.TestCase):
             if start == 12:
                 self.assertEqual((seen, roots), ({12, 6, 8, 4, 2}, {1, 4}))
 
+    def test_small_root_cycles(self):
+        # Enumerate actual retained seats, not the inverse root formula.
+        # If both roots are <= 512, recovery bounds the edge input by 1024.
+        bound = 512
+        roots = list(range(2 * bound + 1))
+        rank = 0
+        for seat in range(1, 2 * bound):
+            if seat % 3:
+                rank += 1
+                roots[seat + 1] = roots[rank]
+        edges = {}
+        for x in range(2, 2 * bound + 1, 2):
+            if x % 3:
+                r, s = roots[x], roots[x // 2]
+                if max(r, s) <= bound:
+                    self.assertNotIn((r, s), edges)
+                    edges[r, s] = x
+        self.assertEqual({r: x for (r, s), x in edges.items() if r == s}, {1: 2})
+        self.assertEqual({(r, s) for r, s in edges if r < s and (s, r) in edges}, {(1, 4)})
+        self.assertEqual((edges[1, 4], edges[4, 1]), (8, 4))
+        # Expand each odd accelerated round into two standard Collatz steps.
+        def standard(n):
+            return 3 * n + 1 if n % 2 else n // 2
+
+        for start, expected in ((8, 4), (4, 2), (2, 2), (14, 26)):
+            y = standard(start)
+            while y % 2:
+                y = standard(standard(y))
+            self.assertEqual(y, expected)
+
     def test_exit_routing(self):
         from collections import defaultdict
         from scripts.rounding_chains import exit_inputs, exit_balance
