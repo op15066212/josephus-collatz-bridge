@@ -63,6 +63,7 @@ REQUIRED = (
     'ChainReading.next_unit',
     'ChainReading.next_iff_affine',
     'ChainReading.next_iff_predecessor',
+    'ChainReading.smaller_unit_next_iff',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

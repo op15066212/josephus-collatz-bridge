@@ -199,6 +199,29 @@ theorem next_iff_predecessor {x y : ℕ} : Next x y ↔
     have e : 2 * (2^k * q - 1) / 2 + 1 = 2^k * q := by omega
     rw [e, hq, mul_left_comm]
 
+/-- 恰在模 27 余 17 或 26 时，偶数记录有更小的模三非零折半前驱。 -/
+theorem smaller_unit_next_iff {y : ℕ} (even : y % 2 = 0) :
+    (∃ x, Next x y ∧ x < y ∧ x % 3 ≠ 0) ↔ y % 27 = 17 ∨ y % 27 = 26 := by
+  constructor
+  · rintro ⟨x, step, lt, unit⟩
+    obtain ⟨_, k, q, _, hq, hx⟩ := next_iff_predecessor.mp step
+    rcases k with _ | _ | _ | k
+    · simp at hq hx; omega
+    · norm_num at hq hx; omega
+    · norm_num at hq hx; omega
+    · have e : y + 1 = 27 * (3^k * q) := by
+        rw [hq]
+        simp only [Nat.pow_succ]
+        ring
+      omega
+  · intro h
+    let q := (y+1) / 9
+    have hq : y+1 = 9*q := by dsimp [q]; omega
+    have hu : q % 3 ≠ 1 := by dsimp [q]; omega
+    refine ⟨2*(4*q-1), ?_, by omega, by omega⟩
+    apply next_iff_predecessor.mpr
+    exact ⟨even, 2, q, by norm_num; omega, by simpa using hq, by norm_num⟩
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)
