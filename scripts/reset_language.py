@@ -67,6 +67,46 @@ def all_words(k: int) -> set[int]:
     return result
 
 
+def low_visit_blocks(start: int, length: int, ceiling: int) -> tuple[int, int, int, int]:
+    """Low samples, low round inputs, block width and greedy full blocks.
+
+    Omit the final group of accelerated rounds, not the final sample input.
+    Does not require or certify distinctness: check it separately for the bound.
+    """
+    if min(start, length, ceiling) < 1:
+        raise ValueError('positive start, sample count and ceiling required')
+    top = 2*ceiling
+    width = top.bit_length()
+    low = visits = blocks = remaining = 0
+    x = start
+    for _ in range(length-1):
+        low += int(x <= ceiling)
+        y, odd = advance(x)
+        # Group inputs increase up to and including 2*y. Only the initial
+        # run can be low, even if almost all of this group lies above top.
+        size = odd+1
+        if x > top:
+            prefix = 0
+        elif 2*y <= top:
+            prefix = size
+        else:
+            prefix, hi = 1, odd
+            while prefix < hi:
+                mid = (prefix+hi)//2
+                if ((x+1) >> mid)*3**mid <= top+1:
+                    prefix = mid+1
+                else:
+                    hi = mid
+        visits += prefix
+        if prefix > remaining:
+            new = (prefix-remaining+width-1)//width
+            blocks += new
+            remaining += new*width
+        remaining = max(0, remaining-size)
+        x = y
+    return low+int(x <= ceiling), visits, width, blocks-int(remaining > 0)
+
+
 def feedback_errors(start: int, length: int, width: int) -> int:
     """Offline minimum mistakes; each aligned block starts with the same state.
 

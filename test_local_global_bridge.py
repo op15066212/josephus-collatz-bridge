@@ -2415,6 +2415,53 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(route[z], (3*z+1)//2)
             z = route[z]
 
+    def test_low_visit_blocks(self):
+        from scripts.reset_language import low_visit_blocks
+        # Expand one real round at a time. All cut points are literal positions,
+        # independent of the implementation's grouped binary search.
+        def direct(start, length, ceiling):
+            path, samples = [], [start]
+            x = start
+            for _ in range(length-1):
+                while x % 2:
+                    path.append(x)
+                    x = (3*x+1)//2
+                path.append(x)
+                x //= 2
+                samples.append(x)
+            width = (2*ceiling).bit_length()
+            begins, words = [], set()
+            i = 0
+            while i+width <= len(path):
+                if path[i] > 2*ceiling:
+                    i += 1
+                    continue
+                begins.append(i)
+                words.add(tuple(v % 2 for v in path[i:i+width]))
+                i += width
+            if len(set(samples)) == length:
+                self.assertEqual(len(words), len(begins))
+            visits = sum(v <= 2*ceiling for v in path)
+            self.assertLessEqual(visits, width*len(begins)+width-1)
+            return sum(v <= ceiling for v in samples), visits, width, len(begins)
+
+        for x in range(1, 101):
+            for n in (1, 2, 6, 17):
+                for h in (1, 2, 3, 4, 7, 8, 20, 43, 200):
+                    self.assertEqual(low_visit_blocks(x, n, h), direct(x, n, h))
+        for x, n, expected in ((27, 29, (25, 62, 11, 6)), (703, 46, (18, 38, 13, 4)),
+                               (6171, 69, (46, 109, 14, 8)), (837799, 134, (43, 95, 16, 6)),
+                               (670617279, 246, (45, 104, 17, 7))):
+            self.assertEqual(low_visit_blocks(x, n, n*n), expected)
+            self.assertEqual(direct(x, n, n*n), expected)
+        self.assertEqual(low_visit_blocks(2**50000-1, 2, 2**50000), (1, 2, 50002, 0))
+        for args in ((0, 2, 1), (1, 0, 1), (1, 3, 0)):
+            with self.assertRaises(ValueError):
+                low_visit_blocks(*args)
+        # log2(9/8)<0.170, so the uniform-weight bound exceeds 7.4% at p=1/2.
+        self.assertLess(9**1000, 2**3170)
+        self.assertGreater(2709*330, 2*6*74000)
+
     def test_feedback_errors(self):
         from scripts.reset_language import feedback_errors
         from fractions import Fraction as Q

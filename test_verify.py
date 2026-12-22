@@ -8,6 +8,38 @@ from unittest.mock import patch
 import verify
 
 
+def shadowed_tests(source: str) -> list[str]:
+    """Direct declarations in a root test module, before import hides duplicates."""
+    import ast
+    seen: dict[tuple[str, str], int] = {}
+    conflicts = []
+    for cls in ast.parse(source).body:
+        if not isinstance(cls, ast.ClassDef):
+            continue
+        if ('', cls.name) in seen:
+            conflicts.append(f'{cls.name}: {seen["", cls.name]} / {cls.lineno}')
+        seen['', cls.name] = cls.lineno
+        for node in cls.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test'):
+                key = cls.name, node.name
+                if key in seen:
+                    conflicts.append(f'{cls.name}.{node.name}: {seen[key]} / {node.lineno}')
+                seen[key] = node.lineno
+    return conflicts
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_shadowed_declarations(self):
+        first = 'class A:\n    def test_a(self): pass\n'
+        second = '    async def test_a(self): pass\n'
+        self.assertEqual(shadowed_tests(first+second), ['A.test_a: 2 / 3'])
+        self.assertEqual(shadowed_tests(first+'class A: pass'), ['A: 1 / 3'])
+        self.assertFalse(shadowed_tests(first+first.replace('class A', 'class B')))
+        for path in sorted(verify.ROOT.glob('test*.py')):
+            with self.subTest(module=path.name):
+                self.assertEqual(shadowed_tests(path.read_text(encoding='utf8')), [])
+
+
 class AuditTests(unittest.TestCase):
     def setUp(self):
         self.source = (verify.ROOT / 'Audit.lean').read_text(encoding='utf8')
