@@ -124,6 +124,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.root_path_iff
 #check ChainReading.root_bounded_iff_eventually_periodic
 #print axioms ChainReading.root_bounded_iff_eventually_periodic
+#check ChainReading.root_pairs_escape_of_not_eventually_periodic
+#print axioms ChainReading.root_pairs_escape_of_not_eventually_periodic
 #check ChainReading.collatz_iff_root_path_hits_one
 #print axioms ChainReading.collatz_iff_root_path_hits_one
 #check ChainReading.cover

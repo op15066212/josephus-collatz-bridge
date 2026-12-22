@@ -285,6 +285,44 @@ theorem root_bounded_iff_eventually_periodic {v : ℕ → ℕ}
           exact ih _ (by omega)
     exact ⟨B, fun i => (root_le _).trans (hv i)⟩
 
+/-- 非最终周期的折半记录，其相邻根对最终离开每个有界方框。 -/
+theorem root_pairs_escape_of_not_eventually_periodic {v : ℕ → ℕ}
+    (step : ∀ i, Next (v i) (v (i+1))) (unit : v 0 % 3 ≠ 0)
+    (aperiodic : ¬ ∃ a b, a < b ∧ ∀ n, v (a+n) = v (b+n)) :
+    ∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1))) := by
+  have noRepeat {a b : ℕ} (lt : a < b) (eq : v a = v b) : False := by
+    apply aperiodic
+    refine ⟨a, b, lt, ?_⟩
+    intro n
+    induction n with
+    | zero => exact eq
+    | succ n ih =>
+      apply next_unique (step (a+n))
+      rw [ih]
+      exact step (b+n)
+  have inj : Function.Injective v := by
+    intro a b eq
+    rcases lt_trichotomy a b with h | h | h
+    · exact (noRepeat h eq).elim
+    · exact h
+    · exact (noRepeat h eq.symm).elim
+  have hu (i : ℕ) : v i % 3 ≠ 0 := by
+    induction i with
+    | zero => exact unit
+    | succ i ih => exact next_unit (step i) ih
+  intro B
+  have hf : (v ⁻¹' Set.Iic (2*B)).Finite :=
+    (Set.finite_Iic (2*B)).preimage inj.injOn
+  obtain ⟨K, hK⟩ := hf.bddAbove
+  refine ⟨K+1, fun i hi => lt_of_not_ge fun hb => ?_⟩
+  have hlow : v i ≤ 2*B := by
+    rw [recover (step i) (hu i)]
+    have h₁ := (le_max_left (root (v i)) (root (v (i+1)))).trans hb
+    have h₂ := (le_max_right (root (v i)) (root (v (i+1)))).trans hb
+    omega
+  have hk := hK (show i ∈ v ⁻¹' Set.Iic (2*B) from hlow)
+  omega
+
 /-- 一段折半记录只可能落在 K、2K 和最后一个右根的两倍中。 -/
 theorem cover {N : ℕ} {v : ℕ → ℕ}
     (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0) :
