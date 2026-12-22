@@ -61,6 +61,19 @@ class AuditTests(unittest.TestCase):
     def test_both_formats_with_reordered_output(self):
         self.check(reversed(self.rows))
 
+    def test_universe_parameters_in_type_report(self):
+        rows = list(self.rows)
+        row = rows[0]
+        name, body = row['data'].split(' ', 1)
+        for suffix in ('.{u_1}', '.{u_1, u_2}'):
+            with self.subTest(suffix=suffix):
+                rows[0] = dict(row, data=f'{name}{suffix} {body}')
+                self.check(rows)
+        for suffix in ('Extra.{u_1}', '.{}', '.{u_1, }', '.{u_1}.other'):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                rows[0] = dict(row, data=f'{name}{suffix} {body}')
+                self.check(rows)
+
     def test_missing_duplicate_and_extra(self):
         for rows in ([], self.rows[1:], self.rows[:-1], self.rows + [self.none],
                      self.rows + [dict(self.none, pos={'line': 99999})],

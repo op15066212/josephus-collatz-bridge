@@ -68,6 +68,7 @@ REQUIRED = (
     'ChainReading.double_next',
     'ChainReading.next_mod_not_deterministic',
     'ChainReading.unit_next_mod_not_deterministic',
+    'ChainReading.finite_quotient_cannot_recognize_two',
     'ChainReading.unit_branch_iff',
     'ChainReading.unit_branch_within_three',
     'ChainReading.NextN',
@@ -168,7 +169,9 @@ def check(source: str, output: str) -> None:
         if not isinstance(text, str):
             raise ValueError(f'{name}: 报告缺少文本')
         if op == '#check':
-            if not text.startswith(name + ' ') or ':' not in text:
+            # Lean annotates universe-polymorphic names with .{u_1, u_2}.
+            prefix = rf'{re.escape(name)}(?:\.\{{\w+(?:, \w+)*\}})? '
+            if not re.match(prefix, text) or ':' not in text:
                 raise ValueError(f'{name}: 类型报告不匹配: {text}')
         else:
             check_axioms(name, text)

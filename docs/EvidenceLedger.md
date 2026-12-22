@@ -74,6 +74,8 @@
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。
 
+[有限确定性编码的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`finite_quotient_cannot_recognize_two` 证明若要求准确识别当前是否在折半状态 2，且编码与折半后继交换，则模三非零域已需要无限多编码状态。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

@@ -425,6 +425,39 @@ private theorem doubled_unit {y : ℕ} (unit : y % 3 ≠ 0) (n : ℕ) :
     rw [show 2^(n+1)*y = 2*(2^n*y) by rw [Nat.pow_succ]; ring]
     omega
 
+/-- 精确识别折半状态 2 的确定性编码，在模三非零域内也必须有无限多个状态。 -/
+theorem finite_quotient_cannot_recognize_two {α : Type*} [Finite α]
+    (encode : ℕ → α) (step : α → α)
+    (commutes : ∀ {x y}, Next x y → x % 3 ≠ 0 → step (encode x) = encode y)
+    (recognizes : ∀ {x}, 0 < x → x % 2 = 0 → x % 3 ≠ 0 → encode x = encode 2 → x = 2) :
+    False := by
+  let a (i : ℕ) := 2^i * 2
+  have ap (i : ℕ) : 0 < a i := Nat.mul_pos (Nat.pow_pos (by decide)) (by decide)
+  have ae (i : ℕ) : a i % 2 = 0 := by simp [a]
+  have au (i : ℕ) : a i % 3 ≠ 0 := doubled_unit (by decide : 2 % 3 ≠ 0) i
+  have link (i : ℕ) : step (encode (a (i+1))) = encode (a i) := by
+    apply commutes _ (au (i+1))
+    rw [show a (i+1) = 2*(a i) by simp only [a, Nat.pow_succ']; ring]
+    exact double_next (ap i) (ae i)
+  have base (i : ℕ) (e : encode (a i) = encode (a 0)) : i = 0 := by
+    have h := recognizes (ap i) (ae i) (au i) e
+    apply Nat.pow_right_injective (by decide : 2 ≤ 2)
+    change (2 : ℕ)^i = 2^0
+    dsimp [a] at h
+    simp only [pow_zero]; omega
+  have inj : Function.Injective (fun i : ℕ ↦ encode (a i)) := by
+    intro i j eq
+    induction i generalizing j with
+    | zero => exact (base j eq.symm).symm
+    | succ i ih =>
+      cases j with
+      | zero => exact base (i+1) eq
+      | succ j =>
+        have e := congrArg step eq
+        rw [link i, link j] at e
+        exact congrArg Nat.succ (ih e)
+  exact Infinite.not_finite (α := ℕ) (Finite.of_injective _ inj)
+
 /-- 每个模三非零正偶状态，在恰好四步的逆向层中至少有两个不同的同域状态。 -/
 theorem two_unit_predecessors_at_four {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
     (unit : y % 3 ≠ 0) :
