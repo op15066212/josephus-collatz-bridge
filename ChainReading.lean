@@ -182,6 +182,23 @@ theorem next_iff_affine {x y : ℕ} : Next x y ↔
     · intro i hi
       simpa only [Tc, ite_eq_left he, rounding_agrees i (x / 2) (Or.inr fun j hj' => hj j (lt_trans hj' hi))] using hj i hi
 
+/-- 从偶数折半记录 y 反查：每个前驱由 y+1 的一个 3 的幂因子给出。 -/
+theorem next_iff_predecessor {x y : ℕ} : Next x y ↔
+    y % 2 = 0 ∧ ∃ k q : ℕ, 1 < 2^k * q ∧ y+1 = 3^k * q ∧
+      x = 2 * (2^k * q - 1) := by
+  rw [next_iff_affine]
+  constructor
+  · rintro ⟨hx, he, hy, k, hk⟩
+    have cop : (3^k).Coprime (2^k) := ((by decide : Nat.Coprime 3 2).pow_left k).pow_right k
+    obtain ⟨q, hq⟩ := cop.dvd_of_dvd_mul_left (show 3^k ∣ 2^k * (y+1) from ⟨_, hk⟩)
+    rw [hq, mul_left_comm] at hk
+    have eq := Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide : 0 < 3)) hk
+    exact ⟨hy, k, q, by omega, hq, by omega⟩
+  · rintro ⟨hy, k, q, hp, hq, rfl⟩
+    refine ⟨by omega, by omega, hy, k, ?_⟩
+    have e : 2 * (2^k * q - 1) / 2 + 1 = 2^k * q := by omega
+    rw [e, hq, mul_left_comm]
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)

@@ -118,6 +118,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.next_unit
 #check ChainReading.next_iff_affine
 #print axioms ChainReading.next_iff_affine
+#check ChainReading.next_iff_predecessor
+#print axioms ChainReading.next_iff_predecessor
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.root_path_iff

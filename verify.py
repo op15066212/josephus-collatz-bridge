@@ -62,6 +62,7 @@ REQUIRED = (
     'ChainReading.recover',
     'ChainReading.next_unit',
     'ChainReading.next_iff_affine',
+    'ChainReading.next_iff_predecessor',
     'ChainReading.root_splice_iff',
     'ChainReading.root_path_iff',
     'ChainReading.root_bounded_iff_eventually_periodic',
