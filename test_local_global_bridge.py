@@ -2156,6 +2156,10 @@ class ResetBlockTests(unittest.TestCase):
             self.assertEqual(any(x < y and x % 3 != 0 for x in actual[y]),
                              y % 27 in (17, 26), y)
             self.assertIn(2 * y, actual[y])
+            # The loop ended at the maximal power of 3 dividing y + 1.
+            a = scale * q
+            outside = {x for x in actual[y] if x % 3 == 0}
+            self.assertEqual(outside, {2 * (a - 1)} if a % 3 == 1 else set(), y)
             if y % 3 == 0:
                 self.assertEqual(actual[y], {2 * y}, y)
             for x in actual[y]:

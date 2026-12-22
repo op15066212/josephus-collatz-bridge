@@ -551,6 +551,52 @@ theorem nextN_multiple_three_iff_lt_factorization {n x y : ℕ}
     have p : NextN n x (2*q) := ex.symm ▸ doubled_nextN (by omega) (by omega) n
     simpa only [nextN_unique n path p, ← Nat.dvd_iff_mod_eq_zero] using dz
 
+/-- 给定正偶末点，只有最大三幂因子对应的来路可能被三整除。 -/
+theorem entry_predecessor_iff {x y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    let k := (y+1).factorization 3
+    let a := 2^k * ((y+1) / 3^k)
+    Next x y ∧ x % 3 = 0 ↔ x = 2*(a-1) ∧ a % 3 = 1 := by
+  let k := (y+1).factorization 3
+  change (Next x y ∧ x % 3 = 0) ↔ _
+  have prime : Nat.Prime 3 := by decide
+  have powpos (i : ℕ) : 0 < 3^i := Nat.pow_pos (by decide)
+  have index (i : ℕ) : 3^i ∣ y+1 ↔ i ≤ k :=
+    prime.pow_dvd_iff_le_factorization (by omega)
+  constructor
+  · rintro ⟨step, hx⟩
+    obtain ⟨_, i, q, big, eq, ex⟩ := next_iff_predecessor.mp step
+    have qm : (2^i*q) % 3 = 1 := by omega
+    have qi : ¬ 3 ∣ q := by
+      intro hd
+      have hm := dvd_mul_of_dvd_right hd (2^i)
+      rw [Nat.dvd_iff_mod_eq_zero] at hm
+      omega
+    have ik : i = k := by
+      apply Nat.le_antisymm ((index i).mp ⟨q, eq⟩)
+      by_contra! h
+      obtain ⟨r, hr⟩ := (index (i+1)).mpr (by omega)
+      have cc : 3^i*q = 3^i*(3*r) := by rw [← eq, hr, Nat.pow_succ, mul_assoc]
+      exact qi ⟨r, Nat.eq_of_mul_eq_mul_left (powpos i) cc⟩
+    subst i
+    rw [Nat.div_eq_of_eq_mul_right (powpos k) eq]
+    exact ⟨ex, qm⟩
+  · rintro ⟨ex, hm⟩
+    have eq : y+1 = 3^k*((y+1)/3^k) :=
+      (Nat.mul_div_cancel' ((index k).mpr le_rfl)).symm
+    have hq : 0 < (y+1)/3^k := by
+      apply Nat.pos_of_ne_zero
+      intro hzero
+      rw [hzero, Nat.mul_zero] at eq
+      omega
+    have big : 1 < 2^k*((y+1)/3^k) := by
+      by_cases hk : k = 0
+      · simp [hk]; omega
+      · have hb := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < 2)
+          (show 1 ≤ k by omega)) hq
+        simp only [pow_one] at hb
+        omega
+    exact ⟨next_iff_predecessor.mpr ⟨even, k, _, big, eq, ex⟩, by omega⟩
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)
