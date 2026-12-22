@@ -458,6 +458,81 @@ theorem finite_quotient_cannot_recognize_two {α : Type*} [Finite α]
         exact congrArg Nat.succ (ih e)
   exact Infinite.not_finite (α := ℕ) (Finite.of_injective _ inj)
 
+/-- 在由同域输入生成的有限确定性商中，倍增前驱迫使后继成为置换。 -/
+theorem finite_unit_quotient_step_injective {α : Type*} [Finite α]
+    (encode : ℕ → α) (step : α → α)
+    (covers : ∀ a, ∃ x, 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0 ∧ encode x = a)
+    (commutes : ∀ {x y}, Next x y → x % 3 ≠ 0 → step (encode x) = encode y) :
+    Function.Injective step := by
+  apply Finite.injective_iff_surjective.mpr
+  intro a
+  obtain ⟨x, pos, even, unit, e⟩ := covers a
+  exact ⟨encode (2*x), (commutes (double_next pos even) (by omega)).trans e⟩
+
+/-- 有限确定性商看不到收敛前缀：凡折半轨道到 2 的同域起点，一开始就与 2 同码。 -/
+theorem finite_unit_quotient_collapses_basin {α : Type*} [Finite α]
+    (encode : ℕ → α) (step : α → α)
+    (covers : ∀ a, ∃ x, 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0 ∧ encode x = a)
+    (commutes : ∀ {x y}, Next x y → x % 3 ≠ 0 → step (encode x) = encode y)
+    {n x : ℕ} (unit : x % 3 ≠ 0) (reaches : NextN n x 2) : encode x = encode 2 := by
+  have inj := finite_unit_quotient_step_injective encode step covers @commutes
+  have two : Next 2 2 := next_iff_affine.mpr ⟨by decide, by decide, by decide, 1, by decide⟩
+  have fixed := commutes two (by decide)
+  induction n generalizing x with
+  | zero => exact congrArg encode reaches
+  | succ n ih =>
+    obtain ⟨z, edge, tail⟩ := reaches
+    apply inj
+    rw [commutes edge unit, fixed]
+    exact ih (next_unit edge unit) tail
+
+/-- 沿一条折半边移动，不改变最终能否到达 2。 -/
+theorem next_preserves_eventual_two {x y : ℕ} (edge : Next x y) :
+    (∃ n, NextN n x 2) ↔ ∃ n, NextN n y 2 := by
+  constructor
+  · rintro ⟨n, path⟩
+    cases n with
+    | zero =>
+      change x = 2 at path
+      subst x
+      have loop : Next 2 2 := next_iff_affine.mpr ⟨by decide, by decide, by decide, 1, by decide⟩
+      exact ⟨0, next_unique edge loop⟩
+    | succ n =>
+      obtain ⟨z, first, tail⟩ := path
+      rw [next_unique first edge] at tail
+      exact ⟨n, tail⟩
+  · rintro ⟨n, path⟩
+    exact ⟨n+1, y, edge, path⟩
+
+/-- 有限确定性商恰能共同分离所有不收敛的点，但不能分离收敛前缀。 -/
+theorem eventual_two_iff_all_finite_unit_quotients {x : ℕ}
+    (pos : 0 < x) (even : x % 2 = 0) (unit : x % 3 ≠ 0) :
+    (∃ n, NextN n x 2) ↔
+      ∀ (α : Type) [Finite α] (encode : ℕ → α) (step : α → α),
+      (∀ a, ∃ z, 0 < z ∧ z % 2 = 0 ∧ z % 3 ≠ 0 ∧ encode z = a) →
+      (∀ {a b}, Next a b → a % 3 ≠ 0 → step (encode a) = encode b) →
+      encode x = encode 2 := by
+  classical
+  constructor
+  · rintro ⟨n, path⟩ α _ enc step covers commutes
+    exact finite_unit_quotient_collapses_basin enc step covers @commutes unit path
+  · intro h
+    by_contra! hn
+    let hit (z : ℕ) : Bool := decide (∃ n, NextN n z 2)
+    have h2 : hit 2 = true := by simp [hit, show ∃ n, NextN n 2 2 from ⟨0, rfl⟩]
+    have hx : hit x = false := by simp [hit, show ¬ ∃ n, NextN n x 2 from fun ⟨n,p⟩ ↦ hn n p]
+    have covers (a : Bool) : ∃ z, 0 < z ∧ z % 2 = 0 ∧ z % 3 ≠ 0 ∧ hit z = a := by
+      cases a with
+      | false => exact ⟨x, pos, even, unit, hx⟩
+      | true => exact ⟨2, by decide, by decide, by decide, h2⟩
+    have commutes : ∀ {a b}, Next a b → a % 3 ≠ 0 → id (hit a) = hit b := by
+      intro a b edge _
+      change hit a = hit b
+      simp only [hit, propext (next_preserves_eventual_two edge)]
+    have eq := h Bool hit id covers @commutes
+    rw [hx, h2] at eq
+    contradiction
+
 /-- 每个模三非零正偶状态，在恰好四步的逆向层中至少有两个不同的同域状态。 -/
 theorem two_unit_predecessors_at_four {y : ℕ} (pos : 0 < y) (even : y % 2 = 0)
     (unit : y % 3 ≠ 0) :

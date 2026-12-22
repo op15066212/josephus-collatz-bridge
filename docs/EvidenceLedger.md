@@ -76,6 +76,8 @@
 
 [有限确定性编码的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`finite_quotient_cannot_recognize_two` 证明若要求准确识别当前是否在折半状态 2，且编码与折半后继交换，则模三非零域已需要无限多编码状态。
 
+[有限商的区分能力](ResetRotation.md#用三个相邻根检查轨道拼接)：`finite_unit_quotient_step_injective` 证明有限商后继为置换，`eventual_two_iff_all_finite_unit_quotients` 证明到 2 的点恰是与 2 在所有这类商中同码的点；分离非收敛点的二值标签使用可达性本身，不给出算法。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

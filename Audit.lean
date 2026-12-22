@@ -132,6 +132,14 @@ import ChainReadingCollatz
 #print axioms ChainReading.unit_next_mod_not_deterministic
 #check ChainReading.finite_quotient_cannot_recognize_two
 #print axioms ChainReading.finite_quotient_cannot_recognize_two
+#check ChainReading.finite_unit_quotient_step_injective
+#print axioms ChainReading.finite_unit_quotient_step_injective
+#check ChainReading.finite_unit_quotient_collapses_basin
+#print axioms ChainReading.finite_unit_quotient_collapses_basin
+#check ChainReading.next_preserves_eventual_two
+#print axioms ChainReading.next_preserves_eventual_two
+#check ChainReading.eventual_two_iff_all_finite_unit_quotients
+#print axioms ChainReading.eventual_two_iff_all_finite_unit_quotients
 #check ChainReading.unit_branch_iff
 #print axioms ChainReading.unit_branch_iff
 #check ChainReading.unit_branch_within_three
