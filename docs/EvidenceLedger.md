@@ -72,6 +72,8 @@
 
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
+[固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`next_mod_not_deterministic` 为每个 m > 2 给出折半后继不能由输入余类唯一决定的见证，只针对全正偶图的确定性余类模型。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
