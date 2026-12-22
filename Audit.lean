@@ -319,6 +319,14 @@ import ChainReadingWords
 #print axioms ChainReading.exists_vertex_two_of_odd_labels_eventually_le_one
 #check ChainReading.infinitely_often_odd_labels_ge_two_of_avoids_one
 #print axioms ChainReading.infinitely_often_odd_labels_ge_two_of_avoids_one
+#check ChainReading.oddWordPath_le_source_iff
+#print axioms ChainReading.oddWordPath_le_source_iff
+#check ChainReading.oddWordPath_le_barrier
+#print axioms ChainReading.oddWordPath_le_barrier
+#check ChainReading.oddWordPath_varying_blocks_bounded
+#print axioms ChainReading.oddWordPath_varying_blocks_bounded
+#check ChainReading.odd_labels_periodic_of_bounded_affine_blocks
+#print axioms ChainReading.odd_labels_periodic_of_bounded_affine_blocks
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

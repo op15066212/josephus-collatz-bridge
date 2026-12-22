@@ -458,4 +458,30 @@ theorem infinitely_often_odd_labels_ge_two_of_avoids_one {v label : ℕ → ℕ}
   exact miss ((odd_labels_eventually_one_iff_hits_one h).mp
     ⟨i, (odd_labels_one_from_iff_vertex_two h i).mpr e⟩)
 
+/-- 模三非零的轨道若有任意晚的分段端点且各块共享仿射上界，其标签最终周期。 -/
+theorem odd_labels_periodic_of_bounded_affine_blocks {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (cuts : ℕ → ℕ) (cofinal : ∀ N, ∃ i, N ≤ cuts i)
+    (w : ℕ → List ℕ) (B : ℕ)
+    (path : ∀ i, OddWordPath (w i) (v (cuts i)) (v (cuts (i+1))))
+    (gain : ∀ i, oddWordGain (w i) < oddWordDen (w i))
+    (offset : ∀ i, oddWordOffset (w i) ≤ (oddWordDen (w i) - oddWordGain (w i)) * (B+2)) :
+    ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  by_contra ap
+  have bounded := oddWordPath_varying_blocks_bounded w (v ∘ cuts) B path gain offset
+  have step (i : ℕ) : Next (v i) (v (i+1)) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+  have units (i : ℕ) : v i % 3 ≠ 0 := by
+    induction i with
+    | zero => exact unit
+    | succ i ih => exact next_unit (step i) ih
+  obtain ⟨N, hN⟩ := root_pairs_escape_of_aperiodic_odd_labels h unit ap (max (v (cuts 0)) B)
+  obtain ⟨i, hi⟩ := cofinal N
+  have low : v (cuts i) ≤ max (v (cuts 0)) B := bounded i
+  have recov := recover (step (cuts i)) (units (cuts i))
+  have pair : max (root (v (cuts i))) (root (v (cuts i+1))) ≤ v (cuts i) := by
+    have l := root_le (v (cuts i))
+    have r := le_max_right (root (v (cuts i))) (2 * root (v (cuts i+1)))
+    exact max_le l (by omega)
+  exact (not_lt_of_ge (pair.trans low)) (hN (cuts i) hi)
+
 end ChainReading

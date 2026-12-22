@@ -821,4 +821,50 @@ theorem oddWordPath_repeat_forever_closed (w : List ℕ) (v : ℕ → ℕ) (hw :
   have hgap : 2^gap ≤ gap := oddWordPath_repeat_first_gap w v gap hw (fun i _ ↦ h i) ne
   exact (Nat.not_lt_of_ge hgap) Nat.lt_two_pow_self
 
+/-- 仿射分母大于增益时，给出标签路径不增长的精确阈值。 -/
+theorem oddWordPath_le_source_iff {w : List ℕ} {x y : ℕ}
+    (h : OddWordPath w x y) (hg : oddWordGain w < oddWordDen w) :
+    y ≤ x ↔ oddWordOffset w ≤ (oddWordDen w - oddWordGain w) * (x+2) := by
+  have hd : 0 < oddWordDen w := by omega
+  have e := oddWordPath_affine w h
+  have m := Nat.mul_le_mul_right (x+2) hg.le
+  rw [Nat.sub_mul]
+  constructor
+  · intro hy
+    have a := Nat.mul_le_mul_left (oddWordDen w) (show y+2 ≤ x+2 by omega)
+    omega
+  · intro hc
+    have a : oddWordDen w * (y+2) ≤ oddWordDen w * (x+2) := by omega
+    have b := Nat.le_of_mul_le_mul_left a hd
+    omega
+
+/-- 任意具有同一阈值 B 的收缩标签块，都将不超过 B 的状态送回该范围。 -/
+theorem oddWordPath_le_barrier {w : List ℕ} {x y B : ℕ}
+    (h : OddWordPath w x y) (hg : oddWordGain w < oddWordDen w)
+    (hc : oddWordOffset w ≤ (oddWordDen w - oddWordGain w) * (B+2)) (hx : x ≤ B) : y ≤ B := by
+  have hd : 0 < oddWordDen w := by omega
+  have e := oddWordPath_affine w h
+  have m := Nat.mul_le_mul_right (B+2) hg.le
+  have le := Nat.mul_le_mul_left (oddWordGain w) (show x+2 ≤ B+2 by omega)
+  rw [Nat.sub_mul] at hc
+  have a : oddWordDen w * (y+2) ≤ oddWordDen w * (B+2) := by omega
+  have b := Nat.le_of_mul_le_mul_left a hd
+  omega
+
+/-- 同一个阈值可控制任意变化的收缩块；不要求标签重复，也不要求块长度相同。 -/
+theorem oddWordPath_varying_blocks_bounded (w : ℕ → List ℕ) (v : ℕ → ℕ) (B : ℕ)
+    (path : ∀ i, OddWordPath (w i) (v i) (v (i+1)))
+    (hg : ∀ i, oddWordGain (w i) < oddWordDen (w i))
+    (hc : ∀ i, oddWordOffset (w i) ≤ (oddWordDen (w i) - oddWordGain (w i)) * (B+2)) :
+    ∀ i, v i ≤ max (v 0) B := by
+  let M := max (v 0) B
+  have le : B ≤ M := le_max_right _ _
+  have hM (i : ℕ) : oddWordOffset (w i) ≤ (oddWordDen (w i) - oddWordGain (w i)) * (M+2) :=
+    (hc i).trans (Nat.mul_le_mul_left _ (by omega))
+  intro i
+  change v i ≤ M
+  induction i with
+  | zero => exact le_max_left _ _
+  | succ i ih => exact oddWordPath_le_barrier (path i) (hg i) (hM i) ih
+
 end ChainReading
