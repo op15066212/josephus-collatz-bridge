@@ -38,6 +38,8 @@
 
 [折半记录的逆向枚举](ResetRotation.md#用三个相邻根检查轨道拼接)：`next_iff_predecessor` 用整除 y+1 的 3 的幂列全正前驱；限制到模三非零的路径时再按输入余类筛选。
 
+[折半前驱的精确个数](ResetRotation.md#用三个相邻根检查轨道拼接)：`predecessor_finset_card` 证明正偶数 y 的正前驱恰有 v₃(y+1)+1 个，未筛除 3 的倍数。
+
 [更小的模三非零前驱](ResetRotation.md#用三个相邻根检查轨道拼接)：`smaller_unit_next_iff` 对偶数末点给出模 27 余 17 或 26 的充要条件；其余余类不能用一次逆向折半在该状态图中下降。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

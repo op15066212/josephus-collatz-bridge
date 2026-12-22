@@ -120,6 +120,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.next_iff_affine
 #check ChainReading.next_iff_predecessor
 #print axioms ChainReading.next_iff_predecessor
+#check ChainReading.predecessor_finset_card
+#print axioms ChainReading.predecessor_finset_card
 #check ChainReading.smaller_unit_next_iff
 #print axioms ChainReading.smaller_unit_next_iff
 #check ChainReading.root_splice_iff

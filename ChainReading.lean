@@ -199,6 +199,65 @@ theorem next_iff_predecessor {x y : ℕ} : Next x y ↔
     have e : 2 * (2^k * q - 1) / 2 + 1 = 2^k * q := by omega
     rw [e, hq, mul_left_comm]
 
+/-- 每个正偶末点的折半前驱，按整除 y+1 的 3 的幂一一编号。 -/
+theorem predecessor_finset_card {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    ∃ s : Finset ℕ, (∀ x, x ∈ s ↔ Next x y) ∧
+      s.card = (y + 1).factorization 3 + 1 := by
+  let K := range ((y + 1).factorization 3 + 1)
+  let q (k : ℕ) := (y+1) / 3^k
+  let f (k : ℕ) := 2 * (2^k * q k - 1)
+  have pow3 (k : ℕ) : 0 < 3^k := Nat.pow_pos (by decide)
+  have div_iff (k : ℕ) : 3^k ∣ y+1 ↔ k ∈ K := by
+    rw [Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 3) (by omega)]
+    change _ ↔ k ∈ range ((y+1).factorization 3 + 1)
+    rw [mem_range]
+    omega
+  have spec {k : ℕ} (hk : k ∈ K) : y+1 = 3^k * q k :=
+    (Nat.mul_div_cancel' ((div_iff k).mpr hk)).symm
+  have qpos {k : ℕ} (hk : k ∈ K) : 0 < q k := by
+    have e := spec hk
+    by_contra! h
+    have z : q k = 0 := by omega
+    simp [z] at e
+  have big {k : ℕ} (hk : k ∈ K) : 1 < 2^k * q k := by
+    cases k with
+    | zero => simpa [q] using (show 1 < y + 1 by omega)
+    | succ k =>
+      have h := Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ k+1 by omega))
+        (qpos hk)
+      have h₂ : 2 ≤ 2 ^ (k+1) * q (k+1) := by simpa using h
+      omega
+  have fnext {k : ℕ} (hk : k ∈ K) : Next (f k) y :=
+    next_iff_predecessor.mpr ⟨even, k, q k, big hk, spec hk, rfl⟩
+  have label {k : ℕ} (hk : k ∈ K) : (f k / 2 + 1).factorization 2 = k := by
+    have qt : ¬ 2 ∣ q k := by
+      intro h
+      have h' := dvd_mul_of_dvd_right h (3^k)
+      rw [← spec hk, Nat.dvd_iff_mod_eq_zero] at h'
+      omega
+    have e : f k / 2 + 1 = 2^k * q k := by
+      dsimp [f]
+      have := big hk
+      omega
+    rw [e, Nat.factorization_mul (Nat.pow_pos (by decide : 0 < 2)).ne' (qpos hk).ne',
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd qt, add_zero,
+      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 2)]
+    simp
+  refine ⟨K.image f, ?_, ?_⟩
+  · intro x
+    constructor
+    · intro hx
+      obtain ⟨k, hk, rfl⟩ := mem_image.mp hx
+      exact fnext hk
+    · intro hx
+      obtain ⟨_, k, t, _, hy, he⟩ := next_iff_predecessor.mp hx
+      have hk : k ∈ K := (div_iff k).mp ⟨t, hy⟩
+      have e : q k = t := Nat.div_eq_of_eq_mul_right (pow3 k) hy
+      exact mem_image.mpr ⟨k, hk, by simpa only [f, e] using he.symm⟩
+  · rw [card_image_iff.mpr ?_, card_range]
+    intro a ha b hb eq
+    exact (label ha).symm.trans ((congrArg (fun x : ℕ => (x / 2 + 1).factorization 2) eq).trans (label hb))
+
 /-- 恰在模 27 余 17 或 26 时，偶数记录有更小的模三非零折半前驱。 -/
 theorem smaller_unit_next_iff {y : ℕ} (even : y % 2 = 0) :
     (∃ x, Next x y ∧ x < y ∧ x % 3 ≠ 0) ↔ y % 27 = 17 ∨ y % 27 = 26 := by
