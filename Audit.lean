@@ -327,6 +327,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_varying_blocks_bounded
 #check ChainReading.odd_labels_periodic_of_bounded_affine_blocks
 #print axioms ChainReading.odd_labels_periodic_of_bounded_affine_blocks
+#check ChainReading.odd_labels_periodic_iff_bounded_affine_blocks
+#print axioms ChainReading.odd_labels_periodic_iff_bounded_affine_blocks
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

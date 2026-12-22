@@ -166,6 +166,7 @@ REQUIRED = (
     'ChainReading.oddWordPath_le_barrier',
     'ChainReading.oddWordPath_varying_blocks_bounded',
     'ChainReading.odd_labels_periodic_of_bounded_affine_blocks',
+    'ChainReading.odd_labels_periodic_iff_bounded_affine_blocks',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

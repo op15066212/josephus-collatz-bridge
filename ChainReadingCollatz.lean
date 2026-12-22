@@ -484,4 +484,59 @@ theorem odd_labels_periodic_of_bounded_affine_blocks {v label : ℕ → ℕ}
     exact max_le l (by omega)
   exact (not_lt_of_ge (pair.trans low)) (hN (cuts i) hi)
 
+/-- 最终周期等价于存在共同上界的收缩分段。反向可从周期起点截取同一个闭路字。 -/
+theorem odd_labels_periodic_iff_bounded_affine_blocks {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) ↔
+      ∃ (cuts : ℕ → ℕ) (w : ℕ → List ℕ) (B : ℕ),
+        StrictMono cuts ∧
+        ∀ i, (w i).length = cuts (i+1) - cuts i ∧
+          OddWordPath (w i) (v (cuts i)) (v (cuts (i+1))) ∧
+          oddWordGain (w i) < oddWordDen (w i) ∧
+          oddWordOffset (w i) ≤ (oddWordDen (w i) - oddWordGain (w i)) * (B+2) := by
+  constructor
+  · rintro ⟨a, p, hp, per⟩
+    have state := (eventually_periodic_odd_labels_iff v label h a p).mp per
+    have step (i : ℕ) : Next (v i) (v (i+1)) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+    have loop := chain_window step a p
+    rw [state a le_rfl] at loop
+    obtain ⟨w, len, closed⟩ := nextN_exists_oddWordPath loop (h a).2.1
+    have ne : w ≠ [] := by
+      intro e
+      simp [e] at len
+      omega
+    have fixed := (oddWordPath_closed_iff w (h a).1 (h a).2.1).mp closed
+    have gain : oddWordGain w < oddWordDen w := by
+      by_contra! bad
+      have le := Nat.mul_le_mul_right (v a+2) bad
+      have pos := oddWordOffset_pos ne
+      omega
+    let cuts (i : ℕ) := a+i*p
+    have visit (i : ℕ) : v (cuts i) = v a := by
+      induction i with
+      | zero => simp [cuts]
+      | succ i ih =>
+        have e : cuts (i+1) = cuts i+p := by simp [cuts, Nat.succ_mul, Nat.add_assoc]
+        rw [e, state (cuts i) (by dsimp [cuts]; omega), ih]
+    refine ⟨cuts, fun _ ↦ w, v a, ?_, fun i ↦ ⟨?_, ?_, gain, ?_⟩⟩
+    · intro i k lt
+      dsimp [cuts]
+      exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right lt hp) a
+    · dsimp [cuts]
+      rw [Nat.succ_mul, ← Nat.add_assoc]
+      omega
+    · simpa only [visit] using closed
+    · change oddWordOffset w ≤ (oddWordDen w - oddWordGain w) * (v a+2)
+      rw [Nat.sub_mul]
+      omega
+  · rintro ⟨cuts, w, B, mono, hBlocks⟩
+    have cofinal (N : ℕ) : ∃ i, N ≤ cuts i := by
+      have le (i : ℕ) : i ≤ cuts i := by
+        induction i with
+        | zero => exact Nat.zero_le _
+        | succ i ih => exact Nat.succ_le_of_lt (ih.trans_lt (mono (Nat.lt_succ_self i)))
+      exact ⟨N, le N⟩
+    exact odd_labels_periodic_of_bounded_affine_blocks h unit cuts cofinal w B
+      (fun i ↦ (hBlocks i).2.1) (fun i ↦ (hBlocks i).2.2.1) (fun i ↦ (hBlocks i).2.2.2)
+
 end ChainReading

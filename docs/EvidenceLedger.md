@@ -110,6 +110,8 @@
 
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
+[共同仿射上界的反向构造](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_bounded_affine_blocks` 从最终周期构造严格递增的闭路分段，建立充要条件。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。
