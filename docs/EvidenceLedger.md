@@ -64,6 +64,8 @@
 
 [入口根对的存在与唯一性](ResetRotation.md#用三个相邻根检查轨道拼接)：`first_root_pair_unique` 验证每个正偶三倍数起点在精确入口深度确定唯一一对合法根。
 
+[固定入口的后缀判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextN_after_first_root_pair_iff` 固定唯一入口后，把到达指定根对的等长判据化为入口深度下界与根对后缀。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

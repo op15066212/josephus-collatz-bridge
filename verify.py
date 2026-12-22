@@ -84,6 +84,7 @@ REQUIRED = (
     'ChainReading.root_pair_predecessor_finset_card',
     'ChainReading.nextN_to_root_pair_iff',
     'ChainReading.first_root_pair_unique',
+    'ChainReading.nextN_after_first_root_pair_iff',
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',

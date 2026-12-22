@@ -860,6 +860,27 @@ theorem nextN_to_root_pair_iff {n x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
       ⟨w.val, step, (rootPairEquiv_nextN m p q).mpr post⟩)
     simpa only [show v-1+(m+1) = n by omega] using h
 
+/-- 固定入口根对后，剩余折半记录路径完全由根对图决定。 -/
+theorem nextN_after_first_root_pair_iff {n x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
+    (three : x % 3 = 0) (p q : {r : ℕ × ℕ // RootEdge r.1 r.2})
+    (entry : NextN (x.factorization 2) x (rootPairEquiv.symm p).val) :
+    NextN n x (rootPairEquiv.symm q).val ↔
+      x.factorization 2 ≤ n ∧ RootPairSteps (n - x.factorization 2) p q := by
+  let v := x.factorization 2
+  constructor
+  · intro path
+    have bound : v ≤ n := by
+      by_contra! h
+      exact (rootPairEquiv.symm q).property.2.2
+        ((nextN_multiple_three_iff_lt_factorization pos even three path).mpr h)
+    have len : v + (n - v) = n := by omega
+    obtain ⟨z, pre, post⟩ := nextN_split_at (len.symm ▸ path)
+    rw [nextN_unique v pre entry] at post
+    exact ⟨bound, (rootPairEquiv_nextN (n - v) p q).mp post⟩
+  · rintro ⟨bound, tail⟩
+    have len : v + (n - v) = n := by omega
+    exact len ▸ nextN_join entry ((rootPairEquiv_nextN (n - v) p q).mpr tail)
+
 /-- 合法根对的入度由解码值直接算出，不必枚举整个根对图。 -/
 theorem root_pair_predecessor_finset_card (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
     let y := (rootPairEquiv.symm q).val
