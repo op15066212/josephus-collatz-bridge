@@ -395,6 +395,16 @@ import ChainReadingWords
 #print axioms ChainReading.odd_labels_periodic_iff_eventual_window_contraction
 #check ChainReading.odd_labels_periodic_iff_eventual_some_window
 #print axioms ChainReading.odd_labels_periodic_iff_eventual_some_window
+#check ChainReading.oddLabelScaledHeight_add
+#print axioms ChainReading.oddLabelScaledHeight_add
+#check ChainReading.oddLabelScaledHeight_strictMono
+#print axioms ChainReading.oddLabelScaledHeight_strictMono
+#check ChainReading.oddLabelScaledHeight_tendsto
+#print axioms ChainReading.oddLabelScaledHeight_tendsto
+#check ChainReading.oddLabelScaledHeight_tendsto_atTop
+#print axioms ChainReading.oddLabelScaledHeight_tendsto_atTop
+#check ChainReading.oddLabelScaledHeight_tendsto_iff
+#print axioms ChainReading.oddLabelScaledHeight_tendsto_iff
 #check ChainReading.odd_label_prefix_gain_tends_zero
 #print axioms ChainReading.odd_label_prefix_gain_tends_zero
 #check ChainReading.cover

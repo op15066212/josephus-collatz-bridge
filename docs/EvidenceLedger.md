@@ -126,6 +126,8 @@
 
 [标签字的仿射拼接律](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordGain_append`、`oddWordDen_append` 与 `oddWordOffset_append` 分别给出增益、分母与偏移的精确合成；净倍率乘法直接复用前两式。
 
+[归一化高度的两种极限](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddLabelScaledHeight_add` 给出任意窗口的精确增量；`oddLabelScaledHeight_strictMono` 对所有实际轨道成立。`oddLabelScaledHeight_tendsto_iff` 刻画标签非最终周期，`oddLabelScaledHeight_tendsto_atTop` 刻画最终周期时的发散方向。此判据不排除任何一支。
+
 [每个有限长度上限的共同扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_short_nondescending_bound` 给出只依赖字长上限的起点界；`exists_tail_minimum_short_gain` 用无重复与尾段最小值证明条件性的严格扩张。
 
 [所有非空前缀共用一个扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain` 按累计净倍率而非状态值选尾段最小点；在标签不最终周期的真实轨道上，不需预设块长。

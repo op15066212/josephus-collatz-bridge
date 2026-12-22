@@ -1191,4 +1191,133 @@ theorem odd_label_prefix_gain_tends_zero {v label : ℕ → ℕ}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg nonneg] at small
   exact le.trans_lt small
 
+/-- 把折半高度平移二，再除以前缀净倍率。 -/
+noncomputable def oddLabelScaledHeight (v label : ℕ → ℕ) (n : ℕ) : ℝ :=
+  ((v n : ℝ) + 2) / ((oddWordGain (oddLabelPrefix label n) : ℝ) /
+    oddWordDen (oddLabelPrefix label n))
+
+/-- 跨过一个窗口，归一化高度的增量是该窗口的归一化偏移。 -/
+theorem oddLabelScaledHeight_add {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a n : ℕ) :
+    let u := oddLabelPrefix label a
+    let w := oddLabelPrefix (fun i ↦ label (a+i)) n
+    oddLabelScaledHeight v label (a+n) = oddLabelScaledHeight v label a +
+      (oddWordOffset w : ℝ) / (oddWordGain w *
+        ((oddWordGain u : ℝ) / oddWordDen u)) := by
+  let u := oddLabelPrefix label a
+  let w := oddLabelPrefix (fun i ↦ label (a+i)) n
+  have p := oddLabelPrefix_window h a n
+  have hf := (oddWordPath_iff_affine w (h a).1 (h a).2.1 (h (a+n)).2.1).mp p
+  have eq : (oddWordDen w : ℝ) * ((v (a+n) : ℝ) + 2) =
+      (oddWordGain w : ℝ) * ((v a : ℝ) + 2) + oddWordOffset w := by
+    exact_mod_cast hf
+  change ((v (a+n) : ℝ) + 2) / wordRatio (oddLabelPrefix label (a+n)) =
+    ((v a : ℝ) + 2) / wordRatio u + (oddWordOffset w : ℝ) /
+      (oddWordGain w * wordRatio u)
+  rw [oddLabelPrefix_split, wordRatio_append]
+  change ((v (a+n) : ℝ) + 2) / (wordRatio u * wordRatio w) = _
+  have g : (oddWordGain w : ℝ) ≠ 0 := by unfold oddWordGain; positivity
+  have d : (oddWordDen w : ℝ) ≠ 0 := by unfold oddWordDen; positivity
+  have step : ((v (a+n) : ℝ) + 2) / wordRatio w =
+      (v a : ℝ) + 2 + (oddWordOffset w : ℝ) / oddWordGain w := by
+    unfold wordRatio
+    field_simp [g, d]
+    linarith only [eq]
+  rw [mul_comm (wordRatio u), ← div_div, step, add_div, div_div]
+
+/-- 每条实际轨道的归一化高度严格递增；不需要非周期假设。 -/
+theorem oddLabelScaledHeight_strictMono {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    StrictMono (oddLabelScaledHeight v label) := by
+  apply strictMono_nat_of_lt_succ
+  intro a
+  rw [oddLabelScaledHeight_add h a 1]
+  apply lt_add_of_pos_right
+  apply div_pos
+  · exact_mod_cast oddWordOffset_pos (w := oddLabelPrefix (fun i ↦ label (a+i)) 1)
+      (by simp [oddLabelPrefix, List.ofFn_succ])
+  · apply mul_pos _ (wordRatio_pos _)
+    unfold oddWordGain
+    positivity
+
+open Filter in
+/-- 标签不最终周期时，归一化高度收敛到有限正极限。 -/
+theorem oddLabelScaledHeight_tendsto {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
+    ∃ L > 0, Tendsto (oddLabelScaledHeight v label) atTop (nhds L) := by
+  let H := oddLabelScaledHeight v label
+  have mono := (oddLabelScaledHeight_strictMono h).monotone
+  obtain ⟨N, win⟩ := odd_label_tail_window_compare h ap (show (0 : ℝ) < 1 by norm_num)
+  let u := oddLabelPrefix label N
+  let B : ℝ := 3 * Real.exp 1 * H N
+  have bpos : 0 < H N := by
+    apply div_pos _ (wordRatio_pos u)
+    positivity
+  have tail (n : ℕ) : H (N+n) ≤ B := by
+    let w := oddLabelPrefix (fun i ↦ label (N+i)) n
+    have bound : (oddWordDen w : ℝ) * v (N+n) ≤
+        (oddWordGain w : ℝ) * v N * Real.exp 1 := win N le_rfl n
+    have d : (0 : ℝ) < oddWordDen w := by unfold oddWordDen; positivity
+    have late : (v (N+n) : ℝ) ≤ wordRatio w * v N * Real.exp 1 := by
+      calc
+        _ ≤ ((oddWordGain w : ℝ) * v N * Real.exp 1) / oddWordDen w :=
+          (le_div_iff₀ d).mpr (by simpa only [mul_comm (v (N+n) : ℝ)] using bound)
+        _ = _ := by unfold wordRatio; ring
+    have one : (1 : ℝ) ≤ v (N+n) := by exact_mod_cast (h (N+n)).1
+    have le : (v (N+n) : ℝ) + 2 ≤ 3 * (v (N+n) : ℝ) := by linarith
+    change ((v (N+n) : ℝ) + 2) / wordRatio (oddLabelPrefix label (N+n)) ≤ B
+    rw [oddLabelPrefix_split, wordRatio_append]
+    apply (div_le_iff₀ (mul_pos (wordRatio_pos u) (wordRatio_pos w))).2
+    calc
+      _ ≤ 3 * (v (N+n) : ℝ) := le
+      _ ≤ 3 * (wordRatio w * v N * Real.exp 1) := by gcongr
+      _ ≤ 3 * (wordRatio w * ((v N : ℝ) + 2) * Real.exp 1) := by
+        gcongr
+        · exact (wordRatio_pos w).le
+        · linarith
+      _ = B * (wordRatio u * wordRatio w) := by
+        change _ = (3 * Real.exp 1 * (((v N : ℝ) + 2) / wordRatio u)) * _
+        field_simp [(wordRatio_pos u).ne']
+  have bdd : BddAbove (Set.range H) := by
+    refine ⟨B, ?_⟩
+    rintro _ ⟨n, rfl⟩
+    by_cases hn : N ≤ n
+    · simpa only [Nat.add_sub_of_le hn] using tail (n-N)
+    · exact (mono (le_of_not_ge hn)).trans (by simpa only [Nat.add_zero] using tail 0)
+  refine ⟨⨆ i, H i, ?_, tendsto_atTop_ciSup mono bdd⟩
+  exact bpos.trans_le (le_ciSup bdd N)
+
+open Filter in
+/-- 标签最终周期时，归一化高度趋于正无穷。 -/
+theorem oddLabelScaledHeight_tendsto_atTop {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (per : ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
+    Tendsto (oddLabelScaledHeight v label) atTop atTop := by
+  refine tendsto_atTop.mpr fun b ↦ ?_
+  let C := max b 1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (le_max_right b 1)
+  have small := (odd_label_prefix_gain_tends_zero h per).eventually_lt_const (inv_pos.mpr hC)
+  filter_upwards [small] with n hn
+  let w := oddLabelPrefix label n
+  have hp := wordRatio_pos w
+  change wordRatio w < C⁻¹ at hn
+  have prod : C * wordRatio w ≤ 1 := by
+    have := mul_le_mul_of_nonneg_left hn.le hC.le
+    rwa [mul_inv_cancel₀ hC.ne'] at this
+  have one : (1 : ℝ) ≤ (v n : ℝ) + 2 := by
+    have hv : (0 : ℝ) ≤ v n := by positivity
+    linarith
+  exact (le_max_left b 1).trans ((le_div_iff₀ hp).mpr (prod.trans one))
+
+open Filter in
+/-- 有限正极限恰好刻画实际轨道的标签非最终周期分支。 -/
+theorem oddLabelScaledHeight_tendsto_iff {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∃ L > 0, Tendsto (oddLabelScaledHeight v label) atTop (nhds L)) ↔
+      ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  refine ⟨?_, oddLabelScaledHeight_tendsto h⟩
+  rintro ⟨L, _, lim⟩ per
+  exact not_tendsto_atTop_of_tendsto_nhds lim (oddLabelScaledHeight_tendsto_atTop h per)
+
 end ChainReading
