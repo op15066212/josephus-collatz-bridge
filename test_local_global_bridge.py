@@ -2089,6 +2089,42 @@ class ResetBlockTests(unittest.TestCase):
                 y = standard(standard(y))
             self.assertEqual(y, expected)
 
+    def test_root_splice(self):
+        from scripts.rounding_chains import division_edge
+
+        def affine(x, y):
+            # Remove all powers of two from x/2+1; y+1 is odd.
+            source, power = x // 2 + 1, 1
+            while source % 2 == 0:
+                source //= 2
+                power *= 3
+            return y + 1 == source * power
+
+        def standard(n):
+            return 3 * n + 1 if n % 2 else n // 2
+
+        def next_even(x):
+            y = standard(x)
+            while y % 2:
+                y = standard(standard(y))
+            return y
+
+        outgoing = {}
+        for x in range(2, 4097, 2):
+            if x % 3:
+                r, s = division_edge(x)
+                self.assertEqual(x, max(r, 2 * s))
+                outgoing.setdefault(r, {})[s] = x
+        self.assertTrue(affine(8, 4))
+        self.assertFalse(affine(4, 8))
+        self.assertTrue(affine(14, 26))
+        for r, ends in outgoing.items():
+            for s, x in ends.items():
+                expected = next_even(x)
+                for t, y in outgoing.get(s, {}).items():
+                    self.assertEqual(y, max(s, 2 * t))
+                    self.assertEqual(affine(x, y), expected == y)
+
     def test_exit_routing(self):
         from collections import defaultdict
         from scripts.rounding_chains import exit_inputs, exit_balance

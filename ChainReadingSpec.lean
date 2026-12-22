@@ -1,6 +1,6 @@
 import ChainReading
 
-/-! 论文中使用的五条命题。用原始加速轮表达相邻关系，独立于 Next 的定义。
+/-! 论文中使用的命题。用原始加速轮表达相邻关系，独立于 Next 的定义。
 这些 example 让 Lean 检查完整类型；同名但改变条件或放宽上界的证明不可替代。 -/
 namespace ChainReadingSpec
 
@@ -20,6 +20,11 @@ example {x : ℕ} (pos : 0 < x) (ev : x % 2 = 0) : ∃! y, adjacent x y :=
 example {x y : ℕ} (step : adjacent x y) (unit : x % 3 ≠ 0) :
     x = max (root x) (2 * root y) :=
   recover step unit
+
+example {x y : ℕ} : adjacent x y ↔
+    0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
+      ∃ k : ℕ, 2 ^ k * (y + 1) = 3 ^ k * (x / 2 + 1) :=
+  next_iff_affine
 
 example {N : ℕ} {v : ℕ → ℕ} (path : ∀ i < N, adjacent (v i) (v (i+1)))
     (unit : v 0 % 3 ≠ 0) (distinct : Set.InjOn v ↑(range N)) :

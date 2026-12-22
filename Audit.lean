@@ -115,6 +115,12 @@ import ChainReadingSpec
 #print axioms ChainReading.recover
 #check ChainReading.next_unit
 #print axioms ChainReading.next_unit
+#check ChainReading.next_iff_affine
+#print axioms ChainReading.next_iff_affine
+#check ChainReading.root_splice_iff
+#print axioms ChainReading.root_splice_iff
+#check ChainReading.root_path_iff
+#print axioms ChainReading.root_path_iff
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

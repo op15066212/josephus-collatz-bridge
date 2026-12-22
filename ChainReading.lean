@@ -140,6 +140,107 @@ theorem next_unit {x y : ℕ} (h : Next x y) (hu : x % 3 ≠ 0) : y % 3 ≠ 0 :=
     rw [Tc, ite_eq_right (by omega)]
     omega
 
+private theorem rounding_agrees (k n : ℕ)
+    (h : (∀ i < k, TcIter i n % 2 = 1) ∨
+         (∀ i < k, JnextC.jiter i n % 2 = 1)) : TcIter k n = JnextC.jiter k n := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have e := ih (h.imp (fun ht i hi => ht i (by omega)) (fun hj i hi => hj i (by omega)))
+    have ho : TcIter k n % 2 = 1 := by
+      rcases h with ht | hj
+      · exact ht k (by omega)
+      · rw [e]; exact hj k (by omega)
+    rw [TcIter_succ, JnextC.jiter, (Tc_eq_collatz_collatz_of_odd ho).trans (JnextC.jnext_odd _ ho).symm, e]
+
+/-- 折半后走到下一次偶数输入，等价于末点为偶数并满足一个仿射等式。 -/
+theorem next_iff_affine {x y : ℕ} : Next x y ↔
+    0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
+      ∃ k : ℕ, 2 ^ k * (y + 1) = 3 ^ k * (x / 2 + 1) := by
+  constructor
+  · rintro ⟨hp, he, hy, k, h, ho⟩
+    have hx : Tc x = x / 2 := by simp [Tc, he]
+    rw [hx] at h ho
+    have hj : ∀ i < k, JnextC.jiter i (x / 2) % 2 = 1 := by
+      intro i hi
+      rw [← rounding_agrees i (x / 2) (Or.inl fun j hj => ho j (lt_trans hj hi))]
+      exact ho i hi
+    exact ⟨hp, he, hy, k, by
+      rw [h, rounding_agrees k (x / 2) (Or.inl ho)]
+      exact JnextC.odd_residue_affine _ _ ((JnextC.jiter_odd_prefix_iff _ _).mp hj)⟩
+  · rintro ⟨hp, he, hy, k, h⟩
+    have hc : (2 ^ k).Coprime (3 ^ k) := ((by decide : Nat.Coprime 2 3).pow_left k).pow_right k
+    have hd : 2 ^ k ∣ x / 2 + 1 := hc.dvd_of_dvd_mul_left ⟨y+1, h.symm⟩
+    have hj := (JnextC.jiter_odd_prefix_iff k (x / 2)).mpr hd
+    have ey : y = JnextC.jiter k (x / 2) := by
+      have e := h.trans (JnextC.odd_residue_affine k (x / 2) hd).symm
+      have e' := Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide : 0 < 2)) e
+      omega
+    refine ⟨hp, he, hy, k, ?_, ?_⟩
+    · simpa only [Tc, ite_eq_left he, rounding_agrees k (x / 2) (Or.inr hj)] using ey
+    · intro i hi
+      simpa only [Tc, ite_eq_left he, rounding_agrees i (x / 2) (Or.inr fun j hj' => hj j (lt_trans hj' hi))] using hj i hi
+
+/-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
+def RootEdge (r s : ℕ) : Prop :=
+  let x := max r (2 * s)
+  0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0 ∧ root x = r ∧ root (x / 2) = s
+
+/-- 两条可读回的根边，还须满足隶属同一轨道的仿射等式。 -/
+def Splices (r s t : ℕ) : Prop :=
+  RootEdge r s ∧ RootEdge s t ∧ ∃ k : ℕ,
+    2 ^ k * (max s (2 * t) + 1) = 3 ^ k * (max r (2 * s) / 2 + 1)
+
+/-- 三个根能连续读到，当且仅当两条边有效且解码值满足仿射拼接式。 -/
+theorem root_splice_iff (r s t : ℕ) :
+    (∃ x y z, Next x y ∧ Next y z ∧ x % 3 ≠ 0 ∧
+      root x = r ∧ root y = s ∧ root z = t) ↔
+    Splices r s t := by
+  constructor
+  · rintro ⟨x, y, z, hxy, hyz, ux, hx, hy, hz⟩
+    have uy := next_unit hxy ux
+    have dx : x = max r (2 * s) := by simpa only [hx, hy] using recover hxy ux
+    have dy : y = max s (2 * t) := by simpa only [hy, hz] using recover hyz uy
+    refine ⟨?_, ?_, ?_⟩
+    · change 0 < _ ∧ _ % 2 = 0 ∧ _ % 3 ≠ 0 ∧ root _ = r ∧ root (_ / 2) = s
+      rw [← dx]
+      exact ⟨hxy.1, hxy.2.1, ux, hx, (next_root hxy).symm.trans hy⟩
+    · change 0 < _ ∧ _ % 2 = 0 ∧ _ % 3 ≠ 0 ∧ root _ = s ∧ root (_ / 2) = t
+      rw [← dy]
+      exact ⟨hyz.1, hyz.2.1, uy, hy, (next_root hyz).symm.trans hz⟩
+    · rw [← dx, ← dy]
+      exact (next_iff_affine.mp hxy).2.2.2
+  · rintro ⟨⟨px, ex, ux, hx, _⟩, ⟨py, ey, _, hy, ht⟩, ha⟩
+    have hxy := next_iff_affine.mpr ⟨px, ex, ey, ha⟩
+    obtain ⟨z, hz⟩ := next_exists py ey
+    exact ⟨_, _, z, hxy, hz, ux, hx, hy, (next_root hz).trans ht⟩
+
+/-- 重叠三根窗口的局部条件等价于一条唯一的无穷折半记录。 -/
+theorem root_path_iff (r : ℕ → ℕ) :
+    (∀ i, Splices (r i) (r (i+1)) (r (i+2))) ↔
+    ∃! v : ℕ → ℕ, (∀ i, Next (v i) (v (i+1))) ∧
+      v 0 % 3 ≠ 0 ∧ ∀ i, root (v i) = r i := by
+  have units (v : ℕ → ℕ) (step : ∀ i, Next (v i) (v (i+1)))
+      (unit : v 0 % 3 ≠ 0) : ∀ i, v i % 3 ≠ 0 := by
+    intro i
+    induction i with
+    | zero => exact unit
+    | succ i ih => exact next_unit (step i) ih
+  constructor
+  · intro h
+    let v (i : ℕ) := max (r i) (2 * r (i+1))
+    have edge (i : ℕ) : RootEdge (r i) (r (i+1)) := (h i).1
+    have step (i : ℕ) : Next (v i) (v (i+1)) :=
+      next_iff_affine.mpr ⟨(edge i).1, (edge i).2.1, (edge (i+1)).2.1, (h i).2.2⟩
+    refine ⟨v, ⟨step, (edge 0).2.2.1, fun i => (edge i).2.2.2.1⟩, ?_⟩
+    rintro w ⟨ws, wu, wr⟩
+    funext i
+    simpa only [v, wr i, wr (i+1)] using recover (ws i) (units w ws wu i)
+  · rintro ⟨v, ⟨step, unit, observed⟩, _⟩ i
+    exact (root_splice_iff (r i) (r (i+1)) (r (i+2))).mp
+      ⟨v i, v (i+1), v (i+2), step i, step (i+1), units v step unit i,
+        observed i, observed (i+1), observed (i+2)⟩
+
 /-- 一段折半记录只可能落在 K、2K 和最后一个右根的两倍中。 -/
 theorem cover {N : ℕ} {v : ℕ → ℕ}
     (steps : ∀ i < N, Next (v i) (v (i+1))) (hu : v 0 % 3 ≠ 0) :
