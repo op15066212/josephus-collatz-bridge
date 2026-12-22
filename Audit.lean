@@ -200,6 +200,16 @@ import ChainReadingCollatz
 #print axioms ChainReading.nextWithOddCount_iff_affine
 #check ChainReading.nextWithOddCount_eq_factorization
 #print axioms ChainReading.nextWithOddCount_eq_factorization
+#check ChainReading.same_odd_count_affine_difference
+#print axioms ChainReading.same_odd_count_affine_difference
+#check ChainReading.same_odd_labels_difference
+#print axioms ChainReading.same_odd_labels_difference
+#check ChainReading.same_odd_labels_start_gap
+#print axioms ChainReading.same_odd_labels_start_gap
+#check ChainReading.same_infinite_odd_labels_start
+#print axioms ChainReading.same_infinite_odd_labels_start
+#check ChainReading.eventually_periodic_odd_labels_iff
+#print axioms ChainReading.eventually_periodic_odd_labels_iff
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

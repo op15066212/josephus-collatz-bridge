@@ -230,6 +230,98 @@ theorem nextWithOddCount_eq_factorization {x y k : ℕ} (h : NextWithOddCount x 
     Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 2)]
   simp
 
+/-- 相同的奇轮标签对应同一斜率；起点的差按该斜率传递到末点。 -/
+theorem same_odd_count_affine_difference {x y u v k : ℕ}
+    (a : NextWithOddCount x y k) (b : NextWithOddCount u v k) :
+    (2 : ℤ)^(k+1) * ((v : ℤ) - y) = (3 : ℤ)^k * ((u : ℤ) - x) := by
+  obtain ⟨_, xe, _, h⟩ := nextWithOddCount_iff_affine.mp a
+  obtain ⟨_, ue, _, g⟩ := nextWithOddCount_iff_affine.mp b
+  have lift (s t : ℕ) (even : s % 2 = 0)
+      (eq : 2^k * (t+1) = 3^k * (s/2+1)) :
+      (2 : ℤ)^(k+1) * ((t : ℤ)+1) = (3 : ℤ)^k * ((s : ℤ)+2) := by
+    have he : 2*(s/2+1) = s+2 := by omega
+    have hh : 2^(k+1) * (t+1) = 3^k*(s+2) := by
+      calc
+        2^(k+1)*(t+1) = 2*(2^k*(t+1)) := by rw [Nat.pow_succ']; ring
+        _ = 3^k*(2*(s/2+1)) := by rw [eq]; ring
+        _ = _ := by rw [he]
+    exact_mod_cast hh
+  calc
+    _ = (2 : ℤ)^(k+1)*((v : ℤ)+1) - 2^(k+1)*((y : ℤ)+1) := by ring
+    _ = _ := by rw [lift u v ue g, lift x y xe h]; ring
+
+/-- n 条相同标签且共含 k 次奇轮，起点差与末点差之间保留整条路径的斜率。 -/
+theorem same_odd_labels_difference (u v : ℕ → ℕ) (label : ℕ → ℕ) (n : ℕ)
+    (hu : ∀ i < n, NextWithOddCount (u i) (u (i+1)) (label i))
+    (hv : ∀ i < n, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    let k := ∑ i ∈ Finset.range n, label i
+    (2 : ℤ)^(n+k) * ((v n : ℤ) - u n) = (3 : ℤ)^k * ((v 0 : ℤ) - u 0) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h := ih (fun i hi ↦ hu i (by omega)) (fun i hi ↦ hv i (by omega))
+    let k := ∑ i ∈ Finset.range n, label i
+    change (2 : ℤ)^(n+k) * ((v n : ℤ) - u n) = _ at h
+    simp only [Finset.sum_range_succ]
+    change (2 : ℤ)^(n+1+(k+label n)) * ((v (n+1) : ℤ) - u (n+1)) = _
+    have edge := same_odd_count_affine_difference (hu n (by omega)) (hv n (by omega))
+    rw [show n+1+(k+label n) = (n+k)+(label n+1) by omega, pow_add, mul_assoc, edge]
+    rw [← mul_left_comm, h, pow_add]
+    ring
+
+/-- 同标签的两条有限路径，其起点之差必为 2^(n+k) 的倍数。 -/
+theorem same_odd_labels_start_gap (u v : ℕ → ℕ) (label : ℕ → ℕ) (n : ℕ)
+    (hu : ∀ i < n, NextWithOddCount (u i) (u (i+1)) (label i))
+    (hv : ∀ i < n, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    let k := ∑ i ∈ Finset.range n, label i
+    2^(n+k) ∣ ((v 0 : ℤ) - u 0).natAbs := by
+  let k := ∑ i ∈ Finset.range n, label i
+  have h := congrArg Int.natAbs (same_odd_labels_difference u v label n hu hv)
+  have h₂ : (2 : ℤ).natAbs = 2 := rfl
+  have h₃ : (3 : ℤ).natAbs = 3 := rfl
+  simp only [Int.natAbs_mul, Int.natAbs_pow, h₂, h₃] at h
+  have cop : Nat.Coprime (2^(n+k)) (3^k) :=
+    ((by decide : Nat.Coprime 2 3).pow_left _).pow_right _
+  exact cop.dvd_of_dvd_mul_left ⟨_, h.symm⟩
+
+/-- 若两条无限折半路径的奇轮标签逐项相同，则起点相同。 -/
+theorem same_infinite_odd_labels_start (u v : ℕ → ℕ) (label : ℕ → ℕ)
+    (hu : ∀ i, NextWithOddCount (u i) (u (i+1)) (label i))
+    (hv : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) : u 0 = v 0 := by
+  by_contra ne
+  let d := ((v 0 : ℤ) - u 0).natAbs
+  have hd : 0 < d := Int.natAbs_pos.mpr (by omega)
+  let k := ∑ i ∈ Finset.range d, label i
+  have divides : 2^(d+k) ∣ d :=
+    same_odd_labels_start_gap u v label d (fun i _ ↦ hu i) (fun i _ ↦ hv i)
+  have lower : d < (2 : ℕ)^d := by
+    induction d with
+    | zero => decide
+    | succ d ih => rw [Nat.pow_succ]; omega
+  have le : (2 : ℕ)^d ≤ 2^(d+k) := Nat.pow_le_pow_right (by decide) (by omega)
+  exact (not_le_of_gt lower) (le.trans (Nat.le_of_dvd hd divides))
+
+/-- 奇轮标签最终周期，当且仅当折半状态最终周期；周期和起始时刻保持不变。 -/
+theorem eventually_periodic_odd_labels_iff (v label : ℕ → ℕ)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a p : ℕ) :
+    (∀ i ≥ a, label (i+p) = label i) ↔ ∀ i ≥ a, v (i+p) = v i := by
+  constructor
+  · intro hp i hi
+    let u (j : ℕ) := v ((i+j)+p)
+    let w (j : ℕ) := v (i+j)
+    let l (j : ℕ) := label (i+j)
+    have hu (j : ℕ) : NextWithOddCount (u j) (u (j+1)) (l j) := by
+      dsimp [u, l]
+      rw [← hp (i+j) (by omega)]
+      simpa only [show i+(j+1)+p = (i+j+p)+1 by omega] using h (i+j+p)
+    have hw (j : ℕ) : NextWithOddCount (w j) (w (j+1)) (l j) := by
+      dsimp [w, l]
+      simpa only [show i+(j+1) = i+j+1 by omega] using h (i+j)
+    simpa only [u, w, Nat.add_zero] using same_infinite_odd_labels_start u w l hu hw
+  · intro hp i hi
+    rw [nextWithOddCount_eq_factorization (h (i+p)), nextWithOddCount_eq_factorization (h i),
+      hp i hi]
+
 /-- 从偶数折半记录 y 反查：每个前驱由 y+1 的一个 3 的幂因子给出。 -/
 theorem next_iff_predecessor {x y : ℕ} : Next x y ↔
     y % 2 = 0 ∧ ∃ k q : ℕ, 1 < 2^k * q ∧ y+1 = 3^k * q ∧
