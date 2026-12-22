@@ -58,6 +58,8 @@
 
 [给定末点反查入口](ResetRotation.md#用三个相邻根检查轨道拼接)：`entry_predecessor_iff` 用 y+1 的三进赋值判定是否存在三倍数前驱，并给出唯一候选。
 
+[首次进入的全部外域起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`entry_ray_iff` 给出固定末点、固定入口深度的精确反查；若存在入口前驱 z，深度 d+1 的外域起点恰为 2ᵈz。
+
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
 
 [标准猜想的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`ChainReading.collatz_iff_root_path_hits_one` 证明，正整数考拉兹猜想等价于所有合法无限报三根路径都出现根对 (1,1)。覆盖全部正起点；未证明根对必然出现。

@@ -597,6 +597,27 @@ theorem entry_predecessor_iff {x y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
         omega
     exact ⟨next_iff_predecessor.mpr ⟨even, k, _, big, eq, ex⟩, by omega⟩
 
+/-- 在第 d 条边仍是三倍数、第 d+1 条边抵达 y 的起点，由入口的倍增射线给出。 -/
+theorem entry_ray_iff {d x y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
+    let k := (y+1).factorization 3
+    let a := 2^k * ((y+1) / 3^k)
+    (∃ z, NextN d x z ∧ z % 3 = 0 ∧ Next z y) ↔
+      x = 2^d * (2*(a-1)) ∧ a % 3 = 1 := by
+  let k := (y+1).factorization 3
+  let a := 2^k * ((y+1) / 3^k)
+  change (∃ z, NextN d x z ∧ z % 3 = 0 ∧ Next z y) ↔ _
+  constructor
+  · rintro ⟨z, path, three, step⟩
+    obtain ⟨zp, ze, _, _⟩ := next_iff_affine.mp step
+    obtain ⟨e, h⟩ := (entry_predecessor_iff pos even).mp ⟨step, three⟩
+    exact ⟨((nextN_target_multiple_three zp ze three).mp path).trans
+      (congrArg (fun w : ℕ ↦ 2^d*w) e), h⟩
+  · rintro ⟨ex, h⟩
+    have edge : Next (2*(a-1)) y ∧ (2*(a-1)) % 3 = 0 :=
+      (entry_predecessor_iff pos even).mpr ⟨rfl, h⟩
+    obtain ⟨zp, ze, _, _⟩ := next_iff_affine.mp edge.1
+    exact ⟨_, (nextN_target_multiple_three zp ze edge.2).mpr ex, edge.2, edge.1⟩
+
 /-- 两个根解出的候选确为模三非零的折半输入，并给出原来的根对。 -/
 def RootEdge (r s : ℕ) : Prop :=
   let x := max r (2 * s)
