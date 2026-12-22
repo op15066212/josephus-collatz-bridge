@@ -1,5 +1,8 @@
 name: Lean 证明核验
 on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -19,7 +22,7 @@ jobs:
       - run: node scripts/build-reader.mjs --check
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     env:
       LEAN_NUM_THREADS: '3'
     if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip-lean]') }}
