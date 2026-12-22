@@ -132,6 +132,8 @@
 
 [固定长度窗口最终全部收缩的周期判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_eventual_window_contraction` 将同长窗口的净倍率与实际轨道的最终周期性双向联系。
 
+[变长收缩窗口的周期判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_eventual_some_window` 不要求各起点使用同样的窗口长度，也不要求长度有共同上界。
+
 [最终周期分支的累计净倍率趋零](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_label_prefix_gain_tends_zero` 用闭路的收缩和有限余段控制所有前缀，而不仅是整周期的端点。
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 

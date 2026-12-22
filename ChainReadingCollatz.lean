@@ -1101,6 +1101,24 @@ theorem odd_labels_periodic_iff_eventual_window_contraction {v label : ℕ → �
     obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h np a
     exact (not_lt_of_ge (gain p hp).le) (contract i hi)
 
+/-- 标签最终周期恰好等价于每个充分靠后的起点都有某个收缩窗口；长度可以随起点改变。 -/
+theorem odd_labels_periodic_iff_eventual_some_window {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) ↔
+    ∃ a, ∀ i ≥ a, ∃ n > 0,
+      let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+      oddWordGain w < oddWordDen w := by
+  constructor
+  · intro periodic
+    obtain ⟨a, p, hp, contract⟩ :=
+      (odd_labels_periodic_iff_eventual_window_contraction h).mp periodic
+    exact ⟨a, fun i hi ↦ ⟨p, hp, contract i hi⟩⟩
+  · rintro ⟨a, contract⟩
+    by_contra np
+    obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h np a
+    obtain ⟨n, hn, shrink⟩ := contract i hi
+    exact (not_lt_of_ge (gain n hn).le) shrink
+
 open Filter in
 /-- 最终周期的标签前缀净倍率趋于零，而不只是保持有界。 -/
 theorem odd_label_prefix_gain_tends_zero {v label : ℕ → ℕ}
