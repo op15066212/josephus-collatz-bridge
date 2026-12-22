@@ -255,6 +255,14 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordCycleStart_rotate_iff
 #check ChainReading.oddWordCycleStart_power_eq_some
 #print axioms ChainReading.oddWordCycleStart_power_eq_some
+#check ChainReading.oddWordPath_repeat_displacement
+#print axioms ChainReading.oddWordPath_repeat_displacement
+#check ChainReading.oddWordPath_repeat_dvd_first_displacement
+#print axioms ChainReading.oddWordPath_repeat_dvd_first_displacement
+#check ChainReading.oddWordPath_repeat_first_gap
+#print axioms ChainReading.oddWordPath_repeat_first_gap
+#check ChainReading.oddWordPath_repeat_forever_closed
+#print axioms ChainReading.oddWordPath_repeat_forever_closed
 #check ChainReading.graftedSteps_closed_short_eq_two
 #print axioms ChainReading.graftedSteps_closed_short_eq_two
 #check ChainReading.nextWithOddCount_citer

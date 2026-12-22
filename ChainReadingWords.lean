@@ -761,4 +761,64 @@ theorem oddWordCycleStart_power_eq_some (w : List ℕ) (n x : ℕ) :
       exact hw (List.append_eq_nil_iff.mp e).1
     exact (oddWordCycleStart_eq_some _ _).mpr ⟨ne, xp, xe, paths (n+1)⟩
 
+/-- 同一标签块反复出现时，相邻块端点的差每次乘以同一仿射斜率。 -/
+theorem oddWordPath_repeat_displacement (w : List ℕ) (v : ℕ → ℕ) (n : ℕ)
+    (h : ∀ i ≤ n, OddWordPath w (v i) (v (i+1))) :
+    (oddWordDen w : ℤ)^n * ((v (n+1) : ℤ) - v n) =
+      (oddWordGain w : ℤ)^n * ((v 1 : ℤ) - v 0) := by
+  let D : ℤ := oddWordDen w
+  let A : ℤ := oddWordGain w
+  have aff (i : ℕ) (hi : i ≤ n) :
+      D * ((v (i+1) : ℤ) + 2) = A * ((v i : ℤ) + 2) + (oddWordOffset w : ℤ) := by
+    dsimp only [D, A]
+    exact_mod_cast (oddWordPath_affine w (h i hi))
+  have aux (i : ℕ) (hi : i ≤ n) :
+      D^i * ((v (i+1) : ℤ) - v i) = A^i * ((v 1 : ℤ) - v 0) := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      have a := aff i (by omega)
+      have b := aff (i+1) hi
+      have diff : D * ((v (i+1+1) : ℤ) - v (i+1)) = A * ((v (i+1) : ℤ) - v i) := by
+        linear_combination b - a
+      rw [pow_succ D, pow_succ A, mul_assoc, diff, ← mul_left_comm, ih (by omega)]
+      ring
+  exact aux n le_rfl
+
+/-- 至少重复 n+1 块，首块的位移就必须被第 n 次分母幂整除。 -/
+theorem oddWordPath_repeat_dvd_first_displacement (w : List ℕ) (v : ℕ → ℕ) (n : ℕ)
+    (h : ∀ i ≤ n, OddWordPath w (v i) (v (i+1))) :
+    oddWordDen w ^ n ∣ ((v 1 : ℤ) - v 0).natAbs := by
+  have e := congrArg Int.natAbs (oddWordPath_repeat_displacement w v n h)
+  simp only [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at e
+  have cop : (oddWordDen w ^ n).Coprime (oddWordGain w ^ n) := by
+    unfold oddWordDen oddWordGain
+    rw [← pow_mul, ← pow_mul]
+    exact ((by decide : Nat.Coprime 2 3).pow_left _).pow_right _
+  exact cop.dvd_of_dvd_mul_left ⟨_, e.symm⟩
+
+/-- 非空块第一次若未回到起点，重复所需的首块位移至少指数增长。 -/
+theorem oddWordPath_repeat_first_gap (w : List ℕ) (v : ℕ → ℕ) (n : ℕ) (hw : w ≠ [])
+    (h : ∀ i ≤ n, OddWordPath w (v i) (v (i+1))) (hne : v 1 ≠ v 0) :
+    2^n ≤ ((v 1 : ℤ) - v 0).natAbs := by
+  have pos : 0 < ((v 1 : ℤ) - v 0).natAbs := Int.natAbs_pos.mpr (by omega)
+  have clock : 1 ≤ oddLabelWordClock w := by
+    rw [oddLabelWordClock_eq_length_add_sum]
+    cases w with
+    | nil => contradiction
+    | cons k w => simp only [List.length_cons, List.sum_cons]; omega
+  have two : 2 ≤ oddWordDen w := by
+    change 2^1 ≤ 2 ^ oddLabelWordClock w
+    exact Nat.pow_le_pow_right (by decide) clock
+  exact (Nat.pow_le_pow_left two n).trans
+    (Nat.le_of_dvd pos (oddWordPath_repeat_dvd_first_displacement w v n h))
+
+/-- 无限重复同一个非空块，块端点从开始就已在闭路上。 -/
+theorem oddWordPath_repeat_forever_closed (w : List ℕ) (v : ℕ → ℕ) (hw : w ≠ [])
+    (h : ∀ i, OddWordPath w (v i) (v (i+1))) : v 1 = v 0 := by
+  by_contra ne
+  let gap := ((v 1 : ℤ) - v 0).natAbs
+  have hgap : 2^gap ≤ gap := oddWordPath_repeat_first_gap w v gap hw (fun i _ ↦ h i) ne
+  exact (Nat.not_lt_of_ge hgap) Nat.lt_two_pow_self
+
 end ChainReading

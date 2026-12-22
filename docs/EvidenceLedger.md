@@ -102,6 +102,8 @@
 
 [重复标签字不产生新闭路](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_power_eq_some` 证明重复任意正次数既不改变接受性，也不改变闭路起点。
 
+[同一标签块重复的位移限制](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_repeat_dvd_first_displacement` 给出首块位移的分母幂整除条件；`oddWordPath_repeat_forever_closed` 用它证明无限重复必从首块起闭合。
+
 [考拉兹反例的两类障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_excludes_root_obstructions` 把全局猜想等价地拆成排除长非平凡周期与排除约瑟夫根对逃逸两项；两项均未得到证明。
 
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
