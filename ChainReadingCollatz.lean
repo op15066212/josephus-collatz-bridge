@@ -1053,4 +1053,22 @@ theorem exists_tail_all_prefix_gain {v label : ℕ → ℕ}
   change oddWordDen w < oddWordGain w
   exact Nat.lt_of_le_of_ne le (fun eq ↦ by rw [eq] at even; rw [odd] at even; contradiction)
 
+/-- 同一个净倍率极小点也是严格的状态尾段最小点。 -/
+theorem exists_tail_all_prefix_gain_and_rise {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a : ℕ) :
+    ∃ i ≥ a, ∀ n > 0,
+      let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+      oddWordDen w < oddWordGain w ∧ v i < v (i+n) := by
+  obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h unit ap a
+  refine ⟨i, hi, fun n hn ↦ ⟨gain n hn, ?_⟩⟩
+  let w := oddLabelPrefix (fun t ↦ label (i+t)) n
+  have path : OddWordPath w (v i) (v (i+n)) := oddLabelPrefix_window h i n
+  have aff := (oddWordPath_iff_affine w (h i).1 (h i).2.1 (h (i+n)).2.1).mp path
+  have grew : oddWordDen w < oddWordGain w := gain n hn
+  have mult := Nat.mul_lt_mul_of_pos_right grew (show 0 < v i+2 by omega)
+  by_contra! bad
+  have small := Nat.mul_le_mul_left (oddWordDen w) (show v (i+n)+2 ≤ v i+2 by omega)
+  omega
+
 end ChainReading

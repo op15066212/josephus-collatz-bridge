@@ -381,6 +381,8 @@ import ChainReadingWords
 #print axioms ChainReading.exists_tail_minimum_short_gain
 #check ChainReading.exists_tail_all_prefix_gain
 #print axioms ChainReading.exists_tail_all_prefix_gain
+#check ChainReading.exists_tail_all_prefix_gain_and_rise
+#print axioms ChainReading.exists_tail_all_prefix_gain_and_rise
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
