@@ -96,4 +96,61 @@ theorem collatz_iff_root_path_hits_one :
     rw [← citer_add, ← citer_add, ← hv, hs, e]
     decide
 
+/-- 折半状态 2 在根对射线图中的坐标。 -/
+noncomputable def graftedTwo : GraftedVertex := graftedDecode.symm ⟨2, by decide, by decide⟩
+
+private theorem graftedTwo_value : (graftedDecode graftedTwo).val = 2 := by
+  simp [graftedTwo]
+
+private theorem nextN_citer {n x y : ℕ} (h : NextN n x y) : ∃ t, citer t x = y := by
+  induction n generalizing x with
+  | zero => exact ⟨0, h⟩
+  | succ n ih =>
+    obtain ⟨z, step, tail⟩ := h
+    obtain ⟨s, _, hs⟩ := next_citer step
+    obtain ⟨t, ht⟩ := ih tail
+    exact ⟨t+s, by rw [← citer_add, hs, ht]⟩
+
+private theorem chain_window {v : ℕ → ℕ} (step : ∀ i, Next (v i) (v (i+1)))
+    (i n : ℕ) : NextN n (v i) (v (i+n)) := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    refine ⟨v (i+1), step i, ?_⟩
+    simpa only [show i + 1 + n = i + (n+1) by omega] using ih (i+1)
+
+/-- 标准猜想等价于：根对射线图的每个顶点都能沿有向边抵达折半状态 2。 -/
+theorem collatz_iff_grafted_reaches_two :
+    (∀ x : ℕ, 0 < x → ∃ t, citer t x = 1) ↔
+      ∀ p : GraftedVertex, ∃ n, GraftedSteps n p graftedTwo := by
+  constructor
+  · intro hc p
+    obtain ⟨v, start, step⟩ := chain_from (graftedDecode p).property.1 (graftedDecode p).property.2
+    obtain ⟨t, ht⟩ := hc (v 0) (step 0).1
+    obtain ⟨s, hs, he⟩ := citer_chain step t
+    have h : v t = citer (s-t) 1 := by
+      rw [← ht, citer_add, Nat.sub_add_cancel hs, he]
+    have parity := (step t).2.1
+    have hv : v t = 2 ∨ v t = 4 := by
+      rcases citer_one_cycle (s-t) with h₁ | h₂ | h₄ <;> omega
+    have h22 : Next 2 2 := by
+      exact ⟨by decide, by decide, by decide, 1, by decide, fun i hi => by
+        have : i = 0 := by omega
+        subst i
+        decide⟩
+    have h42 : Next 4 2 := double_next (y := 2) (by decide) (by decide)
+    have e : v (t+1) = 2 := next_unique (step t) (hv.elim (· ▸ h22) (· ▸ h42))
+    refine ⟨t+1, (graftedDecode_nextN (t+1) p graftedTwo).mp ?_⟩
+    simpa only [Nat.zero_add, start, e, graftedTwo_value] using chain_window step 0 (t+1)
+  · intro hc x hx
+    obtain ⟨t, hp, he, _⟩ := even_unit_entry x hx
+    let p := graftedDecode.symm ⟨citer t x, hp, he⟩
+    have val : (graftedDecode p).val = citer t x := by simp [p]
+    obtain ⟨n, path⟩ := hc p
+    obtain ⟨s, hs⟩ := nextN_citer ((graftedDecode_nextN n p graftedTwo).mpr path)
+    rw [val, graftedTwo_value] at hs
+    refine ⟨1 + (s+t), ?_⟩
+    rw [← citer_add, ← citer_add, hs]
+    decide
+
 end ChainReading

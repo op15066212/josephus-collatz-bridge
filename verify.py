@@ -99,6 +99,7 @@ REQUIRED = (
     'ChainReading.root_bounded_iff_eventually_periodic',
     'ChainReading.root_pairs_escape_of_not_eventually_periodic',
     'ChainReading.collatz_iff_root_path_hits_one',
+    'ChainReading.collatz_iff_grafted_reaches_two',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

@@ -192,6 +192,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.root_pairs_escape_of_not_eventually_periodic
 #check ChainReading.collatz_iff_root_path_hits_one
 #print axioms ChainReading.collatz_iff_root_path_hits_one
+#check ChainReading.collatz_iff_grafted_reaches_two
+#print axioms ChainReading.collatz_iff_grafted_reaches_two
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse
