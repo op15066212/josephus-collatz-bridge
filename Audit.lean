@@ -229,6 +229,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_closed_iff
 #check ChainReading.oddWordPath_iff_affine
 #print axioms ChainReading.oddWordPath_iff_affine
+#check ChainReading.oddWordPath_affine_without_even_target_counterexample
+#print axioms ChainReading.oddWordPath_affine_without_even_target_counterexample
 #check ChainReading.oddWordPath_closed_unique
 #print axioms ChainReading.oddWordPath_closed_unique
 #check ChainReading.oddWordCycleStart_eq_some

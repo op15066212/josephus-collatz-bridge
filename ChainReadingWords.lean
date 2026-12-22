@@ -446,6 +446,14 @@ theorem oddWordPath_iff_affine (w : List ℕ) {x y : ℕ}
   have ez : z = y := by omega
   exact ez ▸ hxz
 
+/-- 即使起点是正偶数，仿射等式本身也不保证末点为偶数。 -/
+theorem oddWordPath_affine_without_even_target_counterexample :
+    oddWordDen [0] * (1+2) = oddWordGain [0] * (2+2) + oddWordOffset [0] ∧
+      ¬ OddWordPath [0] 2 1 := by
+  refine ⟨by decide, ?_⟩
+  rintro ⟨y, edge, rfl, _⟩
+  exact (by decide : ¬ 1 % 2 = 0) edge.2.2.1
+
 /-- 对正偶候选点，仿射不动点等式已足以认证闭路。 -/
 theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2 = 0) :
     OddWordPath w x x ↔

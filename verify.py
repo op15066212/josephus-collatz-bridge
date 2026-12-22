@@ -117,6 +117,7 @@ REQUIRED = (
     'ChainReading.infinite_odd_labels_iff_bounded_minima',
     'ChainReading.oddWordPath_closed_iff',
     'ChainReading.oddWordPath_iff_affine',
+    'ChainReading.oddWordPath_affine_without_even_target_counterexample',
     'ChainReading.oddWordPath_closed_unique',
     'ChainReading.oddWordCycleStart_eq_some',
     'ChainReading.oddLabelWordClock_eq_length_add_sum',
