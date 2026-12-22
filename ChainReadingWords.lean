@@ -606,4 +606,29 @@ theorem oddWordCycleStart_short_eq_two {w : List ℕ} {x : ℕ}
   simpa [h] using e
 
 
+/-- 每条以偶数结束的折半路径都可逐边标记，标签字长度就是边数。 -/
+theorem nextN_exists_oddWordPath {n x y : ℕ} (h : NextN n x y) (hy : y % 2 = 0) :
+    ∃ w : List ℕ, w.length = n ∧ OddWordPath w x y := by
+  induction n generalizing x with
+  | zero => exact ⟨[], rfl, h, hy⟩
+  | succ n ih =>
+    obtain ⟨z, step, tail⟩ := h
+    obtain ⟨k, tagged⟩ := next_iff_exists_odd_count.mp step
+    obtain ⟨w, len, path⟩ := ih tail
+    exact ⟨k :: w, by simp [len], z, tagged, path⟩
+
+/-- 根对射线图中，长度一至四的闭路只能从解码值 2 出发。 -/
+theorem graftedSteps_closed_short_eq_two {n : ℕ} {p : GraftedVertex}
+    (hp : 0 < n) (hb : n ≤ 4) (h : GraftedSteps n p p) :
+    (graftedDecode p).val = 2 := by
+  let x := graftedDecode p
+  have orbit := (graftedDecode_nextN n p p).mpr h
+  obtain ⟨w, len, path⟩ := nextN_exists_oddWordPath orbit x.property.2
+  have hn : w ≠ [] := by
+    intro e
+    simp [e] at len
+    omega
+  have result := (oddWordCycleStart_eq_some w x.val).mpr ⟨hn, x.property.1, x.property.2, path⟩
+  exact oddWordCycleStart_short_eq_two (len.trans_le hb) result
+
 end ChainReading
