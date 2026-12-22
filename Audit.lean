@@ -225,6 +225,10 @@ import ChainReadingWords
 #print axioms ChainReading.leastOddPrefixStart_monotone
 #check ChainReading.infinite_odd_labels_iff_bounded_minima
 #print axioms ChainReading.infinite_odd_labels_iff_bounded_minima
+#check ChainReading.oddWordPath_closed_iff
+#print axioms ChainReading.oddWordPath_closed_iff
+#check ChainReading.oddWordPath_closed_unique
+#print axioms ChainReading.oddWordPath_closed_unique
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

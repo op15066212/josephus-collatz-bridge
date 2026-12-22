@@ -346,4 +346,138 @@ theorem infinite_odd_labels_iff_bounded_minima (label : ℕ → ℕ) :
     obtain ⟨v, _, hv⟩ := (all_prefixes_iff_infinite_odd_labels label _).mp h
     exact ⟨v, hv⟩
 
+/-- 同时记录一段奇轮标签字的起点和末点。 -/
+def OddWordPath : List ℕ → ℕ → ℕ → Prop
+  | [], x, y => x = y ∧ y % 2 = 0
+  | k :: w, x, z => ∃ y, NextWithOddCount x y k ∧ OddWordPath w y z
+
+def oddWordGain (w : List ℕ) : ℕ := 3 ^ w.sum
+
+def oddWordDen (w : List ℕ) : ℕ := 2 ^ oddLabelWordClock w
+
+def oddWordOffset : List ℕ → ℕ
+  | [] => 0
+  | k :: w => 2^(k+1) * (oddWordGain w + oddWordOffset w)
+
+private theorem oddWordDen_cons (k : ℕ) (w : List ℕ) :
+    oddWordDen (k :: w) = 2^(k+1) * oddWordDen w := by
+  change 2^((k+1) + oddLabelWordClock w) = _
+  exact pow_add ..
+
+private theorem oddWordGain_cons (k : ℕ) (w : List ℕ) :
+    oddWordGain (k :: w) = 3^k * oddWordGain w := by
+  change 3^(k+w.sum) = _
+  exact pow_add ..
+
+private theorem oddWordPath_of_word (w : List ℕ) {x : ℕ} (xe : x % 2 = 0)
+    (h : HasOddLabelWord w x) : ∃ y, OddWordPath w x y := by
+  induction w generalizing x with
+  | nil => exact ⟨x, rfl, xe⟩
+  | cons k w ih =>
+    obtain ⟨y, a, b⟩ := h
+    obtain ⟨z, c⟩ := ih a.2.2.1 b
+    exact ⟨z, y, a, c⟩
+
+private theorem oddWordPath_even (w : List ℕ) {x y : ℕ} (h : OddWordPath w x y) :
+    y % 2 = 0 := by
+  induction w generalizing x with
+  | nil => exact h.2
+  | cons k w ih =>
+    obtain ⟨z, _, tail⟩ := h
+    exact ih tail
+
+private theorem oddWordPath_affine (w : List ℕ) {x y : ℕ} (h : OddWordPath w x y) :
+    oddWordDen w * (y+2) = oddWordGain w * (x+2) + oddWordOffset w := by
+  induction w generalizing x with
+  | nil =>
+    obtain ⟨rfl, _⟩ := h
+    rfl
+  | cons k w ih =>
+    obtain ⟨z, a, tail⟩ := h
+    obtain ⟨_, xe, _, edge⟩ := nextWithOddCount_iff_affine.mp a
+    have eq : 2^(k+1)*(z+2) = 3^k*(x+2) + 2^(k+1) := by
+      have e : 2*(x/2+1) = x+2 := by omega
+      calc
+        _ = 2*(2^k*(z+1)) + 2^(k+1) := by rw [pow_succ']; ring
+        _ = 3^k*(2*(x/2+1)) + 2^(k+1) := by rw [edge]; ring
+        _ = _ := by rw [e]
+    rw [oddWordDen_cons, mul_assoc, ih tail, oddWordGain_cons, oddWordOffset]
+    calc
+      _ = oddWordGain w * (2^(k+1)*(z+2)) + 2^(k+1)*oddWordOffset w := by ring
+      _ = _ := by rw [eq]; ring
+
+/-- 对正偶候选点，仿射不动点等式已足以认证闭路。 -/
+theorem oddWordPath_closed_iff (w : List ℕ) {x : ℕ} (xp : 0 < x) (xe : x % 2 = 0) :
+    OddWordPath w x x ↔
+      oddWordDen w * (x+2) = oddWordGain w * (x+2) + oddWordOffset w := by
+  refine ⟨oddWordPath_affine w, fun hf ↦ ?_⟩
+  obtain ⟨u, _, ue, uw⟩ := exists_hasOddLabelWord w
+  obtain ⟨v, huv⟩ := oddWordPath_of_word w ue uw
+  have av := oddWordPath_affine w huv
+  have hv := oddWordPath_even w huv
+  let D := oddWordDen w
+  let A := oddWordGain w
+  have eq : (A : ℤ) * ((x : ℤ) - u) = (D : ℤ) * ((x : ℤ) - v) := by
+    have h₁ : (D : ℤ) * ((x : ℤ) + 2) = (A : ℤ) * ((x : ℤ) + 2) + (oddWordOffset w : ℤ) := by exact_mod_cast hf
+    have h₂ : (D : ℤ) * ((v : ℤ) + 2) = (A : ℤ) * ((u : ℤ) + 2) + (oddWordOffset w : ℤ) := by exact_mod_cast av
+    linear_combination h₂ - h₁
+  have xve : (x : ℤ) - v = 2 * ((x / 2 : ℕ) - (v / 2 : ℕ) : ℤ) := by omega
+  have hdiv : ((2*D : ℕ) : ℤ) ∣ (A : ℤ) * ((x : ℤ) - u) := by
+    refine ⟨((x / 2 : ℕ) - (v / 2 : ℕ) : ℤ), ?_⟩
+    rw [eq, xve]; push_cast; ring
+  have hc : (2*D).Coprime A := by
+    change (2*2^(oddLabelWordClock w)).Coprime (3^w.sum)
+    rw [← Nat.pow_succ']
+    exact ((by decide : Nat.Coprime 2 3).pow_left _).pow_right _
+  have hnat := Int.natAbs_dvd_natAbs.mpr hdiv
+  simp only [Int.natAbs_mul, Int.natAbs_natCast] at hnat
+  have hd := hc.dvd_of_dvd_mul_left hnat
+  have hmod : u ≡ x [MOD 2^(oddLabelWordClock w+1)] := by
+    apply Nat.modEq_iff_dvd.mpr
+    apply Int.natAbs_dvd_natAbs.mp
+    simpa only [Int.natAbs_natCast, Nat.pow_succ', D, oddWordDen] using hd
+  have xw := (hasOddLabelWord_iff_modEq w ue xe xp uw).mpr hmod
+  obtain ⟨y, hxy⟩ := oddWordPath_of_word w xe xw
+  have ay := oddWordPath_affine w hxy
+  have ep : oddWordDen w * (y+2) = oddWordDen w * (x+2) := ay.trans hf.symm
+  have pos : 0 < oddWordDen w := by unfold oddWordDen; positivity
+  have e := Nat.eq_of_mul_eq_mul_left pos ep
+  have ey : y = x := by omega
+  exact ey ▸ hxy
+/-- 非空标签字的仿射偏移严格为正。 -/
+theorem oddWordOffset_pos {w : List ℕ} (h : w ≠ []) : 0 < oddWordOffset w := by
+  cases w with
+  | nil => contradiction
+  | cons k w =>
+    change 0 < 2^(k+1) * (3^w.sum + oddWordOffset w)
+    positivity
+
+/-- 一个非空标签字至多有一个正偶闭路起点。 -/
+theorem oddWordPath_closed_unique {w : List ℕ} (hw : w ≠ []) {x y : ℕ}
+    (hx : OddWordPath w x x) (hy : OddWordPath w y y) : x = y := by
+  have a := oddWordPath_affine w hx
+  have b := oddWordPath_affine w hy
+  have pos := oddWordOffset_pos hw
+  let D := oddWordDen w
+  let A := oddWordGain w
+  have gt : A < D := by
+    by_contra! le
+    have h := Nat.mul_le_mul_right (x+2) le
+    change D*(x+2) = A*(x+2) + oddWordOffset w at a
+    omega
+  have c (z : ℕ) (h : D*(z+2) = A*(z+2)+oddWordOffset w) :
+      (D-A)*(z+2) = oddWordOffset w := by
+    rw [Nat.sub_mul]
+    omega
+  have e := Nat.eq_of_mul_eq_mul_left (by omega : 0 < D-A) ((c x a).trans (c y b).symm)
+  omega
+
+example : OddWordPath [1] 2 2 := (oddWordPath_closed_iff [1] (by decide) rfl).mpr (by decide)
+example : ¬ ∃ x, 0 < x ∧ x % 2 = 0 ∧ OddWordPath [2] x x := by
+  rintro ⟨x, xp, xe, h⟩
+  have e := (oddWordPath_closed_iff [2] xp xe).mp h
+  change 8*(x+2) = 9*(x+2)+8 at e
+  omega
+
+
 end ChainReading
