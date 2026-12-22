@@ -1,10 +1,19 @@
 name: Lean 证明核验
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_lean:
+        description: 'Run the full Lean proof build'
+        required: false
+        default: false
+        type: boolean
 env:
   LEAN_NUM_THREADS: '3'
 concurrency:
   group: lean-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -23,7 +32,7 @@ jobs:
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
   build:
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[lean]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.run_lean == 'true' || inputs.run_lean == true) || github.event_name != 'workflow_dispatch' && contains(github.event.head_commit.message, '[lean]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -39,8 +48,8 @@ jobs:
       - uses: leanprover/lean-action@c544e89643240c6b398f14a431bcdc6309e36b3e # v1
         with:
           auto-config: false
-          use-mathlib-cache: false
-          use-github-cache: false
+          use-mathlib-cache: true
+          use-github-cache: true
           reinstall-transient-toolchain: false
       - name: Lean 构建（显式超时）
         shell: bash
