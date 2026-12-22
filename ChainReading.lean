@@ -209,6 +209,51 @@ def Splices (r s t : ℕ) : Prop :=
   RootEdge r s ∧ RootEdge s t ∧ ∃ k : ℕ,
     2 ^ k * (max s (2 * t) + 1) = 3 ^ k * (max r (2 * s) / 2 + 1)
 
+private theorem recover_half {x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
+    (unit : x % 3 ≠ 0) : x = max (root x) (2 * root (x / 2)) := by
+  obtain ⟨y, step⟩ := next_exists pos even
+  rw [← next_root step]
+  exact recover step unit
+
+/-- 正偶数且模三非零，与可解码的约瑟夫根对一一对应。 -/
+def rootPairEquiv : {x : ℕ // 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0} ≃
+    {p : ℕ × ℕ // RootEdge p.1 p.2} where
+  toFun x := by
+    have e := recover_half x.property.1 x.property.2.1 x.property.2.2
+    refine ⟨(root x.val, root (x.val / 2)), ?_⟩
+    unfold RootEdge
+    dsimp only
+    rw [← e]
+    exact ⟨x.property.1, x.property.2.1, x.property.2.2, rfl, rfl⟩
+  invFun p := ⟨max p.val.1 (2 * p.val.2), p.property.1, p.property.2.1, p.property.2.2.1⟩
+  left_inv x := by
+    apply Subtype.ext
+    exact (recover_half x.property.1 x.property.2.1 x.property.2.2).symm
+  right_inv p := by
+    apply Subtype.ext
+    exact Prod.ext p.property.2.2.2.1 p.property.2.2.2.2
+
+/-- 三根拼接不是近似：根对换坐标后，边恰好是原折半后继。 -/
+theorem rootPairEquiv_next_iff
+    (p q : {r : ℕ × ℕ // RootEdge r.1 r.2}) :
+    Next (rootPairEquiv.symm p).val (rootPairEquiv.symm q).val ↔
+    p.val.2 = q.val.1 ∧ Splices p.val.1 p.val.2 q.val.2 := by
+  let x := max p.val.1 (2 * p.val.2)
+  let y := max q.val.1 (2 * q.val.2)
+  change Next x y ↔ _
+  constructor
+  · intro step
+    have overlap : p.val.2 = q.val.1 :=
+      p.property.2.2.2.2.symm.trans ((next_root step).symm.trans q.property.2.2.2.1)
+    refine ⟨overlap, p.property, ?_, ?_⟩
+    · rw [overlap]
+      exact q.property
+    · simpa only [x, y, overlap] using (next_iff_affine.mp step).2.2.2
+  · rintro ⟨overlap, _, _, h⟩
+    apply next_iff_affine.mpr
+    exact ⟨p.property.1, p.property.2.1, q.property.2.1, by
+      simpa only [x, y, overlap] using h⟩
+
 /-- 三个根能连续读到，当且仅当两条边有效且解码值满足仿射拼接式。 -/
 theorem root_splice_iff (r s t : ℕ) :
     (∃ x y z, Next x y ∧ Next y z ∧ x % 3 ≠ 0 ∧

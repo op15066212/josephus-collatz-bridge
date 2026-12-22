@@ -34,6 +34,8 @@
 
 [三根窗口与唯一提升](ResetRotation.md#用三个相邻根检查轨道拼接)：next_iff_affine、root_splice_iff 和 root_path_iff 已形式化。窗口检验可还原整条模三非零的折半记录。root_bounded_iff_eventually_periodic 另证根序列有界当且仅当折半记录最终周期；既不保证有界，也不排除非平凡周期。
 
+[根对状态的图同构](ResetRotation.md#用三个相邻根检查轨道拼接)：`rootPairEquiv` 与 `rootPairEquiv_next_iff` 证明状态双射和后继等价，覆盖全部模三非零正偶状态。
+
 [折半记录的逆向枚举](ResetRotation.md#用三个相邻根检查轨道拼接)：`next_iff_predecessor` 用整除 y+1 的 3 的幂列全正前驱；限制到模三非零的路径时再按输入余类筛选。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。
