@@ -108,6 +108,7 @@ REQUIRED = (
     'ChainReading.same_odd_labels_start_gap',
     'ChainReading.same_infinite_odd_labels_start',
     'ChainReading.eventually_periodic_odd_labels_iff',
+    'ChainReading.hasOddLabelWord_iff_modEq',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',
     'ChainReading.graftedNext_citer_exact',

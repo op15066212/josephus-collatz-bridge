@@ -8,6 +8,7 @@ import MultiExit
 import PairedClassReach
 import ChainReadingSpec
 import ChainReadingCollatz
+import ChainReadingWords
 
 -- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
@@ -210,6 +211,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.same_infinite_odd_labels_start
 #check ChainReading.eventually_periodic_odd_labels_iff
 #print axioms ChainReading.eventually_periodic_odd_labels_iff
+#check ChainReading.hasOddLabelWord_iff_modEq
+#print axioms ChainReading.hasOddLabelWord_iff_modEq
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

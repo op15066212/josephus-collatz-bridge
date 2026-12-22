@@ -78,6 +78,8 @@
 
 [奇轮标签的刚性](ResetRotation.md#用三个相邻根检查轨道拼接)：`same_odd_labels_difference` 给出同标签路径的差值换算，`same_odd_labels_start_gap` 给出起点差的整除条件，`eventually_periodic_odd_labels_iff` 保留周期与起始时刻。
 
+[有限标签字的精确余类](ResetRotation.md#用三个相邻根检查轨道拼接)：`hasOddLabelWord_iff_modEq` 给出正偶起点实现同一有限标签字的充要条件，模数比仅看时钟多一位。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。
