@@ -65,6 +65,7 @@ REQUIRED = (
     'ChainReading.root_splice_iff',
     'ChainReading.root_path_iff',
     'ChainReading.root_bounded_iff_eventually_periodic',
+    'ChainReading.collatz_iff_root_path_hits_one',
     'ChainReading.cover',
     'ChainReading.disperse',
     'ChainReading.disperse_closed',

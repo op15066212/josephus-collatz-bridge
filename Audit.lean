@@ -7,6 +7,7 @@ import OffsetMerge
 import MultiExit
 import PairedClassReach
 import ChainReadingSpec
+import ChainReadingCollatz
 
 -- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
@@ -123,6 +124,8 @@ import ChainReadingSpec
 #print axioms ChainReading.root_path_iff
 #check ChainReading.root_bounded_iff_eventually_periodic
 #print axioms ChainReading.root_bounded_iff_eventually_periodic
+#check ChainReading.collatz_iff_root_path_hits_one
+#print axioms ChainReading.collatz_iff_root_path_hits_one
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

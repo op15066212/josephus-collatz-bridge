@@ -34,6 +34,8 @@
 
 [三根窗口与唯一提升](ResetRotation.md#用三个相邻根检查轨道拼接)：next_iff_affine、root_splice_iff 和 root_path_iff 已形式化。窗口检验可还原整条模三非零的折半记录。root_bounded_iff_eventually_periodic 另证根序列有界当且仅当折半记录最终周期；既不保证有界，也不排除非平凡周期。
 
+[标准猜想的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`ChainReading.collatz_iff_root_path_hits_one` 证明，正整数考拉兹猜想等价于所有合法无限报三根路径都出现根对 (1,1)。覆盖全部正起点；未证明根对必然出现。
+
 [两根以下的循环排除](ResetRotation.md#只经过一两个链根的非平凡循环被排除)：纸笔证明根图的唯一自环与唯一二环，并用真实拼接条件排除二环。任何非平凡正整数循环至少经过三个链根；不排除更大循环或无界轨道。有限复算不替代全称证明。
 
 [两步相连的首降](PairedDescent.md)：many_pairs 给出无界时差的构造，exact19 则刻画了指定首降对 (19,8) 的全部正奇数参数。后者不是把前者代入一个数：取 N=3 时，parameters 要求 32 整除 27q+1，而 q 除以 256 余 29 时，27q+1 除以 32 余 16。这一整类满足分类，却取不到该构造所需的参数。
