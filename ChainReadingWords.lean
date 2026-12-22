@@ -617,18 +617,38 @@ theorem nextN_exists_oddWordPath {n x y : ℕ} (h : NextN n x y) (hy : y % 2 = 0
     obtain ⟨w, len, path⟩ := ih tail
     exact ⟨k :: w, by simp [len], z, tagged, path⟩
 
+/-- 忘记逐边标签，保留折半边数和两端。 -/
+theorem oddWordPath_nextN {w : List ℕ} {x y : ℕ} (h : OddWordPath w x y) :
+    NextN w.length x y := by
+  induction w generalizing x with
+  | nil => exact h.1
+  | cons k w ih =>
+    obtain ⟨z, edge, tail⟩ := h
+    exact ⟨z, next_iff_exists_odd_count.mpr ⟨k, edge⟩, ih tail⟩
+
+/-- 根对射线图上的任意非空闭路，恰对应一个由闭路判定器接受的同长度标签字。 -/
+theorem graftedSteps_closed_iff_cycle_word {n : ℕ} (hn : 0 < n) (p : GraftedVertex) :
+    GraftedSteps n p p ↔
+      ∃ w : List ℕ, w.length = n ∧ oddWordCycleStart w = some (graftedDecode p).val := by
+  let x := graftedDecode p
+  rw [← graftedDecode_nextN]
+  constructor
+  · intro h
+    obtain ⟨w, len, path⟩ := nextN_exists_oddWordPath h x.property.2
+    have hw : w ≠ [] := by
+      intro e
+      simp [e] at len
+      omega
+    exact ⟨w, len, (oddWordCycleStart_eq_some w x.val).mpr ⟨hw, x.property.1, x.property.2, path⟩⟩
+  · rintro ⟨w, len, result⟩
+    have path := ((oddWordCycleStart_eq_some w x.val).mp result).2.2.2
+    simpa only [len] using oddWordPath_nextN path
+
 /-- 根对射线图中，长度一至四的闭路只能从解码值 2 出发。 -/
 theorem graftedSteps_closed_short_eq_two {n : ℕ} {p : GraftedVertex}
     (hp : 0 < n) (hb : n ≤ 4) (h : GraftedSteps n p p) :
     (graftedDecode p).val = 2 := by
-  let x := graftedDecode p
-  have orbit := (graftedDecode_nextN n p p).mpr h
-  obtain ⟨w, len, path⟩ := nextN_exists_oddWordPath orbit x.property.2
-  have hn : w ≠ [] := by
-    intro e
-    simp [e] at len
-    omega
-  have result := (oddWordCycleStart_eq_some w x.val).mpr ⟨hn, x.property.1, x.property.2, path⟩
+  obtain ⟨w, len, result⟩ := (graftedSteps_closed_iff_cycle_word hp p).mp h
   exact oddWordCycleStart_short_eq_two (len.trans_le hb) result
 
 end ChainReading

@@ -94,6 +94,8 @@
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
 
+[任意非空闭路与标签字的双向对应](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_iff_cycle_word` 保留闭路长度和起点，并允许把标签判定器的结果译回约瑟夫根对射线图。
+
 [全图上的双向归约](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_reaches_two` 将标准猜想等价为根对射线图上每个顶点都能到达 2 的坐标。仍未证明这一可达性。
 
 [固定余类的障碍](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_next_mod_not_deterministic` 在模三非零折半图中为每个 m > 2 给出见证；`next_mod_not_deterministic` 是忘掉定义域限制后的推论。
