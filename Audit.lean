@@ -385,6 +385,8 @@ import ChainReadingWords
 #print axioms ChainReading.exists_tail_all_prefix_gain_and_rise
 #check ChainReading.odd_labels_periodic_iff_eventual_window_contraction
 #print axioms ChainReading.odd_labels_periodic_iff_eventual_window_contraction
+#check ChainReading.odd_label_prefix_gain_tends_zero
+#print axioms ChainReading.odd_label_prefix_gain_tends_zero
 #check ChainReading.cover
 #print axioms ChainReading.cover
 #check ChainReading.disperse

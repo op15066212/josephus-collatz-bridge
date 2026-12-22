@@ -1098,4 +1098,79 @@ theorem odd_labels_periodic_iff_eventual_window_contraction {v label : ℕ → �
     obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h unit np a
     exact (not_lt_of_ge (gain p hp).le) (contract i hi)
 
+open Filter in
+/-- 最终周期的标签前缀净倍率趋于零，而不只是保持有界。 -/
+theorem odd_label_prefix_gain_tends_zero {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
+    (per : ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
+    Tendsto (fun n ↦ ((oddWordGain (oddLabelPrefix label n) : ℕ) : ℝ) /
+      oddWordDen (oddLabelPrefix label n)) atTop (nhds 0) := by
+  obtain ⟨a, p, hp, periodic⟩ := per
+  let shift := fun t ↦ label (a+t)
+  let w := oddLabelPrefix shift p
+  let ρ := wordRatio w
+  have state := (eventually_periodic_odd_labels_iff v label h a p).mp periodic
+  have path : OddWordPath w (v a) (v (a+p)) := oddLabelPrefix_window h a p
+  rw [state a le_rfl] at path
+  have fixed := (oddWordPath_closed_iff w (h a).1 (h a).2.1).mp path
+  have len : w.length = p := by simp [w, oddLabelPrefix]
+  have ne : w ≠ [] := by intro e; simp [e] at len; omega
+  have offset := oddWordOffset_pos ne
+  have contraction : oddWordGain w < oddWordDen w := by
+    by_contra! bad
+    have mul := Nat.mul_le_mul_right (v a+2) bad
+    omega
+  have ρlt : ρ < 1 := by
+    apply (div_lt_iff₀ (show (0 : ℝ) < oddWordDen w by unfold oddWordDen; positivity)).mpr
+    rw [one_mul]
+    exact_mod_cast contraction
+  have shift_period : (fun t ↦ shift (p+t)) = shift := by
+    funext t
+    dsimp [shift]
+    rw [show a+(p+t) = (a+t)+p by omega]
+    exact periodic _ (by omega)
+  have split_ratio (k r : ℕ) :
+      wordRatio (oddLabelPrefix shift (p*k+r)) = ρ^k * wordRatio (oddLabelPrefix shift r) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [show p*(k+1)+r = p+(p*k+r) by simp [Nat.mul_succ]; omega,
+        oddLabelPrefix_split, wordRatio_append, shift_period, ih, pow_succ]
+      change ρ * (ρ^k * wordRatio (oddLabelPrefix shift r)) = _
+      ring
+  let R := fun r ↦ wordRatio (oddLabelPrefix shift r)
+  obtain ⟨m, _, hmax⟩ := Finset.exists_max_image (Finset.range p) R
+    ⟨0, Finset.mem_range.mpr hp⟩
+  let K := wordRatio (oddLabelPrefix label a) * R m
+  have conv : Tendsto (fun k : ℕ ↦ K * ρ^k) atTop (nhds 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (wordRatio_pos w).le ρlt).const_mul K
+  refine Metric.tendsto_atTop.mpr (fun ε eps ↦ ?_)
+  obtain ⟨M, hM⟩ := Metric.tendsto_atTop.mp conv ε eps
+  refine ⟨a+p*M, fun n hn ↦ ?_⟩
+  let d := n-a
+  let k := d/p
+  let r := d%p
+  have hk : M ≤ k := (Nat.le_div_iff_mul_le hp).mpr (by dsimp [d]; rw [Nat.mul_comm]; omega)
+  have decomp : n = a+(p*k+r) := by
+    have eq := Nat.div_add_mod d p
+    dsimp [k, r, d] at *
+    omega
+  change dist (wordRatio (oddLabelPrefix label n)) 0 < ε
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (wordRatio_pos _).le, decomp,
+    oddLabelPrefix_split, wordRatio_append]
+  change wordRatio (oddLabelPrefix label a) * wordRatio (oddLabelPrefix shift (p*k+r)) < ε
+  rw [split_ratio]
+  have upper := hmax r (Finset.mem_range.mpr (Nat.mod_lt d hp))
+  have le : wordRatio (oddLabelPrefix label a) * (ρ^k * R r) ≤ K * ρ^k := by
+    dsimp [K]
+    rw [mul_right_comm (wordRatio (oddLabelPrefix label a)) (R m) (ρ^k), ← mul_assoc]
+    exact mul_le_mul_of_nonneg_left upper (mul_nonneg (wordRatio_pos _).le
+      (pow_nonneg (wordRatio_pos w).le _))
+  have small := hM k hk
+  have nonneg : 0 ≤ K * ρ^k :=
+    mul_nonneg (mul_nonneg (wordRatio_pos _).le (wordRatio_pos _).le)
+      (pow_nonneg (wordRatio_pos w).le _)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg nonneg] at small
+  exact le.trans_lt small
+
 end ChainReading
