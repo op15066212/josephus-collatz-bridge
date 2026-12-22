@@ -5,10 +5,40 @@ namespace ChainReading
 
 open Accelerated CollatzIterate
 
+/-- 第 k+1 次加速迭代才再次遇到偶数。 -/
+theorem nextWithOddCount_TcIter {x y k : ℕ} (h : NextWithOddCount x y k) :
+    TcIter (k+1) x = y ∧ ∀ i < k, TcIter (i+1) x % 2 = 1 := by
+  have shift (n : ℕ) : TcIter (n+1) x = TcIter n (Tc x) := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      exact (TcIter_succ (n+1) x).trans ((congrArg Tc ih).trans (TcIter_succ n (Tc x)).symm)
+  obtain ⟨_, _, _, e, odds⟩ := h
+  exact ⟨(shift k).trans e.symm, fun i hi ↦ (congrArg (· % 2) (shift i)).trans (odds i hi)⟩
+
+/-- 一次初始折半、k 次加速奇轮，在标准时钟中共走 2k+1 步。 -/
+theorem nextWithOddCount_citer {x y k : ℕ} (h : NextWithOddCount x y k) :
+    citer (2*k+1) x = y := by
+  obtain ⟨_, he, _, e, odds⟩ := h
+  have count (n : ℕ) (hn : n ≤ k) : oddCount n (Tc x) = n := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [oddCount_succ, ih (by omega), ite_eq_right (by have := odds n (by omega); omega)]
+  rw [TcIter_eq_citer, count k le_rfl, Tc_eq_collatz_of_even he, ← citer_one, citer_add] at e
+  simpa only [two_mul] using e.symm
+
+/-- 根对射线图每条边的标准考拉兹耗时，只依赖解码后的起点。 -/
+theorem graftedNext_citer_exact {p q : GraftedVertex} (h : GraftedNext p q) :
+    citer (2 * ((graftedDecode p).val / 2 + 1).factorization 2 + 1) (graftedDecode p).val =
+      (graftedDecode q).val := by
+  obtain ⟨k, edge⟩ := next_iff_exists_odd_count.mp ((graftedDecode_next_iff p q).mpr h)
+  rw [← nextWithOddCount_eq_factorization edge]
+  exact nextWithOddCount_citer edge
+
 private theorem next_citer {x y : ℕ} (h : Next x y) : ∃ t, 0 < t ∧ citer t x = y := by
-  obtain ⟨_, he, _, k, e, _⟩ := h
-  rw [TcIter_eq_citer, Tc_eq_collatz_of_even he, ← citer_one, citer_add] at e
-  exact ⟨_, by omega, e.symm⟩
+  obtain ⟨k, edge⟩ := next_iff_exists_odd_count.mp h
+  exact ⟨2*k+1, by omega, nextWithOddCount_citer edge⟩
 
 private theorem citer_chain {v : ℕ → ℕ} (h : ∀ i, Next (v i) (v (i+1))) (i : ℕ) :
     ∃ t, i ≤ t ∧ citer t (v 0) = v i := by

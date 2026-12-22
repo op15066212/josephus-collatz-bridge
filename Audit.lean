@@ -194,6 +194,18 @@ import ChainReadingCollatz
 #print axioms ChainReading.graftedDecode_next_iff
 #check ChainReading.graftedDecode_nextN
 #print axioms ChainReading.graftedDecode_nextN
+#check ChainReading.next_iff_exists_odd_count
+#print axioms ChainReading.next_iff_exists_odd_count
+#check ChainReading.nextWithOddCount_iff_affine
+#print axioms ChainReading.nextWithOddCount_iff_affine
+#check ChainReading.nextWithOddCount_eq_factorization
+#print axioms ChainReading.nextWithOddCount_eq_factorization
+#check ChainReading.nextWithOddCount_citer
+#print axioms ChainReading.nextWithOddCount_citer
+#check ChainReading.nextWithOddCount_TcIter
+#print axioms ChainReading.nextWithOddCount_TcIter
+#check ChainReading.graftedNext_citer_exact
+#print axioms ChainReading.graftedNext_citer_exact
 #check ChainReading.root_splice_iff
 #print axioms ChainReading.root_splice_iff
 #check ChainReading.rootPairEquiv

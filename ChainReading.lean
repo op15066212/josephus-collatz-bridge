@@ -154,22 +154,35 @@ private theorem rounding_agrees (k n : ℕ)
       · rw [e]; exact hj k (by omega)
     rw [TcIter_succ, JnextC.jiter, (Tc_eq_collatz_collatz_of_odd ho).trans (JnextC.jnext_odd _ ho).symm, e]
 
-/-- 折半后走到下一次偶数输入，等价于末点为偶数并满足一个仿射等式。 -/
-theorem next_iff_affine {x y : ℕ} : Next x y ↔
-    0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
-      ∃ k : ℕ, 2 ^ k * (y + 1) = 3 ^ k * (x / 2 + 1) := by
+/-- 一条折半记录边，保留其后连续奇轮的确切次数。 -/
+def NextWithOddCount (x y k : ℕ) : Prop :=
+  0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
+    y = TcIter k (Tc x) ∧ ∀ i < k, TcIter i (Tc x) % 2 = 1
+
+/-- 忘掉奇轮次数即得原有折半边。 -/
+theorem next_iff_exists_odd_count {x y : ℕ} : Next x y ↔ ∃ k, NextWithOddCount x y k := by
   constructor
-  · rintro ⟨hp, he, hy, k, h, ho⟩
+  · rintro ⟨pos, even, target, k, e, odds⟩
+    exact ⟨k, pos, even, target, e, odds⟩
+  · rintro ⟨k, pos, even, target, e, odds⟩
+    exact ⟨pos, even, target, k, e, odds⟩
+
+/-- 仿射等式不只证明边存在，还给出同一个奇轮次数。 -/
+theorem nextWithOddCount_iff_affine {x y k : ℕ} : NextWithOddCount x y k ↔
+    0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
+      2 ^ k * (y + 1) = 3 ^ k * (x / 2 + 1) := by
+  constructor
+  · rintro ⟨hp, he, hy, h, ho⟩
     have hx : Tc x = x / 2 := by simp [Tc, he]
     rw [hx] at h ho
     have hj : ∀ i < k, JnextC.jiter i (x / 2) % 2 = 1 := by
       intro i hi
       rw [← rounding_agrees i (x / 2) (Or.inl fun j hj => ho j (lt_trans hj hi))]
       exact ho i hi
-    exact ⟨hp, he, hy, k, by
+    exact ⟨hp, he, hy, by
       rw [h, rounding_agrees k (x / 2) (Or.inl ho)]
       exact JnextC.odd_residue_affine _ _ ((JnextC.jiter_odd_prefix_iff _ _).mp hj)⟩
-  · rintro ⟨hp, he, hy, k, h⟩
+  · rintro ⟨hp, he, hy, h⟩
     have hc : (2 ^ k).Coprime (3 ^ k) := ((by decide : Nat.Coprime 2 3).pow_left k).pow_right k
     have hd : 2 ^ k ∣ x / 2 + 1 := hc.dvd_of_dvd_mul_left ⟨y+1, h.symm⟩
     have hj := (JnextC.jiter_odd_prefix_iff k (x / 2)).mpr hd
@@ -177,10 +190,45 @@ theorem next_iff_affine {x y : ℕ} : Next x y ↔
       have e := h.trans (JnextC.odd_residue_affine k (x / 2) hd).symm
       have e' := Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide : 0 < 2)) e
       omega
-    refine ⟨hp, he, hy, k, ?_, ?_⟩
+    refine ⟨hp, he, hy, ?_, ?_⟩
     · simpa only [Tc, ite_eq_left he, rounding_agrees k (x / 2) (Or.inr hj)] using ey
     · intro i hi
       simpa only [Tc, ite_eq_left he, rounding_agrees i (x / 2) (Or.inr fun j hj' => hj j (lt_trans hj' hi))] using hj i hi
+
+/-- 保留原来的无标签边接口。 -/
+theorem next_iff_affine {x y : ℕ} : Next x y ↔
+    0 < x ∧ x % 2 = 0 ∧ y % 2 = 0 ∧
+      ∃ k : ℕ, 2 ^ k * (y + 1) = 3 ^ k * (x / 2 + 1) := by
+  rw [next_iff_exists_odd_count]
+  constructor
+  · rintro ⟨k, edge⟩
+    obtain ⟨pos, even, target, eq⟩ := nextWithOddCount_iff_affine.mp edge
+    exact ⟨pos, even, target, k, eq⟩
+  · rintro ⟨pos, even, target, k, eq⟩
+    exact ⟨k, nextWithOddCount_iff_affine.mpr ⟨pos, even, target, eq⟩⟩
+
+/-- 末点先重回偶数时，奇轮次数可以从起点直接读出。 -/
+theorem nextWithOddCount_eq_factorization {x y k : ℕ} (h : NextWithOddCount x y k) :
+    k = (x / 2 + 1).factorization 2 := by
+  obtain ⟨_, _, even, eq⟩ := nextWithOddCount_iff_affine.mp h
+  have hc : (2 ^ k).Coprime (3 ^ k) := ((by decide : Nat.Coprime 2 3).pow_left k).pow_right k
+  obtain ⟨q, e⟩ := hc.dvd_of_dvd_mul_left ⟨y+1, eq.symm⟩
+  have cancel : y+1 = 3^k*q := by
+    apply Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by decide : 0 < 2))
+    rw [eq, e, mul_left_comm]
+  have qodd : ¬ 2 ∣ q := by
+    intro hd
+    have hh := dvd_mul_of_dvd_right hd (3^k)
+    rw [← cancel, Nat.dvd_iff_mod_eq_zero] at hh
+    omega
+  have posq : 0 < q := by
+    by_contra! hz
+    have hzero : q = 0 := by omega
+    simp [hzero] at cancel
+  rw [e, Nat.factorization_mul (Nat.pow_pos (by decide : 0 < 2)).ne' posq.ne',
+    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd qodd, add_zero,
+    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 2)]
+  simp
 
 /-- 从偶数折半记录 y 反查：每个前驱由 y+1 的一个 3 的幂因子给出。 -/
 theorem next_iff_predecessor {x y : ℕ} : Next x y ↔
