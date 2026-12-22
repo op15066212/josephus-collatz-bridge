@@ -74,6 +74,8 @@ REQUIRED = (
     'ChainReading.root_splice_iff',
     'ChainReading.rootPairEquiv',
     'ChainReading.rootPairEquiv_next_iff',
+    'ChainReading.RootPairSteps',
+    'ChainReading.rootPairEquiv_nextN',
     'ChainReading.root_path_iff',
     'ChainReading.root_bounded_iff_eventually_periodic',
     'ChainReading.root_pairs_escape_of_not_eventually_periodic',

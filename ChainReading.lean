@@ -485,6 +485,43 @@ theorem rootPairEquiv_next_iff
     exact ⟨p.property.1, p.property.2.1, q.property.2.1, by
       simpa only [x, y, overlap] using h⟩
 
+/-- 根对之间恰有 n 条合法三根拼接边。 -/
+def RootPairSteps : ℕ → {p : ℕ × ℕ // RootEdge p.1 p.2} →
+    {p : ℕ × ℕ // RootEdge p.1 p.2} → Prop
+  | 0, p, q => p = q
+  | n+1, p, q => ∃ r, (p.val.2 = r.val.1 ∧ Splices p.val.1 p.val.2 r.val.2) ∧
+      RootPairSteps n r q
+
+/-- 根对换坐标保留任意有限路径的精确长度。 -/
+theorem rootPairEquiv_nextN (n : ℕ) (p q : {r : ℕ × ℕ // RootEdge r.1 r.2}) :
+    NextN n (rootPairEquiv.symm p).val (rootPairEquiv.symm q).val ↔ RootPairSteps n p q := by
+  induction n generalizing p q with
+  | zero =>
+    change (rootPairEquiv.symm p).val = (rootPairEquiv.symm q).val ↔ p = q
+    exact ⟨fun h => rootPairEquiv.symm.injective (Subtype.ext h),
+      fun h => congrArg (fun r => (rootPairEquiv.symm r).val) h⟩
+  | succ n ih =>
+    constructor
+    · rintro ⟨z, h, tail⟩
+      have hp : 0 < z := by
+        cases n with
+        | zero =>
+          change z = (rootPairEquiv.symm q).val at tail
+          rw [tail]
+          exact (rootPairEquiv.symm q).property.1
+        | succ k =>
+          obtain ⟨_, step, _⟩ := tail
+          exact step.1
+      let a := (⟨z, hp, h.2.2.1, next_unit h (rootPairEquiv.symm p).property.2.2⟩ :
+        {x : ℕ // 0 < x ∧ x % 2 = 0 ∧ x % 3 ≠ 0})
+      let r := rootPairEquiv a
+      have hr : (rootPairEquiv.symm r).val = z := by simp [r, a]
+      refine ⟨r, (rootPairEquiv_next_iff p r).mp ?_, (ih r q).mp ?_⟩
+      · simpa only [hr] using h
+      · simpa only [hr] using tail
+    · rintro ⟨r, edge, tail⟩
+      exact ⟨(rootPairEquiv.symm r).val, (rootPairEquiv_next_iff p r).mpr edge, (ih r q).mpr tail⟩
+
 /-- 三个根能连续读到，当且仅当两条边有效且解码值满足仿射拼接式。 -/
 theorem root_splice_iff (r s t : ℕ) :
     (∃ x y z, Next x y ∧ Next y z ∧ x % 3 ≠ 0 ∧

@@ -36,6 +36,8 @@
 
 [根对状态的图同构](ResetRotation.md#用三个相邻根检查轨道拼接)：`rootPairEquiv` 与 `rootPairEquiv_next_iff` 证明状态双射和后继等价，覆盖全部模三非零正偶状态。
 
+[有限路径的精确迁移](ResetRotation.md#用三个相邻根检查轨道拼接)：`rootPairEquiv_nextN` 对每个步数证明折半状态和合法根对的可达关系等价。
+
 [折半记录的逆向枚举](ResetRotation.md#用三个相邻根检查轨道拼接)：`next_iff_predecessor` 用整除 y+1 的 3 的幂列全正前驱；限制到模三非零的路径时再按输入余类筛选。
 
 [折半前驱的精确个数](ResetRotation.md#用三个相邻根检查轨道拼接)：`predecessor_finset_card` 证明正偶数 y 的正前驱恰有 v₃(y+1)+1 个，未筛除 3 的倍数。
