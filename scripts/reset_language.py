@@ -102,6 +102,35 @@ def word_capacity(rounds: int, errors: int) -> int:
     return sum(comb(rounds+1, 2*j) for j in range(min(errors, (rounds+1)//2)+1))
 
 
+def centre_labels(bits: tuple[int, ...], answers: tuple[int, ...]) -> list[tuple[int, ...]]:
+    """Finite prefix of the centre-label construction; rows give centre indices in label order.
+
+    In each row the chosen answers are sorted. After a row, all previously
+    unlabelled integers through its largest answer are frozen (default label 0).
+    An unfinished row is omitted; this is not an unboundedness test.
+    """
+    if (len(bits) != len(answers) or any(b not in (0, 1) for b in bits)
+            or any(a < 0 for a in answers)):
+        raise ValueError('a binary word and equally many nonnegative answers required')
+    rows: list[tuple[int, ...]] = []
+    bound = end = -1
+    while True:
+        radius = len(rows)
+        pending: dict[tuple[int, ...], dict[int, int]] = {}
+        for i in range(end+1+radius, len(bits)-radius):
+            if answers[i] <= bound:
+                continue
+            group = pending.setdefault(bits[i-radius:i+radius+1], {})
+            group.setdefault(answers[i], i)
+            if len(group) == radius+2:
+                rows.append(tuple(group[a] for a in sorted(group)))
+                bound = max(group)
+                end = i+radius
+                break
+        else:
+            return rows
+
+
 def first_returns(bits: tuple[int, ...], width: int) -> list[tuple[int, int]]:
     """Consecutive occurrences of equal words, including overlapping windows."""
     if width < 1 or any(bit not in (0, 1) for bit in bits):

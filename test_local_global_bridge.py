@@ -2595,6 +2595,51 @@ class ResetBlockTests(unittest.TestCase):
             v = 1+t*z/(1-z)
             self.assertLess((v**1000 / z**1710 / t**e)**A, 2**(2709*(100-pct)//100))
 
+    def test_centre_labels(self):
+        from itertools import combinations, product
+        from scripts.reset_language import _sample_bits, centre_labels
+        from scripts.winner_windows import advance
+
+        # Brute-force all possible groups, minimizing the last read position.
+        def direct(bits, answers):
+            out, end, bound = [], -1, -1
+            while True:
+                d = len(out)
+                candidates = []
+                for group in combinations(range(end+1+d, len(bits)-d), d+2):
+                    values = {answers[j] for j in group}
+                    if min(values) <= bound or len(values) < d+2:
+                        continue
+                    if len({bits[j-d:j+d+1] for j in group}) == 1:
+                        candidates.append((max(group), group))
+                if not candidates:
+                    return out
+                last, group = min(candidates)
+                out.append(tuple(sorted(group, key=lambda j: answers[j])))
+                bound = max(answers[j] for j in group)
+                end = last+d
+
+        for bits in product((0, 1), repeat=8):
+            for answers in (tuple(range(8)), (2, 0, 9, 3, 3, 11, 5, 8), (1,)*8):
+                self.assertEqual(centre_labels(bits, answers), direct(bits, answers))
+        self.assertEqual(centre_labels((), ()), [])
+        for args in (((1,), ()), ((0,), (-1,)), ((3,), (1,))):
+            with self.assertRaises(ValueError):
+                centre_labels(*args)
+        for bits, answers in [((0,)*80, tuple(range(80))), ((1,)*80, tuple(range(80)))]:
+            rows = centre_labels(bits, answers)
+            self.assertEqual(len(rows), 7)
+            for k in range(81):
+                prefix = centre_labels(bits[:k], answers[:k])
+                self.assertEqual(prefix, rows[:len(prefix)])
+        xs, bits = _sample_bits(837799, 33)
+        answers = tuple(advance(x)[1] for x in xs)
+        rows = centre_labels(bits, answers)
+        self.assertEqual(rows, [(1, 0), (31, 24, 3)])
+        self.assertEqual([answers[i] for i in rows[1]], [4, 5, 7])
+        self.assertTrue(all(bits[i-1:i+2] == (1, 0, 0) for i in rows[1]))
+        self.assertEqual(centre_labels(bits[:-1], answers[:-1]), rows[:1])
+
     def test_first_return_conflicts(self):
         from collections import Counter
         from itertools import product
