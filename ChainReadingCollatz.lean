@@ -849,28 +849,33 @@ theorem oddWordPath_standard_counts {w : List ℕ} {x y : ℕ} (h : OddWordPath 
       · rw [len, countOdd_fold_append, step, nextWithOddCount_countOdd edge, c]; rfl
   exact ⟨aux.1, aux.2, by have e := count_add x (w.length+2*w.sum); omega⟩
 
-/-- 模三非零轨道若标签不最终周期，则标准轨道无重复。 -/
+/-- 若真实折半标签不最终周期，则标准轨道无重复。 -/
 theorem standard_injective_of_aperiodic_odd_labels {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) :
     Function.Injective (fun t ↦ citer t (v 0)) := by
   by_contra repeated
   obtain ⟨B, hB⟩ := PeriodBridge.bounded_of_repeat repeated
-  apply ap ((root_bounded_iff_odd_labels_periodic h unit).mp ⟨B, ?_⟩)
-  intro i
-  let w := oddLabelPrefix label i
-  have path : OddWordPath w (v 0) (v i) := by
-    simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 i
-  have e := (oddWordPath_standard_counts path).1
-  exact (root_le _).trans (e ▸ hB (w.length+2*w.sum))
+  have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+  have bounded (i : ℕ) : v i ≤ B := by
+    let w := oddLabelPrefix label i
+    have path : OddWordPath w (v 0) (v i) := by
+      simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 i
+    exact (oddWordPath_standard_counts path).1 ▸ hB (w.length+2*w.sum)
+  obtain ⟨a, b, hab, loop⟩ := (state_bounded_iff_eventually_periodic step).mp ⟨B, bounded⟩
+  refine ap ⟨a, b-a, by omega, (eventually_periodic_odd_labels_iff v label h a (b-a)).mpr ?_⟩
+  intro j hj
+  have eq := loop (j-a)
+  rw [show a+(j-a) = j by omega, show b+(j-a) = j+(b-a) by omega] at eq
+  exact eq.symm
 
-/-- 在不最终周期的模三非零折半轨道上，标签前缀的净倍率最终超过每个固定上界。 -/
+/-- 在不最终周期的真实折半轨道上，标签前缀的净倍率最终超过每个固定上界。 -/
 theorem odd_label_prefix_gain_escapes {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (C : ℕ) :
     ∃ N, ∀ n ≥ N, C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n) := by
   obtain ⟨N, hN⟩ := OrbitMass.escape (v 0) (h 0).1
-    (standard_injective_of_aperiodic_odd_labels h unit ap) C
+    (standard_injective_of_aperiodic_odd_labels h ap) C
   refine ⟨N, fun n hn ↦ ?_⟩
   let w := oddLabelPrefix label n
   have len : w.length = n := by simp [w, oddLabelPrefix]
@@ -881,49 +886,47 @@ theorem odd_label_prefix_gain_escapes {v label : ℕ → ℕ}
   rw [he, ho] at e
   simpa only [w, oddWordDen, oddWordGain, oddLabelWordClock_eq_length_add_sum] using e
 
-/-- 在模三非零的真实折半轨道上，前缀净倍率趋于无穷恰好刻画标签非最终周期。 -/
+/-- 在真实折半轨道上，前缀净倍率趋于无穷恰好刻画标签非最终周期。 -/
 theorem odd_label_prefix_gain_escapes_iff {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
     (∀ C : ℕ, ∃ N, ∀ n ≥ N,
       C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n)) ↔
     ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
   constructor
   · intro escapes periodic
-    obtain ⟨B, rootBound⟩ := (root_bounded_iff_odd_labels_periodic h unit).mpr periodic
-    have step (i : ℕ) : Next (v i) (v (i+1)) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
-    have units (i : ℕ) : v i % 3 ≠ 0 := by
-      induction i with
-      | zero => exact unit
-      | succ i ih => exact next_unit (step i) ih
-    obtain ⟨N, large⟩ := escapes (2*B+2)
+    obtain ⟨a, p, hp, per⟩ := periodic
+    have step (i : ℕ) := next_iff_exists_odd_count.mpr ⟨_, h i⟩
+    have loop := (eventually_periodic_odd_labels_iff v label h a p).mp per
+    have closedTail : ∃ i j, i < j ∧ ∀ n, v (i+n) = v (j+n) := by
+      refine ⟨a, a+p, by omega, fun n ↦ ?_⟩
+      simpa only [show a+n+p = a+p+n by omega] using (loop (a+n) (by omega)).symm
+    obtain ⟨B, bound⟩ := (state_bounded_iff_eventually_periodic step).mpr closedTail
+    obtain ⟨N, large⟩ := escapes (B+2)
     let w := oddLabelPrefix label N
     have path : OddWordPath w (v 0) (v N) := by
       simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 N
     have aff := (oddWordPath_iff_affine w (h 0).1 (h 0).2.1 (h N).2.1).mp path
-    have bounded : v N ≤ 2*B := by
-      rw [recover (step N) (units N)]
-      exact max_le ((rootBound N).trans (by omega)) (by have := rootBound (N+1); omega)
     have lo : oddWordGain w ≤ oddWordGain w * (v 0+2) := by
       simpa only [Nat.mul_one] using Nat.mul_le_mul_left (oddWordGain w)
         (show 1 ≤ v 0+2 by omega)
-    have hi := Nat.mul_le_mul_left (oddWordDen w) (show v N+2 ≤ 2*B+2 by omega)
+    have hi := Nat.mul_le_mul_left (oddWordDen w) (show v N+2 ≤ B+2 by have := bound N; omega)
     rw [aff] at hi
     have lt := large N le_rfl
-    change (2*B+2)*oddWordDen w < oddWordGain w at lt
-    rw [Nat.mul_comm (2*B+2)] at lt
+    change (B+2)*oddWordDen w < oddWordGain w at lt
+    rw [Nat.mul_comm (B+2)] at lt
     omega
-  · exact fun ap C ↦ odd_label_prefix_gain_escapes h unit ap C
+  · exact fun ap C ↦ odd_label_prefix_gain_escapes h ap C
 
-/-- 模三非零的非周期标签轨道上，同一相对误差界适用于充分靠后的任意标签窗口。 -/
+/-- 非周期标签轨道上，同一相对误差界适用于充分靠后的任意标签窗口。 -/
 theorem odd_label_tail_window_compare {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i)
     {ε : ℝ} (eps : 0 < ε) :
     ∃ N, ∀ a ≥ N, ∀ n,
       let w := oddLabelPrefix (fun i ↦ label (a+i)) n
       (oddWordDen w : ℝ) * v (a+n) ≤ (oddWordGain w : ℝ) * v a * Real.exp ε := by
   obtain ⟨N, bound⟩ := OrbitMass.tail_window_compare (h 0).1
-    (standard_injective_of_aperiodic_odd_labels h unit ap) eps
+    (standard_injective_of_aperiodic_odd_labels h ap) eps
   refine ⟨N, fun a ha n ↦ ?_⟩
   let u := oddLabelPrefix label a
   let w := oddLabelPrefix (fun i ↦ label (a+i)) n
@@ -946,14 +949,14 @@ theorem odd_label_tail_window_compare {v label : ℕ → ℕ}
 
 /-- 非周期的真实轨道在任意靠后的尾段中有一个共同起点，其所有非空短前缀的净倍率都大于一。 -/
 theorem exists_tail_minimum_short_gain {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a L : ℕ) :
     ∃ i ≥ a, (∀ j ≥ i, v i ≤ v j) ∧ ∀ n, 0 < n → n ≤ L →
       let w := oddLabelPrefix (fun t ↦ label (i+t)) n
       oddWordDen w < oddWordGain w := by
   classical
   let B : ℕ := 2^(3*L) + 2^L * 2^(3*L)
-  have lim := (standard_injective_of_aperiodic_odd_labels h unit ap).tendsto_cofinite
+  have lim := (standard_injective_of_aperiodic_odd_labels h ap).tendsto_cofinite
   rw [Nat.cofinite_eq_atTop] at lim
   obtain ⟨N, big⟩ := Filter.eventually_atTop.mp (Filter.tendsto_atTop.mp lim (B+1))
   have late (i : ℕ) (hi : N ≤ i) : B+1 ≤ v i := by
@@ -1011,14 +1014,14 @@ private theorem wordRatio_append (u w : List ℕ) :
 
 /-- 每个尾段中都能选同一个起点，使该点的所有非空标签前缀的净倍率严格大于一。 -/
 theorem exists_tail_all_prefix_gain {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a : ℕ) :
     ∃ i ≥ a, ∀ n > 0,
       let w := oddLabelPrefix (fun t ↦ label (i+t)) n
       oddWordDen w < oddWordGain w := by
   let R := fun i ↦ wordRatio (oddLabelPrefix label i)
   obtain ⟨C, hC⟩ := exists_nat_gt (R a)
-  obtain ⟨N, large⟩ := odd_label_prefix_gain_escapes h unit ap C
+  obtain ⟨N, large⟩ := odd_label_prefix_gain_escapes h ap C
   have late (j : ℕ) (hj : N ≤ j) : R a < R j := by
     have lt := large j hj
     have lt' : (C : ℝ) * oddWordDen (oddLabelPrefix label j) <
@@ -1055,12 +1058,12 @@ theorem exists_tail_all_prefix_gain {v label : ℕ → ℕ}
 
 /-- 同一个净倍率极小点也是严格的状态尾段最小点。 -/
 theorem exists_tail_all_prefix_gain_and_rise {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0)
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i))
     (ap : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) (a : ℕ) :
     ∃ i ≥ a, ∀ n > 0,
       let w := oddLabelPrefix (fun t ↦ label (i+t)) n
       oddWordDen w < oddWordGain w ∧ v i < v (i+n) := by
-  obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h unit ap a
+  obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h ap a
   refine ⟨i, hi, fun n hn ↦ ⟨gain n hn, ?_⟩⟩
   let w := oddLabelPrefix (fun t ↦ label (i+t)) n
   have path : OddWordPath w (v i) (v (i+n)) := oddLabelPrefix_window h i n
@@ -1073,7 +1076,7 @@ theorem exists_tail_all_prefix_gain_and_rise {v label : ℕ → ℕ}
 
 /-- 标签最终周期恰好等价于存在一个固定长度，其所有充分靠后的窗口都严格收缩。 -/
 theorem odd_labels_periodic_iff_eventual_window_contraction {v label : ℕ → ℕ}
-    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (unit : v 0 % 3 ≠ 0) :
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
     (∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i) ↔
     ∃ a p, 0 < p ∧ ∀ i ≥ a,
       let w := oddLabelPrefix (fun t ↦ label (i+t)) p
@@ -1095,7 +1098,7 @@ theorem odd_labels_periodic_iff_eventual_window_contraction {v label : ℕ → �
     omega
   · rintro ⟨a, p, hp, contract⟩
     by_contra np
-    obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h unit np a
+    obtain ⟨i, hi, gain⟩ := exists_tail_all_prefix_gain h np a
     exact (not_lt_of_ge (gain p hp).le) (contract i hi)
 
 open Filter in

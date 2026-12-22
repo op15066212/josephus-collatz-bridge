@@ -120,20 +120,19 @@
 
 [标准奇偶步数与净倍率的迁移](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_standard_counts` 同时保存端点和奇偶步数；`odd_label_prefix_gain_escapes` 将 `OrbitMass.escape` 迁移到非周期标签前缀。
 
-[前缀净倍率与标签非最终周期的充要条件](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_label_prefix_gain_escapes_iff` 用两根恢复和非负仿射偏移证明反向。
+[前缀净倍率与标签非最终周期的充要条件](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_label_prefix_gain_escapes_iff` 用折半状态有界和非负仿射偏移证明反向，不需要模三非零。
 
-[任意尾部窗口共用的倍数误差界](ResetRotation.md#用三个相邻根检查轨道拼接)：`tail_window_compare` 用倒数和的尾部控制任意长度；`odd_label_tail_window_compare` 把不等式迁移到模三非零、标签非最终周期的实际折半窗口。上界本身不保证首降。
+[任意尾部窗口共用的倍数误差界](ResetRotation.md#用三个相邻根检查轨道拼接)：`tail_window_compare` 用倒数和的尾部控制任意长度；`odd_label_tail_window_compare` 把不等式迁移到标签非最终周期的实际折半窗口。上界本身不保证首降。
 
 [每个有限长度上限的共同扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_short_nondescending_bound` 给出只依赖字长上限的起点界；`exists_tail_minimum_short_gain` 用无重复与尾段最小值证明条件性的严格扩张。
 
-[所有非空前缀共用一个扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain` 按累计净倍率而非状态值选尾段最小点；在模三非零、标签不最终周期的真实轨道上，不需预设块长。
+[所有非空前缀共用一个扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain` 按累计净倍率而非状态值选尾段最小点；在标签不最终周期的真实轨道上，不需预设块长。
 
 [同一扩张起点也是严格状态尾段最小点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain_and_rise` 由严格扩张和非负仿射偏移推出各后继状态都大于该起点。
 
 [固定长度窗口最终全部收缩的周期判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_labels_periodic_iff_eventual_window_contraction` 将同长窗口的净倍率与实际轨道的最终周期性双向联系。
 
 [最终周期分支的累计净倍率趋零](ResetRotation.md#用三个相邻根检查轨道拼接)：`odd_label_prefix_gain_tends_zero` 用闭路的收缩和有限余段控制所有前缀，而不仅是整周期的端点。
-
 [变化的收缩块共享上界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_le_source_iff` 给出精确不增长阈值；`odd_labels_periodic_of_bounded_affine_blocks` 在实际分段、各块收缩且阈值统一有界时排除根对逃逸。
 
 [按字长和奇轮总数给出非下降起点界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordOffset_le_den_add_gain` 统一界定仿射偏移，`oddWordPath_nondescending_source_bound` 把每组收缩块的非下降检查缩成有限起点。

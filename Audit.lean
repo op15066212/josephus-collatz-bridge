@@ -365,6 +365,8 @@ import ChainReadingWords
 #print axioms ChainReading.nextWithOddCount_countOdd
 #check ChainReading.oddWordPath_standard_counts
 #print axioms ChainReading.oddWordPath_standard_counts
+#check ChainReading.state_bounded_iff_eventually_periodic
+#print axioms ChainReading.state_bounded_iff_eventually_periodic
 #check ChainReading.standard_injective_of_aperiodic_odd_labels
 #print axioms ChainReading.standard_injective_of_aperiodic_odd_labels
 #check ChainReading.odd_label_prefix_gain_escapes

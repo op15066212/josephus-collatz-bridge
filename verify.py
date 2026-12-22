@@ -185,6 +185,7 @@ REQUIRED = (
     'ChainReading.exists_tail_minimum_exceeds_all_foldBudgets',
     'ChainReading.nextWithOddCount_countOdd',
     'ChainReading.oddWordPath_standard_counts',
+    'ChainReading.state_bounded_iff_eventually_periodic',
     'ChainReading.standard_injective_of_aperiodic_odd_labels',
     'ChainReading.odd_label_prefix_gain_escapes',
     'ChainReading.odd_label_prefix_gain_escapes_iff',
