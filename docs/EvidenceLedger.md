@@ -60,6 +60,8 @@
 
 [首次进入的全部外域起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`entry_ray_iff` 给出固定末点、固定入口深度的精确反查；若存在入口前驱 z，深度 d+1 的外域起点恰为 2ᵈz。
 
+[外域到根对的有限路径分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`nextN_to_root_pair_iff` 把入口射线与根对后缀合成双向判据，并保留折半记录路径的总长度。
+
 [根对精确入度](ResetRotation.md#用三个相邻根检查轨道拼接)：`unit_predecessor_finset_card` 从全部前驱扣除唯一可能的三倍数前驱；`root_pair_predecessor_finset_card` 把有限前驱集连同其基数迁移到根对图。
 
 [相邻根对逃逸](ResetRotation.md#用三个相邻根检查轨道拼接)：若模三非零的折半记录不最终周期，`root_pairs_escape_of_not_eventually_periodic` 证明相邻两根最终不会同时落入任何固定有界范围。不主张单根逃逸。

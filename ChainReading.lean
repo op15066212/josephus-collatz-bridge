@@ -776,6 +776,61 @@ theorem root_pair_reverse_level_exponential (n : ℕ)
   rw [Equiv.symm_apply_apply]
   exact (hA x.val x.property).2
 
+private theorem nextN_split_at {a b x y : ℕ} (h : NextN (a+b) x y) :
+    ∃ z, NextN a x z ∧ NextN b z y := by
+  induction a generalizing x with
+  | zero => exact ⟨x, rfl, by simpa only [Nat.zero_add] using h⟩
+  | succ a ih =>
+    rw [Nat.succ_add] at h
+    obtain ⟨u, first, tail⟩ := h
+    obtain ⟨z, pre, post⟩ := ih tail
+    exact ⟨z, ⟨u, first, pre⟩, post⟩
+
+/-- 从正偶三倍数到合法根对的路径，精确分为倍增射线前缀、入口边和根对后缀。 -/
+theorem nextN_to_root_pair_iff {n x : ℕ} (pos : 0 < x) (even : x % 2 = 0)
+    (three : x % 3 = 0) (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
+    let v := x.factorization 2
+    NextN n x (rootPairEquiv.symm q).val ↔
+      ∃ (p : {r : ℕ × ℕ // RootEdge r.1 r.2}) (m : ℕ),
+        let w := (rootPairEquiv.symm p).val
+        let k := (w+1).factorization 3
+        let a := 2^k * ((w+1)/3^k)
+        n = v+m ∧ x = 2^(v-1) * (2*(a-1)) ∧ a % 3 = 1 ∧ RootPairSteps m p q := by
+  let v := x.factorization 2
+  have vpos : 0 < v := by
+    have div : 2^1 ∣ x := by rw [pow_one, Nat.dvd_iff_mod_eq_zero]; exact even
+    exact (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 2) pos.ne').mp div
+  let y := rootPairEquiv.symm q
+  constructor
+  · intro path
+    have hv : v ≤ n := by
+      by_contra! h
+      exact y.property.2.2 ((nextN_multiple_three_iff_lt_factorization pos even three path).mpr h)
+    let m := n-v
+    have hn : n = (v-1)+(m+1) := by dsimp [m]; omega
+    obtain ⟨z, pre, tail⟩ := nextN_split_at (hn ▸ path)
+    obtain ⟨w, step, post⟩ := tail
+    have hz : z % 3 = 0 := (nextN_multiple_three_iff_lt_factorization pos even three pre).mpr
+      (show v-1 < v by omega)
+    have wpath : NextN v x w := by
+      have h := nextN_join pre (show NextN 1 z w from ⟨w, step, rfl⟩)
+      simpa only [show v-1+1 = v by omega] using h
+    have wu : w % 3 ≠ 0 := fun h ↦
+      (Nat.lt_irrefl v) ((nextN_multiple_three_iff_lt_factorization pos even three wpath).mp h)
+    have wp : 0 < w := by omega
+    let p := rootPairEquiv ⟨w, wp, step.2.2.1, wu⟩
+    have pval : (rootPairEquiv.symm p).val = w := by simp [p]
+    refine ⟨p, m, by omega, ?_⟩
+    obtain ⟨ex, ha⟩ := (entry_ray_iff (d := v-1) wp step.2.2.1).mp ⟨z, pre, hz, step⟩
+    exact ⟨by simpa only [pval] using ex, by simpa only [pval] using ha,
+      (rootPairEquiv_nextN m p q).mp (by simpa only [pval] using post)⟩
+  · rintro ⟨p, m, hn, hx, ha, post⟩
+    let w := rootPairEquiv.symm p
+    obtain ⟨z, pre, _, step⟩ := (entry_ray_iff (d := v-1) w.property.1 w.property.2.1).mpr ⟨hx, ha⟩
+    have h := nextN_join pre (show NextN (m+1) z y.val from
+      ⟨w.val, step, (rootPairEquiv_nextN m p q).mpr post⟩)
+    simpa only [show v-1+(m+1) = n by omega] using h
+
 /-- 合法根对的入度由解码值直接算出，不必枚举整个根对图。 -/
 theorem root_pair_predecessor_finset_card (q : {p : ℕ × ℕ // RootEdge p.1 p.2}) :
     let y := (rootPairEquiv.symm q).val
