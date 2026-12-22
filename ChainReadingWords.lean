@@ -545,4 +545,65 @@ example : oddWordCycleStart [1,1,1] = some 2 := by decide
 example : oddWordCycleStart [0,2] = none := by decide
 example : oddWordCycleStart [2] = none := by decide
 
+/-- 总加速步数就是折半边数加上边内奇轮的总次数。 -/
+theorem oddLabelWordClock_eq_length_add_sum (w : List ℕ) :
+    oddLabelWordClock w = w.length + w.sum := by
+  induction w with
+  | nil => rfl
+  | cons k w ih =>
+    change k+1+oddLabelWordClock w = w.length+1+(k+w.sum)
+    omega
+
+/-- 任何非空闭路的奇轮总数，严格小于折半边数的两倍。 -/
+theorem oddWordCycleStart_sum_lt_twice_length {w : List ℕ} {x : ℕ}
+    (h : oddWordCycleStart w = some x) : w.sum < 2*w.length := by
+  obtain ⟨hn, hp, he, path⟩ := (oddWordCycleStart_eq_some w x).mp h
+  have pos := oddWordOffset_pos hn
+  have fixed := (oddWordPath_closed_iff w hp he).mp path
+  have gt : oddWordGain w < oddWordDen w := by
+    by_contra! hle
+    have mult := Nat.mul_le_mul_right (x+2) hle
+    omega
+  change 3^w.sum < 2^oddLabelWordClock w at gt
+  rw [oddLabelWordClock_eq_length_add_sum] at gt
+  by_contra! ge
+  let d := w.sum - 2*w.length
+  have split : w.sum = 2*w.length+d := by omega
+  have base : 2^(3*w.length) ≤ 3^(2*w.length) := by
+    rw [pow_mul, pow_mul]
+    exact Nat.pow_le_pow_left (by decide) _
+  have extra : 2^d ≤ 3^d := Nat.pow_le_pow_left (by decide) _
+  have bad : 2^(w.length+w.sum) ≤ 3^w.sum := by
+    rw [split, show w.length+(2*w.length+d) = 3*w.length+d by omega, pow_add, pow_add]
+    exact Nat.mul_le_mul base extra
+  omega
+
+/-- 逐层枚举长度恰为 n、总标签不超过预算的非负整数字。 -/
+def oddWordsWithin : ℕ → ℕ → List (List ℕ)
+  | 0, _ => [[]]
+  | n+1, b => (List.range (b+1)).flatMap fun k => (oddWordsWithin n (b-k)).map (k :: ·)
+
+private theorem mem_oddWordsWithin (w : List ℕ) (b : ℕ) (h : w.sum ≤ b) :
+    w ∈ oddWordsWithin w.length b := by
+  induction w generalizing b with
+  | nil => simp [oddWordsWithin]
+  | cons k w ih =>
+    change k+w.sum ≤ b at h
+    apply List.mem_flatMap.mpr
+    exact ⟨k, List.mem_range.mpr (by omega), List.mem_map.mpr ⟨w, ih _ (by omega), rfl⟩⟩
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
+/-- 只用内核归约核完四折半边以内的所有候选。不对标签设置经验上限。 -/
+theorem oddWordCycleStart_short_eq_two {w : List ℕ} {x : ℕ}
+    (hn : w.length ≤ 4) (h : oddWordCycleStart w = some x) : x = 2 := by
+  let catalogue := (List.range 5).flatMap (fun n ↦ oddWordsWithin n (2*n-1))
+  have all : catalogue.all (fun w ↦ (oddWordCycleStart w).all (· == 2)) = true := by decide
+  have bound := oddWordCycleStart_sum_lt_twice_length h
+  have hw : w ∈ catalogue := List.mem_flatMap.mpr
+    ⟨w.length, List.mem_range.mpr (by omega), mem_oddWordsWithin w _ (by omega)⟩
+  have e := List.all_eq_true.mp all w hw
+  simpa [h] using e
+
+
 end ChainReading

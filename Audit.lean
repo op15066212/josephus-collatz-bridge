@@ -231,6 +231,12 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_closed_unique
 #check ChainReading.oddWordCycleStart_eq_some
 #print axioms ChainReading.oddWordCycleStart_eq_some
+#check ChainReading.oddLabelWordClock_eq_length_add_sum
+#print axioms ChainReading.oddLabelWordClock_eq_length_add_sum
+#check ChainReading.oddWordCycleStart_sum_lt_twice_length
+#print axioms ChainReading.oddWordCycleStart_sum_lt_twice_length
+#check ChainReading.oddWordCycleStart_short_eq_two
+#print axioms ChainReading.oddWordCycleStart_short_eq_two
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
