@@ -590,4 +590,117 @@ theorem hits_one_of_two_fold_edge_budget {v label : ℕ → ℕ}
   exact (odd_labels_eventually_one_iff_hits_one h).mp
     ⟨a+2*i, (odd_labels_one_from_iff_vertex_two h (a+2*i)).mpr atTwo⟩
 
+/-- 从一次折半后的状态出发，在给定奇轮预算内寻找首次偶数。 -/
+private def scanFoldOdds (fuel x : ℕ) : Option (ℕ × ℕ) :=
+  if x % 2 = 0 then some (0, x) else
+    match fuel with
+    | 0 => none
+    | n+1 => (scanFoldOdds n (Tc x)).map (fun (k, y) ↦ (k+1, y))
+
+private theorem tcIter_shift_scan (k x : ℕ) : TcIter (k+1) x = TcIter k (Tc x) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    exact (TcIter_succ (k+1) x).trans ((congrArg Tc ih).trans (TcIter_succ k (Tc x)).symm)
+
+private theorem scanFoldOdds_complete (k fuel x : ℕ) (budget : k ≤ fuel)
+    (even : TcIter k x % 2 = 0) (odd : ∀ i < k, TcIter i x % 2 = 1) :
+    scanFoldOdds fuel x = some (k, TcIter k x) := by
+  induction k generalizing fuel x with
+  | zero =>
+    change x % 2 = 0 at even
+    cases fuel <;> simp [scanFoldOdds, even, TcIter]
+  | succ k ih =>
+    have hx : x % 2 = 1 := odd 0 (by omega)
+    cases fuel with
+    | zero => omega
+    | succ n =>
+      have ev : TcIter k (Tc x) % 2 = 0 := by rwa [← tcIter_shift_scan]
+      have od (i : ℕ) (hi : i < k) : TcIter i (Tc x) % 2 = 1 := by
+        rw [← tcIter_shift_scan]
+        exact odd (i+1) (by omega)
+      rw [scanFoldOdds, ite_eq_right (by omega : x % 2 ≠ 0), ih n (Tc x) (by omega) ev od, tcIter_shift_scan]
+      rfl
+
+/-- 在给定总预算内逐条执行折半边；预算不足返回 none。 -/
+private def scanFoldBlock : ℕ → ℕ → ℕ → Option ℕ
+  | 0, _, x => some x
+  | n+1, fuel, x => do
+    let (k, y) ← scanFoldOdds fuel (Tc x)
+    scanFoldBlock n (fuel-k) y
+
+private theorem scanFoldBlock_complete {w : List ℕ} {x y fuel : ℕ}
+    (h : OddWordPath w x y) (budget : w.sum ≤ fuel) :
+    scanFoldBlock w.length fuel x = some y := by
+  induction w generalizing x fuel with
+  | nil => exact congrArg some h.1
+  | cons k w ih =>
+    obtain ⟨z, edge, tail⟩ := h
+    obtain ⟨_, _, he, hz, odds⟩ := edge
+    have kb : k ≤ fuel := by simp only [List.sum_cons] at budget; omega
+    have wb : w.sum ≤ fuel-k := by simp only [List.sum_cons] at budget; omega
+    have scan := scanFoldOdds_complete k fuel (Tc x) kb (hz ▸ he) odds
+    rw [← hz] at scan
+    simp only [List.length_cons, scanFoldBlock, scan]
+    exact ih tail wb
+/-- 四条折半边合计至多六次奇轮，除状态 2 外必严格下降。 -/
+theorem four_fold_word_descend_of_ne_two {w : List ℕ} {x y : ℕ}
+    (h : OddWordPath w x y) (len : w.length = 4) (budget : w.sum ≤ 6)
+    (xp : 0 < x) (xe : x % 2 = 0) (ne : x ≠ 2) : y < x := by
+  by_contra! rise
+  have den : oddWordDen w = 2^(4+w.sum) := by
+    simp only [oddWordDen, oddLabelWordClock_eq_length_add_sum, len]
+  have gain : oddWordGain w < oddWordDen w := by
+    rw [den]
+    change 3^w.sum < 2^(4+w.sum)
+    generalize w.sum = k at budget ⊢
+    interval_cases k <;> decide
+  have small := oddWordPath_nondescending_source_bound h gain rise
+  rw [den, len] at small
+  change (2^(4+w.sum)-3^w.sum)*(x+2) ≤ 2^(4+w.sum)+(2^(4:ℕ)-2)*3^w.sum at small
+  have bound : x ≤ 36 := by
+    generalize w.sum = k at budget small
+    interval_cases k <;> norm_num at small <;> omega
+  let vals := List.range 37
+  have all : vals.all (fun n ↦ if 2 < n ∧ n % 2 = 0 then
+      (scanFoldBlock 4 6 n).all (fun m ↦ decide (m < n)) else true) = true := by decide
+  have c := List.all_eq_true.mp all x (List.mem_range.mpr (by omega))
+  have ex : 2 < x := by omega
+  have scan := scanFoldBlock_complete h budget
+  rw [len] at scan
+  simp [ex, xe, scan, not_lt_of_ge rise] at c
+
+/-- 四边预算允许前两边暂时上升；这段的总奇轮数为五。 -/
+theorem four_fold_budget_six_not_two_fold_budget :
+    NextWithOddCount 14 26 3 ∧ NextWithOddCount 26 20 1 ∧
+    NextWithOddCount 20 10 0 ∧ NextWithOddCount 10 8 1 ∧ 8 < 14 := by
+  exact ⟨nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide),
+    nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide), by decide⟩
+
+/-- 四边分段的尾段预算足以到达折半终点 2。 -/
+theorem exists_vertex_two_of_four_fold_edge_budget {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ)
+    (budget : ∀ i, let t := a+4*i; label t + label (t+1) + label (t+2) + label (t+3) ≤ 6) :
+    ∃ i, v (a+4*i) = 2 := by
+  by_contra! notTwo
+  have drop (i : ℕ) : v (a+4*(i+1)) < v (a+4*i) := by
+    let t := a+4*i
+    let w := [label t, label (t+1), label (t+2), label (t+3)]
+    have path : OddWordPath w (v t) (v (t+4)) := by
+      refine ⟨v (t+1), h t, v (t+2), h (t+1), v (t+3), h (t+2), v (t+4), h (t+3), ?_⟩
+      exact ⟨rfl, (h (t+4)).2.1⟩
+    have b : w.sum ≤ 6 := by
+      have e := budget i
+      change label t + label (t+1) + label (t+2) + label (t+3) ≤ 6 at e
+      change label t + (label (t+1) + (label (t+2) + (label (t+3) + 0))) ≤ 6
+      omega
+    rw [show a+4*(i+1) = t+4 by dsimp [t]; omega]
+    exact four_fold_word_descend_of_ne_two path rfl b (h t).1 (h t).2.1 (notTwo i)
+  have bound (i : ℕ) : v (a+4*i) + i ≤ v a := by
+    induction i with
+    | zero => simp
+    | succ i ih => have d := drop i; omega
+  have bad := bound (v a+1)
+  omega
+
 end ChainReading
