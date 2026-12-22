@@ -287,34 +287,53 @@ theorem double_next {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :
   apply next_iff_predecessor.mpr
   exact ⟨even, 0, y+1, by simp; omega, by simp, by simp⟩
 
+/-- 固定余类的障碍也发生在模三非零的折半图中，不依赖外域射线。 -/
+theorem unit_next_mod_not_deterministic (m : ℕ) (hm : 2 < m) :
+    ∃ x x' y y' : ℕ, Next x y ∧ Next x' y' ∧ x % 3 ≠ 0 ∧ x' % 3 ≠ 0 ∧
+      x % m = x' % m ∧ y % m ≠ y' % m := by
+  have two : Next 2 2 := next_iff_affine.mpr ⟨by decide, by decide, by decide, 1, by decide⟩
+  by_cases h4 : m % 4 = 0
+  · let r := if (m / 2) % 3 = 1 then 4 else 2
+    have hr : 0 < r ∧ r % 2 = 0 ∧ r % 3 ≠ 0 ∧ r ≤ m ∧ (r + m/2) % 3 ≠ 0 := by
+      dsimp [r]
+      split <;> omega
+    have u : Next (2 * (r + m/2)) (r + m/2) := double_next (by omega) (by omega)
+    refine ⟨2*r, 2*(r + m/2), r, r + m/2, double_next hr.1 hr.2.1, u,
+      by omega, by omega, ?_, ?_⟩
+    · rw [show 2*(r + m/2) = 2*r + m by omega, Nat.add_mod_right]
+    · intro eq
+      by_cases h : r + m/2 < m
+      · rw [Nat.mod_eq_of_lt (by omega : r < m), Nat.mod_eq_of_lt h] at eq
+        omega
+      · have ht : r + m/2 - m < m := by omega
+        have e : r + m/2 = (r + m/2 - m) + m := by omega
+        rw [e, Nat.add_mod_right, Nat.mod_eq_of_lt ht] at eq
+        rcases Nat.lt_or_eq_of_le hr.2.2.2.1 with lt | eqr
+        · rw [Nat.mod_eq_of_lt lt] at eq
+          omega
+        · rw [eqr, Nat.mod_self] at eq
+          omega
+  · by_cases he : m % 2 = 0
+    · let y := 1 + 3*(m/2)
+      have hy : 2*(y) = 2+3*m := by dsimp [y]; omega
+      refine ⟨2, 2+3*m, 2, y, two, ?_, by decide, by omega, by simp, ?_⟩
+      · rw [← hy]
+        exact double_next (by dsimp [y]; omega) (by dsimp [y]; omega)
+      · have e : y = (1+m/2) + m := by dsimp [y]; omega
+        rw [e, Nat.add_mod_right, Nat.mod_eq_of_lt hm,
+          Nat.mod_eq_of_lt (show 1+m/2 < m by omega)]
+        omega
+    · refine ⟨2, 2+6*m, 2, 1+3*m, two, ?_, by decide, by omega, by simp, ?_⟩
+      · rw [show 2+6*m = 2*(1+3*m) by omega]
+        exact double_next (by omega) (by omega)
+      · rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt (show 1 < m by omega)]
+        decide
+
 /-- 任何大于二的固定模数都不能仅用余类确定全折半图的后继余类。 -/
 theorem next_mod_not_deterministic (m : ℕ) (hm : 2 < m) :
     ∃ x x' y y' : ℕ, Next x y ∧ Next x' y' ∧ x % m = x' % m ∧ y % m ≠ y' % m := by
-  by_cases h4 : m % 4 = 0
-  · refine ⟨2*m, 3*m, m, m+m/2, double_next (by omega) (by omega), ?_, by simp, ?_⟩
-    · have hh : 2 * (m + m/2) = 3*m := by omega
-      rw [← hh]
-      exact double_next (by omega) (by omega)
-    · rw [Nat.add_mod]
-      have small : m/2 < m := by omega
-      simp [Nat.mod_eq_of_lt small]
-      omega
-  · have two : Next 2 2 := by
-      apply next_iff_affine.mpr
-      exact ⟨by decide, by decide, by decide, 1, by decide⟩
-    by_cases he : m % 2 = 0
-    · let y := 1 + m/2
-      have hy : y < m := by dsimp [y]; omega
-      refine ⟨2, 2+m, 2, y, two, ?_, by simp, ?_⟩
-      · rw [show 2+m = 2*y by dsimp [y]; omega]
-        exact double_next (by dsimp [y]; omega) (by dsimp [y]; omega)
-      · rw [Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt hy]
-        dsimp [y]; omega
-    · refine ⟨2, 2+2*m, 2, 1+m, two, ?_, by simp, ?_⟩
-      · rw [show 2+2*m = 2*(1+m) by omega]
-        exact double_next (by omega) (by omega)
-      · rw [Nat.mod_eq_of_lt hm, Nat.add_mod_right, Nat.mod_eq_of_lt (show 1 < m by omega)]
-        decide
+  obtain ⟨x, x', y, y', h, h', _, _, eq, ne⟩ := unit_next_mod_not_deterministic m hm
+  exact ⟨x, x', y, y', h, h', eq, ne⟩
 
 /-- 模三非零的折半图恰在两个模九余类有非倍增前驱。 -/
 theorem unit_branch_iff {y : ℕ} (pos : 0 < y) (even : y % 2 = 0) :

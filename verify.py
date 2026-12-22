@@ -67,6 +67,7 @@ REQUIRED = (
     'ChainReading.smaller_unit_next_iff',
     'ChainReading.double_next',
     'ChainReading.next_mod_not_deterministic',
+    'ChainReading.unit_next_mod_not_deterministic',
     'ChainReading.unit_branch_iff',
     'ChainReading.unit_branch_within_three',
     'ChainReading.NextN',

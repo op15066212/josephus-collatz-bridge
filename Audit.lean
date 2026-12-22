@@ -128,6 +128,8 @@ import ChainReadingCollatz
 #print axioms ChainReading.double_next
 #check ChainReading.next_mod_not_deterministic
 #print axioms ChainReading.next_mod_not_deterministic
+#check ChainReading.unit_next_mod_not_deterministic
+#print axioms ChainReading.unit_next_mod_not_deterministic
 #check ChainReading.unit_branch_iff
 #print axioms ChainReading.unit_branch_iff
 #check ChainReading.unit_branch_within_three
