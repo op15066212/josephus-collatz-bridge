@@ -396,8 +396,8 @@ REQUIRED = (
     'ChainReading.alignedCrossingSeats_card',
     'ChainReading.mem_alignedCrossingSeats_iff',
     'ChainReading.alignedCrossingSeats_card_stable',
-    'stableThreeSeat_mem_alignedCrossingSeats_iff',
-    'saturated_crossing_sets_can_be_avoided',
+    'ChainReading.stableThreeSeat_mem_alignedCrossingSeats_iff',
+    'ChainReading.saturated_crossing_sets_can_be_avoided',
 )
 
 

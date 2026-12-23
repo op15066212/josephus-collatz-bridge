@@ -299,6 +299,10 @@
 
 例如 `B=5`，27 人圈做完三圈后有 8 人，通过阈值的原座号是 2、7、10、16、23；54 人圈有 16 人，新增原座号 29。两例和其他 1,598 组参数用逐位报数独立核对。这里数的是**不同原座号**，不是不同终点值，也不是一条考拉兹轨道命中这些座位的频率。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**座位已经够多，游标仍可长期不命中。** [Lean 联合反例](https://github.com/op15066212/josephus-collatz-bridge/blob/d00a6393047e8f80757e40c469baaedddbfe5807/ChainReadingCollatz.lean#L4913)：给定任意有限扫圈期限 `K`，取 `x=256·2^K−1`。从第 1 圈到第 K 圈，在同一只 `3^L(x+2)` 人报三圆环里（任意 `L≥K`），每圈恰有 `x+⌊x/3⌋` 个座位能读出小于 `x` 的下一状态，但从 `x` 出发的实际游标每次都读到该集合外的座位。增加圆环容量不能修复这段未命中。
+
+例如 `K=L=2` 时，起点 1,023，圆环 9,225 人，两圈各有 1,364 个这样的座位。实际读取原座号 1,537、3,457，两次都在集合外；加速状态依次是 1,023、1,535、2,303。独立逐位报数模拟共核对 5 组期限与容量组合，包括扩容的情形。此处每个期限可换起点；不能推断同一条轨道永久不下降。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
