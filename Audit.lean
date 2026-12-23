@@ -313,6 +313,10 @@ import ChainReadingWords
 #print axioms ChainReading.collatz_iff_grafted_infinite_labels_eventually_one
 #check ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one
 #print axioms ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one
+#check ChainReading.oddWordPath_two_iff_all_one
+#print axioms ChainReading.oddWordPath_two_iff_all_one
+#check ChainReading.periodic_grafted_tail_labels_all_one
+#print axioms ChainReading.periodic_grafted_tail_labels_all_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath
 #print axioms ChainReading.graftedWordSteps_iff_oddWordPath
 #check ChainReading.graftedCountedSteps_iff_exists_word

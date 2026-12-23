@@ -2101,4 +2101,50 @@ theorem grafted_reaches_two_iff_infinite_labels_eventually_one :
   rw [← collatz_iff_grafted_reaches_two,
     collatz_iff_grafted_infinite_labels_eventually_one]
 
+theorem oddWordPath_two_iff_all_one (w : List ℕ) :
+    OddWordPath w 2 2 ↔ ∀ k ∈ w, k = 1 := by
+  have fixed : NextWithOddCount 2 2 1 := nextWithOddCount_iff_affine.mpr (by decide)
+  have fixedNext : Next 2 2 := next_iff_exists_odd_count.mpr ⟨1, fixed⟩
+  induction w with
+  | nil => simp [OddWordPath]
+  | cons k w ih =>
+    constructor
+    · rintro ⟨z, edge, tail⟩
+      have z2 : z = 2 := next_unique
+        (next_iff_exists_odd_count.mpr ⟨k, edge⟩) fixedNext
+      have k1 : k = 1 := by
+        rw [nextWithOddCount_eq_factorization edge]
+        norm_num [Nat.factorization]
+      subst z
+      have all := ih.mp tail
+      simp only [List.mem_cons, forall_eq_or_imp] at *
+      exact ⟨k1, all⟩
+    · intro all
+      have k1 : k = 1 := all k (by simp)
+      subst k
+      exact ⟨2, fixed, ih.mpr (by simpa using all)⟩
+
+/-- 可实现图流的周期尾若不超过六边，其整段标签只能全为 1。 -/
+theorem periodic_grafted_tail_labels_all_one (label : ℕ → ℕ) {a p : ℕ}
+    (realized : ∃ q : ℕ → GraftedVertex,
+      ∀ i, GraftedWordSteps [label i] (q i) (q (i+1)))
+    (hp : 0 < p) (hshort : p ≤ 6)
+    (per : ∀ i ≥ a, label (i+p) = label i) :
+    ∀ k ∈ oddLabelPrefix (fun j ↦ label (a+j)) p, k = 1 := by
+  have carries := (graftedInfiniteLabels_iff_zero_carries label).mp realized
+  obtain ⟨v, h⟩ := (infinite_odd_labels_iff_eventually_zero_carries label).mpr carries
+  have xp : 0 < v 0 := (h 0).1
+  have xe : v 0 % 2 = 0 := (h 0).2.1
+  obtain ⟨y, _, cyc⟩ :=
+    (periodic_labels_realized_iff_stem_cycle label hp per (v 0) xp xe).mp ⟨v, rfl, h⟩
+  let word := oddLabelPrefix (fun j ↦ label (a+j)) p
+  have shortWord : word.length ≤ 6 := by
+    simp [word, oddLabelPrefix]
+    omega
+  have y2 : y = 2 := oddWordCycleStart_six_eq_two shortWord cyc
+  have cyc' : oddWordCycleStart word = some 2 := by
+    simpa [word, y2] using cyc
+  have path := (oddWordCycleStart_eq_some word 2).mp cyc'
+  exact (oddWordPath_two_iff_all_one word).mp path.2.2.2
+
 end ChainReading

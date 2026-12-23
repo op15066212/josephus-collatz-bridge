@@ -122,6 +122,8 @@
 
 [点态图可达性与无限标签流判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`grafted_reaches_two_iff_infinite_labels_eventually_one` 进一步消去中间的考拉兹量词：根对图每个顶点可达 `graftedTwo`，恰好等价于每条图中可实现的无限标签流最终全为 1。
 
+[短周期尾的标签刚性](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_two_iff_all_one` 证明从 2 出发又回到 2 的标签字只能全为 1；结合六边闭路排除，`periodic_grafted_tail_labels_all_one` 证明任何图中可实现、周期不超过六边的尾字都只能由 1 组成。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

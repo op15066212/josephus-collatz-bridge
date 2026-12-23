@@ -159,6 +159,8 @@ REQUIRED = (
     'ChainReading.collatz_iff_zero_carries_eventually_one',
     'ChainReading.collatz_iff_grafted_infinite_labels_eventually_one',
     'ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one',
+    'ChainReading.oddWordPath_two_iff_all_one',
+    'ChainReading.periodic_grafted_tail_labels_all_one',
     'ChainReading.graftedWordSteps_iff_oddWordPath',
     'ChainReading.graftedCountedSteps_iff_exists_word',
     'ChainReading.graftedCountedSteps_clocks',
