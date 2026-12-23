@@ -321,6 +321,9 @@ theorem `bounded_prefix_reads_at_bulk_one` 的边界：一个有界假想轨道�
 
 **条件下降可以落到一个真实席位上。** [联合 Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/2e1b9e3f6f41e52ac0012f8e2b80dba1191488a6/ChainReadingCollatz.lean#L4365)把子仓的四模类下降块和本仓全部标准时刻读出连起来：模类命中与预算成立时，选出的严格下降终点可在一个足够大报三圆环中读为幸存原座号。该定理保留全部前提；圆环尺寸随已证明端点增加，并不证明触发条件，也不推出考拉兹猜想。
 
+
+**同圈模型也能覆盖完整的有限轨道前缀。** 定理 [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任意起点和期限给出共同容量，令每条真实加速边都在同一只报三圆环的稳定幸存座位逆图中出现。K 变大时 bulk 可改变，所以这还不等价于全局有界性、周期不存在或轨道逃逸不存在。
+
 若存在统一上界 M，则 K≥M+1 时，bulk 1 的零尾圆环足以读前 K 轮；这不是一个固定圆环承载无限轮，也不构成周期轨道存在的证明。
 
 **有限图不只可嵌入，而且阈值精确。** 每条转移边的最小容量由一个整除上取整公式给出；整张有限边表的最小容量取所有边阈值最大值。在此阈值以下至少缺一条边，达到阈值时全部边同时出现。`;

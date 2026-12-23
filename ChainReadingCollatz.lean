@@ -4391,4 +4391,56 @@ theorem selected_descent_has_josephus_readout {a n : ℕ}
       simpa [residualReadSeats, zero] using seat
     exact ⟨13,j+1,j,i,s,Or.inr rfl,right,by omega,clock,seat',state⟩
 
+/-- Layer-labelled finite accelerated orbit edges. -/
+def residualOrbitEdges (x : ℕ) : ℕ → List (ℕ × ℕ × ℕ)
+  | 0 => []
+  | k+1 => residualOrbitEdges x k ++ [(k, TcIter k x, TcIter (k+1) x)]
+
+theorem residualOrbitEdges_mem {x K j : ℕ} (h : j < K) :
+    (j, TcIter j x, TcIter (j+1) x) ∈ residualOrbitEdges x K := by
+  induction K with
+  | zero => omega
+  | succ K ih =>
+    simp only [residualOrbitEdges]
+    by_cases old : j < K
+    · exact List.mem_append.mpr (Or.inl (ih old))
+    · have eq : j = K := by omega
+      subst j
+      exact List.mem_append.mpr (Or.inr (by simp))
+
+theorem residualOrbitEdges_layers (x K : ℕ) :
+    ∀ e ∈ residualOrbitEdges x K, e.1 < K := by
+  induction K with
+  | zero => simp [residualOrbitEdges]
+  | succ K ih =>
+    intro e mem
+    simp only [residualOrbitEdges, List.mem_append, List.mem_singleton] at mem
+    rcases mem with old | last
+    · exact Nat.lt_trans (ih e old) (by omega)
+    · cases last
+      omega
+
+theorem residualOrbitEdges_valid (x K : ℕ) :
+    ∀ e ∈ residualOrbitEdges x K, Tc e.2.1 = e.2.2 := by
+  induction K with
+  | zero => simp [residualOrbitEdges]
+  | succ K ih =>
+    intro e mem
+    simp only [residualOrbitEdges, List.mem_append, List.mem_singleton] at mem
+    rcases mem with old | last
+    · exact ih e old
+    · cases last
+      exact (TcIter_succ _ _).symm
+
+/-- Every finite accelerated Collatz path is represented edge by edge by actual
+survivor reads in one report-three circle at one fixed wrap class. -/
+theorem residualOrbitPath_in_one_circle (x K a : ℕ) :
+    ∃ bulk, ∀ j < K, residualPredecessor K bulk a j (TcIter (j+1) x) (TcIter j x) := by
+  have layers := residualOrbitEdges_layers x K
+  have valid := residualOrbitEdges_valid x K
+  obtain ⟨bulk,all⟩ :=
+    (residualPredecessor_finite_graph_iff (residualOrbitEdges x K) layers).mpr valid
+  refine ⟨bulk,fun j hj ↦ ?_⟩
+  exact all (j,TcIter j x,TcIter (j+1) x) (residualOrbitEdges_mem hj)
+
 end ChainReading

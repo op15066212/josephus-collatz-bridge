@@ -152,6 +152,8 @@
 
 **四模类条件下降块。** [SelectedResidueDescent.lean](SelectedResidueDescent.lean) 形式化证明：若状态 n 满足 `n % 128 ∈ {7, 15}` 或 `n % 256 ∈ {219, 95}`，则 11 或 13 个加速步之一会低于 n；若从起点 N 经 a 步先到 x，且预算 `243*x+287 < 256*N`，则相应的 `a+11` 或 `a+13` 步低于 N。尚未证明任意轨道会命中这些模类并满足预算，故不推出全域收敛。
 
+**整段有限轨道可共用一只圆环。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437)把任意给定 K 步加速轨道前缀的全部边同时实现于一只固定尾长类的报三圆环。圆环允许随 K 变化；这不是一只有限圆环承载无限轨道。
+
 **约瑟夫座位能读到条件下降端点。** [联合定理](https://github.com/op15066212/josephus-collatz-bridge/blob/2e1b9e3f6f41e52ac0012f8e2b80dba1191488a6/ChainReadingCollatz.lean#L4365)在子仓给出的模类和预算假设下，证明存在 11 或 13 个加速步的严格下降；同一个足够大期限的报三圆环可以读出该终点。它没有证明轨道一定进入这些条件，也没有把期限增长圆环变成一个固定无限运行的装置。
 
 ## 假如轨道形成了循环，能推出什么？
