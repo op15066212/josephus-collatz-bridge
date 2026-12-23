@@ -805,3 +805,9 @@ import SelectedResidueDescent
 #print axioms ChainReading.even_raw_seat_collision_unbounded
 #check ChainReading.no_bounded_error_even_raw_seat_rule
 #print axioms ChainReading.no_bounded_error_even_raw_seat_rule
+#check ChainReading.even_raw_seat_collision_same_round_residue
+#print axioms ChainReading.even_raw_seat_collision_same_round_residue
+#check ChainReading.no_bounded_error_even_raw_seat_rule_mod
+#print axioms ChainReading.no_bounded_error_even_raw_seat_rule_mod
+#check ChainReading.adaptiveOriginalSeat_scaled_quotient
+#print axioms ChainReading.adaptiveOriginalSeat_scaled_quotient

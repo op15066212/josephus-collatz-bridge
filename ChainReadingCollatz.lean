@@ -5112,15 +5112,17 @@ private theorem two_mul_three_pow_lower (n : ℕ) :
       _ ≤ 3*(2*3^n) := Nat.mul_le_mul_left 3 ih
       _ = 2*(3^n*3) := by ring
 
-/-- Even when both cursors are nonterminal and even, equal current original
-seats can have successors separated by an arbitrarily large prescribed gap,
-if the sweep index is discarded. -/
-theorem even_raw_seat_collision_unbounded (D : ℕ) :
-    ∃ x y j, 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
+/-- Even after retaining the sweep index modulo any positive modulus,
+equal raw seats can have even nonterminal successors arbitrarily far apart. -/
+theorem even_raw_seat_collision_same_round_residue (m D : ℕ) (hm : 0 < m) :
+    ∃ x y j, j % m = 0 ∧ 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
       TcIter 0 x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
       adaptiveOriginalSeat x 0 = adaptiveOriginalSeat y j ∧
       adaptiveOriginalSeat x 1+D < adaptiveOriginalSeat y (j+1) := by
-  let n := 4*D+10
+  let n := m*(4*D+11)-1
+  have mn : 4*D+11 ≤ m*(4*D+11) := by
+    simpa only [one_mul] using Nat.mul_le_mul_right (4*D+11) (show 1 ≤ m by omega)
+  have hn : 4*D+10 ≤ n := by dsimp [n]; omega
   let q := JnextC.jiter n 6 % 2
   let a := 2^(n-3)*q
   let v := 8*a+2
@@ -5130,7 +5132,6 @@ theorem even_raw_seat_collision_unbounded (D : ℕ) :
     have en : 2^n = 2^3*2^(n-3) := by
       rw [← pow_add]
       congr 1
-      dsimp [n]
       omega
     rw [en]
     dsimp [v,a]
@@ -5177,7 +5178,7 @@ theorem even_raw_seat_collision_unbounded (D : ℕ) :
     rw [JnextC.jiter_expand]
     omega
   have scale : (4*D+9)*2^n ≤ 2*3^n := by
-    exact (Nat.mul_le_mul_right _ (show 4*D+9 ≤ n+2 by dsimp [n]; omega)).trans
+    exact (Nat.mul_le_mul_right _ (show 4*D+9 ≤ n+2 by omega)).trans
       (two_mul_three_pow_lower n)
   have gap : T+D < Z := by
     apply Nat.lt_of_mul_lt_mul_left (a := 4*2^n)
@@ -5210,11 +5211,53 @@ theorem even_raw_seat_collision_unbounded (D : ℕ) :
   change adaptiveOriginalSeat x 0 = 3*u+2 at lx
   rw [liftY] at ly
   rw [liftZ] at ry
-  refine ⟨x,y,n+1,by rw [ex]; omega,by rw [ey]; dsimp [v]; omega,
+  have same : (n+1) % m = 0 := by
+    have e : n+1 = m*(4*D+11) := by dsimp [n]; omega
+    rw [e]
+    exact Nat.mod_eq_zero_of_dvd ⟨4*D+11,rfl⟩
+  refine ⟨x,y,n+1,same,by rw [ex]; omega,by rw [ey]; dsimp [v]; omega,
     by rw [ex]; omega,by rw [ey]; omega,by rw [lx,ly,yu],?_⟩
   rw [rx,ry]
   change T+2+D < Z+2
   omega
+
+/-- Even when both cursors are nonterminal and even, equal current original
+seats can have successors separated by an arbitrarily large prescribed gap,
+if the sweep index is discarded. -/
+theorem even_raw_seat_collision_unbounded (D : ℕ) :
+    ∃ x y j, 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
+      TcIter 0 x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
+      adaptiveOriginalSeat x 0 = adaptiveOriginalSeat y j ∧
+      adaptiveOriginalSeat x 1+D < adaptiveOriginalSeat y (j+1) := by
+  obtain ⟨x,y,j,_,h⟩ := even_raw_seat_collision_same_round_residue 1 D (by decide)
+  exact ⟨x,y,j,h⟩
+
+/-- Knowing the round modulo any fixed positive modulus is insufficient
+for uniformly bounded additive error in the even successor. -/
+theorem no_bounded_error_even_raw_seat_rule_mod (m E : ℕ) (hm : 0 < m) :
+    ¬ ∃ f : ℕ → ℕ → ℕ, ∀ x j, 2 < TcIter j x → TcIter j x % 2 = 0 →
+      f (j % m) (adaptiveOriginalSeat x j) ≤ adaptiveOriginalSeat x (j+1)+E ∧
+      adaptiveOriginalSeat x (j+1) ≤ f (j % m) (adaptiveOriginalSeat x j)+E := by
+  rintro ⟨f,h⟩
+  obtain ⟨x,y,j,phase,bx,by_,ex,ey,e,gap⟩ :=
+    even_raw_seat_collision_same_round_residue m (2*E) hm
+  have p := (h x 0 bx ex).1
+  change f (0 % m) (adaptiveOriginalSeat x 0) ≤ adaptiveOriginalSeat x 1+E at p
+  rw [Nat.zero_mod] at p
+  have q := (h y j by_ ey).2
+  rw [phase, ← e] at q
+  omega
+
+/-- For a canonical original seat, the full sweep index allows exact recovery
+of the cursor by one scaled integer quotient, with no repeated unlifting. -/
+theorem adaptiveOriginalSeat_scaled_quotient (x j : ℕ) :
+    (2^(j+1)*(adaptiveOriginalSeat x j-2)) / 3^(j+1) = TcIter j x := by
+  rw [adaptiveOriginalSeat_eq, Nat.add_sub_cancel]
+  apply Nat.div_eq_of_lt_le
+  · rw [JnextC.jiter_expand, Nat.mul_comm (TcIter j x)]
+    exact Nat.le_add_right _ _
+  · have h := JnextC.jiter_lt (j+1) (TcIter j x)
+    simpa only [Nat.mul_comm (TcIter j x+1)] using h
 
 /-- No function of the raw seat alone can approximate all nonterminal
 even successors with one uniform additive error. -/
@@ -5223,12 +5266,7 @@ theorem no_bounded_error_even_raw_seat_rule (E : ℕ) :
       f (adaptiveOriginalSeat x j) ≤ adaptiveOriginalSeat x (j+1)+E ∧
       adaptiveOriginalSeat x (j+1) ≤ f (adaptiveOriginalSeat x j)+E := by
   rintro ⟨f,h⟩
-  obtain ⟨x,y,j,bx,by_,ex,ey,e,gap⟩ := even_raw_seat_collision_unbounded (2*E)
-  have p := (h x 0 bx ex).1
-  change f (adaptiveOriginalSeat x 0) ≤ adaptiveOriginalSeat x 1+E at p
-  have q := (h y j by_ ey).2
-  rw [← e] at q
-  omega
+  exact no_bounded_error_even_raw_seat_rule_mod 1 E (by decide) ⟨fun _ s => f s,h⟩
 
 theorem TcIter_period_multiple {x p q : ℕ} (cycle : TcIter p x = x) :
     TcIter (p*q) x = x := by
