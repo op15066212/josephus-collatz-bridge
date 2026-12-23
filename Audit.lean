@@ -435,6 +435,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddLabelScaledHeight_eq_sum
 #check ChainReading.oddLabel_invGain_summable_iff
 #print axioms ChainReading.oddLabel_invGain_summable_iff
+#check ChainReading.exists_aperiodic_unrealizable_summable_labels
+#print axioms ChainReading.exists_aperiodic_unrealizable_summable_labels
 #check ChainReading.constant_two_least_start
 #print axioms ChainReading.constant_two_least_start
 #check ChainReading.constant_two_invGain_summable_not_realized

@@ -1558,4 +1558,80 @@ theorem collatz_iff_zero_carries_eventually_one :
   · intro hc v label h
     exact hc label ((infinite_odd_labels_iff_eventually_zero_carries label).mp ⟨v, h⟩)
 
+private noncomputable def diagonalOrbit (n : ℕ) : ℕ → ℕ :=
+  Classical.choose (chain_from (x := 2*(n+1)) (by omega) (by omega))
+
+private theorem diagonalOrbit_spec (n : ℕ) :
+    diagonalOrbit n 0 = 2*(n+1) ∧ ∀ i, Next (diagonalOrbit n i) (diagonalOrbit n (i+1)) :=
+  Classical.choose_spec (chain_from (x := 2*(n+1)) (by omega) (by omega))
+
+private noncomputable def diagonalLabel : ℕ → ℕ
+  | 0 => (diagonalOrbit 0 0 / 2 + 1).factorization 2 + 2
+  | n+1 => max (diagonalLabel n) ((diagonalOrbit (n+1) (n+1) / 2 + 1).factorization 2) + 1
+
+/-- 即使标签严格递增且倒净倍率可求和，所有有限前缀仍可能没有共同正偶起点。 -/
+theorem exists_aperiodic_unrealizable_summable_labels :
+    ∃ label : ℕ → ℕ, StrictMono label ∧
+      (∀ n, ∃ x, 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord (oddLabelPrefix label n) x) ∧
+      Summable (fun i ↦ (oddWordDen (oddLabelPrefix label (i+1)) : ℝ) /
+        oddWordGain (oddLabelPrefix label (i+1))) ∧
+      ¬ ∃ v : ℕ → ℕ, ∀ i, NextWithOddCount (v i) (v (i+1)) (label i) := by
+  have mono : StrictMono diagonalLabel := strictMono_nat_of_lt_succ fun i ↦ by
+    rw [diagonalLabel]
+    exact lt_of_le_of_lt (le_max_left _ _) (Nat.lt_succ_self _)
+  have different (i : ℕ) : (diagonalOrbit i i / 2 + 1).factorization 2 < diagonalLabel i := by
+    cases i with
+    | zero => rw [diagonalLabel]; omega
+    | succ i =>
+      rw [diagonalLabel]
+      exact lt_of_le_of_lt (le_max_right _ _) (Nat.lt_succ_self _)
+  have ge (i : ℕ) : 2 ≤ diagonalLabel i := by
+    have h₀ : 2 ≤ diagonalLabel 0 := by rw [diagonalLabel]; omega
+    exact h₀.trans (mono.monotone (Nat.zero_le _))
+  refine ⟨diagonalLabel, mono, fun n ↦ exists_hasOddLabelWord _, ?_, ?_⟩
+  · have singleton (k : ℕ) (hk : 2 ≤ k) :
+        (oddWordDen [k] : ℝ) / oddWordGain [k] ≤ 8/9 := by
+      simp only [oddWordDen, oddWordGain, oddLabelWordClock, List.map_cons, List.map_nil,
+        List.sum_cons, List.sum_nil, add_zero, Nat.cast_pow, Nat.cast_ofNat]
+      rw [pow_succ, mul_comm ((2 : ℝ)^k) 2, mul_div_assoc, ← div_pow]
+      have le := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 2/3)
+        (by norm_num : (2/3 : ℝ) ≤ 1) hk
+      norm_num at le ⊢
+      linarith
+    let R (n : ℕ) : ℝ := (oddWordDen (oddLabelPrefix diagonalLabel n) : ℝ) /
+      oddWordGain (oddLabelPrefix diagonalLabel n)
+    have bound (n : ℕ) : R n ≤ (8/9 : ℝ)^n := by
+      induction n with
+      | zero => simp [R, oddLabelPrefix, oddWordDen, oddWordGain, oddLabelWordClock]
+      | succ n ih =>
+        have sp : oddLabelPrefix diagonalLabel (n+1) =
+            oddLabelPrefix diagonalLabel n ++ [diagonalLabel n] := by
+          unfold oddLabelPrefix
+          rw [List.ofFn_add]
+          simp [List.ofFn_succ]
+        simp only [R, sp, oddWordDen_append, oddWordGain_append, Nat.cast_mul]
+        rw [mul_div_mul_comm]
+        rw [pow_succ]
+        exact mul_le_mul ih (singleton _ (ge n)) (by positivity) (by positivity)
+    have sg := summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 8/9) (by norm_num)
+    exact sg.of_nonneg_of_le (fun _ ↦ by positivity) fun i ↦
+      (bound (i+1)).trans (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ _))
+  · rintro ⟨v, step⟩
+    have hp := (step 0).1
+    have he := (step 0).2.1
+    let n := v 0 / 2 - 1
+    have hs : v 0 = diagonalOrbit n 0 := by
+      rw [(diagonalOrbit_spec n).1]
+      dsimp [n]
+      omega
+    have eq (i : ℕ) : v i = diagonalOrbit n i := by
+      induction i with
+      | zero => exact hs
+      | succ i ih =>
+        exact next_unique (ih ▸ next_iff_exists_odd_count.mpr ⟨diagonalLabel i, step i⟩)
+          ((diagonalOrbit_spec n).2 i)
+    have bad := nextWithOddCount_eq_factorization (step n)
+    rw [eq n] at bad
+    exact (ne_of_gt (different n)) bad
+
 end ChainReading
