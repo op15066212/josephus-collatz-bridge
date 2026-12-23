@@ -148,6 +148,8 @@
 
 [非周期的不可实现标签流](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_aperiodic_unrealizable_summable_labels` 构造严格递增的标签流，每个有限前缀都有正偶实现，倒净倍率级数收敛，但整条流没有共同起点。
 
+[二字母表上的非周期不可实现流](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_binary_aperiodic_unrealizable_labels` 将标签限制为 2、3，仍同时满足非最终周期、各有限前缀可实现和倒净倍率级数收敛，但不存在共同正偶起点。
+
 [每个有限长度上限的共同扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_short_nondescending_bound` 给出只依赖字长上限的起点界；`exists_tail_minimum_short_gain` 用无重复与尾段最小值证明条件性的严格扩张。
 
 [所有非空前缀共用一个扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain` 按累计净倍率而非状态值选尾段最小点；在标签不最终周期的真实轨道上，不需预设块长。
