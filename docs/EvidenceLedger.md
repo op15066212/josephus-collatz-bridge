@@ -116,6 +116,8 @@
 
 [任意正偶起点的轨道二分](ResetRotation.md#用三个相邻根检查轨道拼接)：`folded_orbit_eventually_unit` 证明先进入模三非零域，之后不再离开；`root_pair_escape_iff_aperiodic_labels` 因此无需限制起点余类。`avoids_one_iff_six_excluded_or_root_escape` 用六边闭路排除，刻画真实折半轨道避开 1 的两种互斥方式。
 
+[逃逸的乘法刻画](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_pair_escape_iff_prefix_gain_escapes` 证明根对逃逸等价于真实标签前缀的净增益最终超过任意常数；`avoids_one_iff_long_period_or_prefix_gain_escapes` 把避开 1 的非周期分支改写成这个可计算条件。
+
 [根对逃逸与标准轨道趋向无穷](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_pair_escape_iff_standard_escape` 给出严格双向迁移；`avoids_one_iff_long_period_or_standard_escape` 把反例的非周期一支改写成标准时间里的趋向无穷。
 
 [根对射线图无限标签流的总判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_infinite_labels_eventually_one` 把标准考拉兹猜想等价地迁移为：每条在根对射线图中确实可实现的无限标签流，最终标签全为 1。实现性由 `GraftedWordSteps` 明确约束；提升数位 `oddPrefixCarry` 负责证明对应，不把任意标签序列当作轨道。

@@ -159,6 +159,8 @@ REQUIRED = (
     'ChainReading.collatz_iff_zero_carries_eventually_one',
     'ChainReading.collatz_iff_grafted_infinite_labels_eventually_one',
     'ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one',
+    'ChainReading.root_pair_escape_iff_prefix_gain_escapes',
+    'ChainReading.avoids_one_iff_long_period_or_prefix_gain_escapes',
     'ChainReading.oddWordPath_two_iff_all_one',
     'ChainReading.periodic_grafted_tail_labels_all_one',
     'ChainReading.graftedWordSteps_iff_oddWordPath',

@@ -10,7 +10,6 @@ import ChainReadingSpec
 import ChainReadingCollatz
 import ChainReadingWords
 
--- 公开核验入口。请同时检查定理假设和公理依赖。
 #check OrbitMass.index_balance
 #print axioms OrbitMass.index_balance
 #check OrbitMass.reset_floor
@@ -57,7 +56,6 @@ import ChainReadingWords
 #print axioms OrbitMass.PrimitiveWindows.first_mismatch_iff
 #check OrbitMass.PrimitiveWindows.first_mismatch_gap
 #print axioms OrbitMass.PrimitiveWindows.first_mismatch_gap
-
 #check PairedDescent.parameters
 #print axioms PairedDescent.parameters
 #check PairedDescent.many_pairs
@@ -66,17 +64,14 @@ import ChainReadingWords
 #print axioms PairedResidues.exact19
 #check PairedResidues.counter128
 #print axioms PairedResidues.counter128
-
 #check PairDrop.mismatch_drop_iff
 #print axioms PairDrop.mismatch_drop_iff
 #check PairDrop.five_exceptions
 #print axioms PairDrop.five_exceptions
-
 #check OffsetMerge.first_overlap
 #print axioms OffsetMerge.first_overlap
 #check OffsetMerge.unbounded_gap
 #print axioms OffsetMerge.unbounded_gap
-
 #check OrbitMass.MultiExit.Slope.classify
 #print axioms OrbitMass.MultiExit.Slope.classify
 #check OrbitMass.MultiExit.Slope.corrected_count
@@ -89,7 +84,6 @@ import ChainReadingWords
 #print axioms OrbitMass.MultiExit.Slope.unique_extra
 #check OrbitMass.MultiExit.Slope.stopping5754
 #print axioms OrbitMass.MultiExit.Slope.stopping5754
-
 #check PairedClassBridge.separate
 #print axioms PairedClassBridge.separate
 #check PairedClassBridge.zero_reduce
@@ -104,7 +98,6 @@ import ChainReadingWords
 #print axioms PairedClassBridge.position_class
 #check PairedClassBridge.unique_rep
 #print axioms PairedClassBridge.unique_rep
-
 #check ChainReading.root_jnext
 #print axioms ChainReading.root_jnext
 #check ChainReading.root_spec
@@ -313,6 +306,10 @@ import ChainReadingWords
 #print axioms ChainReading.collatz_iff_grafted_infinite_labels_eventually_one
 #check ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one
 #print axioms ChainReading.grafted_reaches_two_iff_infinite_labels_eventually_one
+#check ChainReading.root_pair_escape_iff_prefix_gain_escapes
+#print axioms ChainReading.root_pair_escape_iff_prefix_gain_escapes
+#check ChainReading.avoids_one_iff_long_period_or_prefix_gain_escapes
+#print axioms ChainReading.avoids_one_iff_long_period_or_prefix_gain_escapes
 #check ChainReading.oddWordPath_two_iff_all_one
 #print axioms ChainReading.oddWordPath_two_iff_all_one
 #check ChainReading.periodic_grafted_tail_labels_all_one

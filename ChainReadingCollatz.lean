@@ -2147,4 +2147,32 @@ theorem periodic_grafted_tail_labels_all_one (label : ℕ → ℕ) {a p : ℕ}
   have path := (oddWordCycleStart_eq_some word 2).mp cyc'
   exact (oddWordPath_two_iff_all_one word).mp path.2.2.2
 
+/-- 根对逃逸恰是每个足够长真实前缀的净增益超过任意常数。 -/
+theorem root_pair_escape_iff_prefix_gain_escapes {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) ↔
+      ∀ C : ℕ, ∃ N, ∀ n ≥ N,
+        C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n) := by
+  rw [root_pair_escape_iff_aperiodic_labels h,
+    odd_label_prefix_gain_escapes_iff h]
+
+/-- 避开 1 恰是长闭路，或非周期标签前缀的净增益最终超过每个常数。 -/
+theorem avoids_one_iff_long_period_or_prefix_gain_escapes {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (¬ ∃ t, citer t (v 0) = 1) ↔
+      (∃ a p, 6 < p ∧ v a ≠ 2 ∧ ∀ i ≥ a, label (i+p) = label i) ∨
+        (∀ C : ℕ, ∃ N, ∀ n ≥ N,
+          C * oddWordDen (oddLabelPrefix label n) < oddWordGain (oddLabelPrefix label n)) := by
+  constructor
+  · intro miss
+    rcases (avoids_one_iff_long_period_or_standard_escape h).mp miss with long | escape
+    · exact Or.inl long
+    · exact Or.inr ((root_pair_escape_iff_prefix_gain_escapes h).mp
+        ((root_pair_escape_iff_standard_escape h).mpr escape))
+  · rintro (long | gain)
+    · exact (avoids_one_iff_long_period_or_standard_escape h).mpr (Or.inl long)
+    · exact (avoids_one_iff_long_period_or_standard_escape h).mpr (Or.inr
+        ((root_pair_escape_iff_standard_escape h).mp
+          ((root_pair_escape_iff_prefix_gain_escapes h).mpr gain)))
+
 end ChainReading
