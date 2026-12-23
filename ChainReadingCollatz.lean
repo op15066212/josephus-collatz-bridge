@@ -4525,4 +4525,50 @@ theorem periodic_orbit_has_all_large_finite_circle_reads {x p M : ℕ}
   exact bounded_orbit_eventually_bulk_one x M
     (TcIter_periodic_bounded hp cycle bound) hK
 
+def residualOrbitBulkNeed (x a K : ℕ) : ℕ :=
+  residualGraphBulkNeed K a (residualOrbitEdgeList x K)
+
+/-- The capacity profile over all finite prefixes is bounded exactly when the accelerated
+orbit has at most base-2 exponential growth. This is weaker than boundedness and is therefore
+a precise diagnostic of what circle capacity alone can and cannot detect. -/
+theorem residualOrbitBulk_bounded_iff_two_exponential_bound (x a : ℕ) :
+    (∃ B, ∀ K, residualOrbitBulkNeed x a K ≤ B) ↔
+      ∃ C, ∀ j, TcIter j x ≤ C*2^j := by
+  constructor
+  · rintro ⟨B,hB⟩
+    refine ⟨2*B,fun j ↦ ?_⟩
+    have cap := (residualGraphBulkNeed_le_iff
+      (residualOrbitEdgeList x (j+1))).mp (hB (j+1))
+        (j,TcIter j x,TcIter (j+1) x)
+        (List.mem_map.mpr ⟨j,List.mem_range.mpr (by omega),rfl⟩)
+    dsimp [residualEdgeBulkNeed] at cap
+    simp only [Nat.sub_self, pow_zero, mul_one] at cap
+    have qlt : (TcIter j x+2*threeResidual (j+1) a+1)/2^(j+1) < B := by omega
+    have lt := (Nat.div_lt_iff_lt_mul (by positivity : 0 < 2^(j+1))).mp qlt
+    have pow : 2^(j+1)=2^j*2 := by rw [pow_succ]
+    nlinarith [lt,pow]
+  · rintro ⟨C,hC⟩
+    refine ⟨C+2*a+2,fun K ↦ ?_⟩
+    apply (residualGraphBulkNeed_le_iff (residualOrbitEdgeList x K)).mpr
+    intro e mem
+    rcases List.mem_map.mp mem with ⟨j,hj,rfl⟩
+    have hj' : j < K := List.mem_range.mp hj
+    have rr := threeResidual_le (j+1) a
+    have one : 1 ≤ 2^j := Nat.one_le_pow j 2 (by decide)
+    have dpos : 0 < 2^(j+1)*3^(K-(j+1)) := by positivity
+    have hthree : 0 < 3^(K-(j+1)) := by positivity
+    have dge : 2^(j+1) ≤ 2^(j+1)*3^(K-(j+1)) :=
+      Nat.le_mul_of_pos_right (2^(j+1)) hthree
+    have pow : 2^(j+1)=2^j*2 := by rw [pow_succ]
+    have numBound :
+        TcIter j x+2*threeResidual (j+1) a+1 ≤ (C+2*a+1)*2^j := by
+      nlinarith [hC j, rr, one]
+    have denBound := Nat.mul_le_mul_left (C+2*a+2) dge
+    have num : TcIter j x+2*threeResidual (j+1) a+1 <
+        (C+2*a+2)*(2^(j+1)*3^(K-(j+1))) := by
+      nlinarith [numBound, denBound, pow]
+    have qlt := (Nat.div_lt_iff_lt_mul dpos).mpr num
+    dsimp [residualEdgeBulkNeed]
+    omega
+
 end ChainReading

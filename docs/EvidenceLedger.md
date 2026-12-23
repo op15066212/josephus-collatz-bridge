@@ -285,6 +285,8 @@
 
 **有限前缀的精确最低容量。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)补上数值阈值：固定起点、期限 K 与余数类 a，前 K 条真实转移边能在同一圆环全部出现，当且仅当它们逐边整数阈值的最大值不超过 bulk。K 增长时最低 bulk 也可能增长。
 
+**容量增长的精确动力学含义。** 固定尾长 a，第 K 个轨道前缀的最小 bulk 是所有逐边阈值的最大值。[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/ebf3966f56a0b0af4834584fe841d7b3bb50fce0/ChainReadingCollatz.lean#L4534)证明这些最小 bulk 在全部 K 上一致有界，当且仅当加速状态满足统一上界 `TcIter j x ≤ C·2^j`。它检测是否超过基数 2 的指数上界；有界周期处于容量有界侧，次指数无界增长也不被排除。
+
 **周期候选也逐期限可读。** [`periodic_orbit_has_all_large_finite_circle_reads`](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)说明：若某个加速轨道周期返回且相位状态有界 M，则 K≥M+1 后每个 K 前缀都能在 bulk 1 的 (3^K) 人圆环读完。圆环人数随期限增长；这是一项失效边界，不排除也不证明非平凡周期。
 
 1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。

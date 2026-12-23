@@ -499,6 +499,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualOrbitPath_capacity_iff
 #check ChainReading.periodic_orbit_has_all_large_finite_circle_reads
 #print axioms ChainReading.periodic_orbit_has_all_large_finite_circle_reads
+#check ChainReading.residualOrbitBulk_bounded_iff_two_exponential_bound
+#print axioms ChainReading.residualOrbitBulk_bounded_iff_two_exponential_bound
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer
