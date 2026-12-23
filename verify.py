@@ -144,6 +144,7 @@ REQUIRED = (
     'ChainReading.oddWordPath_repeat_first_gap',
     'ChainReading.oddWordPath_repeat_forever_closed',
     'ChainReading.graftedSteps_closed_short_eq_two',
+    'ChainReading.graftedSteps_closed_six_eq_two',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',
     'ChainReading.graftedNext_citer_exact',

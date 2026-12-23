@@ -856,6 +856,12 @@ theorem graftedSteps_closed_short_eq_two {n : ℕ} {p : GraftedVertex}
   obtain ⟨w, len, result⟩ := (graftedSteps_closed_iff_cycle_word hp p).mp h
   exact oddWordCycleStart_short_eq_two (len.trans_le hb) result
 
+/-- 根对射线图的非空闭路在六条边以内时，解码起点只能是 2。 -/
+theorem graftedSteps_closed_six_eq_two {n : ℕ} {p : GraftedVertex}
+    (hp : 0 < n) (hb : n ≤ 6) (h : GraftedSteps n p p) : (graftedDecode p).val = 2 := by
+  obtain ⟨w, len, cyc⟩ := (graftedSteps_closed_iff_cycle_word hp p).mp h
+  exact oddWordCycleStart_six_eq_two (len.trans_le hb) cyc
+
 /-- 偶数起点处，标签路径可以在任意两个子字的接缝处切开或拼合。 -/
 theorem oddWordPath_append_iff (u v : List ℕ) {x z : ℕ} (xe : x % 2 = 0) :
     OddWordPath (u ++ v) x z ↔ ∃ y, OddWordPath u x y ∧ OddWordPath v y z := by

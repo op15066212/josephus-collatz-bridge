@@ -283,6 +283,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordPath_repeat_forever_closed
 #check ChainReading.graftedSteps_closed_short_eq_two
 #print axioms ChainReading.graftedSteps_closed_short_eq_two
+#check ChainReading.graftedSteps_closed_six_eq_two
+#print axioms ChainReading.graftedSteps_closed_six_eq_two
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
