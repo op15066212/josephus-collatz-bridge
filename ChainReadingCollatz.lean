@@ -1912,4 +1912,115 @@ example : (oddWordSource [0] 2).bind (oddWordSource [0]) = some 8 := by decide
 example : oddWordSource [0] 1 = none := by decide
 example : periodicLabelStart (fun i ↦ if i = 0 then 0 else 1) 2 3 = some 4 := by decide
 
+/-- 任一正偶折半轨道最终进入模三非零域，之后不再离开。 -/
+theorem folded_orbit_eventually_unit {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    ∃ a, ∀ i ≥ a, v i % 3 ≠ 0 := by
+  have enter (n : ℕ) : ∀ i, v i = n → ∃ j ≥ i, v j % 3 ≠ 0 := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro i e
+      by_cases unit : v i % 3 ≠ 0
+      · exact ⟨i, le_rfl, unit⟩
+      · have edge := h i
+        rcases hk : label i with _ | k
+        · rw [hk] at edge
+          have a := (nextWithOddCount_iff_affine.mp edge).2.2.2
+          simp at a
+          exact (ih (v (i+1)) (by have := edge.1; omega) (i+1) rfl).imp
+            (fun _ z ↦ ⟨(Nat.le_succ i).trans z.1, z.2⟩)
+        · rw [hk] at edge
+          have lastOdd := edge.2.2.2.2 k (by omega)
+          have a := edge.2.2.2.1
+          rw [TcIter_succ] at a
+          have oddStep : Tc (TcIter k (Tc (v i))) = (3 * TcIter k (Tc (v i)) + 1) / 2 := by
+            rw [Tc, ite_eq_right (by omega)]
+          rw [oddStep] at a
+          exact ⟨i+1, by omega, by omega⟩
+  obtain ⟨a, _, unit⟩ := enter (v 0) 0 rfl
+  have stay (j : ℕ) : v (a+j) % 3 ≠ 0 := by
+    induction j with
+    | zero => simpa using unit
+    | succ j ih =>
+      simpa [Nat.add_assoc] using next_unit (next_iff_exists_odd_count.mpr ⟨_, h (a+j)⟩) ih
+  exact ⟨a, fun i hi ↦ by simpa [Nat.add_sub_of_le hi] using stay (i-a)⟩
+
+/-- 不要求起点模三非零：相邻根对逃离每个有界方框，恰好等价于标签没有周期尾。 -/
+theorem root_pair_escape_iff_aperiodic_labels {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) ↔
+      ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  obtain ⟨u, stays⟩ := folded_orbit_eventually_unit h
+  let vs (i : ℕ) := v (u+i)
+  let ls (i : ℕ) := label (u+i)
+  have hs (i : ℕ) : NextWithOddCount (vs i) (vs (i+1)) (ls i) := by
+    simpa only [vs, ls, ← Nat.add_assoc] using h (u+i)
+  have unit : vs 0 % 3 ≠ 0 := by simpa [vs] using stays u le_rfl
+  constructor
+  · intro escape
+    rintro ⟨a, p, hp, per⟩
+    have per' : ∃ b q, 0 < q ∧ ∀ i ≥ b, ls (i+q) = ls i :=
+      ⟨a, p, hp, fun i hi ↦ by
+        simpa only [ls, Nat.add_assoc] using per (u+i) (by omega)⟩
+    obtain ⟨B, bounded⟩ := (root_bounded_iff_odd_labels_periodic hs unit).mpr per'
+    obtain ⟨N, large⟩ := escape B
+    have lt := large (u+N) (by omega)
+    exact not_lt_of_ge (max_le (bounded N) (bounded (N+1)))
+      (by simpa only [vs, Nat.add_assoc] using lt)
+  · intro ap
+    have ap' : ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, ls (i+p) = ls i := by
+      rintro ⟨a, p, hp, per⟩
+      refine ap ⟨u+a, p, hp, fun i hi ↦ ?_⟩
+      simpa only [ls, ← Nat.add_assoc, Nat.add_sub_of_le (show u ≤ i by omega)] using
+        per (i-u) (by omega)
+    intro B
+    obtain ⟨N, large⟩ := root_pairs_escape_of_aperiodic_odd_labels hs unit ap' B
+    refine ⟨u+N, fun i hi ↦ ?_⟩
+    simpa only [vs, ← Nat.add_assoc, Nat.add_sub_of_le (show u ≤ i by omega)] using
+      large (i-u) (by omega)
+/-- 任一起点避开 1，恰好是进入至少七边的非平凡周期，或根对逃离一切有界框。 -/
+theorem avoids_one_iff_six_excluded_or_root_escape {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (¬ ∃ t, citer t (v 0) = 1) ↔
+      (∃ a p, 6 < p ∧ v a ≠ 2 ∧ ∀ i ≥ a, label (i+p) = label i) ∨
+        (∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) := by
+  constructor
+  · intro miss
+    by_cases per : ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i
+    · obtain ⟨a, p, pos, period⟩ := per
+      have ne : v a ≠ 2 := fun eq ↦ miss ((odd_labels_eventually_one_iff_hits_one h).mp
+        ⟨a, (odd_labels_one_from_iff_vertex_two h a).mpr eq⟩)
+      have state := (eventually_periodic_odd_labels_iff v label h a p).mp period
+      have path : NextN p (v a) (v (a+p)) := by
+        simpa [oddLabelPrefix] using oddWordPath_nextN (oddLabelPrefix_window h a p)
+      rw [state a le_rfl] at path
+      let q := graftedDecode.symm ⟨v a, (h a).1, (h a).2.1⟩
+      have dec : (graftedDecode q).val = v a := by simp [q]
+      have closed : GraftedSteps p q q :=
+        (graftedDecode_nextN p q q).mp (by simpa only [dec] using path)
+      have long : 6 < p := by
+        by_contra! short
+        exact ne (dec.symm.trans (graftedSteps_closed_six_eq_two pos short closed))
+      exact Or.inl ⟨a, p, long, ne, period⟩
+    · exact Or.inr ((root_pair_escape_iff_aperiodic_labels h).mpr per)
+  · intro obstruction hit
+    obtain ⟨b, ones⟩ := (odd_labels_eventually_one_iff_hits_one h).mpr hit
+    rcases obstruction with ⟨a, p, pos, ne, period⟩ | escape
+    · have state := (eventually_periodic_odd_labels_iff v label h a p).mp period
+      have repeatState (k : ℕ) : v (a+k*p) = v a := by
+        induction k with
+        | zero => simp
+        | succ k ih =>
+          rw [Nat.succ_mul, ← Nat.add_assoc, state (a+k*p) (by omega), ih]
+      have hb : b ≤ a+b*p := (Nat.le_mul_of_pos_right b (by omega : 0 < p)).trans (by omega)
+      have atTwo := (odd_labels_one_from_iff_vertex_two h (a+b*p)).mp
+        (fun i hi ↦ ones i (hb.trans hi))
+      exact ne ((repeatState b).symm.trans atTwo)
+    · exact (root_pair_escape_iff_aperiodic_labels h).mp escape
+        ⟨b, 1, by decide, fun i hi ↦ (ones (i+1) (by omega)).trans (ones i hi).symm⟩
+
+example : NextWithOddCount 12 6 0 ∧ NextWithOddCount 6 8 2 := by
+  exact ⟨nextWithOddCount_iff_affine.mpr (by decide),
+    nextWithOddCount_iff_affine.mpr (by decide)⟩
+
 end ChainReading

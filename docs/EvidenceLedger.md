@@ -114,6 +114,8 @@
 
 [六条折半边以内的闭路](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_sum_lt_of_barrier` 允许用精确幂比较缩小枚举；`oddWordCycleStart_six_eq_two` 将已核验范围从四条扩展到六条。长度五、六的总标签分别不超过 8、10，按首标签分块用 Lean 内核枚举。
 
+[任意正偶起点的轨道二分](ResetRotation.md#用三个相邻根检查轨道拼接)：`folded_orbit_eventually_unit` 证明先进入模三非零域，之后不再离开；`root_pair_escape_iff_aperiodic_labels` 因此无需限制起点余类。`avoids_one_iff_six_excluded_or_root_escape` 用六边闭路排除，刻画真实折半轨道避开 1 的两种互斥方式。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
