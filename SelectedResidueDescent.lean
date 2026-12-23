@@ -1,4 +1,5 @@
 import CollatzIterate
+import LeastCounterexample
 
 /-! Curated finite-block descent criterion from the companion Josephus–Collatz research line.
 The residue selector is explicit; the orbit-hit and size-budget hypotheses are not removed here. -/
@@ -118,5 +119,16 @@ theorem after_prefix (a n : Nat) (h : selected (citer a n) = true)
   rw [joinSteps a 11, joinSteps a 13]
   exact finishBlock _ _ h (.inr budget)
 
+
+/-- If m were a least counterexample, any visit to a selected residue must lie
+above the exact height threshold forced by the prefix-budget descent lemma. -/
+theorem least_selected_visit_height {m a : ℕ} (hm : LeastCounterexample.IsLeast m)
+    (hit : selected (CollatzIterate.citer a m) = true) :
+    256*m ≤ 243*CollatzIterate.citer a m+287 := by
+  by_contra h
+  have drop := after_prefix a m hit (by omega)
+  rcases drop with d | d
+  · exact (LeastCounterexample.least_not_descend m hm (a+11)) d
+  · exact (LeastCounterexample.least_not_descend m hm (a+13)) d
 
 end BlockDescent

@@ -152,6 +152,8 @@
 
 **四模类条件下降块。** [SelectedResidueDescent.lean](SelectedResidueDescent.lean) 形式化证明：若状态 n 满足 `n % 128 ∈ {7, 15}` 或 `n % 256 ∈ {219, 95}`，则 11 或 13 个加速步之一会低于 n；若从起点 N 经 a 步先到 x，且预算 `243*x+287 < 256*N`，则相应的 `a+11` 或 `a+13` 步低于 N。尚未证明任意轨道会命中这些模类并满足预算，故不推出全域收敛。
 
+**最小反例高度门槛。** 若一个最小反例轨道到达所选的四个余数类之一，其当前状态 x 必满足 `256*m ≤ 243*x+287`。较低命中点可用 11/13 步下降打破最小性；较高命中点仍未排除。
+
 **整段有限轨道可共用一只圆环。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437)把任意给定 K 步加速轨道前缀的全部边同时实现于一只固定尾长类的报三圆环。圆环允许随 K 变化；这不是一只有限圆环承载无限轨道。
 
 **周期假设不会被有限读数排除。** [周期前缀定理](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)：若相位状态有界，足够长的每个有限前缀仍能在人数随期限增大的 bulk 1 圆环中实现。这没有证明周期存在，但表明“每个有限前缀都能找到一只圆环”不与周期假设矛盾。

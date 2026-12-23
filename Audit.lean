@@ -729,3 +729,5 @@ import SelectedResidueDescent
 #print axioms BlockDescent.selected_drop
 #check BlockDescent.after_prefix
 #print axioms BlockDescent.after_prefix
+#check BlockDescent.least_selected_visit_height
+#print axioms BlockDescent.least_selected_visit_height

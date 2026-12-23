@@ -370,6 +370,7 @@ REQUIRED = (
     'BlockDescent.exact95',
     'BlockDescent.selected_drop',
     'BlockDescent.after_prefix',
+    'BlockDescent.least_selected_visit_height',
 )
 
 

@@ -277,6 +277,8 @@
 
 **已公开：局部条件下降。** 形式化命题 `BlockDescent.selected_drop` / `after_prefix`：四个模类的指定状态，或其带额外 `243x+287<256n` 预算的轨道前缀，保证 11 或 13 个加速步之一下降。缺口是轨道命中与预算覆盖。
 
+**最小反例若命中四类，必须先越过精确高度门槛。** [least_selected_visit_height](https://github.com/op15066212/josephus-collatz-bridge/blob/ebf3966f56a0b0af4834584fe841d7b3bb50fce0/SelectedResidueDescent.lean#L125)证明：若 m 是最小反例且第 a 个加速状态落入四类之一，则必有 256m≤243·TcIter(a,m)+287。否则条件下降块会把轨道带到 m 以下，违背最小性。该必要条件仍允许轨道在高处命中，未证明排除。
+
 **联合定理：条件下降端点有实际约瑟夫座位。** [`selected_descent_has_josephus_readout`](https://github.com/op15066212/josephus-collatz-bridge/blob/2e1b9e3f6f41e52ac0012f8e2b80dba1191488a6/ChainReadingCollatz.lean#L4365)把子仓的四模类条件下降与本仓的全标准时刻回绕读法合成：在原模类条件与大小预算下，存在 d∈{11,13} 使 (citer(a+d,n)<n)；该下降端点对应一个报三圆环的实际幸存座号。圆环期限和人数随端点增长，不是固定圆环上的无限行走。未补上的是轨道触发模类与预算的证明。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
