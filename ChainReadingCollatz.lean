@@ -3255,7 +3255,7 @@ theorem circleRun_adaptive_reads_collatz (K x j : ℕ) (hj : j < K) :
     exact (threeSweepDecode_jnext r).2
 
 set_option maxRecDepth 8192 in
-/-- One 135-seat circle, queried after successive deletions at orbit-adaptive ranks.
+/-- One 135-seat circle, sampled after 45, 75, and 85 eliminations at orbit-adaptive ranks.
 From x=3 the accelerated states are 3 → 5 → 8 → 4; the clock values 2,2,1
 record the standard-step gaps (odd, odd, even). This is a concrete mixed-parity
 realization of `circleRun_adaptive_reads_collatz`, not just an abstract capacity bound. -/
