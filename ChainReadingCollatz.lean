@@ -1,4 +1,5 @@
 import ChainReadingWords
+import SelectedResidueDescent
 import CollatzBridgeNoMeet
 import OrbitMass
 
@@ -4357,5 +4358,37 @@ theorem bounded_orbit_eventually_bulk_one (x M : ℕ)
   apply bounded_prefix_reads_at_bulk_one (M := M)
   · exact fun i _ ↦ bound i
   · omega
+
+/-- A selected-residue descent is not only a Collatz calculation: in the same
+report-three circle of a large enough horizon, its lower endpoint appears as an
+actual stable survivor read. This composes the independent descent and readout theorems. -/
+theorem selected_descent_has_josephus_readout {a n : ℕ}
+    (h : BlockDescent.selected (CollatzIterate.citer a n) = true)
+    (budget : 243*CollatzIterate.citer a n+287 < 256*n) :
+    ∃ d K j i s,
+      (d = 11 ∨ d = 13) ∧
+      CollatzIterate.citer (a+d) n < n ∧
+      j < a+d ∧
+      a+d = j + Accelerated.oddCount j n+i+1 ∧
+      ((residualReadSeats K (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s ∧
+      (tailThreeBlock 0 j s)[i]? = some (CollatzIterate.citer (a+d) n) := by
+  have zero (k : ℕ) : threeResidual k 0 = 0 := by
+    induction k with
+    | zero => rfl
+    | succ k ih => simp [threeResidual,ih]
+  have drop := BlockDescent.after_prefix a n h budget
+  rcases drop with left | right
+  · obtain ⟨j,i,hj,clock,realize⟩ :=
+      circleRun_residualThree_every_standard_time n (a+11) (by omega)
+    obtain ⟨s,seat,state⟩ := realize (j+1) (by omega) 0 (n+2) (by omega)
+    have seat' : ((residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s := by
+      simpa [residualReadSeats, zero] using seat
+    exact ⟨11,j+1,j,i,s,Or.inl rfl,left,by omega,clock,seat',state⟩
+  · obtain ⟨j,i,hj,clock,realize⟩ :=
+      circleRun_residualThree_every_standard_time n (a+13) (by omega)
+    obtain ⟨s,seat,state⟩ := realize (j+1) (by omega) 0 (n+2) (by omega)
+    have seat' : ((residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s := by
+      simpa [residualReadSeats, zero] using seat
+    exact ⟨13,j+1,j,i,s,Or.inr rfl,right,by omega,clock,seat',state⟩
 
 end ChainReading

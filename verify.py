@@ -251,6 +251,7 @@ REQUIRED = (
     'ChainReading.residualDenominator_ge_pow_two',
     'ChainReading.bounded_prefix_reads_at_bulk_one',
     'ChainReading.bounded_orbit_eventually_bulk_one',
+    'ChainReading.selected_descent_has_josephus_readout',
     'ChainReading.residualPredecessor_capacity_example',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',

@@ -277,6 +277,8 @@
 
 **已公开：局部条件下降。** 形式化命题 `BlockDescent.selected_drop` / `after_prefix`：四个模类的指定状态，或其带额外 `243x+287<256n` 预算的轨道前缀，保证 11 或 13 个加速步之一下降。缺口是轨道命中与预算覆盖。
 
+**联合定理：条件下降端点有实际约瑟夫座位。** [`selected_descent_has_josephus_readout`](https://github.com/op15066212/josephus-collatz-bridge/blob/2e1b9e3f6f41e52ac0012f8e2b80dba1191488a6/ChainReadingCollatz.lean#L4365)把子仓的四模类条件下降与本仓的全标准时刻回绕读法合成：在原模类条件与大小预算下，存在 d∈{11,13} 使 (citer(a+d,n)<n)；该下降端点对应一个报三圆环的实际幸存座号。圆环期限和人数随端点增长，不是固定圆环上的无限行走。未补上的是轨道触发模类与预算的证明。
+
 1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。
 2. unique_extra 需要 LogGap14 参数；该参数不是已证明的无条件事实。
 3. corrected_count 的修正项是规格定义；一次轨道遍历算法仍需新实现和基准。
