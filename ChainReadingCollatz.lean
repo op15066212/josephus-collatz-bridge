@@ -4537,6 +4537,88 @@ theorem selectedBlock_budget_not_necessary :
       citer 2 95 = 143 ∧ citer 13 95 = 91 ∧ 91 < (95 : ℕ) ∧ ¬ (243*citer 2 95+287 < 256*95) := by
   decide
 
+private theorem jiter_strictMono_for_cutoff (k : ℕ) : StrictMono (JnextC.jiter k) := by
+  induction k with
+  | zero => exact fun _ _ h => h
+  | succ k ih =>
+    intro a b h
+    have e := ih h
+    change JosephusW.jnext (JnextC.jiter k a) < JosephusW.jnext (JnextC.jiter k b)
+    unfold JosephusW.jnext
+    omega
+
+/-- A threshold for original seats, using the parity of the zero-based cursor
+(one less than the zero-based position actually read). -/
+def stableThreeDropCutoff (j bound cursor : ℕ) : ℕ :=
+  JnextC.jiter (j+1) (if cursor % 2 = 0 then 2*bound else (2*bound+1)/3)+2
+
+theorem stableThreeSeat_below_cutoff_iff (j bound cursor : ℕ) :
+    stableThreeSeat (j+1) (cursor+1) < stableThreeDropCutoff j bound cursor ↔
+      Tc cursor < bound := by
+  unfold stableThreeDropCutoff stableThreeSeat
+  rw [liftThreeRank_shift_two, Nat.add_lt_add_iff_right,
+    (jiter_strictMono_for_cutoff (j+1)).lt_iff_lt]
+  unfold Tc
+  split <;> omega
+
+/-- The first standard crossing of a lower threshold occurs at a block's end,
+not at the intermediate even state of an odd block. -/
+theorem first_standard_crossing_at_block_end {x bound t : ℕ} (ht : 0 < t)
+    (hit : citer t x < bound) (first : ∀ u < t, bound ≤ citer u x) :
+    ∃ j : ℕ, t = j+1+oddCount (j+1) x ∧
+      stableThreeSeat (j+1) (stableThreeCursor x j+1) <
+        stableThreeDropCutoff j bound (stableThreeCursor x j) := by
+  obtain ⟨j,i,_,hi,clock,read⟩ := stableThreeBlock_covers x t ht
+  have hprev : bound ≤ TcIter j x := by
+    rw [TcIter_eq_citer]
+    exact first _ (by omega)
+  rw [stableThreeBlock_eq] at hi read
+  simp only [stableThreeCursor_eq, stableThreeSeat_below_cutoff_iff]
+  refine ⟨j, ?_⟩
+  rw [oddCount_succ]
+  by_cases he : TcIter j x % 2 = 0
+  · rw [ite_eq_left he] at hi read ⊢
+    have hi0 : i = 0 := by simpa using hi
+    subst i
+    have e : collatz (TcIter j x) = citer t x := by simpa using read
+    rw [Tc_eq_collatz_of_even he, e]
+    exact ⟨by omega, hit⟩
+  · rw [ite_eq_right he] at hi read ⊢
+    have hi2 : i < 2 := by simpa using hi
+    have ho : TcIter j x % 2 = 1 := by omega
+    have hi1 : i = 1 := by
+      by_contra h
+      have hi0 : i = 0 := by omega
+      subst i
+      have e : collatz (TcIter j x) = citer t x := by simpa using read
+      rw [collatz_odd ho] at e
+      omega
+    subst i
+    have e : collatz (collatz (TcIter j x)) = citer t x := by simpa using read
+    rw [Tc_eq_collatz_collatz_of_odd ho, e]
+    exact ⟨by omega, hit⟩
+/-- In an aligned physical circle, only the original seat number and the
+parity of the queried cursor are needed to detect a below-threshold read. -/
+theorem aligned_circle_raw_seat_crossing {x bound j b : ℕ}
+    (fit : stableThreeCursor x j+1 < 2^(j+1)*b) :
+    ∃ s, (circleRun 3 (alignedThreeFuel (j+1) b) (List.range' 1 (3^(j+1)*b))).2[stableThreeCursor x j+1]? = some s ∧
+      (s < stableThreeDropCutoff j bound (stableThreeCursor x j) ↔
+        TcIter (j+1) x < bound) := by
+  refine ⟨stableThreeSeat (j+1) (stableThreeCursor x j+1), stableThreeSeat_realized fit, ?_⟩
+  rw [stableThreeSeat_below_cutoff_iff, stableThreeCursor_eq, TcIter_succ]
+
+/-- A hypothetical least counterexample's observed seat never lies below
+the parity-specific cutoff, no matter which aligned sweep is queried. -/
+theorem least_counterexample_seat_barrier {m : ℕ} (hm : LeastCounterexample.IsLeast m)
+    (j : ℕ) :
+    stableThreeDropCutoff j m (stableThreeCursor m j) ≤
+      stableThreeSeat (j+1) (stableThreeCursor m j+1) := by
+  apply Nat.le_of_not_gt
+  intro h
+  have drop := (stableThreeSeat_below_cutoff_iff j m (stableThreeCursor m j)).mp h
+  rw [stableThreeCursor_eq, ← TcIter_succ, TcIter_eq_citer] at drop
+  exact LeastCounterexample.least_not_descend m hm _ drop
+
 /-- Layer-labelled finite accelerated orbit edges. -/
 def residualOrbitEdges (x : ℕ) : ℕ → List (ℕ × ℕ × ℕ)
   | 0 => []

@@ -389,6 +389,10 @@ REQUIRED = (
     'BlockDescent.least_selectedBlock_endpoint',
     'ChainReading.selectedBlock_exact_josephus_readout',
     'ChainReading.selectedBlock_budget_not_necessary',
+    'ChainReading.stableThreeSeat_below_cutoff_iff',
+    'ChainReading.first_standard_crossing_at_block_end',
+    'ChainReading.aligned_circle_raw_seat_crossing',
+    'ChainReading.least_counterexample_seat_barrier',
 )
 
 

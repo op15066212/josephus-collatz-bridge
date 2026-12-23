@@ -767,3 +767,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.selectedBlock_exact_josephus_readout
 #check ChainReading.selectedBlock_budget_not_necessary
 #print axioms ChainReading.selectedBlock_budget_not_necessary
+#check ChainReading.stableThreeSeat_below_cutoff_iff
+#print axioms ChainReading.stableThreeSeat_below_cutoff_iff
+#check ChainReading.first_standard_crossing_at_block_end
+#print axioms ChainReading.first_standard_crossing_at_block_end
+#check ChainReading.aligned_circle_raw_seat_crossing
+#print axioms ChainReading.aligned_circle_raw_seat_crossing
+#check ChainReading.least_counterexample_seat_barrier
+#print axioms ChainReading.least_counterexample_seat_barrier
