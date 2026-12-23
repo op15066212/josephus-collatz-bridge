@@ -1379,4 +1379,29 @@ theorem oddLabel_invGain_summable_iff {v label : ℕ → ℕ}
       simpa only [eq'] using lim.sub_const c
     exact ((hasSum_iff_tendsto_nat_of_nonneg nn _).mpr hs).summable
 
+private theorem constTwoPrefix (n : ℕ) :
+    oddLabelPrefix (fun _ ↦ 2) n = List.replicate n 2 := by
+  simp [oddLabelPrefix]
+
+/-- 恒二标签的每个有限前缀可实现且倒净倍率可求和，但整条标签流不可实现。 -/
+theorem constant_two_invGain_summable_not_realized :
+    (∀ n, ∃ x, 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord (oddLabelPrefix (fun _ ↦ 2) n) x) ∧
+    Summable (fun i ↦ (oddWordDen (oddLabelPrefix (fun _ ↦ 2) (i+1)) : ℝ) /
+      oddWordGain (oddLabelPrefix (fun _ ↦ 2) (i+1))) ∧
+    ¬ ∃ v : ℕ → ℕ, ∀ i, NextWithOddCount (v i) (v (i+1)) 2 := by
+  refine ⟨fun n ↦ exists_hasOddLabelWord _, ?_, ?_⟩
+  · have eq (n : ℕ) : (oddWordDen (oddLabelPrefix (fun _ ↦ 2) n) : ℝ) /
+        oddWordGain (oddLabelPrefix (fun _ ↦ 2) n) = (8/9 : ℝ)^n := by
+      rw [constTwoPrefix]
+      simp [oddWordDen, oddWordGain, oddLabelWordClock, List.sum_replicate, pow_mul,
+        Nat.mul_comm n, div_pow]
+    simp only [eq, pow_succ]
+    exact (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 8/9) (by norm_num)).mul_right _
+  · rintro ⟨v, h⟩
+    have hp := (eventually_periodic_odd_labels_iff v (fun _ ↦ 2) h 0 1).mp (by simp) 0 le_rfl
+    have he := (nextWithOddCount_iff_affine.mp (h 0))
+    rw [hp] at he
+    norm_num at he
+    omega
+
 end ChainReading

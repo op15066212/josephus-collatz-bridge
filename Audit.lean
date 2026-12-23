@@ -411,6 +411,8 @@ import ChainReadingWords
 #print axioms ChainReading.oddLabelScaledHeight_eq_sum
 #check ChainReading.oddLabel_invGain_summable_iff
 #print axioms ChainReading.oddLabel_invGain_summable_iff
+#check ChainReading.constant_two_invGain_summable_not_realized
+#print axioms ChainReading.constant_two_invGain_summable_not_realized
 #check ChainReading.odd_label_prefix_gain_tends_zero
 #print axioms ChainReading.odd_label_prefix_gain_tends_zero
 #check ChainReading.cover

@@ -130,6 +130,8 @@
 
 [倒净倍率级数](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddLabelScaledHeight_succ` 算出单边增量，`oddLabelScaledHeight_eq_sum` 将其累加到任意有限前缀；对真实轨道，`oddLabel_invGain_summable_iff` 证明该级数可求和恰好等价于标签不最终周期。
 
+[倒净倍率可求和但不可实现的标签流](ResetRotation.md#用三个相邻根检查轨道拼接)：`constant_two_invGain_summable_not_realized` 验证恒二标签的每个有限前缀都可实现，且其倒净倍率级数收敛，但不存在实现整个标签流的正偶轨道。
+
 [每个有限长度上限的共同扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_short_nondescending_bound` 给出只依赖字长上限的起点界；`exists_tail_minimum_short_gain` 用无重复与尾段最小值证明条件性的严格扩张。
 
 [所有非空前缀共用一个扩张起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`exists_tail_all_prefix_gain` 按累计净倍率而非状态值选尾段最小点；在标签不最终周期的真实轨道上，不需预设块长。
