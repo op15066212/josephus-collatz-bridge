@@ -1514,4 +1514,48 @@ theorem constant_two_least_start (n : ℕ) :
   rw [Nat.mod_eq_of_lt ltM] at mod
   exact mod.trans_le (Nat.mod_le _ _)
 
+/-- 标签字的拼接对应图中路径在同一中间顶点的拼接。 -/
+theorem graftedWordSteps_append_iff (u w : List ℕ) (p q : GraftedVertex) :
+    GraftedWordSteps (u ++ w) p q ↔
+      ∃ r, GraftedWordSteps u p r ∧ GraftedWordSteps w r q := by
+  induction u generalizing p with
+  | nil =>
+    exact ⟨fun h ↦ ⟨p, rfl, h⟩, fun ⟨_, rfl, h⟩ ↦ h⟩
+  | cons k u ih =>
+    constructor
+    · rintro ⟨s, edge, tag, tail⟩
+      obtain ⟨r, first, last⟩ := (ih s).mp tail
+      exact ⟨r, ⟨s, edge, tag, first⟩, last⟩
+    · rintro ⟨r, ⟨s, edge, tag, first⟩, last⟩
+      exact ⟨s, edge, tag, (ih s).mpr ⟨r, first, last⟩⟩
+
+/-- 整条标签流在根对与外射线图中可走，当且仅当提升数位最终全为零。 -/
+theorem graftedInfiniteLabels_iff_zero_carries (label : ℕ → ℕ) :
+    (∃ p : ℕ → GraftedVertex, ∀ i, GraftedWordSteps [label i] (p i) (p (i+1))) ↔
+      ∃ N, ∀ n ≥ N, oddPrefixCarry label n = 0 := by
+  rw [← infinite_odd_labels_iff_eventually_zero_carries]
+  constructor
+  · rintro ⟨p, h⟩
+    refine ⟨fun i ↦ (graftedDecode (p i)).val, fun i ↦ ?_⟩
+    obtain ⟨z, edge, rfl, _⟩ := (graftedWordSteps_iff_oddWordPath _ _ _).mp (h i)
+    exact edge
+  · rintro ⟨v, h⟩
+    let p (i : ℕ) : GraftedVertex := graftedDecode.symm ⟨v i, (h i).1, (h i).2.1⟩
+    refine ⟨p, fun i ↦ (graftedWordSteps_iff_oddWordPath _ _ _).mpr ?_⟩
+    simpa only [p, Equiv.apply_symm_apply] using
+      (show OddWordPath [label i] (v i) (v (i+1)) from ⟨_, h i, rfl, (h i).2.2.1⟩)
+
+/-- 考拉兹猜想等价于：每条提升数位最终为零的标签流，标签最终全为一。 -/
+theorem collatz_iff_zero_carries_eventually_one :
+    (∀ x : ℕ, 0 < x → ∃ t, citer t x = 1) ↔
+      ∀ label : ℕ → ℕ, (∃ N, ∀ n ≥ N, oddPrefixCarry label n = 0) →
+        ∃ a, ∀ i ≥ a, label i = 1 := by
+  rw [collatz_iff_realized_odd_labels_eventually_one]
+  constructor
+  · intro hc label z
+    obtain ⟨v, h⟩ := (infinite_odd_labels_iff_eventually_zero_carries label).mpr z
+    exact hc v label h
+  · intro hc v label h
+    exact hc label ((infinite_odd_labels_iff_eventually_zero_carries label).mp ⟨v, h⟩)
+
 end ChainReading

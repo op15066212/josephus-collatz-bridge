@@ -287,6 +287,12 @@ import ChainReadingWords
 #print axioms ChainReading.graftedNext_citer_exact
 #check ChainReading.graftedSteps_iff_exists_count
 #print axioms ChainReading.graftedSteps_iff_exists_count
+#check ChainReading.graftedWordSteps_append_iff
+#print axioms ChainReading.graftedWordSteps_append_iff
+#check ChainReading.graftedInfiniteLabels_iff_zero_carries
+#print axioms ChainReading.graftedInfiniteLabels_iff_zero_carries
+#check ChainReading.collatz_iff_zero_carries_eventually_one
+#print axioms ChainReading.collatz_iff_zero_carries_eventually_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath
 #print axioms ChainReading.graftedWordSteps_iff_oddWordPath
 #check ChainReading.graftedCountedSteps_iff_exists_word

@@ -94,6 +94,8 @@
 
 [根对与外射线的逐边标签对应](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedWordSteps_iff_oddWordPath` 保留并反映完整有限标签字；`graftedCountedSteps_iff_exists_word` 说明只保留字长和标签总和时，恰得到带计数的图路径。
 
+[图中拼接与无限实现](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedWordSteps_append_iff` 保留共同中间顶点；`graftedInfiniteLabels_iff_zero_carries` 把全流可实现性搬到图上。`collatz_iff_zero_carries_eventually_one` 给出等价命题，不是猜想的证明。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。
