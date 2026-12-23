@@ -319,6 +319,10 @@
 
 例如，把从零开始的圈次写成二进制，以 1 的个数的奇偶作标签，则 2 与 4 同标。独立报数模拟中，起点 128 的 10,530 人圈第 3、4 圈读到 110→83，起点 224 的 164,754 人圈第 5、6 圈读到 110→91。两次读到 110 的游标分别是 32 和 14。任意差距由定理保证，此例只核对座号与标签。定理只针对有限种、纯圈次标签的模型。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**在同一只带尾圆环里反查相邻两圈的原座号。** 若初始有 `3^K·bulk+a` 人，合法的第 `k` 圈原座号 `s` 对应游标 `⌊2^k·(s−3a−2)/3^k⌋`。判据同时检验座号和名次确实出现在该圈。给定下一圈的合法原座号，恢复游标 `y` 后，前一圈的候选游标为 `2y`，以及在 `y ≡ 2 (mod 3)` 时的 `(2y−1)/3`。把候选游标放回前一圈的幸存名单，只保留实际可读的原座号，即得到完整前驱集合。[双端判据](https://github.com/op15066212/josephus-collatz-bridge/blob/e0ba2ace7fd1eedcb4eb4a7e2e042d876d40b522/ChainReadingCollatz.lean#L4206) · [前驱枚举](https://github.com/op15066212/josephus-collatz-bridge/blob/e0ba2ace7fd1eedcb4eb4a7e2e042d876d40b522/ChainReadingCollatz.lean#L4234)
+
+28 人圆环第 2 圈从原座号 23 读得 `y=8`。奇前驱 5 在第 1 圈的原座号是 13，偶前驱 16 的查询名次超出幸存名单。因此原座号 23 在这两圈之间恰有一个前驱座号。Lean 另有此例的独立声明，逐位报数模拟共核对 20,846 个目标座号的前驱集合。[28 人例](https://github.com/op15066212/josephus-collatz-bridge/blob/e0ba2ace7fd1eedcb4eb4a7e2e042d876d40b522/ChainReadingCollatz.lean#L4262) 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
