@@ -2680,4 +2680,56 @@ theorem foldPhase_firstSweep_three {x y k i N : ℕ} (h : NextWithOddCount x y k
 /-- 三、四两种首圈只差一个参数，但奇排名 3 的下一中间位置已经不同。 -/
 example : firstSweepSeat 3 3 = 4 ∧ firstSweepSeat 4 3 = 3 := by decide
 
+/-- 绕回后、再次绕回之前的首次淘汰。计数器继承首圈剩余的报数。 -/
+def FirstDeletionAfterWrap (q N s : ℕ) : Prop :=
+    2 ≤ firstSweepCount q N ∧ 0 < s ∧ s ≤ N ∧ s % q ≠ 0 ∧
+      N % q + firstSweepCount q s = q
+
+/-- 只要下一次淘汰发生于本圈，余下报数唯一指定其原座号。 -/
+theorem firstDeletionAfterWrap_iff {q N s : ℕ} (hq : 2 ≤ q) :
+    FirstDeletionAfterWrap q N s ↔
+      2 ≤ firstSweepCount q N ∧ s = firstSweepSeat q (q-N%q) ∧ s ≤ N := by
+  have lt : N % q < q := Nat.mod_lt N (by omega)
+  have equiv : FirstDeletionAfterWrap q N s ↔
+      2 ≤ firstSweepCount q N ∧ FirstSweepSurvivor q N (q-N%q) s := by
+    unfold FirstDeletionAfterWrap FirstSweepSurvivor
+    constructor
+    · rintro ⟨two, sp, le, ok, eq⟩
+      exact ⟨two, sp, le, ok, by omega⟩
+    · rintro ⟨two, sp, le, ok, eq⟩
+      exact ⟨two, sp, le, ok, by omega⟩
+  rw [equiv, firstSweepSurvivor_iff hq (by omega)]
+
+/-- 同余圈长的首圈幸存顺序给出同一下一淘汰座号，若双方都未再次绕回。 -/
+theorem firstDeletionAfterWrap_eq_of_same_remainder {q N N' s s' : ℕ} (hq : 2 ≤ q)
+    (same : N % q = N' % q)
+    (a : FirstDeletionAfterWrap q N s) (b : FirstDeletionAfterWrap q N' s') :
+    s = s' := by
+  have x := (firstDeletionAfterWrap_iff hq).mp a
+  have y := (firstDeletionAfterWrap_iff hq).mp b
+  rw [x.2.1, y.2.1, same]
+
+/-- 同一首圈排名和原座号，绕回后可能指向不同的下一淘汰。 -/
+theorem firstDeletionAfterWrap_distinct_same_odd_phase :
+    FirstSweepSurvivor 3 4 3 4 ∧ FirstSweepSurvivor 3 5 3 4 ∧
+      FirstDeletionAfterWrap 3 4 2 ∧ FirstDeletionAfterWrap 3 5 1 := by
+  unfold FirstDeletionAfterWrap FirstSweepSurvivor
+  decide
+
+/-- 即使保留首圈对应的完整两步轨迹，仍不足以恢复下一次淘汰。 -/
+theorem no_next_deletion_from_odd_phase_alone :
+    ¬ ∃ decode : ℕ → ℕ → ℕ → ℕ,
+      ∀ N r s v, r % 2 = 1 → FirstSweepSurvivor 3 N r s →
+        FirstDeletionAfterWrap 3 N v → decode r (2*(s+1)) (s+1) = v := by
+  rintro ⟨decode, dec⟩
+  obtain ⟨a, b, u, v⟩ := firstDeletionAfterWrap_distinct_same_odd_phase
+  have x := dec 4 3 4 2 (by decide) a u
+  have y := dec 5 3 4 1 (by decide) b v
+  omega
+
+/-- 人只剩一个时游戏已停，即便余数在纸上仍能算出一个排名。 -/
+example : ¬ FirstDeletionAfterWrap 2 1 1 := by
+  unfold FirstDeletionAfterWrap
+  decide
+
 end ChainReading

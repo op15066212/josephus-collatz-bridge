@@ -312,6 +312,14 @@ import ChainReadingWords
 #print axioms ChainReading.firstSweep_three_even_clock_mismatch
 #check ChainReading.foldPhase_firstSweep_three
 #print axioms ChainReading.foldPhase_firstSweep_three
+#check ChainReading.firstDeletionAfterWrap_iff
+#print axioms ChainReading.firstDeletionAfterWrap_iff
+#check ChainReading.firstDeletionAfterWrap_eq_of_same_remainder
+#print axioms ChainReading.firstDeletionAfterWrap_eq_of_same_remainder
+#check ChainReading.firstDeletionAfterWrap_distinct_same_odd_phase
+#print axioms ChainReading.firstDeletionAfterWrap_distinct_same_odd_phase
+#check ChainReading.no_next_deletion_from_odd_phase_alone
+#print axioms ChainReading.no_next_deletion_from_odd_phase_alone
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

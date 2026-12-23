@@ -134,6 +134,8 @@
 
 [实际圆环到相位世界：首圈幸存座号](ResetRotation.md#用三个相邻根检查轨道拼接)：`firstSweepSurvivor_iff` 精确刻画尚未绕回的一次扫圈；`foldPhase_firstSweep_three` 证明每个加速奇轮的标准中间偶点与末点可由同一原座号读出；`firstSweep_clock_parameter_rigid` 说明固定这套读法时只有报三适用于所有奇排名。偶排名和第二圈不在这个对应内。
 
+[完整两步轨迹仍不能恢复回绕淘汰](ResetRotation.md#用三个相邻根检查轨道拼接)：圈长 4 与 5 都给出奇排名 3、原座 4，因而读到同一段 `3→10→5`，但报三绕回后的下一淘汰分别是原座 2 和 1。`no_next_deletion_from_odd_phase_alone` 严格排除了只用这段轨迹恢复淘汰的办法。若尚有至少两名幸存者且未再次绕回，`firstDeletionAfterWrap_iff` 证明余数 `N%q` 和存活范围精确决定这一次淘汰。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
