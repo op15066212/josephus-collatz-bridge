@@ -3062,4 +3062,115 @@ theorem sweepResumeRanks_shorter (q N : ℕ) (hq : 2 ≤ q) (start : q ≤ N) :
   have h : 0 < N/q := Nat.div_pos start (by omega)
   omega
 
+/-- The same shift by two works in every full report-three sweep. -/
+theorem firstSweepSeat_three_shift_two (r : ℕ) :
+    firstSweepSeat 3 (r+2) = JosephusW.jnext r+2 := by
+  unfold firstSweepSeat JosephusW.jnext
+  omega
+
+/-- Number of deletions in k literal sweeps starting with 3^k*b seats. -/
+def alignedThreeFuel : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | k+1, b => 3^k*b + alignedThreeFuel k (2*b)
+
+def liftThreeRank : ℕ → ℕ → ℕ
+  | 0, r => r
+  | k+1, r => firstSweepSeat 3 (liftThreeRank k r)
+
+/-- In a circle of size 3^k*b the cursor starts at the first survivor after every entire sweep. -/
+theorem circleRun_alignedThree (k b : ℕ) :
+    (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b))).2 =
+      (List.range' 1 (2^k*b)).map (liftThreeRank k) := by
+  induction k generalizing b with
+  | zero => simp [alignedThreeFuel, circleRun, liftThreeRank]
+  | succ k ih =>
+    let n := 3^k*b
+    have form : 3^(k+1)*b = 3*n := by dsimp [n]; rw [pow_succ]; ring
+    have dn : (3*n)/3 = n := by omega
+    have mn : (3*n)%3 = 0 := by omega
+    have ranks : sweepResumeRanks 3 (3*n) = List.range' 1 (2*n) := by
+      simp [sweepResumeRanks, dn, mn]
+    have e := congrArg Prod.snd (circleRun_after_firstSweep 3 (3*n)
+      (alignedThreeFuel k (2*b)) (by decide))
+    rw [dn, ranks] at e
+    have n2 : 2*n = 3^k*(2*b) := by dsimp [n]; ring
+    rw [form, alignedThreeFuel]
+    rw [e, n2, ih, List.map_map]
+    have size : 2^k*(2*b) = 2^(k+1)*b := by rw [pow_succ]; ring
+    rw [size]
+    rfl
+
+/-- Both coordinate changes now compose without adding a new correction at each sweep. -/
+theorem liftThreeRank_shift_two (k r : ℕ) :
+    liftThreeRank k (r+2) = JnextC.jiter k r+2 := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [liftThreeRank, ih, firstSweepSeat_three_shift_two]
+    rfl
+
+/-- On the all-odd congruence class, the literal k-sweep survivor list decodes to Collatz time 2k. -/
+theorem circleRun_alignedThree_collatz_mem {k b r : ℕ} (fits : r+2 ≤ 2^k*b)
+    (oddPrefix : 2^k ∣ r+1) :
+    citer (2*k) r+2 ∈ (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b))).2 := by
+  rw [circleRun_alignedThree]
+  apply List.mem_map.mpr
+  refine ⟨r+2, List.mem_range'.mpr ⟨r+1, by omega, by omega⟩, ?_⟩
+  rw [liftThreeRank_shift_two, JnextC.jiter_eq_citer_two_mul_of_dvd k r oddPrefix]
+
+/-- The chosen fuel is exactly the drop in cardinality after k complete sweeps. -/
+theorem alignedThreeFuel_eq (k b : ℕ) :
+    alignedThreeFuel k b = 3^k*b - 2^k*b := by
+  induction k generalizing b with
+  | zero => simp [alignedThreeFuel]
+  | succ k ih =>
+    have le := Nat.mul_le_mul_right (2*b) (Nat.pow_le_pow_left (by decide : 2 ≤ 3) k)
+    have e₂ : 2^k*(2*b) = 2^(k+1)*b := by rw [pow_succ]; ring
+    have e₃ : 3^(k+1)*b = 3^k*b + 3^k*(2*b) := by rw [pow_succ]; ring
+    rw [alignedThreeFuel, ih, e₃, ← e₂]
+    omega
+
+/-- At zero-based survivor index r+1, the original seat is the shifted rounding iterate. -/
+theorem circleRun_alignedThree_at_rank {k b r : ℕ} (fits : r+2 ≤ 2^k*b) :
+    (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b))).2[r+1]? =
+      some (JnextC.jiter k r+2) := by
+  rw [circleRun_alignedThree, List.getElem?_map,
+    List.getElem?_range' (by omega : r+1 < 2^k*b)]
+  simpa [show 1+(r+1) = r+2 by omega] using congrArg some (liftThreeRank_shift_two k r)
+
+/-- Explicit standard-time readout at that rank, under the all-odd-prefix hypothesis. -/
+theorem circleRun_alignedThree_collatz_at_rank {k b r : ℕ} (fits : r+2 ≤ 2^k*b)
+    (oddPrefix : 2^k ∣ r+1) :
+    (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b))).2[r+1]? =
+      some (citer (2*k) r+2) := by
+  rw [circleRun_alignedThree_at_rank fits, JnextC.jiter_eq_citer_two_mul_of_dvd k r oddPrefix]
+
+/-- Two aligned sweeps do not ensure the Collatz readout without the odd-prefix hypothesis. -/
+theorem circleRun_alignedThree_readout_counterexample :
+    (circleRun 3 (alignedThreeFuel 2 1) (List.range' 1 9)).2[2]? =
+      some 5 ∧ citer 4 1+2 = 6 := by decide
+
+/-- Each sweep in one sufficiently large circle reads the corresponding even clock time.
+The rank is fixed, not the original seat occupying it. -/
+theorem circleRun_one_circle_reads_collatz {K j b r : ℕ} (hj : j ≤ K)
+    (fits : r+2 ≤ 2^K*b) (oddPrefix : 2^K ∣ r+1) :
+    let rest := 3^(K-j)*b
+    (circleRun 3 (alignedThreeFuel j rest) (List.range' 1 (3^K*b))).2[r+1]? =
+      some (citer (2*j) r+2) := by
+  let d := K-j
+  have eq : K = j+d := by dsimp [d]; omega
+  have init : 3^K*b = 3^j*(3^d*b) := by rw [eq, pow_add, mul_assoc]
+  have size : 2^K*b ≤ 2^j*(3^d*b) := by
+    rw [eq, pow_add, mul_assoc]
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by decide) _))
+  have div : 2^j ∣ 2^K := by rw [eq, pow_add]; exact dvd_mul_right _ _
+  dsimp
+  rw [show K-j = d by rfl, init]
+  exact circleRun_alignedThree_collatz_at_rank (fits.trans size) (div.trans oddPrefix)
+
+example :
+    (circleRun 3 (alignedThreeFuel 0 18) (List.range' 1 18)).2[4]? = some 5 ∧
+      (circleRun 3 (alignedThreeFuel 1 6) (List.range' 1 18)).2[4]? = some 7 ∧
+      (circleRun 3 (alignedThreeFuel 2 2) (List.range' 1 18)).2[4]? = some 10 := by decide
+
 end ChainReading

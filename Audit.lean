@@ -350,6 +350,24 @@ import ChainReadingWords
 #print axioms ChainReading.sweepResumeRanks_perm
 #check ChainReading.sweepResumeRanks_shorter
 #print axioms ChainReading.sweepResumeRanks_shorter
+#check ChainReading.firstSweepSeat_three_shift_two
+#print axioms ChainReading.firstSweepSeat_three_shift_two
+#check ChainReading.circleRun_alignedThree
+#print axioms ChainReading.circleRun_alignedThree
+#check ChainReading.liftThreeRank_shift_two
+#print axioms ChainReading.liftThreeRank_shift_two
+#check ChainReading.alignedThreeFuel_eq
+#print axioms ChainReading.alignedThreeFuel_eq
+#check ChainReading.circleRun_alignedThree_at_rank
+#print axioms ChainReading.circleRun_alignedThree_at_rank
+#check ChainReading.circleRun_alignedThree_collatz_mem
+#print axioms ChainReading.circleRun_alignedThree_collatz_mem
+#check ChainReading.circleRun_alignedThree_collatz_at_rank
+#print axioms ChainReading.circleRun_alignedThree_collatz_at_rank
+#check ChainReading.circleRun_one_circle_reads_collatz
+#print axioms ChainReading.circleRun_one_circle_reads_collatz
+#check ChainReading.circleRun_alignedThree_readout_counterexample
+#print axioms ChainReading.circleRun_alignedThree_readout_counterexample
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
