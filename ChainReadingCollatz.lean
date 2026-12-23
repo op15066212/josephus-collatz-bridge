@@ -4157,6 +4157,118 @@ theorem residualPredecessor_iff {K bulk a j y r : ℕ} (h : j < K) :
     · exact (Tc_predecessor_iff r y).mpr h.2
   · simp [fit]
 
+/-- Read the original seat at the offset cursor in a finite physical circle. -/
+def residualCursorSeat (K bulk a k r : ℕ) : Option ℕ :=
+  (residualReadSeats K bulk a k)[r+3*threeResidual k a+1]?
+
+theorem residualCursorSeat_eq_some_iff {K bulk a k r s : ℕ} (hk : k ≤ K) :
+    residualCursorSeat K bulk a k r = some s ↔
+      r+2*threeResidual k a+2 ≤ 2^k*(3^(K-k)*bulk) ∧
+      s = JnextC.jiter k r+3*a+2 := by
+  have len := residualReadSeats_length (bulk := bulk) (a := a) hk
+  let C := 2^k*(3^(K-k)*bulk)
+  have read (fit : r+2*threeResidual k a+2 ≤ C) :
+      residualCursorSeat K bulk a k r = some (JnextC.jiter k r+3*a+2) := by
+    unfold residualCursorSeat residualReadSeats
+    rw [show 3^K*bulk+a = 3^k*(3^(K-k)*bulk)+a by
+      rw [← mul_assoc, ← pow_add, Nat.add_comm k, Nat.sub_add_cancel hk]]
+    exact circleRun_residualThree_at_rank (by omega)
+  constructor
+  · intro observed
+    have bound := (List.getElem?_eq_some_iff.mp observed).1
+    have fit : r+2*threeResidual k a+2 ≤ C := by omega
+    exact ⟨fit,Option.some.inj (observed.symm.trans (read fit))⟩
+  · rintro ⟨fit,rfl⟩
+    exact read fit
+
+/-- Recover a cursor from a candidate seat using the full sweep index. -/
+def residualSeatCursor (a k s : ℕ) : ℕ :=
+  (2^k*(s-(3*a+2))) / 3^k
+
+theorem residualSeatCursor_lift (a k r : ℕ) :
+    residualSeatCursor a k (JnextC.jiter k r+3*a+2) = r := by
+  unfold residualSeatCursor
+  rw [show JnextC.jiter k r+3*a+2-(3*a+2) = JnextC.jiter k r by omega]
+  apply Nat.div_eq_of_lt_le
+  · rw [JnextC.jiter_expand, Nat.mul_comm r]
+    exact Nat.le_add_right _ _
+  · simpa only [Nat.mul_comm (r+1)] using JnextC.jiter_lt k r
+
+/-- Two actual raw survivor reads in adjacent sweeps of the same circle.
+The target cursor comes from decoding the source seat. -/
+def residualRawSeatEdge (K bulk a j s t : ℕ) : Prop :=
+  ∃ r y, residualCursorSeat K bulk a (j+1) r = some s ∧
+    threeSweepDecode (Josephus32.iter j (s-(3*a+2))) = y ∧
+    residualCursorSeat K bulk a (j+2) y = some t
+
+/-- A raw target gives up to two candidate predecessor seats, with separate
+capacity checks for the observed source and target. -/
+theorem residualRawSeatEdge_iff {K bulk a j s t : ℕ} (h : j+2 ≤ K) :
+    let y := residualSeatCursor a (j+2) t
+    let r := residualSeatCursor a (j+1) s
+    residualRawSeatEdge K bulk a j s t ↔
+      residualCursorSeat K bulk a (j+2) y = some t ∧
+      residualCursorSeat K bulk a (j+1) r = some s ∧
+      (r = 2*y ∨ y%3 = 2 ∧ r = (2*y-1)/3) := by
+  dsimp
+  have source_le : j+1 ≤ K := by omega
+  have invert {k v u : ℕ} (hk : k ≤ K)
+      (seen : residualCursorSeat K bulk a k v = some u) :
+      residualSeatCursor a k u = v := by
+    rw [(residualCursorSeat_eq_some_iff hk).mp seen |>.2, residualSeatCursor_lift]
+  have decode {v u : ℕ} (seen : residualCursorSeat K bulk a (j+1) v = some u) :
+      threeSweepDecode (Josephus32.iter j (u-(3*a+2))) = Tc v := by
+    rw [(residualCursorSeat_eq_some_iff source_le).mp seen |>.2,
+      show JnextC.jiter (j+1) v+3*a+2-(3*a+2) = JnextC.jiter (j+1) v by omega]
+    have unlift := threeSweepUnlift_next j v
+    simp only [threeSweepUnlift, Nat.add_sub_cancel] at unlift
+    rw [unlift, (threeSweepDecode_jnext v).1]
+  constructor
+  · rintro ⟨r,y,src,dy,dst⟩
+    rw [invert source_le src,invert h dst]
+    exact ⟨dst,src,(Tc_predecessor_iff r y).mp ((decode src).symm.trans dy)⟩
+  · rintro ⟨dst,src,pred⟩
+    exact ⟨_,_,src,(decode src).trans ((Tc_predecessor_iff _ _).mpr pred),dst⟩
+
+/-- Enumerate the observed source seats of a target already read in the circle. -/
+theorem residualRawSeatEdge_sources {K bulk a j y s t : ℕ} (h : j+2 ≤ K)
+    (target : residualCursorSeat K bulk a (j+2) y = some t) :
+    residualRawSeatEdge K bulk a j s t ↔
+      residualCursorSeat K bulk a (j+1) (2*y) = some s ∨
+      (y%3 = 2 ∧ residualCursorSeat K bulk a (j+1) ((2*y-1)/3) = some s) := by
+  have y_eq : residualSeatCursor a (j+2) t = y := by
+    rw [(residualCursorSeat_eq_some_iff h).mp target |>.2, residualSeatCursor_lift]
+  have edge := residualRawSeatEdge_iff (bulk := bulk) (a := a) (s := s) (t := t) h
+  dsimp only at edge
+  rw [edge, y_eq]
+  constructor
+  · rintro ⟨_,src,even | ⟨parity,odd⟩⟩
+    · rw [even] at src
+      exact Or.inl src
+    · rw [odd] at src
+      exact Or.inr ⟨parity,src⟩
+  · have source_le : j+1 ≤ K := by omega
+    have recover {r : ℕ} (read : residualCursorSeat K bulk a (j+1) r = some s) :
+        residualSeatCursor a (j+1) s = r := by
+      rw [(residualCursorSeat_eq_some_iff source_le).mp read |>.2, residualSeatCursor_lift]
+    rintro (even | ⟨parity,odd⟩)
+    · rw [recover even]
+      exact ⟨target,even,Or.inl rfl⟩
+    · rw [recover odd]
+      exact ⟨target,odd,Or.inr ⟨parity,rfl⟩⟩
+
+/-- In a 28-seat circle the second sweep reads target 8 at seat 23.
+Only the odd predecessor has a fitted source read, at seat 13. -/
+theorem residualRawSeatEdge_twenty_eight (s : ℕ) :
+    residualRawSeatEdge 2 3 1 0 s 23 ↔ s = 13 := by
+  have target : residualCursorSeat 2 3 1 2 8 = some 23 := by decide
+  have even : residualCursorSeat 2 3 1 1 16 = none := by decide
+  have odd : residualCursorSeat 2 3 1 1 5 = some 13 := by decide
+  rw [residualRawSeatEdge_sources (by decide) target]
+  change residualCursorSeat 2 3 1 1 16 = some s ∨
+    (8%3 = 2 ∧ residualCursorSeat 2 3 1 1 5 = some s) ↔ s = 13
+  simp [even,odd,eq_comm]
+
 theorem residualPredecessor_has_two_iff {K bulk a j y : ℕ} (h : j < K) :
     (∃ r s, r ≠ s ∧ residualPredecessor K bulk a j y r ∧ residualPredecessor K bulk a j y s) ↔
       y%3 = 2 ∧ 2*y+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk) := by

@@ -413,6 +413,11 @@ REQUIRED = (
     'ChainReading.adaptiveOriginalSeat_scaled_quotient',
     'ChainReading.even_raw_seat_collision_at_rounds',
     'ChainReading.no_bounded_error_even_raw_seat_rule_finite',
+    'ChainReading.residualCursorSeat_eq_some_iff',
+    'ChainReading.residualSeatCursor_lift',
+    'ChainReading.residualRawSeatEdge_iff',
+    'ChainReading.residualRawSeatEdge_sources',
+    'ChainReading.residualRawSeatEdge_twenty_eight',
 )
 
 
