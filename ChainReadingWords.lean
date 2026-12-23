@@ -1086,6 +1086,45 @@ theorem oddWordPath_translate (w : List ℕ) {x y : ℕ}
     (oddWordGain w * (x+2) + oddWordOffset w) + oddWordDen w * (2 * oddWordGain w * t) by ring]
   exact ⟨Nat.add_right_cancel, fun eq ↦ congrArg (· + _) eq⟩
 
+private theorem hasOddLabelWord_of_path (w : List ℕ) {x y : ℕ}
+    (h : OddWordPath w x y) : HasOddLabelWord w x := by
+  induction w generalizing x with
+  | nil => trivial
+  | cons k w ih => obtain ⟨z, edge, tail⟩ := h; exact ⟨z, edge, ih tail⟩
+
+/-- 给定有限前缀，其所有正偶实现的起点和末点由同一个自然数参数确定。 -/
+theorem oddWordPath_iff_ray (label : ℕ → ℕ) (n : ℕ) {x y : ℕ}
+    (xp : 0 < x) (xe : x % 2 = 0) :
+    let w := oddLabelPrefix label n
+    let a := leastOddPrefixStart label n
+    OddWordPath w x y ↔ ∃ b t : ℕ, OddWordPath w a b ∧
+      x = a + 2 * oddWordDen w * t ∧ y = b + 2 * oddWordGain w * t := by
+  let w := oddLabelPrefix label n
+  let a := leastOddPrefixStart label n
+  obtain ⟨ap, ae, aw⟩ := leastOddPrefixStart_valid label n
+  obtain ⟨b, ab⟩ := oddWordPath_of_word w ae aw
+  have be := oddWordPath_even w ab
+  constructor
+  · intro path
+    have xw := hasOddLabelWord_of_path w path
+    have le : a ≤ x := leastOddPrefixStart_le label ⟨xp, xe, xw⟩
+    have eq := (hasOddLabelWord_iff_modEq w ae xe xp aw).mp xw
+    have dvd := (Nat.modEq_iff_dvd' le).mp eq
+    obtain ⟨t, ht⟩ := dvd
+    have ex : x = a + 2 * oddWordDen w * t := by
+      rw [oddWordDen, ← Nat.pow_succ', ← ht, Nat.add_sub_of_le le]
+    have p := (oddWordPath_translate w ap ae be t).mpr ab
+    rw [← ex] at p
+    have ye := oddWordPath_even w path
+    have pe := oddWordPath_even w p
+    have d : 0 < oddWordDen w := by unfold oddWordDen; positivity
+    have same := Nat.eq_of_mul_eq_mul_left d
+      (((oddWordPath_iff_affine w xp xe ye).mp path).trans
+        ((oddWordPath_iff_affine w xp xe pe).mp p).symm)
+    exact ⟨b, t, ab, ex, Nat.add_right_cancel same⟩
+  · rintro ⟨b', t, hb, rfl, rfl⟩
+    exact (oddWordPath_translate w ap ae (oddWordPath_even w hb) t).mpr hb
+
 /-- 读出唯一的提升数位只需要旧前缀的增益和其最小起点所到达的末点。 -/
 theorem oddPrefixCarry_iff_local (label : ℕ → ℕ) (n y t : ℕ)
     (hy : OddWordPath (oddLabelPrefix label n) (leastOddPrefixStart label n) y)
@@ -1142,14 +1181,9 @@ theorem oddPrefixCarry_iff_local (label : ℕ → ℕ) (n y t : ℕ)
   have hk := nextWithOddCount_eq_factorization e
   rw [mul_assoc (2 : ℕ), show (y + 2*(A*t))/2+1 = y/2+1+A*t by omega, h] at hk
   rw [hk] at e
-  have word (u : List ℕ) {a b : ℕ} (p : OddWordPath u a b) : HasOddLabelWord u a := by
-    induction u generalizing a with
-    | nil => trivial
-    | cons l u ih =>
-      obtain ⟨c, st, tail⟩ := p
-      exact ⟨c, st, ih tail⟩
   have atT : HasOddLabelWord (w ++ [k]) (x+M*t) :=
-    word _ ((oddWordPath_append_iff w [k] (even t)).mpr ⟨_, path t, z, e, rfl, e.2.2.1⟩)
+    hasOddLabelWord_of_path _
+      ((oddWordPath_append_iff w [k] (even t)).mpr ⟨_, path t, z, e, rfl, e.2.2.1⟩)
   have eq := (hasOddLabelWord_iff_modEq _ (even t) (even d) (pos d) atT).mp atD
   have clock : 2^(oddLabelWordClock (w ++ [k])+1) = M * 2^(k+1) := by
     rw [hm, ← pow_add]

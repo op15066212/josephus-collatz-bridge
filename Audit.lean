@@ -235,6 +235,8 @@ import ChainReadingWords
 #print axioms ChainReading.infinite_odd_labels_iff_bounded_minima
 #check ChainReading.oddWordPath_closed_iff
 #print axioms ChainReading.oddWordPath_closed_iff
+#check ChainReading.oddWordPath_iff_ray
+#print axioms ChainReading.oddWordPath_iff_ray
 #check ChainReading.oddWordPath_translate
 #print axioms ChainReading.oddWordPath_translate
 #check ChainReading.oddPrefixCarry_iff_local

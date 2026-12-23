@@ -120,6 +120,7 @@ REQUIRED = (
     'ChainReading.infinite_odd_labels_iff_eventually_zero_carries',
     'ChainReading.infinite_odd_labels_iff_bounded_minima',
     'ChainReading.oddWordPath_closed_iff',
+    'ChainReading.oddWordPath_iff_ray',
     'ChainReading.oddWordPath_translate',
     'ChainReading.oddPrefixCarry_iff_local',
     'ChainReading.oddWordPath_iff_affine',
