@@ -3254,6 +3254,49 @@ theorem circleRun_adaptive_reads_collatz (K x j : ℕ) (hj : j < K) :
   · rw [threeSweepUnlift_next]
     exact (threeSweepDecode_jnext r).2
 
+/-- The adaptive read has a canonical seat, not merely an existential witness:
+at round j, the survivor at rank TcIter j x+1 is exactly the lift
+JnextC.jiter (j+1) (TcIter j x)+2. Its unlifted decode and clock are stated alongside. -/
+theorem circleRun_adaptive_reads_collatz_explicit (K x j : ℕ) (hj : j < K) :
+    let rest := 3^(K-(j+1))*(x+2)
+    let seats := (circleRun 3 (alignedThreeFuel (j+1) rest) (List.range' 1 (3^K*(x+2)))).2
+    seats[TcIter j x+1]? = some (JnextC.jiter (j+1) (TcIter j x)+2) ∧
+      threeSweepDecode (threeSweepUnlift j (JnextC.jiter (j+1) (TcIter j x)+2)) =
+        citer (j+1+oddCount (j+1) x) x ∧
+      threeSweepClock (threeSweepUnlift j (JnextC.jiter (j+1) (TcIter j x)+2)) =
+        1 + TcIter j x % 2 := by
+  let r := TcIter j x
+  let d := K-(j+1)
+  have init : 3^K*(x+2) = 3^(j+1)*(3^d*(x+2)) := by
+    rw [← mul_assoc, ← pow_add]
+    congr 2
+    dsimp [d]
+    omega
+  have power : 2^j ≤ 2^(j+1)*3^d := by
+    have h₁ : 0 < 2*3^d := by positivity
+    rw [pow_succ, mul_assoc]
+    exact Nat.le_mul_of_pos_right _ h₁
+  have budget : TcIter j x+2 ≤ 2^j*(x+2) := by
+    clear K hj r d init power
+    induction j with
+    | zero => simp [TcIter]
+    | succ j ih =>
+      have h : Tc (TcIter j x)+2 ≤ 2*(TcIter j x+2) := by
+        unfold Tc
+        split <;> omega
+      rw [TcIter_succ, pow_succ, mul_comm (2^j) 2, mul_assoc]
+      exact h.trans (Nat.mul_le_mul_left _ ih)
+  have fit : r+2 ≤ 2^(j+1)*(3^d*(x+2)) := by
+    rw [← mul_assoc]
+    exact budget.trans (Nat.mul_le_mul_right _ power)
+  refine ⟨?_, ?_, ?_⟩
+  · rw [init]
+    exact circleRun_alignedThree_at_rank fit
+  · rw [threeSweepUnlift_next, (threeSweepDecode_jnext r).1,
+      ← TcIter_succ, TcIter_eq_citer]
+  · rw [threeSweepUnlift_next]
+    exact (threeSweepDecode_jnext r).2
+
 set_option maxRecDepth 8192 in
 /-- One 135-seat circle, sampled after 45, 75, and 85 eliminations at orbit-adaptive ranks.
 From x=3 the accelerated states are 3 → 5 → 8 → 4; the clock values 2,2,1
