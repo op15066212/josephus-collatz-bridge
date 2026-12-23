@@ -338,6 +338,18 @@ import ChainReadingWords
 #print axioms ChainReading.circleRun_firstSweep_victims
 #check ChainReading.circleRun_wrap_obstruction
 #print axioms ChainReading.circleRun_wrap_obstruction
+#check ChainReading.circleRun_firstSweep_by_rank
+#print axioms ChainReading.circleRun_firstSweep_by_rank
+#check ChainReading.circleRun_add
+#print axioms ChainReading.circleRun_add
+#check ChainReading.circleRun_after_firstSweep
+#print axioms ChainReading.circleRun_after_firstSweep
+#check ChainReading.equal_wrap_remainders_different_later_victims
+#print axioms ChainReading.equal_wrap_remainders_different_later_victims
+#check ChainReading.sweepResumeRanks_perm
+#print axioms ChainReading.sweepResumeRanks_perm
+#check ChainReading.sweepResumeRanks_shorter
+#print axioms ChainReading.sweepResumeRanks_shorter
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

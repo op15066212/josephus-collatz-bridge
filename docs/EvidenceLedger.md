@@ -138,6 +138,8 @@
 
 [完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
 
+[首圈以后的有序排名压缩](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_after_firstSweep` 证明缩圈后按旋转排名继续计算，再映回原座号，保留任意长淘汰记录及剩余顺序。`equal_wrap_remainders_different_later_victims` 证明只记首圈奇相位和回绕余数不够，即使回绕后第一淘汰相同也不够。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

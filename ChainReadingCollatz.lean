@@ -2949,4 +2949,117 @@ theorem circleRun_wrap_obstruction :
     circleRun 3 3 (List.range' 1 4) = ([3,2,4],[1]) ∧
     circleRun 3 4 (List.range' 1 5) = ([3,1,5,2],[4]) := by decide
 
+private theorem firstSweepSeat_indexed {q a t : ℕ} (hq : 2 ≤ q) (tp : 0 < t)
+    (tq : t < q) : firstSweepSeat q ((q-1)*a+t) = q*a+t := by
+  have mod : (q*a+t)%q = t := by
+    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt tq]
+  have div : (q*a+t)/q = a := by
+    rw [Nat.add_comm, Nat.add_mul_div_left _ _ (by omega : 0 < q),
+      Nat.div_eq_of_lt tq, zero_add]
+  have rank : firstSweepCount q (q*a+t) = (q-1)*a+t := by
+    rw [firstSweepCount_eq, div]
+    have eq : q*a = (q-1)*a+a := by
+      conv_lhs => rw [show q = (q-1)+1 by omega, Nat.add_mul, one_mul]
+    omega
+  rw [← rank]
+  exact firstSweepSeat_count hq (by omega)
+
+private theorem firstSweepSeat_map_range {q a t len : ℕ} (hq : 2 ≤ q)
+    (pos : 0 < t) (last : t+len ≤ q) :
+    (List.range' ((q-1)*a+t) len).map (firstSweepSeat q) = List.range' (q*a+t) len := by
+  induction len generalizing t with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.range'_succ, List.range'_succ, List.map_cons, firstSweepSeat_indexed hq pos (by omega)]
+    exact congrArg (List.cons (q*a+t)) (by
+      simpa only [Nat.add_assoc] using ih (t := t+1) (by omega) (by omega))
+
+private theorem numberedSweepBlocks_kept (q m a : ℕ) (hq : 2 ≤ q) :
+    (numberedSweepBlocks q m (q*a)).flatMap Prod.fst =
+      (List.range' ((q-1)*a+1) ((q-1)*m)).map (firstSweepSeat q) := by
+  induction m generalizing a with
+  | zero => rfl
+  | succ m ih =>
+    simp only [numberedSweepBlocks, List.flatMap_cons]
+    have one : (List.range' ((q-1)*a+1) (q-1)).map (firstSweepSeat q) =
+        List.range' (q*a+1) (q-1) := firstSweepSeat_map_range hq (by omega) (by omega)
+    rw [← Nat.mul_succ q a, ih (a+1), Nat.mul_succ (q-1) m,
+      Nat.add_comm ((q-1)*m) (q-1), ← List.range'_append_1, List.map_append, one]
+    rw [show (q-1)*(a+1)+1 = (q-1)*a+1+(q-1) by rw [Nat.mul_succ]; omega]
+
+/-- Remap the whole post-sweep circle by rank, retaining the head as the next to count. -/
+def sweepResumeRanks (q N : ℕ) : List ℕ :=
+  List.range' ((q-1)*(N/q)+1) (N%q) ++ List.range' 1 ((q-1)*(N/q))
+
+theorem circleRun_firstSweep_by_rank (q N : ℕ) (hq : 2 ≤ q) :
+    circleRun q (N/q) (List.range' 1 N) =
+      (List.range' q (N/q) q, (sweepResumeRanks q N).map (firstSweepSeat q)) := by
+  have lt := Nat.mod_lt N (by omega : 0 < q)
+  apply Prod.ext
+  · exact circleRun_firstSweep_victims q N hq
+  · rw [circleRun_firstSweep q N hq]
+    have htail := firstSweepSeat_map_range (a := N/q) (t := 1) (len := N%q)
+      hq (by omega) (by omega)
+    have kept := numberedSweepBlocks_kept q (N/q) 0 hq
+    simp only [Nat.mul_zero, Nat.zero_add] at kept
+    simp [sweepResumeRanks, htail, kept]
+
+/-- Stopping and resuming yields the same chronology as using the combined fuel. -/
+theorem circleRun_add {α : Type*} (q m n : ℕ) (seats : List α) :
+    let first := circleRun q m seats
+    let later := circleRun q n first.2
+    circleRun q (m+n) seats = (first.1 ++ later.1, later.2) := by
+  induction m generalizing seats with
+  | zero => simp [circleRun]
+  | succ m ih =>
+    rw [Nat.succ_add]
+    simp only [circleRun]
+    rcases eq : circleDelete q seats with _ | ⟨a, rest⟩
+    · cases n <;> simp [circleRun, eq]
+    · simp [ih rest]
+
+/-- A whole later trace is transported, with the rotated rank list retaining the counting cursor. -/
+theorem circleRun_after_firstSweep (q N fuel : ℕ) (hq : 2 ≤ q) :
+    let later := circleRun q fuel (sweepResumeRanks q N)
+    circleRun q (N/q+fuel) (List.range' 1 N) =
+      (List.range' q (N/q) q ++ later.1.map (firstSweepSeat q),
+        later.2.map (firstSweepSeat q)) := by
+  rw [circleRun_add, circleRun_firstSweep_by_rank q N hq]
+  simp only [circleRun_map]
+
+/-- Equal initial odd reads and equal wrap remainders do not determine the second post-sweep victim. -/
+theorem equal_wrap_remainders_different_later_victims :
+    4 % 3 = 7 % 3 ∧ FirstSweepSurvivor 3 4 3 4 ∧ FirstSweepSurvivor 3 7 3 4 ∧
+      (circleRun 3 2 (sweepResumeRanks 3 4)).1.map (firstSweepSeat 3) = [2,4] ∧
+      (circleRun 3 2 (sweepResumeRanks 3 7)).1.map (firstSweepSeat 3) = [2,7] := by
+  unfold FirstSweepSurvivor
+  decide
+
+/-- The resumed ranks are a rotation of 1,…,N−⌊N/q⌋, with no missing or repeated ranks. -/
+theorem sweepResumeRanks_perm (q N : ℕ) (hq : 2 ≤ q) :
+    (sweepResumeRanks q N).Perm (List.range' 1 (N-N/q)) := by
+  let m := N/q
+  let r := N%q
+  let c := (q-1)*m
+  change (List.range' (c+1) r ++ List.range' 1 c).Perm _
+  have swap : (List.range' (c+1) r ++ List.range' 1 c).Perm
+      (List.range' 1 c ++ List.range' (c+1) r) := List.perm_append_comm
+  have net : c+r = N-N/q := by
+    have n := Nat.mod_add_div N q
+    have split : q*m = c+m := by
+      dsimp [c]
+      conv_lhs => rw [show q = (q-1)+1 by omega, Nat.add_mul, one_mul]
+    change r + q*m = N at n
+    change c+r = N-m
+    omega
+  simpa only [Nat.add_comm c 1, List.range'_append_1, net] using swap
+
+/-- A sweep visiting at least one victim strictly reduces the next circle, independently of its cursor. -/
+theorem sweepResumeRanks_shorter (q N : ℕ) (hq : 2 ≤ q) (start : q ≤ N) :
+    (sweepResumeRanks q N).length < N := by
+  have len := (sweepResumeRanks_perm q N hq).length_eq
+  simp at len
+  have h : 0 < N/q := Nat.div_pos start (by omega)
+  omega
+
 end ChainReading

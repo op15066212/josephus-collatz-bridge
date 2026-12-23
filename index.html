@@ -169,7 +169,7 @@
         <div class="body">
           <div class="aliases"><b>相关名称</b> 相位黏合 · 首圈幸存座号 · 回绕边界</div>
           <p><b>是什么</b>把每条折半边展开到标准时刻，读到同一个整数的相位合为一个状态；再用报三首圈尚未绕回时的幸存原座号，读出每个奇状态的两步考拉兹。</p>
-          <p><b>为什么值得研究</b>图的点恰好是正整数，边恰好是标准考拉兹单步，能保留中途相遇而不是只对齐端点。从 14 出发的第 3 步和从 22 出发的第 1 步都在 11。</p>
+          <p><b>为什么值得研究</b>相位图保留中途相遇：从 14 出发第 3 步和从 22 出发第 1 步都在 11。圆环侧可在首圈后改用旋转过的幸存排名，再映回原座号，完整保留之后的淘汰顺序。</p>
           <p><b>还有什么限制</b>圆环已能逐次淘汰直到只余一人，但与考拉兹的读数对应只覆盖已证明的首圈奇相位。四人圈与五人圈都读出 3→10→5，回绕后却分别淘汰 2 号和 1 号；考拉兹轨迹不能还原圆环历史，也未证明收敛。</p>
           <div class="breakdown"><span>数学价值 <b>2</b> × 5</span><span>可复用性 <b>2</b> × 4</span><span>覆盖范围 <b>2</b> × 3</span><span>证明推进 <b>1</b> × 2</span><span>形式化核验 <b>2</b> × 3</span></div>
           <div class="refs"><a class="permalink" href="#topic-49">主题 #49</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2499">相位图与标准单步 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654">首圈淘汰读出奇相位 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720">回绕反例 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/actions/runs/51300596611">完整构建与审计 ↗</a><a href="documents.html#D00067">完整圆环与首圈分解 ↗</a></div>
