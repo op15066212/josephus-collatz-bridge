@@ -4547,6 +4547,129 @@ private theorem jiter_strictMono_for_cutoff (k : ℕ) : StrictMono (JnextC.jiter
     unfold JosephusW.jnext
     omega
 
+/-- Original seat read at sweep `j+1`, with the same adaptive cursor as the
+stable-circle construction. -/
+def adaptiveOriginalSeat (x j : ℕ) : ℕ :=
+  stableThreeSeat (j+1) (stableThreeCursor x j+1)
+
+theorem adaptiveOriginalSeat_eq (x j : ℕ) :
+    adaptiveOriginalSeat x j = JnextC.jiter (j+1) (TcIter j x)+2 := by
+  unfold adaptiveOriginalSeat stableThreeSeat
+  rw [stableThreeCursor_eq, liftThreeRank_shift_two]
+
+/-- The canonical adaptive seat is a physical read in every sufficiently
+long zero-tail circle for this start. -/
+theorem adaptiveOriginalSeat_realized (K x j : ℕ) (hj : j < K) :
+    let b := 3^(K-(j+1))*(x+2)
+    (circleRun 3 (alignedThreeFuel (j+1) b)
+      (List.range' 1 (3^K*(x+2)))).2[stableThreeCursor x j+1]? =
+      some (adaptiveOriginalSeat x j) := by
+  rw [stableThreeCursor_eq, adaptiveOriginalSeat_eq]
+  exact (circleRun_adaptive_reads_collatz_explicit K x j hj).1
+
+/-- Odd steps advance the raw seat by exactly two Josephus lifts, independent
+of the sweep number. -/
+theorem adaptiveOriginalSeat_odd_update {x j : ℕ} (odd : TcIter j x % 2 = 1) :
+    adaptiveOriginalSeat x (j+1) =
+      JnextC.jiter 2 (adaptiveOriginalSeat x j-2)+2 := by
+  have h : Tc (TcIter j x) = JosephusW.jnext (TcIter j x) := by
+    unfold Tc JosephusW.jnext
+    rw [ite_eq_right (by omega)]
+  rw [adaptiveOriginalSeat_eq, adaptiveOriginalSeat_eq, Nat.add_sub_cancel,
+    TcIter_succ, h, JnextC.jiter_add_steps]
+  have e := JnextC.jiter_add_steps (j+1+1) 1 (TcIter j x)
+  rw [show 1+(j+1+1)=j+1+2 by omega] at e
+  exact congrArg (·+2) e
+
+/-- On a halving step the two seats are lifted from `3u` and `J²(u)`
+through the same older sweeps, where the even cursor is `2u`. -/
+theorem adaptiveOriginalSeat_even_pair {x j u : ℕ} (even : TcIter j x = 2*u) :
+    adaptiveOriginalSeat x j = JnextC.jiter j (3*u)+2 ∧
+      adaptiveOriginalSeat x (j+1) = JnextC.jiter j (JnextC.jiter 2 u)+2 := by
+  have h : Tc (2*u) = u := by
+    unfold Tc
+    rw [ite_eq_left (by omega)]
+    omega
+  have e : JosephusW.jnext (2*u) = 3*u := by unfold JosephusW.jnext; omega
+  constructor
+  · rw [adaptiveOriginalSeat_eq, even, ← show 1+j = j+1 by omega,
+      ← JnextC.jiter_add_steps j 1]
+    change JnextC.jiter j (JosephusW.jnext (2*u))+2 = _
+    rw [e]
+  · rw [adaptiveOriginalSeat_eq, TcIter_succ, even, h, JnextC.jiter_add_steps,
+      show 2+j = j+1+1 by omega]
+
+private theorem jnext_two_le_three (u : ℕ) :
+    JnextC.jiter 2 u ≤ 3*u ∧ (JnextC.jiter 2 u = 3*u ↔ u ≤ 1) := by
+  change JosephusW.jnext (JosephusW.jnext u) ≤ 3*u ∧
+    (JosephusW.jnext (JosephusW.jnext u) = 3*u ↔ u ≤ 1)
+  unfold JosephusW.jnext
+  omega
+
+/-- Comparing consecutive original seat numbers recovers parity: strict
+increase occurs exactly on odd accelerated steps. -/
+theorem adaptiveOriginalSeat_rises_iff (x j : ℕ) :
+    adaptiveOriginalSeat x j < adaptiveOriginalSeat x (j+1) ↔ TcIter j x % 2 = 1 := by
+  constructor
+  · intro rise
+    by_contra h
+    have he : TcIter j x = 2*(TcIter j x/2) := by omega
+    obtain ⟨l,r⟩ := adaptiveOriginalSeat_even_pair he
+    rw [l,r] at rise
+    have := (jiter_strictMono_for_cutoff j).monotone (jnext_two_le_three (TcIter j x/2)).1
+    omega
+  · intro h
+    rw [adaptiveOriginalSeat_odd_update h, adaptiveOriginalSeat_eq, Nat.add_sub_cancel,
+      Nat.add_lt_add_iff_right]
+    have pos : 0 < JnextC.jiter (j+1) (TcIter j x) := by
+      change 0 < JosephusW.jnext (JnextC.jiter j (TcIter j x))
+      have lt := jiter_strictMono_for_cutoff j (show 0 < TcIter j x by omega)
+      unfold JosephusW.jnext
+      omega
+    change JnextC.jiter (j+1) (TcIter j x) <
+      JosephusW.jnext (JosephusW.jnext (JnextC.jiter (j+1) (TcIter j x)))
+    unfold JosephusW.jnext
+    omega
+
+/-- The only tied seats are the even zero and terminal state two. -/
+theorem adaptiveOriginalSeat_ties_iff (x j : ℕ) :
+    adaptiveOriginalSeat x j = adaptiveOriginalSeat x (j+1) ↔
+      TcIter j x = 0 ∨ TcIter j x = 2 := by
+  by_cases he : TcIter j x % 2 = 0
+  · have eq : TcIter j x = 2*(TcIter j x/2) := by omega
+    obtain ⟨l,r⟩ := adaptiveOriginalSeat_even_pair eq
+    rw [l,r,Nat.add_left_inj,(jiter_strictMono_for_cutoff j).injective.eq_iff,
+      eq_comm (a := 3*(TcIter j x/2)), (jnext_two_le_three (TcIter j x/2)).2]
+    omega
+  · have h := (adaptiveOriginalSeat_rises_iff x j).mpr (by omega)
+    exact ⟨fun e => by omega, fun e => by omega⟩
+
+/-- A single raw seat does not determine its even successor when the
+sweep number is not supplied. -/
+theorem no_even_raw_seat_update :
+    ¬ ∃ f : ℕ → ℕ, ∀ x j, TcIter j x % 2 = 0 →
+      f (adaptiveOriginalSeat x j) = adaptiveOriginalSeat x (j+1) := by
+  rintro ⟨f,h⟩
+  have a : f 23 = 19 := h 14 0 (by decide)
+  have b : f 23 = 20 := h 24 2 (by decide)
+  omega
+
+/-- The standard clock can be recovered from comparisons of successive raw
+seat numbers: a strict rise takes two standard steps, otherwise one. -/
+def adaptiveRawOrderClock (x : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | j+1 => adaptiveRawOrderClock x j +
+      (if adaptiveOriginalSeat x j < adaptiveOriginalSeat x (j+1) then 2 else 1)
+
+theorem adaptiveRawOrderClock_eq (x j : ℕ) :
+    adaptiveRawOrderClock x j = j + oddCount j x := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    simp only [adaptiveRawOrderClock, ih, oddCount_succ, adaptiveOriginalSeat_rises_iff]
+    have h : TcIter j x % 2 = 0 ∨ TcIter j x % 2 = 1 := by omega
+    rcases h with h | h <;> simp [h] <;> omega
+
 /-- A threshold for original seats, using the parity of the zero-based cursor
 (one less than the zero-based position actually read). -/
 def stableThreeDropCutoff (j bound cursor : ℕ) : ℕ :=

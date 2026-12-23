@@ -785,3 +785,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.stableThreeSeat_mem_alignedCrossingSeats_iff
 #check ChainReading.saturated_crossing_sets_can_be_avoided
 #print axioms ChainReading.saturated_crossing_sets_can_be_avoided
+#check ChainReading.adaptiveOriginalSeat_eq
+#print axioms ChainReading.adaptiveOriginalSeat_eq
+#check ChainReading.adaptiveOriginalSeat_realized
+#print axioms ChainReading.adaptiveOriginalSeat_realized
+#check ChainReading.adaptiveOriginalSeat_odd_update
+#print axioms ChainReading.adaptiveOriginalSeat_odd_update
+#check ChainReading.adaptiveOriginalSeat_even_pair
+#print axioms ChainReading.adaptiveOriginalSeat_even_pair
+#check ChainReading.adaptiveOriginalSeat_rises_iff
+#print axioms ChainReading.adaptiveOriginalSeat_rises_iff
+#check ChainReading.adaptiveOriginalSeat_ties_iff
+#print axioms ChainReading.adaptiveOriginalSeat_ties_iff
+#check ChainReading.no_even_raw_seat_update
+#print axioms ChainReading.no_even_raw_seat_update
+#check ChainReading.adaptiveRawOrderClock_eq
+#print axioms ChainReading.adaptiveRawOrderClock_eq

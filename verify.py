@@ -398,6 +398,14 @@ REQUIRED = (
     'ChainReading.alignedCrossingSeats_card_stable',
     'ChainReading.stableThreeSeat_mem_alignedCrossingSeats_iff',
     'ChainReading.saturated_crossing_sets_can_be_avoided',
+    'ChainReading.adaptiveOriginalSeat_eq',
+    'ChainReading.adaptiveOriginalSeat_realized',
+    'ChainReading.adaptiveOriginalSeat_odd_update',
+    'ChainReading.adaptiveOriginalSeat_even_pair',
+    'ChainReading.adaptiveOriginalSeat_rises_iff',
+    'ChainReading.adaptiveOriginalSeat_ties_iff',
+    'ChainReading.no_even_raw_seat_update',
+    'ChainReading.adaptiveRawOrderClock_eq',
 )
 
 
