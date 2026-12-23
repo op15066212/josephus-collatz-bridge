@@ -4062,24 +4062,24 @@ private theorem Tc_predecessor_iff (r y : ℕ) :
     by_cases even : r%2 = 0
     · left
       unfold Tc at h
-      rw [if_pos even] at h
+      rw [ite_eq_left even] at h
       omega
     · right
       have odd : r%2 = 1 := by omega
       unfold Tc at h
-      rw [if_neg even] at h
+      rw [ite_eq_right even] at h
       exact ⟨by omega, by omega⟩
   · intro h
     rcases h with h | ⟨mod, h⟩
     · subst r
       unfold Tc
       have even : (2*y)%2 = 0 := by omega
-      rw [if_pos even]
+      rw [ite_eq_left even]
       omega
     · subst r
       unfold Tc
       have even : ((2*y-1)/3)%2 = 1 := by omega
-      rw [if_neg (by omega : ¬ ((2*y-1)/3)%2 = 0)]
+      rw [ite_eq_right (by omega : ¬ ((2*y-1)/3)%2 = 0)]
       omega
 
 theorem residualPredecessor_iff {K bulk a j y r : ℕ} (h : j < K) :
@@ -4089,7 +4089,7 @@ theorem residualPredecessor_iff {K bulk a j y r : ℕ} (h : j < K) :
   unfold residualPredecessor
   rw [residualReadStep_eq h]
   by_cases fit : r+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk)
-  · simp only [if_pos fit, Option.some.injEq]
+  · simp only [ite_eq_left fit, Option.some.injEq]
     constructor <;> intro h
     · exact ⟨fit, (Tc_predecessor_iff r y).mp h⟩
     · exact (Tc_predecessor_iff r y).mpr h.2
@@ -4129,5 +4129,36 @@ theorem residualPredecessor_capacity_example :
   rw [residualPredecessor_iff (by decide), residualPredecessor_iff (by decide),
     residualPredecessor_iff (by decide), residualPredecessor_iff (by decide)]
   norm_num [threeResidual]
+
+
+/-- The directed union over increasing circle capacities recovers every algebraic inverse
+branch. Capacity only truncates finite approximants; it never changes the limiting graph. -/
+theorem residualPredecessor_full_branch_iff {K a j y : ℕ} (h : j < K) :
+    y%3 = 2 ↔ ∃ bulk r s, r ≠ s ∧
+      residualPredecessor K bulk a j y r ∧ residualPredecessor K bulk a j y s := by
+  constructor
+  · intro mod
+    let bulk := 2*y+2*threeResidual (j+1) a+2
+    have dpos : 0 < 2^(j+1)*3^(K-(j+1)) := by positivity
+    have cap : 2*y+2*threeResidual (j+1) a+2 ≤
+        2^(j+1)*(3^(K-(j+1))*bulk) := by
+      dsimp [bulk]
+      nlinarith [Nat.one_le_iff_ne_zero.mpr dpos.ne']
+    obtain ⟨r,s,ne,hr,hs⟩ :=
+      (residualPredecessor_has_two_iff h).mpr ⟨mod,cap⟩
+    exact ⟨bulk,r,s,ne,hr,hs⟩
+  · rintro ⟨bulk,r,s,ne,hr,hs⟩
+    exact ((residualPredecessor_has_two_iff h).mp ⟨r,s,ne,hr,hs⟩).1
+
+theorem residualPredecessor_even_branch_exists {K a j y : ℕ} (h : j < K) :
+    ∃ bulk, residualPredecessor K bulk a j y (2*y) := by
+  let bulk := 2*y+2*threeResidual (j+1) a+2
+  have dpos : 0 < 2^(j+1)*3^(K-(j+1)) := by positivity
+  have cap : 2*y+2*threeResidual (j+1) a+2 ≤
+      2^(j+1)*(3^(K-(j+1))*bulk) := by
+    dsimp [bulk]
+    nlinarith [Nat.one_le_iff_ne_zero.mpr dpos.ne']
+  refine ⟨bulk,?_⟩
+  exact (residualPredecessor_iff h).mpr ⟨cap,Or.inl rfl⟩
 
 end ChainReading

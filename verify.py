@@ -239,6 +239,8 @@ REQUIRED = (
     'ChainReading.residualPredecessor_no_extra_branch',
     'ChainReading.residualPredecessor_iff',
     'ChainReading.residualPredecessor_has_two_iff',
+    'ChainReading.residualPredecessor_full_branch_iff',
+    'ChainReading.residualPredecessor_even_branch_exists',
     'ChainReading.residualPredecessor_capacity_example',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',
