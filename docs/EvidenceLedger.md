@@ -98,6 +98,8 @@
 
 [已知尾周期时的有限实现证书](ResetRotation.md#用三个相邻根检查轨道拼接)：`periodic_labels_realized_iff_stem_cycle` 把给定正偶起点的全流实现，等价为有限前段能接到周期字的闭路起点。周期是输入假设，不是算法发现的。
 
+[直接反算已知周期尾的起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordSource_eq_some` 验证给定末点的有限标签段的反算；`periodicLabelStart_eq_some` 组合闭路判定与反算，不必预给或试搜起点。结论要求给定的尾周期确实成立。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。

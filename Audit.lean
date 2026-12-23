@@ -293,6 +293,10 @@ import ChainReadingWords
 #print axioms ChainReading.graftedInfiniteLabels_iff_zero_carries
 #check ChainReading.periodic_labels_realized_iff_stem_cycle
 #print axioms ChainReading.periodic_labels_realized_iff_stem_cycle
+#check ChainReading.oddWordSource_eq_some
+#print axioms ChainReading.oddWordSource_eq_some
+#check ChainReading.periodicLabelStart_eq_some
+#print axioms ChainReading.periodicLabelStart_eq_some
 #check ChainReading.collatz_iff_zero_carries_eventually_one
 #print axioms ChainReading.collatz_iff_zero_carries_eventually_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath

@@ -1796,4 +1796,79 @@ theorem periodic_labels_realized_iff_stem_cycle (label : ℕ → ℕ) {a p : ℕ
             exact ht.trans ((ih (n-p) (by omega)).trans hl.symm)
     exact ⟨v, start, fun i ↦ agree i ▸ h i⟩
 
+/-- 给定标签字与偶末点，直接反算唯一可能的正偶起点。 -/
+def oddWordSource (w : List ℕ) (y : ℕ) : Option ℕ :=
+  let a := oddWordGain w
+  let d := oddWordDen w * (y+2)
+  let c := oddWordOffset w
+  let q := (d-c)/a
+  if y % 2 = 0 ∧ c ≤ d ∧ (d-c) % a = 0 ∧ 2 < q ∧ q % 2 = 0 then some (q-2)
+  else none
+
+/-- 反算成功恰好认证该字的正偶起点与末点。 -/
+theorem oddWordSource_eq_some (w : List ℕ) (x y : ℕ) :
+    oddWordSource w y = some x ↔ 0 < x ∧ x % 2 = 0 ∧ OddWordPath w x y := by
+  have ap : 0 < oddWordGain w := by unfold oddWordGain; positivity
+  constructor
+  · intro h
+    unfold oddWordSource at h
+    dsimp only at h
+    split at h
+    next ok =>
+      obtain ⟨ye, hc, hm, hq, qe⟩ := ok
+      have hx := Option.some.inj h
+      have xp : 0 < x := by omega
+      have xe : x % 2 = 0 := by omega
+      have div := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hm)
+      rw [mul_comm] at div
+      have eq : x+2 = (oddWordDen w * (y+2)-oddWordOffset w)/oddWordGain w := by omega
+      refine ⟨xp, xe, (oddWordPath_iff_affine w xp xe ye).mpr ?_⟩
+      rw [eq, div, Nat.sub_add_cancel hc]
+    next => contradiction
+  · rintro ⟨xp, xe, path⟩
+    have ye : y % 2 = 0 := by
+      clear ap xp xe
+      induction w generalizing x with
+      | nil => exact path.2
+      | cons k w ih => obtain ⟨z, _, tail⟩ := path; exact ih z tail
+    have affine := (oddWordPath_iff_affine w xp xe ye).mp path
+    have diff : oddWordDen w * (y+2)-oddWordOffset w = oddWordGain w * (x+2) := by omega
+    have quotient := Nat.mul_div_cancel_left (x+2) ap
+    unfold oddWordSource
+    dsimp only
+    rw [diff, quotient]
+    have hc : oddWordOffset w ≤ oddWordDen w * (y+2) := by omega
+    have hm : oddWordGain w * (x+2) % oddWordGain w = 0 := by simp
+    have hq : 2 < x+2 := by omega
+    have qe : (x+2)%2 = 0 := by omega
+    simp [ye, hc, hm, hq, qe]
+
+/-- 已知周期长度和起点下标时，先求闭路，再反算完整标签流的起点。 -/
+def periodicLabelStart (label : ℕ → ℕ) (a p : ℕ) : Option ℕ :=
+  (oddWordCycleStart (oddLabelPrefix (fun j ↦ label (a+j)) p)).bind
+    (oddWordSource (oddLabelPrefix label a))
+
+/-- 不需要预给起始整数：有限计算返回 x 当且仅当它实现整个已知周期尾的标签流。 -/
+theorem periodicLabelStart_eq_some (label : ℕ → ℕ) {a p : ℕ}
+    (hp : 0 < p) (per : ∀ i ≥ a, label (i+p) = label i) (x : ℕ) :
+    periodicLabelStart label a p = some x ↔
+      ∃ v : ℕ → ℕ, v 0 = x ∧ ∀ i, NextWithOddCount (v i) (v (i+1)) (label i) := by
+  change (oddWordCycleStart _).bind _ = some x ↔ _
+  rw [Option.bind_eq_some_iff]
+  constructor
+  · rintro ⟨y, cyc, src⟩
+    obtain ⟨xp, xe, stem⟩ := (oddWordSource_eq_some _ x y).mp src
+    exact (periodic_labels_realized_iff_stem_cycle label hp per x xp xe).mpr ⟨y, stem, cyc⟩
+  · rintro ⟨v, e, h⟩
+    have xp : 0 < x := e ▸ (h 0).1
+    have xe : x % 2 = 0 := e ▸ (h 0).2.1
+    obtain ⟨y, stem, cyc⟩ :=
+      (periodic_labels_realized_iff_stem_cycle label hp per x xp xe).mp ⟨v, e, h⟩
+    exact ⟨y, cyc, (oddWordSource_eq_some _ x y).mpr ⟨xp, xe, stem⟩⟩
+
+example : periodicLabelStart (fun _ ↦ 1) 0 1 = some 2 := by decide
+example : periodicLabelStart (fun _ ↦ 2) 0 1 = none := by decide
+example : periodicLabelStart (fun i ↦ if i = 0 then 0 else 1) 1 1 = some 4 := by decide
+example : periodicLabelStart (fun i ↦ if i = 0 then 2 else 1) 1 1 = none := by decide
+
 end ChainReading
