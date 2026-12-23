@@ -146,6 +146,8 @@ REQUIRED = (
     'ChainReading.nextWithOddCount_TcIter',
     'ChainReading.graftedNext_citer_exact',
     'ChainReading.graftedSteps_iff_exists_count',
+    'ChainReading.graftedWordSteps_iff_oddWordPath',
+    'ChainReading.graftedCountedSteps_iff_exists_word',
     'ChainReading.graftedCountedSteps_clocks',
     'ChainReading.graftedCountedSteps_unique',
     'ChainReading.root_splice_iff',

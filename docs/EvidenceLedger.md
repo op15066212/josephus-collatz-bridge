@@ -92,6 +92,8 @@
 
 [有限前缀实现的完整射线](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_iff_ray` 从最小正偶起点及其末点出发，刻画所有有限前缀实现的两端；两端由同一个非负整数参数决定，而不是独立挑选。
 
+[根对与外射线的逐边标签对应](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedWordSteps_iff_oddWordPath` 保留并反映完整有限标签字；`graftedCountedSteps_iff_exists_word` 说明只保留字长和标签总和时，恰得到带计数的图路径。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。

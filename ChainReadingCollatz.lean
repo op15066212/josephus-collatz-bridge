@@ -76,6 +76,68 @@ theorem graftedCountedSteps_unique {n k l : ℕ} {p q s : GraftedVertex}
     obtain ⟨rfl, rfl⟩ := ih au bv
     exact ⟨rfl, rfl⟩
 
+/-- 根对与外射线使用同一逐边标签；空字保留图顶点。 -/
+def GraftedWordSteps : List ℕ → GraftedVertex → GraftedVertex → Prop
+  | [], p, q => p = q
+  | k :: w, p, q => ∃ r, GraftedNext p r ∧
+      k = ((graftedDecode p).val / 2 + 1).factorization 2 ∧ GraftedWordSteps w r q
+
+/-- 解码保留并反映完整的有限标签字，而不只保留边数或标签总和。 -/
+theorem graftedWordSteps_iff_oddWordPath (w : List ℕ) (p q : GraftedVertex) :
+    GraftedWordSteps w p q ↔ OddWordPath w (graftedDecode p).val (graftedDecode q).val := by
+  induction w generalizing p with
+  | nil =>
+    change p = q ↔ (graftedDecode p).val = (graftedDecode q).val ∧
+      (graftedDecode q).val % 2 = 0
+    exact ⟨fun h ↦ ⟨congrArg (fun r ↦ (graftedDecode r).val) h, (graftedDecode q).property.2⟩,
+      fun h ↦ graftedDecode.injective (Subtype.ext h.1)⟩
+  | cons k w ih =>
+    constructor
+    · rintro ⟨r, edge, hk, tail⟩
+      obtain ⟨l, step⟩ := next_iff_exists_odd_count.mp ((graftedDecode_next_iff p r).mpr edge)
+      have eq := (nextWithOddCount_eq_factorization step).trans hk.symm
+      exact ⟨(graftedDecode r).val, eq ▸ step, (ih r).mp tail⟩
+    · rintro ⟨z, step, tail⟩
+      have hn : NextN 1 (graftedDecode p).val z :=
+        ⟨z, next_iff_exists_odd_count.mpr ⟨k, step⟩, rfl⟩
+      have zp : 0 < z := by
+        have b := nextN_source_le hn
+        have hp := (graftedDecode p).property.1
+        norm_num at b
+        omega
+      let r := graftedDecode.symm ⟨z, zp, step.2.2.1⟩
+      have e : (graftedDecode r).val = z := by simp [r]
+      have edge := next_iff_exists_odd_count.mpr ⟨k, step⟩
+      rw [← e] at edge tail
+      exact ⟨r, (graftedDecode_next_iff p r).mp edge,
+        nextWithOddCount_eq_factorization step, (ih r).mpr tail⟩
+
+/-- 带计数的图路径恰是忘去标签次序、仅保留字长与总和的路径。 -/
+theorem graftedCountedSteps_iff_exists_word {n k : ℕ} {p q : GraftedVertex} :
+    GraftedCountedSteps n k p q ↔
+      ∃ w : List ℕ, w.length = n ∧ w.sum = k ∧ GraftedWordSteps w p q := by
+  induction n generalizing k p with
+  | zero =>
+    constructor
+    · rintro ⟨rfl, e⟩
+      exact ⟨[], rfl, rfl, e⟩
+    · rintro ⟨w, len, sum, path⟩
+      have e := List.length_eq_zero_iff.mp len
+      subst w
+      exact ⟨sum.symm, path⟩
+  | succ n ih =>
+    constructor
+    · rintro ⟨r, j, edge, tail, rfl⟩
+      obtain ⟨w, len, sum, path⟩ := ih.mp tail
+      exact ⟨_ :: w, by simp [len], by simp [sum], r, edge, rfl, path⟩
+    · rintro ⟨w, len, sum, path⟩
+      cases w with
+      | nil => simp at len
+      | cons l w =>
+        obtain ⟨r, edge, hl, tail⟩ := path
+        exact ⟨r, w.sum, edge, ih.mpr ⟨w, by simpa using len, rfl, tail⟩,
+          by simpa [hl] using sum.symm⟩
+
 private theorem tcIter_add_clock (a b x : ℕ) :
     TcIter a (TcIter b x) = TcIter (a+b) x := by
   induction a with
