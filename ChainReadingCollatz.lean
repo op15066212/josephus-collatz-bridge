@@ -1320,4 +1320,63 @@ theorem oddLabelScaledHeight_tendsto_iff {v label : ℕ → ℕ}
   rintro ⟨L, _, lim⟩ per
   exact not_tendsto_atTop_of_tendsto_nhds lim (oddLabelScaledHeight_tendsto_atTop h per)
 
+/-- 每走一条边，归一化高度增加新前缀净倍率的倒数。 -/
+theorem oddLabelScaledHeight_succ {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (n : ℕ) :
+    oddLabelScaledHeight v label (n+1) = oddLabelScaledHeight v label n +
+      (oddWordDen (oddLabelPrefix label (n+1)) : ℝ) / oddWordGain (oddLabelPrefix label (n+1)) := by
+  rw [oddLabelScaledHeight_add h n 1, oddLabelPrefix_split label n 1]
+  let u := oddLabelPrefix label n
+  let w := oddLabelPrefix (fun i ↦ label (n+i)) 1
+  change _ + (oddWordOffset w : ℝ) / (oddWordGain w * wordRatio u) = _
+  have hw : w = [label n] := by simp [w, oddLabelPrefix, List.ofFn_succ]
+  have eq : oddWordOffset w = oddWordDen w := by
+    rw [hw]
+    simp [oddWordOffset, oddWordDen, oddWordGain, oddLabelWordClock]
+  have d : (oddWordDen u : ℝ) ≠ 0 := by unfold oddWordDen; positivity
+  rw [eq, oddWordGain_append, oddWordDen_append]
+  push_cast
+  unfold wordRatio
+  field_simp [d]
+  ring
+
+/-- 归一化高度等于平移后的初值加上所有已走前缀的倒净倍率之和。 -/
+theorem oddLabelScaledHeight_eq_sum {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (n : ℕ) :
+    oddLabelScaledHeight v label n = (v 0 : ℝ) + 2 +
+      ∑ i ∈ Finset.range n,
+        (oddWordDen (oddLabelPrefix label (i+1)) : ℝ) / oddWordGain (oddLabelPrefix label (i+1)) := by
+  induction n with
+  | zero => simp [oddLabelScaledHeight, oddLabelPrefix, oddWordGain, oddWordDen, oddLabelWordClock]
+  | succ n ih => rw [oddLabelScaledHeight_succ h n, ih, Finset.sum_range_succ, add_assoc]
+
+open Filter in
+/-- 真实轨道的标签不最终周期，当且仅当所有非空前缀的倒净倍率可求和。 -/
+theorem oddLabel_invGain_summable_iff {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    Summable (fun i ↦ (oddWordDen (oddLabelPrefix label (i+1)) : ℝ) /
+      oddWordGain (oddLabelPrefix label (i+1))) ↔
+      ¬ ∃ a p, 0 < p ∧ ∀ i ≥ a, label (i+p) = label i := by
+  let f : ℕ → ℝ := fun i ↦ (oddWordDen (oddLabelPrefix label (i+1)) : ℝ) /
+      oddWordGain (oddLabelPrefix label (i+1))
+  have nn (i : ℕ) : 0 ≤ f i := by dsimp [f]; positivity
+  let c : ℝ := v 0 + 2
+  have eq (n : ℕ) : oddLabelScaledHeight v label n = c + ∑ i ∈ Finset.range n, f i :=
+    oddLabelScaledHeight_eq_sum h n
+  constructor
+  · intro s per
+    have hs := (hasSum_iff_tendsto_nat_of_nonneg nn _).mp s.hasSum
+    have lim : Tendsto (oddLabelScaledHeight v label) atTop (nhds (c + ∑' i, f i)) := by
+      rw [show oddLabelScaledHeight v label = (fun n ↦ c + ∑ i ∈ Finset.range n, f i) from
+        funext eq]
+      exact hs.const_add c
+    exact not_tendsto_atTop_of_tendsto_nhds lim (oddLabelScaledHeight_tendsto_atTop h per)
+  · intro ap
+    obtain ⟨L, _, lim⟩ := oddLabelScaledHeight_tendsto h ap
+    have eq' (n : ℕ) : oddLabelScaledHeight v label n - c = ∑ i ∈ Finset.range n, f i := by
+      rw [eq]; ring
+    have hs : Tendsto (fun n ↦ ∑ i ∈ Finset.range n, f i) atTop (nhds (L-c)) := by
+      simpa only [eq'] using lim.sub_const c
+    exact ((hasSum_iff_tendsto_nat_of_nonneg nn _).mpr hs).summable
+
 end ChainReading

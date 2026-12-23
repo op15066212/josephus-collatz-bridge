@@ -405,6 +405,12 @@ import ChainReadingWords
 #print axioms ChainReading.oddLabelScaledHeight_tendsto_atTop
 #check ChainReading.oddLabelScaledHeight_tendsto_iff
 #print axioms ChainReading.oddLabelScaledHeight_tendsto_iff
+#check ChainReading.oddLabelScaledHeight_succ
+#print axioms ChainReading.oddLabelScaledHeight_succ
+#check ChainReading.oddLabelScaledHeight_eq_sum
+#print axioms ChainReading.oddLabelScaledHeight_eq_sum
+#check ChainReading.oddLabel_invGain_summable_iff
+#print axioms ChainReading.oddLabel_invGain_summable_iff
 #check ChainReading.odd_label_prefix_gain_tends_zero
 #print axioms ChainReading.odd_label_prefix_gain_tends_zero
 #check ChainReading.cover
