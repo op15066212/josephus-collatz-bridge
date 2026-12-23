@@ -323,6 +323,10 @@
 
 28 人圆环第 2 圈从原座号 23 读得 `y=8`。奇前驱 5 在第 1 圈的原座号是 13，偶前驱 16 的查询名次超出幸存名单。因此原座号 23 在这两圈之间恰有一个前驱座号。Lean 另有此例的独立声明，逐位报数模拟共核对 20,846 个目标座号的前驱集合。[28 人例](https://github.com/op15066212/josephus-collatz-bridge/blob/e0ba2ace7fd1eedcb4eb4a7e2e042d876d40b522/ChainReadingCollatz.lean#L4262) 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**整段轨道有唯一的原座号前缀，且有精确的最小容量。** 给定起点、尾长和 `K` 条相邻转移，须在同一只圆环读到 `K+1` 个原座号，包括终点。每圈都有由游标和剩余尾数决定的整除上取整门槛，最小 bulk 是这 `K+1` 个门槛的最大值。达到门槛后，扩容或延长期限只要仍保留同一尾长，所有共同圈次读出的原座号都相同。这给出任意长、彼此兼容的有限实现。[最小容量定理](https://github.com/op15066212/josephus-collatz-bridge/blob/18a32ea5e33cc11496f60a2e3e74dc2f21640e9f/ChainReadingCollatz.lean#L5550) · [共同前缀定理](https://github.com/op15066212/josephus-collatz-bridge/blob/18a32ea5e33cc11496f60a2e3e74dc2f21640e9f/ChainReadingCollatz.lean#L5579)
+
+从 5 出发，尾长取 1，读一条转移 `5→8`。19 人圈（bulk 2）第一圈读到原座号 13，但第二圈放不下终点的查询名次。28 人圈（bulk 3）能读到完整的 13→23，是这类圆环中人数最少的。独立报数模拟核对了 700 组最小容量和延长期限的情形。[最小 28 人例](https://github.com/op15066212/josephus-collatz-bridge/blob/18a32ea5e33cc11496f60a2e3e74dc2f21640e9f/ChainReadingCollatz.lean#L5587) 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
