@@ -761,6 +761,56 @@ theorem oddWordCycleStart_short_eq_two {w : List ℕ} {x : ℕ}
   simpa [h] using e
 
 
+/-- 由折半边数上界和一个幂比较，推出闭路标签总和的上界。 -/
+theorem oddWordCycleStart_sum_lt_of_barrier {w : List ℕ} {x N K : ℕ}
+    (h : oddWordCycleStart w = some x) (hn : w.length ≤ N) (barrier : 2^(N+K) ≤ 3^K) :
+    w.sum < K := by
+  obtain ⟨hnil, xp, xe, path⟩ := (oddWordCycleStart_eq_some w x).mp h
+  have pos := oddWordOffset_pos hnil
+  have fixEq := (oddWordPath_closed_iff w xp xe).mp path
+  have strict : oddWordGain w < oddWordDen w := by
+    by_contra! le
+    have mul := Nat.mul_le_mul_right (x+2) le
+    omega
+  change 3^w.sum < 2^oddLabelWordClock w at strict
+  rw [oddLabelWordClock_eq_length_add_sum] at strict
+  by_contra! ge
+  let d := w.sum-K
+  have eq : w.sum = K+d := by omega
+  have le : 2^(w.length+w.sum) ≤ 3^w.sum := by
+    rw [eq, ← Nat.add_assoc w.length K d, pow_add 2 (w.length+K) d, pow_add 3 K d]
+    have pref : 2^(w.length+K) ≤ 2^(N+K) :=
+      Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (Nat.add_le_add_right hn K)
+    have tail : 2^d ≤ 3^d := Nat.pow_le_pow_left (by decide) d
+    exact Nat.mul_le_mul (pref.trans barrier) tail
+  omega
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 3000000 in
+/-- 至多六条折半边的非空闭路，只能从 2 出发。 -/
+theorem oddWordCycleStart_six_eq_two {w : List ℕ} {x : ℕ}
+    (hn : w.length ≤ 6) (h : oddWordCycleStart w = some x) : x = 2 := by
+  by_cases short : w.length ≤ 4
+  · exact oddWordCycleStart_short_eq_two short h
+  · rcases (show w.length = 5 ∨ w.length = 6 by omega) with len | len
+    · have bound := oddWordCycleStart_sum_lt_of_barrier h (N := 5) (K := 9) (by omega) (by decide)
+      have all : (oddWordsWithin 5 8).all (fun w ↦ (oddWordCycleStart w).all (· == 2)) = true :=
+        by decide
+      have mem := mem_oddWordsWithin w 8 (by omega)
+      rw [len] at mem
+      simpa [h] using List.all_eq_true.mp all w mem
+    · have bound := oddWordCycleStart_sum_lt_of_barrier h (N := 6) (K := 11) hn (by decide)
+      have mem := mem_oddWordsWithin w 10 (by omega)
+      rw [len] at mem
+      unfold oddWordsWithin at mem
+      obtain ⟨k, hk, hm⟩ := List.mem_flatMap.mp mem
+      have hk' : k < 11 := List.mem_range.mp hk
+      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hm
+      have all : (oddWordsWithin 5 (10-k)).all
+          (fun v ↦ (oddWordCycleStart (k::v)).all (· == 2)) = true := by
+        interval_cases k <;> decide
+      simpa [h] using List.all_eq_true.mp all v hv
+
 /-- 每条以偶数结束的折半路径都可逐边标记，标签字长度就是边数。 -/
 theorem nextN_exists_oddWordPath {n x y : ℕ} (h : NextN n x y) (hy : y % 2 = 0) :
     ∃ w : List ℕ, w.length = n ∧ OddWordPath w x y := by

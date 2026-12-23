@@ -112,6 +112,8 @@
 
 [四条折半边以内的闭路](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_sum_lt_twice_length` 给出无经验截断的有限枚举范围；`oddWordCycleStart_short_eq_two` 核验该范围内起点只能为 2。
 
+[六条折半边以内的闭路](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_sum_lt_of_barrier` 允许用精确幂比较缩小枚举；`oddWordCycleStart_six_eq_two` 将已核验范围从四条扩展到六条。长度五、六的总标签分别不超过 8、10，按首标签分块用 Lean 内核枚举。
+
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
 
 [任意非空闭路与标签字的双向对应](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_iff_cycle_word` 保留闭路长度和起点，并允许把标签判定器的结果译回约瑟夫根对射线图。

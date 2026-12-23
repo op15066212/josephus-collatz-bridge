@@ -130,6 +130,8 @@ REQUIRED = (
     'ChainReading.oddLabelWordClock_eq_length_add_sum',
     'ChainReading.oddWordCycleStart_sum_lt_twice_length',
     'ChainReading.oddWordCycleStart_short_eq_two',
+    'ChainReading.oddWordCycleStart_sum_lt_of_barrier',
+    'ChainReading.oddWordCycleStart_six_eq_two',
     'ChainReading.nextN_exists_oddWordPath',
     'ChainReading.oddWordPath_nextN',
     'ChainReading.graftedSteps_closed_iff_cycle_word',

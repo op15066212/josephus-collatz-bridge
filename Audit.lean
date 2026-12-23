@@ -255,6 +255,10 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordCycleStart_sum_lt_twice_length
 #check ChainReading.oddWordCycleStart_short_eq_two
 #print axioms ChainReading.oddWordCycleStart_short_eq_two
+#check ChainReading.oddWordCycleStart_sum_lt_of_barrier
+#print axioms ChainReading.oddWordCycleStart_sum_lt_of_barrier
+#check ChainReading.oddWordCycleStart_six_eq_two
+#print axioms ChainReading.oddWordCycleStart_six_eq_two
 #check ChainReading.nextN_exists_oddWordPath
 #print axioms ChainReading.nextN_exists_oddWordPath
 #check ChainReading.oddWordPath_nextN
