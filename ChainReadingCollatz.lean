@@ -4420,6 +4420,16 @@ theorem bounded_orbit_eventually_bulk_one (x M : ℕ)
   · exact fun i _ ↦ bound i
   · omega
 
+/-- The selected-residue mechanism is not itself a universal trigger: its finite
+residue filter misses at least the state 0. Any global descent proof must therefore
+supply a separate orbit-hitting theorem, rather than treating selection as automatic. -/
+theorem selected_trigger_not_universal :
+    ¬ ∀ n, BlockDescent.selected n = true := by
+  intro h
+  have h0 := h 0
+  norm_num [BlockDescent.selected] at h0
+
+
 /-- A selected-residue descent is not only a Collatz calculation: in the same
 report-three circle of a large enough horizon, its lower endpoint appears as an
 actual stable survivor read. This composes the independent descent and readout theorems. -/
