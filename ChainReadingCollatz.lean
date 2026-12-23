@@ -2717,6 +2717,7 @@ theorem firstDeletionAfterWrap_distinct_same_odd_phase :
   unfold FirstDeletionAfterWrap FirstSweepSurvivor
   decide
 
+
 /-- 即使保留首圈对应的完整两步轨迹，仍不足以恢复下一次淘汰。 -/
 theorem no_next_deletion_from_odd_phase_alone :
     ¬ ∃ decode : ℕ → ℕ → ℕ → ℕ,
@@ -3253,6 +3254,23 @@ theorem circleRun_adaptive_reads_collatz (K x j : ℕ) (hj : j < K) :
   · rw [threeSweepUnlift_next]
     exact (threeSweepDecode_jnext r).2
 
+set_option maxRecDepth 8192 in
+/-- One 135-seat circle, queried after successive deletions at orbit-adaptive ranks.
+From x=3 the accelerated states are 3 → 5 → 8 → 4; the clock values 2,2,1
+record the standard-step gaps (odd, odd, even). This is a concrete mixed-parity
+realization of `circleRun_adaptive_reads_collatz`, not just an abstract capacity bound. -/
+theorem circleRun_135_reads_mixed_prefix :
+    let s₀ := (circleRun 3 (alignedThreeFuel 1 45) (List.range' 1 135)).2[4]?
+    let s₁ := (circleRun 3 (alignedThreeFuel 2 15) (List.range' 1 135)).2[6]?
+    let s₂ := (circleRun 3 (alignedThreeFuel 3 5) (List.range' 1 135)).2[9]?
+    s₀ = some 7 ∧ s₁ = some 14 ∧ s₂ = some 29 ∧
+    threeSweepDecode (threeSweepUnlift 0 7) = 5 ∧
+    threeSweepClock (threeSweepUnlift 0 7) = 2 ∧
+    threeSweepDecode (threeSweepUnlift 1 14) = 8 ∧
+    threeSweepClock (threeSweepUnlift 1 14) = 2 ∧
+    threeSweepDecode (threeSweepUnlift 2 29) = 4 ∧
+    threeSweepClock (threeSweepUnlift 2 29) = 1 := by
+  decide
 set_option maxRecDepth 8192 in
 example : (circleRun 3 (alignedThreeFuel 3 5) (List.range' 1 135)).2[9]? = some 29 ∧
     threeSweepDecode (threeSweepUnlift 2 29) = 4 ∧ threeSweepClock (threeSweepUnlift 2 29) = 1 := by

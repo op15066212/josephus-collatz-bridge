@@ -377,6 +377,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.threeSweepUnlift_next
 #check ChainReading.circleRun_adaptive_reads_collatz
 #print axioms ChainReading.circleRun_adaptive_reads_collatz
+#check ChainReading.circleRun_135_reads_mixed_prefix
+#print axioms ChainReading.circleRun_135_reads_mixed_prefix
 #check ChainReading.circleClockTrace_spec
 #print axioms ChainReading.circleClockTrace_spec
 #check ChainReading.circleClockTrace_mixed_example

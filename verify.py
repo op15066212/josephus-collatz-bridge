@@ -194,6 +194,7 @@ REQUIRED = (
     'ChainReading.undo_jiter',
     'ChainReading.threeSweepUnlift_next',
     'ChainReading.circleRun_adaptive_reads_collatz',
+    'ChainReading.circleRun_135_reads_mixed_prefix',
     'ChainReading.circleClockTrace_spec',
     'ChainReading.circleClockTrace_mixed_example',
     'ChainReading.circleRun_alignedThree_prefix',
