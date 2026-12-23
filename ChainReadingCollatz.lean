@@ -4443,7 +4443,16 @@ theorem strict_drop_trigger_excludes_one (P : ℕ → Prop)
   have d := sound 1 h
   norm_num [CollatzIterate.citer, CollatzIterate.collatz] at d
 
+/-- Exact finite calibration of the selected set in one period.
+Among residues 0,…,255 precisely six are selected (density 3/128); this is a residue
+count, not a claim about frequencies along Collatz orbits. -/
+theorem selected_residues_mod_256 :
+    (List.range 256).filter BlockDescent.selected = [7,15,95,135,143,219] ∧
+    ((List.range 256).filter BlockDescent.selected).length = 6 := by
+  decide
+
 /-- Exact endpoint check for the terminal state in the selected-drop rule. -/
+
 theorem terminal_one_11_13_endpoints :
     CollatzIterate.citer 11 1 = 2 ∧ CollatzIterate.citer 13 1 = 4 := by
   norm_num [CollatzIterate.citer, CollatzIterate.collatz]

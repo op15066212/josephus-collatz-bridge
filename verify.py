@@ -258,6 +258,7 @@ REQUIRED = (
     'ChainReading.terminal_one_never_selected',
     'ChainReading.strict_drop_trigger_excludes_one',
     'ChainReading.terminal_one_11_13_endpoints',
+    'ChainReading.selected_residues_mod_256',
     'ChainReading.residualOrbitPath_in_one_circle',
     'ChainReading.residualOrbitPath_capacity_iff',
     'ChainReading.periodic_orbit_has_all_large_finite_circle_reads',
