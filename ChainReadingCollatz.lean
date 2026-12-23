@@ -4607,11 +4607,36 @@ theorem TcIter_le_double_pow (j n : ℕ) : TcIter j n ≤ n*2^j := by
     have pow : 2^(j+1) = 2^j*2 := by rw [pow_succ]
     nlinarith
 
-/-- Uniform normalized capacity is automatic for every Collatz orbit, since each accelerated
-step is at most a doubling. Thus this capacity-growth invariant cannot distinguish a counterexample. -/
+/-- Every finite prefix has the explicit common-bulk upper bound x+2a+2.
+This uses only the one-step inequality Tc(n) ≤ 2n, so it is universal and does not
+assert Collatz descent or boundedness of the underlying orbit. -/
+theorem residualOrbitBulk_uniform_explicit_bound (x a K : ℕ) :
+    residualOrbitBulkNeed x a K ≤ x+2*a+2 := by
+  apply (residualGraphBulkNeed_le_iff (residualOrbitEdgeList x K)).mpr
+  intro e mem
+  rcases List.mem_map.mp mem with ⟨j,hj,rfl⟩
+  have hj' : j < K := List.mem_range.mp hj
+  have rr := threeResidual_le (j+1) a
+  have one : 1 ≤ 2^j := Nat.one_le_pow j 2 (by decide)
+  have dpos : 0 < 2^(j+1)*3^(K-(j+1)) := by positivity
+  have hthree : 0 < 3^(K-(j+1)) := by positivity
+  have dge : 2^(j+1) ≤ 2^(j+1)*3^(K-(j+1)) :=
+    Nat.le_mul_of_pos_right (2^(j+1)) hthree
+  have pow : 2^(j+1)=2^j*2 := by rw [pow_succ]
+  have numBound :
+      TcIter j x+2*threeResidual (j+1) a+1 ≤ (x+2*a+1)*2^j := by
+    nlinarith [TcIter_le_double_pow j x, rr, one]
+  have denBound := Nat.mul_le_mul_left (x+2*a+2) dge
+  have num : TcIter j x+2*threeResidual (j+1) a+1 <
+      (x+2*a+2)*(2^(j+1)*3^(K-(j+1))) := by
+    nlinarith [numBound, denBound, pow]
+  have qlt := (Nat.div_lt_iff_lt_mul dpos).mpr num
+  dsimp [residualEdgeBulkNeed]
+  omega
+
+/-- Therefore the capacity profile is uniformly bounded for every starting state and residue. -/
 theorem residualOrbitBulk_universally_bounded (x a : ℕ) :
     ∃ B, ∀ K, residualOrbitBulkNeed x a K ≤ B := by
-  apply (residualOrbitBulk_bounded_iff_two_exponential_bound x a).mpr
-  exact ⟨x, fun j ↦ TcIter_le_double_pow j x⟩
+  exact ⟨x+2*a+2, fun K ↦ residualOrbitBulk_uniform_explicit_bound x a K⟩
 
 end ChainReading

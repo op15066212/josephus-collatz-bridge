@@ -258,6 +258,7 @@ REQUIRED = (
     'ChainReading.periodic_orbit_has_all_large_finite_circle_reads',
     'ChainReading.residualOrbitBulk_bounded_iff_two_exponential_bound',
     'ChainReading.residualOrbitBulk_universally_bounded',
+    'ChainReading.residualOrbitBulk_uniform_explicit_bound',
     'ChainReading.residualPredecessor_capacity_example',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',

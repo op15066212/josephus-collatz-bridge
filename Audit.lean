@@ -505,6 +505,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualOrbitBulk_bounded_iff_two_exponential_bound
 #check ChainReading.residualOrbitBulk_universally_bounded
 #print axioms ChainReading.residualOrbitBulk_universally_bounded
+#check ChainReading.residualOrbitBulk_uniform_explicit_bound
+#print axioms ChainReading.residualOrbitBulk_uniform_explicit_bound
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer
