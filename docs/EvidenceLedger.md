@@ -315,6 +315,10 @@
 
 **保留完整圈次则可直接恢复游标。** 若 `s` 是第 `j+1` 圈按规定读到的原座号，[游标恰为 `⌊2^(j+1)·(s−2) / 3^(j+1)⌋`](https://github.com/op15066212/josephus-collatz-bridge/blob/c47e2e60f3038c0e9f2f020a4c076c3673854d60/ChainReadingCollatz.lean#L5253)，无需重复反推座次。独立核对了 320 次实际读数及 28 组模数与差值的理论构造。该公式只用于合法读数；余数反例也不否定任意其他方式补充状态信息。两者都不推出收敛。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**任意有限种圈次标签都不够。** 保留一个只由圈次决定的标签，可以任意分组，也可以没有周期。只要标签种类有限，就无法用标签和当前原座号统一近似偶分支的下一原座号。证明先对任意两处相隔至少 `4D+11` 的圈次构造相同当前座号、后续相差大于 `D` 的两次非终端偶读数，再用抽屉原理选出一对同标签的圈次。误差上界若为 `E`，取 `D=2E` 即得矛盾。[指定圈次的构造](https://github.com/op15066212/josephus-collatz-bridge/blob/31e561a817e2ed838deb0193c815381d465d8692/ChainReadingCollatz.lean#L5235) · [有限标签定理](https://github.com/op15066212/josephus-collatz-bridge/blob/31e561a817e2ed838deb0193c815381d465d8692/ChainReadingCollatz.lean#L5264)
+
+例如，把从零开始的圈次写成二进制，以 1 的个数的奇偶作标签，则 2 与 4 同标。独立报数模拟中，起点 128 的 10,530 人圈第 3、4 圈读到 110→83，起点 224 的 164,754 人圈第 5、6 圈读到 110→91。两次读到 110 的游标分别是 32 和 14。任意差距由定理保证，此例只核对座号与标签。定理只针对有限种、纯圈次标签的模型。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
