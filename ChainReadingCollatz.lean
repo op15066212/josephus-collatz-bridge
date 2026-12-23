@@ -1871,4 +1871,45 @@ example : periodicLabelStart (fun _ ↦ 2) 0 1 = none := by decide
 example : periodicLabelStart (fun i ↦ if i = 0 then 0 else 1) 1 1 = some 4 := by decide
 example : periodicLabelStart (fun i ↦ if i = 0 then 2 else 1) 1 1 = none := by decide
 
+/-- 从末点反算时，必须先反算后段，再反算前段。 -/
+theorem oddWordSource_append (u w : List ℕ) (z : ℕ) :
+    oddWordSource (u ++ w) z = (oddWordSource w z).bind (oddWordSource u) := by
+  apply Option.ext
+  intro x
+  rw [Option.bind_eq_some_iff, oddWordSource_eq_some]
+  constructor
+  · rintro ⟨xp, xe, path⟩
+    obtain ⟨y, first, last⟩ := (oddWordPath_append_iff u w xe).mp path
+    have yp : 0 < y := by
+      have le := nextN_source_le (oddWordPath_nextN first)
+      by_contra! h
+      have : y = 0 := by omega
+      simp [this] at le
+      omega
+    have ye : y % 2 = 0 := by
+      cases w with
+      | nil => exact last.1 ▸ last.2
+      | cons k w => obtain ⟨_, edge, _⟩ := last; exact edge.2.1
+    exact ⟨y, (oddWordSource_eq_some w y z).mpr ⟨yp, ye, last⟩,
+      (oddWordSource_eq_some u x y).mpr ⟨xp, xe, first⟩⟩
+  · rintro ⟨y, last, first⟩
+    obtain ⟨xp, xe, first⟩ := (oddWordSource_eq_some u x y).mp first
+    exact ⟨xp, xe, (oddWordPath_append_iff u w xe).mpr
+      ⟨y, first, (oddWordSource_eq_some w y z).mp last |>.2.2⟩⟩
+
+/-- 两组确实成立的尾周期参数给出相同的反算结果。 -/
+theorem periodicLabelStart_independent (label : ℕ → ℕ) {a b p q : ℕ}
+    (hp : 0 < p) (hq : 0 < q)
+    (per₁ : ∀ i ≥ a, label (i+p) = label i)
+    (per₂ : ∀ i ≥ b, label (i+q) = label i) :
+    periodicLabelStart label a p = periodicLabelStart label b q := by
+  apply Option.ext
+  intro x
+  rw [periodicLabelStart_eq_some label hp per₁, periodicLabelStart_eq_some label hq per₂]
+
+example : oddWordSource ([0] ++ [0]) 2 = some 8 := by decide
+example : (oddWordSource [0] 2).bind (oddWordSource [0]) = some 8 := by decide
+example : oddWordSource [0] 1 = none := by decide
+example : periodicLabelStart (fun i ↦ if i = 0 then 0 else 1) 2 3 = some 4 := by decide
+
 end ChainReading

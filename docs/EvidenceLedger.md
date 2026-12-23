@@ -100,6 +100,8 @@
 
 [直接反算已知周期尾的起点](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordSource_eq_some` 验证给定末点的有限标签段的反算；`periodicLabelStart_eq_some` 组合闭路判定与反算，不必预给或试搜起点。结论要求给定的尾周期确实成立。
 
+[反算可以分段，结果不依赖尾周期的选法](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordSource_append` 证明反算长字等于依次反算后段与前段；`periodicLabelStart_independent` 证明任意两组确实成立的尾周期参数给出完全相同的返回值，包括两者都无解的情形。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。

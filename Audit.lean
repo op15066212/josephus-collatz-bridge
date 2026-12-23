@@ -297,6 +297,10 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordSource_eq_some
 #check ChainReading.periodicLabelStart_eq_some
 #print axioms ChainReading.periodicLabelStart_eq_some
+#check ChainReading.oddWordSource_append
+#print axioms ChainReading.oddWordSource_append
+#check ChainReading.periodicLabelStart_independent
+#print axioms ChainReading.periodicLabelStart_independent
 #check ChainReading.collatz_iff_zero_carries_eventually_one
 #print axioms ChainReading.collatz_iff_zero_carries_eventually_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath
