@@ -300,6 +300,18 @@ import ChainReadingWords
 #print axioms ChainReading.foldWorldEquivPositive
 #check ChainReading.foldWorld_has_nontrivial_seam
 #print axioms ChainReading.foldWorld_has_nontrivial_seam
+#check ChainReading.firstSweepCount_eq
+#print axioms ChainReading.firstSweepCount_eq
+#check ChainReading.firstSweepSurvivor_iff
+#print axioms ChainReading.firstSweepSurvivor_iff
+#check ChainReading.firstSweep_three_odd_clocks
+#print axioms ChainReading.firstSweep_three_odd_clocks
+#check ChainReading.firstSweep_clock_parameter_rigid
+#print axioms ChainReading.firstSweep_clock_parameter_rigid
+#check ChainReading.firstSweep_three_even_clock_mismatch
+#print axioms ChainReading.firstSweep_three_even_clock_mismatch
+#check ChainReading.foldPhase_firstSweep_three
+#print axioms ChainReading.foldPhase_firstSweep_three
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

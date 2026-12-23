@@ -2534,4 +2534,150 @@ theorem foldWorld_has_nontrivial_seam :
   have e : (14 : ℕ) = 22 := congrArg FoldPhase.start eq
   omega
 
+/-- 圆环从 1 号开始，沿原编号扫描、尚未绕回起点时的幸存人数。 -/
+def firstSweepCount (q : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | s+1 => firstSweepCount q s + if q ∣ s+1 then 0 else 1
+
+theorem firstSweepCount_eq (q s : ℕ) : firstSweepCount q s = s - s/q := by
+  induction s with
+  | zero => simp [firstSweepCount]
+  | succ s ih =>
+    rw [firstSweepCount, ih, Nat.succ_div]
+    have le := Nat.div_le_self s q
+    by_cases h : q ∣ s+1 <;> simp only [h, ite_true, ite_false] <;> omega
+
+/-- 第 r 个幸存者原来的座号；座号和排名都从 1 开始。 -/
+def firstSweepSeat (q r : ℕ) : ℕ := r + (r-1)/(q-1)
+
+/-- 一圈结束前，逆排名得到的确是未淘汰且排名为 r 的原座号。 -/
+theorem firstSweepSeat_spec {q r : ℕ} (hq : 2 ≤ q) (hr : 0 < r) :
+    let s := firstSweepSeat q r
+    0 < s ∧ s % q ≠ 0 ∧ firstSweepCount q s = r := by
+  let a := (r-1)/(q-1)
+  let t := (r-1)%(q-1)+1
+  have qt : t < q := by
+    have lt := Nat.mod_lt (r-1) (by omega : 0 < q-1)
+    dsimp [t]
+    omega
+  have tp : 0 < t := by dsimp [t]; omega
+  have er : t+(q-1)*a = r := by
+    have e := Nat.mod_add_div (r-1) (q-1)
+    dsimp [t, a]
+    omega
+  have split : q*a = (q-1)*a+a := by
+    conv_lhs => rw [show q = (q-1)+1 by omega, Nat.add_mul, one_mul]
+  have es : firstSweepSeat q r = t+q*a := by
+    change r+a = t+q*a
+    rw [split]
+    omega
+  have div : (t+q*a)/q = a := by
+    rw [Nat.add_mul_div_left t a (by omega : 0 < q), Nat.div_eq_of_lt qt, zero_add]
+  change 0 < firstSweepSeat q r ∧ firstSweepSeat q r % q ≠ 0 ∧
+    firstSweepCount q (firstSweepSeat q r) = r
+  rw [es, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt qt, firstSweepCount_eq, div, split]
+  omega
+
+/-- 幸存者的排名唯一恢复其原座号，不依赖圆环在此座之后还有多少人。 -/
+theorem firstSweepSeat_count {q s : ℕ} (hq : 2 ≤ q) (live : s % q ≠ 0) :
+    firstSweepSeat q (firstSweepCount q s) = s := by
+  let a := s/q
+  let t := s%q
+  have tp : 0 < t := by dsimp [t]; omega
+  have qt : t < q := Nat.mod_lt s (by omega)
+  have es : t+q*a = s := Nat.mod_add_div s q
+  have split : q*a = (q-1)*a+a := by
+    conv_lhs => rw [show q = (q-1)+1 by omega, Nat.add_mul, one_mul]
+  have rank : firstSweepCount q s = t+(q-1)*a := by
+    rw [firstSweepCount_eq]
+    change s-a = t+(q-1)*a
+    omega
+  rw [rank, firstSweepSeat, show t+(q-1)*a-1 = (t-1)+(q-1)*a by omega,
+    Nat.add_mul_div_left (t-1) a (by omega : 0 < q-1), Nat.div_eq_of_lt (by omega : t-1 < q-1)]
+  omega
+
+/-- 首圈报数尚未绕回起点：给定排名，不同圈长只改变见证是否存在。 -/
+def FirstSweepSurvivor (q N r s : ℕ) : Prop :=
+  0 < s ∧ s ≤ N ∧ s % q ≠ 0 ∧ firstSweepCount q s = r
+
+theorem firstSweepSurvivor_iff {q N r s : ℕ} (hq : 2 ≤ q) (hr : 0 < r) :
+    FirstSweepSurvivor q N r s ↔ s = firstSweepSeat q r ∧ s ≤ N := by
+  constructor
+  · rintro ⟨_, le, live, rank⟩
+    have eq := firstSweepSeat_count hq live
+    rw [rank] at eq
+    exact ⟨eq.symm, le⟩
+  · rintro ⟨rfl, le⟩
+    obtain ⟨sp, live, rank⟩ := firstSweepSeat_spec hq hr
+    exact ⟨sp, le, live, rank⟩
+
+/-- 报三的首圈逆排名加一，正是约瑟夫取整链的下一项。 -/
+theorem firstSweepSeat_three_succ_eq_jnext {r : ℕ} (hr : 0 < r) :
+    firstSweepSeat 3 r + 1 = JosephusW.jnext r := by
+  unfold firstSweepSeat JosephusW.jnext
+  omega
+
+/-- 一个真实首圈幸存座号同时给出奇数考拉兹的中间偶点与下一加速状态。 -/
+theorem firstSweep_three_odd_clocks {N r s : ℕ} (odd : r % 2 = 1)
+    (survives : FirstSweepSurvivor 3 N r s) :
+    collatz r = 2*(s+1) ∧ collatz (2*(s+1)) = s+1 := by
+  have rank := (firstSweepSurvivor_iff (by decide) (by omega)).mp survives
+  have e : s+1 = JosephusW.jnext r := by rw [rank.1, firstSweepSeat_three_succ_eq_jnext (by omega)]
+  constructor
+  · rw [collatz_odd odd, e, JnextC.two_jnext, odd]
+  · rw [collatz_even (by omega)]
+    omega
+
+/-- 保持排名与座号的读法，只在报三时能同时解释所有奇状态的标准第一步。 -/
+theorem firstSweep_clock_parameter_rigid {q : ℕ} (hq : 2 ≤ q) :
+    (∀ r, r % 2 = 1 → collatz r = 2*(firstSweepSeat q r+1)) ↔ q = 3 := by
+  constructor
+  · intro h
+    have e := h 3 (by decide)
+    rw [show collatz 3 = 10 by decide] at e
+    by_cases large : 4 ≤ q
+    · have zero : (3-1 : ℕ)/(q-1) = 0 := Nat.div_eq_of_lt (by omega)
+      rw [firstSweepSeat, zero] at e
+      omega
+    · have cases : q = 2 ∨ q = 3 := by omega
+      rcases cases with rfl | rfl
+      · exact ((by decide : ¬ 10 = 2*(firstSweepSeat 2 3+1)) e).elim
+      · rfl
+  · rintro rfl r odd
+    rw [firstSweepSeat_three_succ_eq_jnext (by omega), collatz_odd odd, JnextC.two_jnext, odd]
+
+/-- 偶排名不能沿用奇排名的首圈时钟，即使仍报三。 -/
+theorem firstSweep_three_even_clock_mismatch :
+    collatz 2 ≠ 2*(firstSweepSeat 3 2+1) := by decide
+
+/-- 折半段内每次加速奇轮都能用一个真实的首圈幸存座号解释两格标准相位。 -/
+theorem foldPhase_firstSweep_three {x y k i N : ℕ} (h : NextWithOddCount x y k)
+    (hi : i < k) (fits : firstSweepSeat 3 (foldPhaseValue x (2*i+1)) ≤ N) :
+    ∃ s, FirstSweepSurvivor 3 N (foldPhaseValue x (2*i+1)) s ∧
+      foldPhaseValue x (2*i+2) = 2*(s+1) ∧ foldPhaseValue x (2*i+3) = s+1 := by
+  let r := foldPhaseValue x (2*i+1)
+  have rr : r = JnextC.jiter i (x/2) := by
+    have odd : (2*i+1)%2 = 1 := by omega
+    have half : (2*i+1)/2 = i := by omega
+    simp [r, foldPhaseValue, odd, half]
+  have aff := (nextWithOddCount_iff_affine.mp h).2.2.2
+  have cop : (2^k).Coprime (3^k) := ((by decide : Nat.Coprime 2 3).pow_left k).pow_right k
+  have div : 2^k ∣ x/2+1 := cop.dvd_of_dvd_mul_left ⟨y+1, aff.symm⟩
+  have odd : r % 2 = 1 := by rw [rr]; exact (JnextC.jiter_odd_prefix_iff k (x/2)).mpr div i hi
+  have surv : FirstSweepSurvivor 3 N r (firstSweepSeat 3 r) :=
+    (firstSweepSurvivor_iff (by decide) (by omega)).mpr ⟨rfl, fits⟩
+  have clock := firstSweep_three_odd_clocks odd surv
+  have next (t : ℕ) (ht : t+1 ≤ 2*k+1) :
+      foldPhaseValue x (t+1) = collatz (foldPhaseValue x t) := by
+    rw [foldPhaseValue_eq_citer h ht, foldPhaseValue_eq_citer h (by omega)]
+    rfl
+  have first : foldPhaseValue x (2*i+2) = 2*(firstSweepSeat 3 r+1) :=
+    (next (2*i+1) (by omega)).trans clock.1
+  refine ⟨firstSweepSeat 3 r, surv, first, ?_⟩
+  rw [next (2*i+2) (by omega), first]
+  exact clock.2
+
+/-- 三、四两种首圈只差一个参数，但奇排名 3 的下一中间位置已经不同。 -/
+example : firstSweepSeat 3 3 = 4 ∧ firstSweepSeat 4 3 = 3 := by decide
+
 end ChainReading

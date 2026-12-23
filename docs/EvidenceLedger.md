@@ -132,6 +132,8 @@
 
 [保留中间状态的相位世界](ResetRotation.md#用三个相邻根检查轨道拼接)：`foldPhaseValue_eq_citer` 用约瑟夫取整迭代和倍增恢复折半段里的每个标准时刻。`foldWorld_has_nontrivial_seam` 认证从 14 起的第 3 步和从 22 起的第 1 步必须黏合。`foldWorldEquivPositive` 与 `foldWorldStep_iff_read` 分别证明黏合后覆盖且不重算正整数，以及完整保持标准单步。这是报三取整和标准考拉兹之间的共同状态图；不声称所有报数参数或所有约瑟夫圆环过程都已统一。
 
+[实际圆环到相位世界：首圈幸存座号](ResetRotation.md#用三个相邻根检查轨道拼接)：`firstSweepSurvivor_iff` 精确刻画尚未绕回的一次扫圈；`foldPhase_firstSweep_three` 证明每个加速奇轮的标准中间偶点与末点可由同一原座号读出；`firstSweep_clock_parameter_rigid` 说明固定这套读法时只有报三适用于所有奇排名。偶排名和第二圈不在这个对应内。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
