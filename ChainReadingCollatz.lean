@@ -5112,17 +5112,14 @@ private theorem two_mul_three_pow_lower (n : ℕ) :
       _ ≤ 3*(2*3^n) := Nat.mul_le_mul_left 3 ih
       _ = 2*(3^n*3) := by ring
 
-/-- Even after retaining the sweep index modulo any positive modulus,
-equal raw seats can have even nonterminal successors arbitrarily far apart. -/
-theorem even_raw_seat_collision_same_round_residue (m D : ℕ) (hm : 0 < m) :
-    ∃ x y j, j % m = 0 ∧ 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
+private theorem even_raw_seat_collision_from_zero (j D : ℕ) (hj : 4*D+11 ≤ j) :
+    ∃ x y, 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
       TcIter 0 x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
       adaptiveOriginalSeat x 0 = adaptiveOriginalSeat y j ∧
       adaptiveOriginalSeat x 1+D < adaptiveOriginalSeat y (j+1) := by
-  let n := m*(4*D+11)-1
-  have mn : 4*D+11 ≤ m*(4*D+11) := by
-    simpa only [one_mul] using Nat.mul_le_mul_right (4*D+11) (show 1 ≤ m by omega)
-  have hn : 4*D+10 ≤ n := by dsimp [n]; omega
+  let n := j-1
+  have hjn : n+1 = j := by dsimp [n]; omega
+  have hn : 4*D+10 ≤ n := by omega
   let q := JnextC.jiter n 6 % 2
   let a := 2^(n-3)*q
   let v := 8*a+2
@@ -5211,15 +5208,103 @@ theorem even_raw_seat_collision_same_round_residue (m D : ℕ) (hm : 0 < m) :
   change adaptiveOriginalSeat x 0 = 3*u+2 at lx
   rw [liftY] at ly
   rw [liftZ] at ry
-  have same : (n+1) % m = 0 := by
-    have e : n+1 = m*(4*D+11) := by dsimp [n]; omega
-    rw [e]
-    exact Nat.mod_eq_zero_of_dvd ⟨4*D+11,rfl⟩
-  refine ⟨x,y,n+1,same,by rw [ex]; omega,by rw [ey]; dsimp [v]; omega,
+  rw [hjn] at ey ly ry
+  refine ⟨x,y,by rw [ex]; omega,by rw [ey]; dsimp [v]; omega,
     by rw [ex]; omega,by rw [ey]; omega,by rw [lx,ly,yu],?_⟩
   rw [rx,ry]
   change T+2+D < Z+2
   omega
+
+private theorem adaptiveOriginalSeat_pad (i x j : ℕ) :
+    adaptiveOriginalSeat (2^i*x) (i+j) =
+      JnextC.jiter i (adaptiveOriginalSeat x j-2)+2 := by
+  rw [adaptiveOriginalSeat_eq, adaptiveOriginalSeat_eq, Nat.add_sub_cancel,
+    TcIter_add_bridge, tcIter_halving_prefix, JnextC.jiter_add_steps]
+  congr 2
+  omega
+
+private theorem jiter_preserves_gap (i a D : ℕ) :
+    JnextC.jiter i a + D ≤ JnextC.jiter i (a+D) := by
+  induction D with
+  | zero => simp
+  | succ D ih =>
+    have h := jiter_strictMono_for_cutoff i (show a+D < a+(D+1) by omega)
+    omega
+
+/-- The gap construction works at every pair of sufficiently separated sweeps. -/
+theorem even_raw_seat_collision_at_rounds (i j D : ℕ) (spread : i+4*D+11 ≤ j) :
+    ∃ x y, 2 < TcIter i x ∧ 2 < TcIter j y ∧
+      TcIter i x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
+      adaptiveOriginalSeat x i = adaptiveOriginalSeat y j ∧
+      adaptiveOriginalSeat x (i+1)+D < adaptiveOriginalSeat y (j+1) := by
+  let d := j-i
+  have join : i+d = j := by dsimp [d]; omega
+  obtain ⟨x,y,bx,by_,ex,ey,same,gap⟩ :=
+    even_raw_seat_collision_from_zero d D (by omega)
+  have px : TcIter i (2^i*x) = TcIter 0 x := tcIter_halving_prefix i x
+  have py : TcIter j (2^i*y) = TcIter d y := by
+    rw [← join,TcIter_add_bridge,tcIter_halving_prefix]
+  refine ⟨2^i*x,2^i*y,by simpa only [px],by simpa only [py],
+    by simpa only [px],by simpa only [py],?_,?_⟩
+  · calc
+      adaptiveOriginalSeat (2^i*x) i = JnextC.jiter i (adaptiveOriginalSeat x 0-2)+2 :=
+        adaptiveOriginalSeat_pad i x 0
+      _ = JnextC.jiter i (adaptiveOriginalSeat y d-2)+2 := by rw [same]
+      _ = adaptiveOriginalSeat (2^i*y) j := by rw [← join, adaptiveOriginalSeat_pad]
+  · rw [← show i+(d+1) = j+1 by omega, adaptiveOriginalSeat_pad, adaptiveOriginalSeat_pad]
+    have hx : 2 ≤ adaptiveOriginalSeat x 1 := by rw [adaptiveOriginalSeat_eq]; omega
+    have hy : 2 ≤ adaptiveOriginalSeat y (d+1) := by rw [adaptiveOriginalSeat_eq]; omega
+    have strict := jiter_strictMono_for_cutoff i (show
+      adaptiveOriginalSeat x 1-2+D < adaptiveOriginalSeat y (d+1)-2 by omega)
+    have le := jiter_preserves_gap i (adaptiveOriginalSeat x 1-2) D
+    omega
+
+/-- Any phase label chosen from a fixed finite alphabet loses enough information
+to rule out a uniform additive error bound for even successors. -/
+theorem no_bounded_error_even_raw_seat_rule_finite (M E : ℕ) (tag : ℕ → Fin M) :
+    ¬ ∃ f : Fin M → ℕ → ℕ, ∀ x j, 2 < TcIter j x → TcIter j x % 2 = 0 →
+      f (tag j) (adaptiveOriginalSeat x j) ≤ adaptiveOriginalSeat x (j+1)+E ∧
+      adaptiveOriginalSeat x (j+1) ≤ f (tag j) (adaptiveOriginalSeat x j)+E := by
+  rintro ⟨f,h⟩
+  let stride := 4*(2*E)+11
+  let palette : Fin (M+1) → Fin M := fun i => tag (i.val*stride)
+  have hn : ¬ Function.Injective palette := by
+    intro injective
+    have card := Fintype.card_le_of_injective palette injective
+    simp only [Fintype.card_fin] at card
+    omega
+  have pair : ∃ a b : Fin (M+1), a < b ∧ palette a = palette b := by
+    by_contra noPair
+    apply hn
+    intro a b eq
+    rcases lt_trichotomy a b with lt | same | gt
+    · exact False.elim (noPair ⟨a,b,lt,eq⟩)
+    · exact same
+    · exact False.elim (noPair ⟨b,a,gt,eq.symm⟩)
+  obtain ⟨a,b,ab,sameTag⟩ := pair
+  have spread : a.val*stride+stride ≤ b.val*stride := by
+    rw [← Nat.succ_mul]
+    exact Nat.mul_le_mul_right _ (show a.val+1 ≤ b.val from ab)
+  obtain ⟨x,y,bx,by_,ex,ey,sameSeat,gap⟩ :=
+    even_raw_seat_collision_at_rounds _ _ (2*E) spread
+  have p := (h x (a.val*stride) bx ex).1
+  have q := (h y (b.val*stride) by_ ey).2
+  change tag (a.val*stride) = tag (b.val*stride) at sameTag
+  rw [← sameTag, ← sameSeat] at q
+  omega
+
+/-- Even after retaining the sweep index modulo any positive modulus,
+equal raw seats can have even nonterminal successors arbitrarily far apart. -/
+theorem even_raw_seat_collision_same_round_residue (m D : ℕ) (hm : 0 < m) :
+    ∃ x y j, j % m = 0 ∧ 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
+      TcIter 0 x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
+      adaptiveOriginalSeat x 0 = adaptiveOriginalSeat y j ∧
+      adaptiveOriginalSeat x 1+D < adaptiveOriginalSeat y (j+1) := by
+  let j := m*(4*D+11)
+  have hj : 4*D+11 ≤ j := by
+    simpa only [one_mul] using Nat.mul_le_mul_right (4*D+11) (show 1 ≤ m by omega)
+  obtain ⟨x,y,h⟩ := even_raw_seat_collision_from_zero j D hj
+  exact ⟨x,y,j,Nat.mod_eq_zero_of_dvd ⟨4*D+11,rfl⟩,h⟩
 
 /-- Even when both cursors are nonterminal and even, equal current original
 seats can have successors separated by an arbitrarily large prescribed gap,

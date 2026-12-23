@@ -411,6 +411,8 @@ REQUIRED = (
     'ChainReading.even_raw_seat_collision_same_round_residue',
     'ChainReading.no_bounded_error_even_raw_seat_rule_mod',
     'ChainReading.adaptiveOriginalSeat_scaled_quotient',
+    'ChainReading.even_raw_seat_collision_at_rounds',
+    'ChainReading.no_bounded_error_even_raw_seat_rule_finite',
 )
 
 
