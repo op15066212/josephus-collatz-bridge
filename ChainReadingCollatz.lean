@@ -4286,4 +4286,24 @@ theorem residualPredecessor_finite_graph_least {K a : ℕ}
   · intro bulk all
     exact ((residualPredecessor_finite_graph_at_bulk_iff edges layers).mp all).2
 
+theorem residualPredecessor_graph_capacity_example :
+    residualGraphBulkNeed 2 5 [(0,3,5),(1,5,8)] = 4 ∧
+      (∀ e ∈ [(0,3,5),(1,5,8)], residualPredecessor 2 4 5 e.1 e.2.2 e.2.1) ∧
+      ¬ (∀ e ∈ [(0,3,5),(1,5,8)], residualPredecessor 2 3 5 e.1 e.2.2 e.2.1) := by
+  refine ⟨by norm_num [residualGraphBulkNeed,residualEdgeBulkNeed,threeResidual],
+    ?_,?_⟩
+  · have valid : ∀ e ∈ [(0,3,5),(1,5,8)], Tc e.2.1 = e.2.2 := by
+      intro e he
+      rcases List.mem_cons.mp he with he | he
+      · subst e; norm_num [Tc]
+      · have eq : e=(1,5,8) := by simpa using he
+        subst e; norm_num [Tc]
+    have cap : residualGraphBulkNeed 2 5 [(0,3,5),(1,5,8)] ≤ 4 := by norm_num [residualGraphBulkNeed,residualEdgeBulkNeed,threeResidual]
+    exact (residualPredecessor_finite_graph_at_bulk_iff
+      [(0,3,5),(1,5,8)] (by decide)).mpr ⟨valid,cap⟩
+  · intro all
+    have h := (residualPredecessor_finite_graph_at_bulk_iff
+      [(0,3,5),(1,5,8)] (by decide)).mp all
+    norm_num [residualGraphBulkNeed,residualEdgeBulkNeed,threeResidual] at h
+
 end ChainReading

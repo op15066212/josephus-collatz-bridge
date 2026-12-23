@@ -154,6 +154,8 @@
 
 [有限图族的逆边并正好恢复标准逆图](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_full_branch_iff` 判定奇逆支在随容量增长的并图中是否存在；`residualPredecessor_even_branch_exists` 保证每个目标最终都有偶逆支。因各有限圆只删容量不足的边，所有容量圆环的并图恰等于经典的加速考拉兹逆图。
 
+[两条边共用一只 41 人圆环的精确示例](ResetRotation.md#用三个相邻根检查轨道拼接)：期限 2、尾长 5，边 `3→5` 和 `5→8` 的逐边阈值分别为 3 与 4；最小共同 bulk 为 4。
+
 [有限边图的精确最小共同容量](ResetRotation.md#用三个相邻根检查轨道拼接)：每条边有一个由回绕尾长、轮次与输入状态决定的整数阈值；有限边表的共同最小 bulk 是这些逐边阈值的最大值。
 
 [有限边图在同一容量下同时实现](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_finite_graph_iff` 对有限的层标记边表作充要刻画；这不只是逐边取并，而是一个容量同时实现整个有限图。

@@ -313,6 +313,8 @@
 
 **把“圆环变大”形式化为图的并。** 对每个状态与固定时间层，任意足够大的圆环都实现偶逆支；当且仅当目标模 3 余 2 时，也最终实现奇逆支。因此每个有限圆环只是逆图的有限容量截断，而扩大容量的并图精确恢复了通常代数逆图。它不证明任意长路径或无限向上的轨道。
 
+以期限 2、余数 5 的两条边 `3→5`、`5→8` 为例，形式化阈值分别为 3 和 4，故一张边表的最小共同 bulk 是 4（初始圈长 41）；bulk 3 缺第二条边。
+
 **有限图不只可嵌入，而且阈值精确。** 每条转移边的最小容量由一个整除上取整公式给出；整张有限边表的最小容量取所有边阈值最大值。在此阈值以下至少缺一条边，达到阈值时全部边同时出现。`;
 
 For fixed horizon K and initial remainder a, any finite list of layer-labelled transitions occurs in one physical circle for some bulk if and only if every listed transition satisfies Tc. This is stronger than recovering one branch at a time: one capacity simultaneously realizes a coherent finite edge diagram, while increasing capacity preserves every existing edge. It still asserts nothing about a single finite circle realizing an infinite graph.
