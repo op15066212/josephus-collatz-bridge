@@ -148,6 +148,7 @@ REQUIRED = (
     'ChainReading.graftedSteps_iff_exists_count',
     'ChainReading.graftedWordSteps_append_iff',
     'ChainReading.graftedInfiniteLabels_iff_zero_carries',
+    'ChainReading.periodic_labels_realized_iff_stem_cycle',
     'ChainReading.collatz_iff_zero_carries_eventually_one',
     'ChainReading.graftedWordSteps_iff_oddWordPath',
     'ChainReading.graftedCountedSteps_iff_exists_word',

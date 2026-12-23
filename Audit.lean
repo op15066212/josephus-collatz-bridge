@@ -291,6 +291,8 @@ import ChainReadingWords
 #print axioms ChainReading.graftedWordSteps_append_iff
 #check ChainReading.graftedInfiniteLabels_iff_zero_carries
 #print axioms ChainReading.graftedInfiniteLabels_iff_zero_carries
+#check ChainReading.periodic_labels_realized_iff_stem_cycle
+#print axioms ChainReading.periodic_labels_realized_iff_stem_cycle
 #check ChainReading.collatz_iff_zero_carries_eventually_one
 #print axioms ChainReading.collatz_iff_zero_carries_eventually_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath

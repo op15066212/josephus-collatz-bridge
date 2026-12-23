@@ -1706,4 +1706,94 @@ theorem exists_binary_aperiodic_unrealizable_labels :
     rw [ite_eq_left (by omega), show 2*n/2 = n by omega] at bad
     split at bad <;> omega
 
+private theorem wordPath_agrees_with_orbit {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) (a : ℕ) {w : List ℕ} {y : ℕ}
+    (hw : OddWordPath w (v a) y) :
+    y = v (a+w.length) ∧ w = oddLabelPrefix (fun i ↦ label (a+i)) w.length := by
+  induction w generalizing a with
+  | nil => exact ⟨by simpa using hw.1.symm, rfl⟩
+  | cons k w ih =>
+    obtain ⟨z, edge, tail⟩ := hw
+    have hz : z = v (a+1) := next_unique (next_iff_exists_odd_count.mpr ⟨_, edge⟩)
+      (next_iff_exists_odd_count.mpr ⟨_, h a⟩)
+    have hk : k = label a := (nextWithOddCount_eq_factorization edge).trans
+      (nextWithOddCount_eq_factorization (h a)).symm
+    subst z
+    obtain ⟨ey, ew⟩ := ih (a+1) tail
+    refine ⟨ey.trans (congrArg v (by simp only [List.length_cons]; omega)), ?_⟩
+    rw [show (k::w).length = 1+w.length by simp; omega]
+    rw [oddLabelPrefix_split]
+    have head : oddLabelPrefix (fun i ↦ label (a+i)) 1 = [label a] := by
+      simp [oddLabelPrefix, List.ofFn_succ]
+    rw [head, List.singleton_append, hk]
+    congr 1
+    simpa only [Nat.add_assoc] using ew
+
+/-- 对给定尾周期，整条标签流存在实现，当且仅当有限前段能接上该周期的闭路。 -/
+theorem periodic_labels_realized_iff_stem_cycle (label : ℕ → ℕ) {a p : ℕ}
+    (hp : 0 < p) (per : ∀ i ≥ a, label (i+p) = label i) (x : ℕ)
+    (xp : 0 < x) (xe : x % 2 = 0) :
+    let u := oddLabelPrefix label a
+    let w := oddLabelPrefix (fun j ↦ label (a+j)) p
+    (∃ v : ℕ → ℕ, v 0 = x ∧ ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) ↔
+      ∃ y, OddWordPath u x y ∧ oddWordCycleStart w = some y := by
+  let u := oddLabelPrefix label a
+  let w := oddLabelPrefix (fun j ↦ label (a+j)) p
+  constructor
+  · rintro ⟨v, rfl, h⟩
+    have state := (eventually_periodic_odd_labels_iff v label h a p).mp per
+    have stem : OddWordPath u (v 0) (v a) := by
+      simpa only [u, Nat.zero_add] using oddLabelPrefix_window h 0 a
+    have closed : OddWordPath w (v a) (v a) := state a le_rfl ▸ oddLabelPrefix_window h a p
+    have nonempty : w ≠ [] := by
+      intro e
+      have len := congrArg List.length e
+      simp [w, oddLabelPrefix] at len
+      omega
+    exact ⟨v a, stem, (oddWordCycleStart_eq_some _ _).mpr
+      ⟨nonempty, (h a).1, (h a).2.1, closed⟩⟩
+  · rintro ⟨y, stem, cert⟩
+    obtain ⟨v, start, next⟩ := chain_from xp xe
+    let tag (i : ℕ) := ((v i)/2+1).factorization 2
+    have h (i : ℕ) : NextWithOddCount (v i) (v (i+1)) (tag i) := by
+      obtain ⟨k, edge⟩ := next_iff_exists_odd_count.mp (next i)
+      have eq : k = tag i := nextWithOddCount_eq_factorization edge
+      rwa [← eq]
+    have first := wordPath_agrees_with_orbit h 0 (start.symm ▸ stem)
+    have yu : y = v a := by simpa [u, oddLabelPrefix] using first.1
+    have ut : u = oddLabelPrefix tag a := by simpa [u, oddLabelPrefix] using first.2
+    have closed := ((oddWordCycleStart_eq_some _ _).mp cert).2.2.2
+    rw [yu] at closed
+    have last := wordPath_agrees_with_orbit h a closed
+    have closes : v (a+p) = v a := by simpa [w, oddLabelPrefix] using last.1.symm
+    have wt : w = oddLabelPrefix (fun j ↦ tag (a+j)) p := by
+      simpa [w, oddLabelPrefix] using last.2
+    have periodicState (i : ℕ) : v (a+i+p) = v (a+i) := by
+      induction i with
+      | zero => simpa using closes
+      | succ i ih =>
+        have e := next_unique (ih ▸ next (a+i+p)) (next (a+i))
+        simpa only [show a+(i+1)+p = a+i+p+1 by omega, Nat.add_assoc] using e
+    have periodicTag (i : ℕ) (hi : a ≤ i) : tag (i+p) = tag i := by
+      have eq := periodicState (i-a)
+      rw [Nat.add_sub_of_le hi] at eq
+      simp only [tag, eq]
+    have agree (n : ℕ) : tag n = label n := by
+      induction n using Nat.strong_induction_on with
+      | h n ih =>
+        by_cases na : n < a
+        · have eq := List.ofFn_inj.mp ut
+          exact (congrFun eq (⟨n, na⟩ : Fin a)).symm
+        · by_cases np : n < a+p
+          · have eq := List.ofFn_inj.mp wt
+            have same := (congrFun eq (⟨n-a, by omega⟩ : Fin p)).symm
+            change tag (a+(n-a)) = label (a+(n-a)) at same
+            rwa [Nat.add_sub_of_le (by omega)] at same
+          · have index : n-p+p = n := by omega
+            have ht := periodicTag (n-p) (by omega)
+            have hl := per (n-p) (by omega)
+            rw [index] at ht hl
+            exact ht.trans ((ih (n-p) (by omega)).trans hl.symm)
+    exact ⟨v, start, fun i ↦ agree i ▸ h i⟩
+
 end ChainReading
