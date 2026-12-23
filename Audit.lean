@@ -495,6 +495,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.selected_descent_has_josephus_readout
 #check ChainReading.residualOrbitPath_in_one_circle
 #print axioms ChainReading.residualOrbitPath_in_one_circle
+#check ChainReading.residualOrbitPath_capacity_iff
+#print axioms ChainReading.residualOrbitPath_capacity_iff
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer

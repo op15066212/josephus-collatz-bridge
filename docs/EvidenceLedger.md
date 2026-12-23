@@ -281,6 +281,8 @@
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
+**有限前缀的精确最低容量。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)补上数值阈值：固定起点、期限 K 与余数类 a，前 K 条真实转移边能在同一圆环全部出现，当且仅当它们逐边整数阈值的最大值不超过 bulk。K 增长时最低 bulk 也可能增长。
+
 1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。
 2. unique_extra 需要 LogGap14 参数；该参数不是已证明的无条件事实。
 3. corrected_count 的修正项是规格定义；一次轨道遍历算法仍需新实现和基准。

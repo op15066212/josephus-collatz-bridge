@@ -324,6 +324,9 @@ theorem `bounded_prefix_reads_at_bulk_one` 的边界：一个有界假想轨道�
 
 **同圈模型也能覆盖完整的有限轨道前缀。** 定理 [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任意起点和期限给出共同容量，令每条真实加速边都在同一只报三圆环的稳定幸存座位逆图中出现。K 变大时 bulk 可改变，所以这还不等价于全局有界性、周期不存在或轨道逃逸不存在。
 
+
+**前缀容量是可计算的精确最大值。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)等价刻画整段前 K 条轨道边的可读性与 bulk 阈值；没有额外的“路径兼容”惩罚项，因为这些边已经来自同一确定轨道。
+
 若存在统一上界 M，则 K≥M+1 时，bulk 1 的零尾圆环足以读前 K 轮；这不是一个固定圆环承载无限轮，也不构成周期轨道存在的证明。
 
 **有限图不只可嵌入，而且阈值精确。** 每条转移边的最小容量由一个整除上取整公式给出；整张有限边表的最小容量取所有边阈值最大值。在此阈值以下至少缺一条边，达到阈值时全部边同时出现。`;

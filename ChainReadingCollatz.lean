@@ -4443,4 +4443,43 @@ theorem residualOrbitPath_in_one_circle (x K a : ℕ) :
   refine ⟨bulk,fun j hj ↦ ?_⟩
   exact all (j,TcIter j x,TcIter (j+1) x) (residualOrbitEdges_mem hj)
 
+def residualOrbitEdgeList (x K : ℕ) : List (ℕ × ℕ × ℕ) :=
+  (List.range K).map (fun j ↦ (j,TcIter j x,TcIter (j+1) x))
+
+theorem residualOrbitEdgeList_layer (x K : ℕ) :
+    ∀ e ∈ residualOrbitEdgeList x K, e.1 < K := by
+  intro e mem
+  rcases List.mem_map.mp mem with ⟨j,hj,rfl⟩
+  exact List.mem_range.mp hj
+
+theorem residualOrbitEdgeList_valid (x K : ℕ) :
+    ∀ e ∈ residualOrbitEdgeList x K, Tc e.2.1 = e.2.2 := by
+  intro e mem
+  rcases List.mem_map.mp mem with ⟨j,hj,rfl⟩
+  exact TcIter_succ j x
+
+/-- The exact common bulk threshold for all transition edges in the first K accelerated
+steps is the maximum of the single-edge thresholds. -/
+theorem residualOrbitPath_capacity_iff (x K a bulk : ℕ) :
+    (∀ j < K, residualPredecessor K bulk a j (TcIter (j+1) x) (TcIter j x)) ↔
+      residualGraphBulkNeed K a (residualOrbitEdgeList x K) ≤ bulk := by
+  have pathEdges :
+      (∀ j < K, residualPredecessor K bulk a j (TcIter (j+1) x) (TcIter j x)) ↔
+      ∀ e ∈ residualOrbitEdgeList x K, residualPredecessor K bulk a e.1 e.2.2 e.2.1 := by
+    constructor
+    · intro h e mem
+      rcases List.mem_map.mp mem with ⟨j,hj,rfl⟩
+      exact h j (List.mem_range.mp hj)
+    · intro h j hj
+      exact h (j,TcIter j x,TcIter (j+1) x)
+        (List.mem_map.mpr ⟨j,List.mem_range.mpr hj,rfl⟩)
+  have valid := residualOrbitEdgeList_valid x K
+  rw [pathEdges, residualPredecessor_finite_graph_at_bulk_iff
+    (residualOrbitEdgeList x K) (residualOrbitEdgeList_layer x K)]
+  constructor
+  · rintro ⟨_,need⟩
+    exact need
+  · intro need
+    exact ⟨valid,need⟩
+
 end ChainReading
