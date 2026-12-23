@@ -45,6 +45,8 @@
 
 `numeric-gate.py` 逐个运行 `scripts/check-*.py` 和[取整链全范围枚举](scripts/rounding_chains.py)，同一路径只运行一次。若缺少 `check-paired-classes.py` 或 `rounding_chains.py`，或任一检查失败、超时，命令返回非零。数值复算只核对可执行检查，不等于 Lean 证明或对数学命题的完整证明；`verify.py` 仍单独检查声明类型与公理依赖。
 
+[工作区只读盘点工具](scripts/workspace-inventory.py)：`python3 -B scripts/workspace-inventory.py "目录" --git --limit 100`。每次只列一层；有 `next_after` 就用相同参数加 `--after` 接续。盘点期间目录若有变动，重新从第一页开始。工具不跟随链接或 Windows 重解析点；`--git` 只给本页普通文件标注 Git 索引和忽略状态，不能用这些状态判断文件是否可删除。`page_logical_bytes` 不含子目录，也不是可回收空间。回归测试：`python3 -B -m unittest test_workspace_inventory`。
+
 GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消息含 `[lean]` 才运行该任务。手动运行须勾选 `run_lean`。阅读页一致性单独核验；判断远端 Lean 是否通过，要看 `build` 任务是否成功，不能只看整个工作流是否显示绿色。
 第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的指定声明，具体范围见[证据台账](docs/EvidenceLedger.md)。其中包括[两根恢复与取整链计数](ChainReading.lean)，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 

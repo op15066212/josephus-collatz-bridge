@@ -32,6 +32,7 @@ jobs:
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
       - run: node scripts/check-shared-lean-dependencies.mjs --selftest
+      - run: python3 -B -m unittest test_workspace_inventory -v
   build:
     if: >-
       github.event_name == 'pull_request' ||
