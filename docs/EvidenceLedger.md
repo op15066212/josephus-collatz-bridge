@@ -283,6 +283,8 @@
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
+**自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/53c88103baa09035e1526016b5fb68c63ca702e6/ChainReadingCollatz.lean#L3228)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/53c88103baa09035e1526016b5fb68c63ca702e6/ChainReadingCollatz.lean#L3183)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
+
 **有限前缀的精确最低容量。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)补上数值阈值：固定起点、期限 K 与余数类 a，前 K 条真实转移边能在同一圆环全部出现，当且仅当它们逐边整数阈值的最大值不超过 bulk。K 增长时最低 bulk 也可能增长。
 
 **容量曲线的极限：所有考拉兹轨道都通过统一 bulk 上界。** [精确判据](https://github.com/op15066212/josephus-collatz-bridge/blob/2ae9e5ea90861f36c0304ac16d1b0b1321553c4a/ChainReadingCollatz.lean#L4534)把容量统一有界等价于 `TcIter j x ≤ C·2^j`；而[加速映射逐步至多翻倍](https://github.com/op15066212/josephus-c...
