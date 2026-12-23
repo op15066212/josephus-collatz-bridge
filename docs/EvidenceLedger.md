@@ -295,6 +295,10 @@
 
 [标准时间第一次低于 B](https://github.com/op15066212/josephus-collatz-bridge/blob/c3f4a0ac87c5b0c83e67cf02624c274bbdb3b927/ChainReadingCollatz.lean#L4566)必发生在加速块末端：奇数块的中间值 `3x+1` 不可能先低于已经不低于 B 的 `x`。例如从 95 出发，第 7 圈读到原座号 6,226，高于相应阈值 3,254；第 8 圈读到 4,678，首次小于阈值 4,880，对应第 13 个标准步的 91。反过来，[若存在最小反例，它读到的每个原座号都不得低于相应阈值](https://github.com/op15066212/josephus-collatz-bridge/blob/c3f4a0ac87c5b0c83e67cf02624c274bbdb3b927/ChainReadingCollatz.lean#L4612)；尚未证明每条非终端轨道都能跨过阈值。
 
+**有多少实际座位能读出低于指定下界的下一状态？** 对起始人数 `3^(j+1)·b` 的无尾报三圆环，做完第 `j+1` 圈后有 `C = 2^(j+1)·b` 个幸存者。按游标加一查座，不查询续数位置的第一个幸存者。[物理座位判据](https://github.com/op15066212/josephus-collatz-bridge/blob/d0c5d57927ea001176462a87fdcd6265a41811c5/ChainReadingCollatz.lean#L4697)与[计数定理](https://github.com/op15066212/josephus-collatz-bridge/blob/d0c5d57927ea001176462a87fdcd6265a41811c5/ChainReadingCollatz.lean#L4677)给出精确数量：`min(B, ⌊C/2⌋) + min(⌊B/3⌋, ⌊(C−1)/2⌋)`，式中的减法在自然数上截断到 0。偶游标 `2u` 读到 `u`，奇游标 `2u+1` 读到 `3u+2`；两类分开计入，容量各自截断。若 `C ≥ 2B`，[数量固定为 `B+⌊B/3⌋`](https://github.com/op15066212/josephus-collatz-bridge/blob/d0c5d57927ea001176462a87fdcd6265a41811c5/ChainReadingCollatz.lean#L4720)，不随圈数再增加。
+
+例如 `B=5`，27 人圈做完三圈后有 8 人，通过阈值的原座号是 2、7、10、16、23；54 人圈有 16 人，新增原座号 29。两例和其他 1,598 组参数用逐位报数独立核对。这里数的是**不同原座号**，不是不同终点值，也不是一条考拉兹轨道命中这些座位的频率。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
