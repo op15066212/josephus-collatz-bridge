@@ -9,6 +9,7 @@ import PairedClassReach
 import ChainReadingSpec
 import ChainReadingCollatz
 import ChainReadingWords
+import SelectedResidueDescent
 
 #check OrbitMass.index_balance
 #print axioms OrbitMass.index_balance
@@ -700,3 +701,23 @@ import ChainReadingWords
 #print axioms ChainReading.disperse_even_roots
 #check ChainReading.cycle_bound
 #print axioms ChainReading.cycle_bound
+#check BlockDescent.orbit7
+#print axioms BlockDescent.orbit7
+#check BlockDescent.orbit15
+#print axioms BlockDescent.orbit15
+#check BlockDescent.orbit219
+#print axioms BlockDescent.orbit219
+#check BlockDescent.orbit95
+#print axioms BlockDescent.orbit95
+#check BlockDescent.exact7
+#print axioms BlockDescent.exact7
+#check BlockDescent.exact15
+#print axioms BlockDescent.exact15
+#check BlockDescent.exact219
+#print axioms BlockDescent.exact219
+#check BlockDescent.exact95
+#print axioms BlockDescent.exact95
+#check BlockDescent.selected_drop
+#print axioms BlockDescent.selected_drop
+#check BlockDescent.after_prefix
+#print axioms BlockDescent.after_prefix

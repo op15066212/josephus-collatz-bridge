@@ -149,6 +149,9 @@
 - 先分清标准步和加速步。[5754 个加速步以内的结论](docs/FullHorizon.md)适用于所有大于 1 的起点。延长观察期时，查看[任意有限长度的起点门槛](docs/AnyLength.md)与[有限修正公式](docs/BlockCorrection.md)。
 - 比较[两种步数下的计数](docs/SlopePath.md)与[逐前缀筛选](docs/PrefixPath.md)。例外比例很小，仍须检查是否有起点一直例外。
 
+
+**四模类条件下降块。** [SelectedResidueDescent.lean](SelectedResidueDescent.lean) 形式化证明：若状态 n 满足 `n % 128 ∈ {7, 15}` 或 `n % 256 ∈ {219, 95}`，则 11 或 13 个加速步之一会低于 n；若从起点 N 经 a 步先到 x，且预算 `243*x+287 < 256*N`，则相应的 `a+11` 或 `a+13` 步低于 N。尚未证明任意轨道会命中这些模类并满足预算，故不推出全域收敛。
+
 ## 假如轨道形成了循环，能推出什么？
 
 

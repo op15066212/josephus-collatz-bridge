@@ -356,6 +356,16 @@ REQUIRED = (
     'ChainReading.disperse_closed',
     'ChainReading.disperse_even_roots',
     'ChainReading.cycle_bound',
+    'BlockDescent.orbit7',
+    'BlockDescent.orbit15',
+    'BlockDescent.orbit219',
+    'BlockDescent.orbit95',
+    'BlockDescent.exact7',
+    'BlockDescent.exact15',
+    'BlockDescent.exact219',
+    'BlockDescent.exact95',
+    'BlockDescent.selected_drop',
+    'BlockDescent.after_prefix',
 )
 
 
