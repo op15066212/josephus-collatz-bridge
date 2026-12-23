@@ -4477,9 +4477,20 @@ theorem selected_trigger_not_universal :
   norm_num [BlockDescent.selected] at h0
 
 
-/-- A selected-residue descent is not only a Collatz calculation: in the same
-report-three circle of a large enough horizon, its lower endpoint appears as an
-actual stable survivor read. This composes the independent descent and readout theorems. -/
+private theorem stable_seat_at_standard_time (n t : ℕ) (ht : 0 < t) :
+    ∃ j i s, j < t ∧ t = j + oddCount j n+i+1 ∧
+      (residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]? = some s ∧
+      (tailThreeBlock 0 j s)[i]? = some (citer t n) := by
+  have zero (k : ℕ) : threeResidual k 0 = 0 := by
+    induction k with
+    | zero => rfl
+    | succ k ih => simp [threeResidual, ih]
+  obtain ⟨j,i,hj,clock,realize⟩ := circleRun_residualThree_every_standard_time n t ht
+  obtain ⟨s,seat,state⟩ := realize (j+1) (by omega) 0 (n+2) (by omega)
+  exact ⟨j,i,s,hj,clock,by simpa [residualReadSeats, zero] using seat,state⟩
+
+/-- When the common sufficient budget holds, one of the two fixed standard
+durations yields a strict descent, read at an actual stable survivor. -/
 theorem selected_descent_has_josephus_readout {a n : ℕ}
     (h : BlockDescent.selected (CollatzIterate.citer a n) = true)
     (budget : 243*CollatzIterate.citer a n+287 < 256*n) :
@@ -4490,24 +4501,41 @@ theorem selected_descent_has_josephus_readout {a n : ℕ}
       a+d = j + Accelerated.oddCount j n+i+1 ∧
       ((residualReadSeats K (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s ∧
       (tailThreeBlock 0 j s)[i]? = some (CollatzIterate.citer (a+d) n) := by
-  have zero (k : ℕ) : threeResidual k 0 = 0 := by
-    induction k with
-    | zero => rfl
-    | succ k ih => simp [threeResidual,ih]
-  have drop := BlockDescent.after_prefix a n h budget
-  rcases drop with left | right
-  · obtain ⟨j,i,hj,clock,realize⟩ :=
-      circleRun_residualThree_every_standard_time n (a+11) (by omega)
-    obtain ⟨s,seat,state⟩ := realize (j+1) (by omega) 0 (n+2) (by omega)
-    have seat' : ((residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s := by
-      simpa [residualReadSeats, zero] using seat
-    exact ⟨11,j+1,j,i,s,Or.inl rfl,left,by omega,clock,seat',state⟩
-  · obtain ⟨j,i,hj,clock,realize⟩ :=
-      circleRun_residualThree_every_standard_time n (a+13) (by omega)
-    obtain ⟨s,seat,state⟩ := realize (j+1) (by omega) 0 (n+2) (by omega)
-    have seat' : ((residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]?) = some s := by
-      simpa [residualReadSeats, zero] using seat
-    exact ⟨13,j+1,j,i,s,Or.inr rfl,right,by omega,clock,seat',state⟩
+  have finish (d : ℕ) (hd : d = 11 ∨ d = 13) :
+      ∃ K j i s,
+        j < a+d ∧ a+d = j + oddCount j n+i+1 ∧
+        (residualReadSeats K (n+2) 0 (j+1))[stableThreeCursor n j+1]? = some s ∧
+        (tailThreeBlock 0 j s)[i]? = some (citer (a+d) n) := by
+    have ht : 0 < a+d := by rcases hd with h|h <;> omega
+    obtain ⟨j,i,s,hj,clock,seat,state⟩ := stable_seat_at_standard_time n (a+d) ht
+    exact ⟨j+1,j,i,s,hj,clock,seat,state⟩
+  rcases BlockDescent.after_prefix a n h budget with left | right
+  · obtain ⟨K,j,i,s,hj,clock,seat,state⟩ := finish 11 (Or.inl rfl)
+    exact ⟨11,K,j,i,s,Or.inl rfl,left,hj,clock,seat,state⟩
+  · obtain ⟨K,j,i,s,hj,clock,seat,state⟩ := finish 13 (Or.inr rfl)
+    exact ⟨13,K,j,i,s,Or.inr rfl,right,hj,clock,seat,state⟩
+
+/-- A selected block's exact endpoint is read by a stable seat. The sharper
+test for strict descent is just whether this endpoint is below the start. -/
+theorem selectedBlock_exact_josephus_readout {a n d y : ℕ}
+    (h : BlockDescent.selectedBlock (citer a n) = some (d,y)) :
+    (d = 11 ∨ d = 13) ∧
+    (citer (a+d) n < n ↔ y < n) ∧
+    ∃ j i s, j < a+d ∧ a+d = j + oddCount j n+i+1 ∧
+      (residualReadSeats (j+1) (n+2) 0 (j+1))[stableThreeCursor n j+1]? = some s ∧
+      (tailThreeBlock 0 j s)[i]? = some y := by
+  obtain ⟨duration, localEnd⟩ := BlockDescent.selectedBlock_endpoint h
+  have endpoint : citer (a+d) n = y := by
+    simpa only [citer_add, Nat.add_comm d a] using localEnd
+  exact ⟨duration, by rw [endpoint],
+    endpoint ▸ stable_seat_at_standard_time n (a+d) (by rcases duration with h|h <;> omega)⟩
+
+/-- A prefix with nonzero time where the common sufficient budget misses a
+genuine descending block. -/
+theorem selectedBlock_budget_not_necessary :
+    BlockDescent.selectedBlock (citer 2 95) = some (11,91) ∧
+      citer 2 95 = 143 ∧ citer 13 95 = 91 ∧ 91 < (95 : ℕ) ∧ ¬ (243*citer 2 95+287 < 256*95) := by
+  decide
 
 /-- Layer-labelled finite accelerated orbit edges. -/
 def residualOrbitEdges (x : ℕ) : ℕ → List (ℕ × ℕ × ℕ)

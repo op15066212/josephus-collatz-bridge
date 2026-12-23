@@ -384,6 +384,11 @@ REQUIRED = (
     'BlockDescent.selected_drop',
     'BlockDescent.after_prefix',
     'BlockDescent.least_selected_visit_height',
+    'BlockDescent.selectedBlock_isSome',
+    'BlockDescent.selectedBlock_endpoint',
+    'BlockDescent.least_selectedBlock_endpoint',
+    'ChainReading.selectedBlock_exact_josephus_readout',
+    'ChainReading.selectedBlock_budget_not_necessary',
 )
 
 

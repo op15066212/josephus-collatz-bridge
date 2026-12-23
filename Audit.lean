@@ -757,3 +757,13 @@ import SelectedResidueDescent
 #print axioms BlockDescent.after_prefix
 #check BlockDescent.least_selected_visit_height
 #print axioms BlockDescent.least_selected_visit_height
+#check BlockDescent.selectedBlock_isSome
+#print axioms BlockDescent.selectedBlock_isSome
+#check BlockDescent.selectedBlock_endpoint
+#print axioms BlockDescent.selectedBlock_endpoint
+#check BlockDescent.least_selectedBlock_endpoint
+#print axioms BlockDescent.least_selectedBlock_endpoint
+#check ChainReading.selectedBlock_exact_josephus_readout
+#print axioms ChainReading.selectedBlock_exact_josephus_readout
+#check ChainReading.selectedBlock_budget_not_necessary
+#print axioms ChainReading.selectedBlock_budget_not_necessary

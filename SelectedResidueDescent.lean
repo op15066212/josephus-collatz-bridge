@@ -131,4 +131,49 @@ theorem least_selected_visit_height {m a : ℕ} (hm : LeastCounterexample.IsLeas
   · exact (LeastCounterexample.least_not_descend m hm (a+11)) d
   · exact (LeastCounterexample.least_not_descend m hm (a+13)) d
 
+/-- The selected block's standard duration and exact endpoint. -/
+def selectedBlock (x : ℕ) : Option (ℕ × ℕ) :=
+  if x % 128 = 7 then some (11, 81*(x/128)+5)
+  else if x % 128 = 15 then some (11, 81*(x/128)+10)
+  else if x % 256 = 219 then some (13, 243*(x/256)+209)
+  else if x % 256 = 95 then some (13, 243*(x/256)+91)
+  else none
+
+theorem selectedBlock_isSome (x : ℕ) : (selectedBlock x).isSome = selected x := by
+  unfold selectedBlock selected
+  split <;> rename_i h7
+  · simp [h7]
+  · split <;> rename_i h15
+    · simp [h15]
+    · split <;> rename_i h219
+      · simp [h219]
+      · split <;> rename_i h95 <;> simp [h7, h15, h219, h95]
+
+theorem selectedBlock_endpoint {x d y : ℕ} (h : selectedBlock x = some (d,y)) :
+    (d = 11 ∨ d = 13) ∧ citer d x = y := by
+  unfold selectedBlock at h
+  split at h <;> rename_i h7
+  · obtain ⟨rfl,rfl⟩ := Option.some.inj h
+    exact ⟨Or.inl rfl, by conv_lhs => rw [show x = 128*(x/128)+7 by omega, orbit7]⟩
+  · split at h <;> rename_i h15
+    · obtain ⟨rfl,rfl⟩ := Option.some.inj h
+      exact ⟨Or.inl rfl, by conv_lhs => rw [show x = 128*(x/128)+15 by omega, orbit15]⟩
+    · split at h <;> rename_i h219
+      · obtain ⟨rfl,rfl⟩ := Option.some.inj h
+        exact ⟨Or.inr rfl, by conv_lhs => rw [show x = 256*(x/256)+219 by omega, orbit219]⟩
+      · split at h <;> rename_i h95
+        · obtain ⟨rfl,rfl⟩ := Option.some.inj h
+          exact ⟨Or.inr rfl, by conv_lhs => rw [show x = 256*(x/256)+95 by omega, orbit95]⟩
+        · contradiction
+
+/-- Each selected visit of a hypothetical least counterexample has a
+block-specific lower bound: even its exact prescribed endpoint is at least the start. -/
+theorem least_selectedBlock_endpoint {m a d y : ℕ} (hm : LeastCounterexample.IsLeast m)
+    (h : selectedBlock (citer a m) = some (d,y)) : m ≤ y := by
+  have e := (selectedBlock_endpoint h).2
+  have e' : citer (a+d) m = y := by
+    rwa [joinSteps]
+  rw [← e']
+  exact Nat.le_of_not_gt (LeastCounterexample.least_not_descend m hm (a+d))
+
 end BlockDescent
