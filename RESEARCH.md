@@ -192,7 +192,7 @@
 
 **有限图统一嵌入。** 同一对齐/回绕圆环容量能够同时容纳任意有限表中所有符合加速转移律的边；反过来，圆环读出的边没有额外动力学。容量增大保持旧边，因而不止单个前驱边，任意有限边图都可在一个物理圆环中实现。
 
-**这条容量渐近量对所有 Collatz 轨道都有限。** [精确判据](https://github.com/op15066212/josephus-collatz-bridge/blob/c6cf8923deea41eb68c6ee08064509154c266b1a/ChainReadingCollatz.lean#L4534)给出容量 profile 与 `O(2^j)` 轨道增长的充要对应；但 accelerated `Tc` 每步至多翻倍，因此[每个起点都自动有统一 bulk 上界](https://github.com/op15066212/josephus-collatz-bridge/blob/c6cf8923deea41eb68c6ee08064509154c266b1a/ChainReadingCollatz.lean#L4594)，可取 `x+2a+2`。圆环人数仍随期限指数增长，这个有界 profile 不排除周期或无界轨道。
+**这条容量渐近量对所有 Collatz 轨道都有限。** [精确判据](https://github.com/op15066212/josephus-collatz-bridge/blob/2ae9e5ea90861f36c0304ac16d1b0b1321553c4a/ChainReadingCollatz.lean#L4534)给出容量 profile 与 `O(2^j)` 轨道增长的充要对应；但 accelerated `Tc` 每步至多翻倍，因此[每个起点都自动有统一 bulk 上界](https...
 
 一只具体圆环演算：期限 2、余数 5 的两条合法边分别需 bulk 3 和 bulk 4，故同一圆环的最小 bulk 是 4，即 41 人。降到 32 人便无法读取第二条边。
 
