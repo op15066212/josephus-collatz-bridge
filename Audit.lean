@@ -501,6 +501,10 @@ import SelectedResidueDescent
 #print axioms ChainReading.selected_trigger_not_universal
 #check ChainReading.terminal_one_never_selected
 #print axioms ChainReading.terminal_one_never_selected
+#check ChainReading.strict_drop_trigger_excludes_one
+#print axioms ChainReading.strict_drop_trigger_excludes_one
+#check ChainReading.terminal_one_11_13_endpoints
+#print axioms ChainReading.terminal_one_11_13_endpoints
 #check ChainReading.residualOrbitPath_in_one_circle
 #print axioms ChainReading.residualOrbitPath_in_one_circle
 #check ChainReading.residualOrbitPath_capacity_iff

@@ -4433,9 +4433,22 @@ private theorem terminal_one_pair (m : ℕ) :
         Accelerated.TcIter_succ, Accelerated.TcIter_succ, ih.2]
       norm_num [Accelerated.Tc]
 
-/-- The accelerated terminal Collatz orbit alternates between 1 and 2, neither of
-which lies in the selected residues. Thus a trigger-based descent theorem must exempt
-the terminal orbit; it cannot claim every positive orbit hits the selected set. -/
+/-- For the fixed 11/13-step descent alternatives, state 1 is an unavoidable
+exception: its two endpoints are 2 and 4, both above 1. Hence any sound trigger set
+for this strict-drop disjunction must exclude 1, regardless of how the trigger is defined. -/
+theorem strict_drop_trigger_excludes_one (P : ℕ → Prop)
+    (sound : ∀ n, P n → CollatzIterate.citer 11 n < n ∨ CollatzIterate.citer 13 n < n) :
+    ¬ P 1 := by
+  intro h
+  have d := sound 1 h
+  norm_num [CollatzIterate.citer, CollatzIterate.collatz] at d
+
+/-- Exact endpoint check for the terminal state in the selected-drop rule. -/
+theorem terminal_one_11_13_endpoints :
+    CollatzIterate.citer 11 1 = 2 ∧ CollatzIterate.citer 13 1 = 4 := by
+  norm_num [CollatzIterate.citer, CollatzIterate.collatz]
+
+/-- The accelerated terminal Collatz orbit alternates between 1 and 2, neither of which lies in the selected residues. -/
 theorem terminal_one_never_selected (k : ℕ) :
     BlockDescent.selected (Accelerated.TcIter k 1) = false := by
   let m := k/2
