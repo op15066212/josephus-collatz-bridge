@@ -2091,4 +2091,14 @@ theorem collatz_iff_grafted_infinite_labels_eventually_one :
       (show OddWordPath [label i] (v i) (v (i+1)) from
         ⟨_, h i, rfl, (h i).2.2.1⟩)
 
+/-- 根对图的点态可达性与其无限可实现标签流的最终常标签性等价。 -/
+theorem grafted_reaches_two_iff_infinite_labels_eventually_one :
+    (∀ p : GraftedVertex, ∃ n, GraftedSteps n p graftedTwo) ↔
+      ∀ label : ℕ → ℕ,
+        (∃ p : ℕ → GraftedVertex,
+          ∀ i, GraftedWordSteps [label i] (p i) (p (i+1))) →
+        ∃ a, ∀ i ≥ a, label i = 1 := by
+  rw [← collatz_iff_grafted_reaches_two,
+    collatz_iff_grafted_infinite_labels_eventually_one]
+
 end ChainReading

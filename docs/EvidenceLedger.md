@@ -120,6 +120,8 @@
 
 [根对射线图无限标签流的总判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_infinite_labels_eventually_one` 把标准考拉兹猜想等价地迁移为：每条在根对射线图中确实可实现的无限标签流，最终标签全为 1。实现性由 `GraftedWordSteps` 明确约束；提升数位 `oddPrefixCarry` 负责证明对应，不把任意标签序列当作轨道。
 
+[点态图可达性与无限标签流判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`grafted_reaches_two_iff_infinite_labels_eventually_one` 进一步消去中间的考拉兹量词：根对图每个顶点可达 `graftedTwo`，恰好等价于每条图中可实现的无限标签流最终全为 1。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
