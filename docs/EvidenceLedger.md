@@ -142,6 +142,8 @@
 
 [同一个实际圆环内的多圈相位读法](ResetRotation.md#用三个相邻根检查轨道拼接)：`firstSweepSeat_three_shift_two` 给出跨圈共用的减二坐标；`circleRun_one_circle_reads_collatz` 在圈长可连续整除 3、全奇前缀及足够幸存者的条件下保留每个对应的偶数时刻。另有去掉全奇前提的 9 人圈反例。
 
+[自选排名读取任意有限奇偶前缀](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleClockTrace` 按上一轮读数选名次，按回收座号解码下一状态和时钟；循环本身不调用考拉兹迭代。`circleClockTrace_spec` 在同一个对齐圆环中同时核验可读性、状态和计时。没有建立不限圈长的回绕对应。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

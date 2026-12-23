@@ -3173,4 +3173,126 @@ example :
       (circleRun 3 (alignedThreeFuel 1 6) (List.range' 1 18)).2[4]? = some 7 ∧
       (circleRun 3 (alignedThreeFuel 2 2) (List.range' 1 18)).2[4]? = some 10 := by decide
 
+/-- Decode the next accelerated state from the unshifted seat of a report-three read. -/
+def threeSweepDecode (z : ℕ) : ℕ := if z % 3 = 0 then z/3 else z
+
+/-- The same seat determines whether this read consumed one or two standard steps. -/
+def threeSweepClock (z : ℕ) : ℕ := if z % 3 = 0 then 1 else 2
+
+theorem threeSweepDecode_jnext (x : ℕ) :
+    threeSweepDecode (JosephusW.jnext x) = Tc x ∧
+      threeSweepClock (JosephusW.jnext x) = 1 + x%2 := by
+  have j := JnextC.two_jnext x
+  by_cases even : x%2 = 0
+  · have eq : JosephusW.jnext x = 3*(x/2) := by omega
+    rw [eq]
+    simp [threeSweepDecode, threeSweepClock, Tc, even]
+  · have odd : x%2 = 1 := by omega
+    have mod : JosephusW.jnext x % 3 = 2 := by omega
+    rw [threeSweepDecode, threeSweepClock, mod, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simp [Tc, odd, JosephusW.jnext]
+
+theorem undo_jiter (k x : ℕ) : Josephus32.iter k (JnextC.jiter k x) = x := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change Josephus32.iter k (Josephus32.step (JosephusW.jnext (JnextC.jiter k x))) = x
+    rw [JnextC.josephus_step_jnext, ih]
+
+/-- Undo the j older round compressions on the original seat, including the common shift by two. -/
+def threeSweepUnlift (j seat : ℕ) : ℕ := Josephus32.iter j (seat-2)
+
+theorem threeSweepUnlift_next (j x : ℕ) :
+    threeSweepUnlift j (JnextC.jiter (j+1) x+2) = JosephusW.jnext x := by
+  unfold threeSweepUnlift
+  rw [Nat.add_sub_cancel]
+  have eq := JnextC.jiter_add_steps j 1 x
+  rw [Nat.add_comm 1 j] at eq
+  rw [← eq, undo_jiter]
+  rfl
+
+private theorem accelerated_seat_budget (j x : ℕ) :
+    TcIter j x+2 ≤ 2^j*(x+2) := by
+  induction j with
+  | zero => simp [TcIter]
+  | succ j ih =>
+    have h : Tc (TcIter j x)+2 ≤ 2*(TcIter j x+2) := by
+      unfold Tc
+      split <;> omega
+    rw [TcIter_succ, pow_succ, mul_comm (2^j) 2, mul_assoc]
+    exact h.trans (Nat.mul_le_mul_left _ ih)
+
+/-- On one physical aligned circle, the seat read after each round gives the next
+accelerated state and its exact standard clock increment. The queried rank moves with the state. -/
+theorem circleRun_adaptive_reads_collatz (K x j : ℕ) (hj : j < K) :
+    let rest := 3^(K-(j+1))*(x+2)
+    let seats := (circleRun 3 (alignedThreeFuel (j+1) rest) (List.range' 1 (3^K*(x+2)))).2
+    ∃ s, seats[TcIter j x+1]? = some s ∧
+      threeSweepDecode (threeSweepUnlift j s) = citer (j+1+oddCount (j+1) x) x ∧
+      threeSweepClock (threeSweepUnlift j s) = 1 + TcIter j x % 2 := by
+  let r := TcIter j x
+  let d := K-(j+1)
+  have init : 3^K*(x+2) = 3^(j+1)*(3^d*(x+2)) := by
+    rw [← mul_assoc, ← pow_add]
+    congr 2
+    dsimp [d]
+    omega
+  have power : 2^j ≤ 2^(j+1)*3^d := by
+    have h₁ : 0 < 2*3^d := by positivity
+    rw [pow_succ, mul_assoc]
+    exact Nat.le_mul_of_pos_right _ h₁
+  have fit : r+2 ≤ 2^(j+1)*(3^d*(x+2)) := by
+    rw [← mul_assoc]
+    exact (accelerated_seat_budget j x).trans (Nat.mul_le_mul_right _ power)
+  refine ⟨JnextC.jiter (j+1) r+2, ?_, ?_, ?_⟩
+  · rw [init]
+    exact circleRun_alignedThree_at_rank fit
+  · rw [threeSweepUnlift_next, (threeSweepDecode_jnext r).1,
+      ← TcIter_succ, TcIter_eq_citer]
+  · rw [threeSweepUnlift_next]
+    exact (threeSweepDecode_jnext r).2
+
+set_option maxRecDepth 8192 in
+example : (circleRun 3 (alignedThreeFuel 3 5) (List.range' 1 135)).2[9]? = some 29 ∧
+    threeSweepDecode (threeSweepUnlift 2 29) = 4 ∧ threeSweepClock (threeSweepUnlift 2 29) = 1 := by
+  decide
+
+/-- A decoder that never calls Collatz: choose the next rank from the previous read,
+undo earlier rank changes, and accumulate the standard time read from the new seat. -/
+def circleClockTrace (K x : ℕ) : ℕ → Option (ℕ × ℕ)
+  | 0 => some (x, 0)
+  | j+1 =>
+    match circleClockTrace K x j with
+    | none => none
+    | some (r, time) =>
+      let rest := 3^(K-(j+1))*(x+2)
+      let seats := (circleRun 3 (alignedThreeFuel (j+1) rest) (List.range' 1 (3^K*(x+2)))).2
+      seats[r+1]?.map fun s =>
+        let z := threeSweepUnlift j s
+        (threeSweepDecode z, time + threeSweepClock z)
+
+theorem circleClockTrace_spec {K x j : ℕ} (h : j ≤ K) :
+    circleClockTrace K x j = some (citer (j+oddCount j x) x, j+oddCount j x) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have lt : j < K := by omega
+    have prev := ih (Nat.le_of_lt lt)
+    rw [← TcIter_eq_citer] at prev
+    obtain ⟨s, seat, read, clock⟩ := circleRun_adaptive_reads_collatz K x j lt
+    simp only [circleClockTrace, prev]
+    rw [seat]
+    simp only [Option.map_some, read, clock]
+    have bit : (if TcIter j x % 2 = 0 then 0 else 1) = TcIter j x % 2 := by
+      split <;> omega
+    have time : j+1+oddCount (j+1) x = j+oddCount j x+(1+TcIter j x % 2) := by
+      rw [oddCount_succ, bit]
+      omega
+    exact congrArg (fun t ↦ some (citer (j+1+oddCount (j+1) x) x, t)) time.symm
+
+set_option maxRecDepth 8192 in
+/-- In the 135-seat circle, the third read takes an even step after two odd reads. -/
+theorem circleClockTrace_mixed_example :
+    circleClockTrace 3 3 3 = some (4,5) := by decide
+
 end ChainReading

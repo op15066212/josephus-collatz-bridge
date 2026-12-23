@@ -368,6 +368,18 @@ import ChainReadingWords
 #print axioms ChainReading.circleRun_one_circle_reads_collatz
 #check ChainReading.circleRun_alignedThree_readout_counterexample
 #print axioms ChainReading.circleRun_alignedThree_readout_counterexample
+#check ChainReading.threeSweepDecode_jnext
+#print axioms ChainReading.threeSweepDecode_jnext
+#check ChainReading.undo_jiter
+#print axioms ChainReading.undo_jiter
+#check ChainReading.threeSweepUnlift_next
+#print axioms ChainReading.threeSweepUnlift_next
+#check ChainReading.circleRun_adaptive_reads_collatz
+#print axioms ChainReading.circleRun_adaptive_reads_collatz
+#check ChainReading.circleClockTrace_spec
+#print axioms ChainReading.circleClockTrace_spec
+#check ChainReading.circleClockTrace_mixed_example
+#print axioms ChainReading.circleClockTrace_mixed_example
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
