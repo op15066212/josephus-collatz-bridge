@@ -54,8 +54,14 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          curl --fail --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
-          timeout 5m bash "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain "$(cat lean-toolchain)"
+          # Use a fixed official archive, not elan-init.sh's mutable latest redirect.
+          elan_archive="$RUNNER_TEMP/elan.tar.gz"
+          curl --fail --show-error --location --retry 3 --connect-timeout 15 --max-time 60 \
+            'https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz' \
+            -o "$elan_archive"
+          printf '%s  %s\n' 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4 "$elan_archive" | sha256sum --check
+          tar -xzf "$elan_archive" -C "$RUNNER_TEMP" elan-init
+          timeout 5m "$RUNNER_TEMP/elan-init" -y --default-toolchain "$(cat lean-toolchain)"
           "$HOME/.elan/bin/lean" --version
           timeout 10m "$HOME/.elan/bin/lake" exe cache get
       - name: Lean 构建（带超时）
