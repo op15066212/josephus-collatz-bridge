@@ -20,7 +20,7 @@
 
 按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按当期名次搜“第 24 名”。
 
-<details><summary>按固定编号查标题、相关名称和直达链接（48 项）</summary>
+<details><summary>按固定编号查标题、相关名称和直达链接（49 项）</summary>
 
 | 固定编号 | 总榜标题 | 相关名称 |
 |---|---|---|
@@ -72,6 +72,7 @@
 | [#46](https://op15066212.github.io/josephus-collatz-bridge/#topic-46) | 报三记录的出现次数能偏离多少？ | 重置频率 · 重叠禁块的联合计费定理 · 低点切分 · 分布误差 |
 | [#47](https://op15066212.github.io/josephus-collatz-bridge/#topic-47) | 首降终点能反推出报三末位获胜吗？ | 首降终点筛选 · 末位获胜反查 |
 | [#48](https://op15066212.github.io/josephus-collatz-bridge/#topic-48) | 连续离开约瑟夫层，怎样保证净下降？ | 多次离层 · 净下降 |
+| [#49](https://op15066212.github.io/josephus-collatz-bridge/#topic-49) | 约瑟夫淘汰与考拉兹的共同相位世界 | 相位黏合 · 首圈幸存座号 · 回绕边界 |
 
 </details>
 
@@ -81,7 +82,7 @@
 |---|---:|---|
 | 约瑟夫递推与获胜 | 4 | #3、#13、#15、#47 |
 | 奇偶编码与分块 | 10 | #1、#5、#6、#10、#12、#16、#21、#22、#24、#39 |
-| 重置、旋转与高度 | 7 | #25、#26、#27、#28、#34、#46、#48 |
+| 重置、旋转与高度 | 8 | #25、#26、#27、#28、#34、#46、#48、#49 |
 | 周期与闭路排除 | 8 | #8、#14、#19、#32、#33、#35、#36、#37 |
 | 下降与停时 | 9 | #2、#17、#30、#31、#38、#41、#42、#43、#44 |
 | 来源、汇合与最小反例 | 3 | #4、#40、#45 |
@@ -153,6 +154,14 @@
 
 - 从[加权计数与重置差](docs/CyclePressure.md)出发，看[整圈平均](docs/CycleEnvelope.md)、[端点改进](docs/CycleTrim.md)和[周期长度对界的影响](docs/CycleLength.md)。
 - 再查[整除条件](docs/RecordLattice.md)与[整倍时的计数](docs/LockedCounts.md)。计数可以约分，步序是否重复还要看[滑动窗口与提前返回](docs/PrimitiveWindows.md)。
+
+## 约瑟夫淘汰与考拉兹能不能放进同一个世界？
+
+**[共同相位世界（#49）](index.html#topic-49)。** 把折半段按标准时刻展开，把读到同一个整数的坐标合成一个点。Lean 证明这个图恰好保留所有正整数及标准考拉兹单步。比如从 14 出发的第 3 步与从 22 出发的第 1 步同到 11。[点、边和合流](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2499)
+
+报三首圈的第 r 名幸存者，若 r 为奇数、圆环够长，其原座号 s 能读出标准轨道 `r→2(s+1)→s+1`。四人圈和五人圈都能读出 `3→10→5`，绕回后下一淘汰却分别是 2 号和 1 号。因此，保留了考拉兹相位，并不等于保留了圆环计数器或完整淘汰史。[首圈](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654) · [回绕反例](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720)
+
+[折半图内十六边闭路排除（#8）](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2363)是另一个已证结果，不另计主题。它按折半边计时，不等于标准步数的周期下界，也不排除更长周期或逃逸。
 
 ## 从记录回到实际轨道
 

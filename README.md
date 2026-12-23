@@ -4,9 +4,11 @@
 
 **考拉兹猜想仍未解决。** 两种递推从同一个奇数出发会暂时重合，从偶数出发就会分开。这里研究怎样用报三游戏的记录，判断一段考拉兹轨道是否下降。
 
-[成果总榜 · 48 项](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
+[成果总榜 · 49 项](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
 
 **[七个研究方向](RESEARCH.md#按研究方向找主题)** · [首尾获胜的等价](docs/LayerMinimum.md) · [分布误差的新界](docs/WinnerWindows.md) · [相遇时钟](docs/MeetingSpectrum.md)
+
+**近期收录：[约瑟夫淘汰与考拉兹的共同相位世界（#49）](RESEARCH.md#约瑟夫淘汰与考拉兹能不能放进同一个世界)。** 保留标准中间状态与合流，并说明首圈幸存座号能读出哪两步、为何回绕后的淘汰还须保留计数器。
 
 ## 从约瑟夫走到考拉兹
 
