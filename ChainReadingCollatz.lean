@@ -4338,4 +4338,24 @@ theorem bounded_prefix_reads_at_bulk_one {K x M : ℕ}
   have min := (residualMinimumBulk_le_iff K 0 x K 1).mpr fits
   simp [min]
 
+private theorem le_two_pow (n : ℕ) : n+1 ≤ 2^n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ]
+    nlinarith
+
+/-- Any globally bounded accelerated orbit has every sufficiently long prefix readable
+with bulk one. The physical circle still grows as 3^K, so this conditional fact neither
+asserts a bounded orbit exists nor identifies one fixed circle with an infinite orbit. -/
+theorem bounded_orbit_eventually_bulk_one (x M : ℕ)
+    (bound : ∀ i, TcIter i x ≤ M) {K : ℕ} (large : M+1 ≤ K) :
+    residualCircleRead K 1 0 x K = some (TcIter K x) := by
+  have cap : M+2 ≤ 2^(M+1) := le_two_pow (M+1)
+  have monotone : 2^(M+1) ≤ 2^K :=
+    Nat.pow_le_pow_right (by decide : 0 < 2) large
+  apply bounded_prefix_reads_at_bulk_one (M := M)
+  · exact fun i _ ↦ bound i
+  · omega
+
 end ChainReading

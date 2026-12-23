@@ -488,6 +488,8 @@ import ChainReadingWords
 #print axioms ChainReading.residualDenominator_ge_pow_two
 #check ChainReading.bounded_prefix_reads_at_bulk_one
 #print axioms ChainReading.bounded_prefix_reads_at_bulk_one
+#check ChainReading.bounded_orbit_eventually_bulk_one
+#print axioms ChainReading.bounded_orbit_eventually_bulk_one
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer
