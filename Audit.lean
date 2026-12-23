@@ -775,3 +775,9 @@ import SelectedResidueDescent
 #print axioms ChainReading.aligned_circle_raw_seat_crossing
 #check ChainReading.least_counterexample_seat_barrier
 #print axioms ChainReading.least_counterexample_seat_barrier
+#check ChainReading.alignedCrossingSeats_card
+#print axioms ChainReading.alignedCrossingSeats_card
+#check ChainReading.mem_alignedCrossingSeats_iff
+#print axioms ChainReading.mem_alignedCrossingSeats_iff
+#check ChainReading.alignedCrossingSeats_card_stable
+#print axioms ChainReading.alignedCrossingSeats_card_stable

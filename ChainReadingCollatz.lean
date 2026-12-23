@@ -4619,6 +4619,111 @@ theorem least_counterexample_seat_barrier {m : ℕ} (hm : LeastCounterexample.Is
   rw [stableThreeCursor_eq, ← TcIter_succ, TcIter_eq_citer] at drop
   exact LeastCounterexample.least_not_descend m hm _ drop
 
+private def evenCrossingIndex : ℕ ↪ ℕ :=
+  ⟨fun u => 2*u, fun _ _ e => by dsimp at e; omega⟩
+
+private def oddCrossingIndex : ℕ ↪ ℕ :=
+  ⟨fun u => 2*u+1, fun _ _ e => by dsimp at e; omega⟩
+
+private def stableCrossingSeat (j : ℕ) : ℕ ↪ ℕ :=
+  ⟨fun r => stableThreeSeat (j+1) (r+1), fun a b e => by
+    change stableThreeSeat (j+1) (a+1) = stableThreeSeat (j+1) (b+1) at e
+    simp only [stableThreeSeat, liftThreeRank_shift_two, Nat.add_left_inj] at e
+    exact (jiter_strictMono_for_cutoff (j+1)).injective e⟩
+
+/-- The original seat numbers at the queried ranks which pass the
+parity-specific cutoff. The search is only over ranks in the physical circle. -/
+def alignedCrossingSeats (j b bound : ℕ) : Finset ℕ :=
+  let C := 2^(j+1)*b
+  ((Finset.range C).filter fun r => r+1 < C ∧
+    stableThreeSeat (j+1) (r+1) < stableThreeDropCutoff j bound r).map
+      (stableCrossingSeat j)
+
+private theorem low_cursor_parity (r B : ℕ) :
+    Tc r < B ↔ (∃ u < B, r = 2*u) ∨ (∃ u < B/3, r = 2*u+1) := by
+  unfold Tc
+  by_cases he : r % 2 = 0
+  · rw [ite_eq_left he]
+    constructor
+    · intro h
+      exact Or.inl ⟨r/2,h,by omega⟩
+    · rintro (⟨u,hu,e⟩ | ⟨u,hu,e⟩) <;> omega
+  · rw [ite_eq_right he]
+    constructor
+    · intro h
+      exact Or.inr ⟨r/2,by omega,by omega⟩
+    · rintro (⟨u,hu,e⟩ | ⟨u,hu,e⟩) <;> omega
+
+private theorem alignedCrossingRanks_split (j C B : ℕ) :
+    (Finset.range C).filter (fun r => r+1 < C ∧
+      stableThreeSeat (j+1) (r+1) < stableThreeDropCutoff j B r) =
+      (Finset.range (min B (C/2))).map evenCrossingIndex ∪
+      (Finset.range (min (B/3) ((C-1)/2))).map oddCrossingIndex := by
+  ext r
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_union, Finset.mem_map,
+    stableThreeSeat_below_cutoff_iff, low_cursor_parity, evenCrossingIndex,
+    oddCrossingIndex]
+  constructor
+  · rintro ⟨hr,fit,⟨u,hu,e⟩ | ⟨u,hu,e⟩⟩
+    · exact Or.inl ⟨u, by omega, e.symm⟩
+    · exact Or.inr ⟨u, by omega, e.symm⟩
+  · rintro (⟨u,hu,e⟩ | ⟨u,hu,e⟩)
+    · change 2*u = r at e
+      exact ⟨by omega,by omega,Or.inl ⟨u,by omega,e.symm⟩⟩
+    · change 2*u+1 = r at e
+      exact ⟨by omega,by omega,Or.inr ⟨u,by omega,e.symm⟩⟩
+
+/-- Exact finite capacity law, including circles too small to contain both lanes. -/
+theorem alignedCrossingSeats_card (j b B : ℕ) :
+    let C := 2^(j+1)*b
+    (alignedCrossingSeats j b B).card = min B (C/2) + min (B/3) ((C-1)/2) := by
+  dsimp
+  rw [alignedCrossingSeats, Finset.card_map, alignedCrossingRanks_split]
+  have hd (a b : ℕ) :
+      Disjoint ((Finset.range a).map evenCrossingIndex)
+        ((Finset.range b).map oddCrossingIndex) := by
+    rw [Finset.disjoint_left]
+    intro r he ho
+    obtain ⟨u,_,eu⟩ := Finset.mem_map.mp he
+    obtain ⟨v,_,ev⟩ := Finset.mem_map.mp ho
+    change 2*u = r at eu
+    change 2*v+1 = r at ev
+    omega
+  rw [Finset.card_union_of_disjoint (hd _ _)]
+  simp
+
+/-- The finite set consists exactly of actual observed circle seats that
+pass the cutoff. Index zero is deliberately not queried. -/
+theorem mem_alignedCrossingSeats_iff (j b B s : ℕ) :
+    s ∈ alignedCrossingSeats j b B ↔
+      ∃ r : ℕ, (circleRun 3 (alignedThreeFuel (j+1) b)
+        (List.range' 1 (3^(j+1)*b))).2[r+1]? = some s ∧
+        s < stableThreeDropCutoff j B r := by
+  constructor
+  · intro hs
+    obtain ⟨r,hr,e⟩ := Finset.mem_map.mp hs
+    have ⟨fit,hlt⟩ := (Finset.mem_filter.mp hr).2
+    change stableThreeSeat (j+1) (r+1) = s at e
+    exact ⟨r,e ▸ stableThreeSeat_realized fit,e ▸ hlt⟩
+  · rintro ⟨r,hr,hs⟩
+    have fit : r+1 < 2^(j+1)*b := by
+      have h := (List.getElem?_eq_some_iff.mp hr).1
+      rw [circleRun_alignedThree] at h
+      simpa using h
+    have e : stableThreeSeat (j+1) (r+1) = s :=
+      Option.some.inj ((stableThreeSeat_realized fit).symm.trans hr)
+    exact Finset.mem_map.mpr ⟨r,Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (by omega),fit,e.symm ▸ hs⟩,e⟩
+
+/-- Once the circle is large enough, the count no longer depends on the
+number of completed sweeps or the bulk. -/
+theorem alignedCrossingSeats_card_stable (j b B : ℕ) (fit : 2*B ≤ 2^(j+1)*b) :
+    (alignedCrossingSeats j b B).card = B + B/3 := by
+  rw [alignedCrossingSeats_card]
+  have hB : B ≤ 2^(j+1)*b/2 := by omega
+  have hOdd : B/3 ≤ (2^(j+1)*b-1)/2 := by omega
+  rw [min_eq_left hB, min_eq_left hOdd]
+
 /-- Layer-labelled finite accelerated orbit edges. -/
 def residualOrbitEdges (x : ℕ) : ℕ → List (ℕ × ℕ × ℕ)
   | 0 => []

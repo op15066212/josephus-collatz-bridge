@@ -393,6 +393,9 @@ REQUIRED = (
     'ChainReading.first_standard_crossing_at_block_end',
     'ChainReading.aligned_circle_raw_seat_crossing',
     'ChainReading.least_counterexample_seat_barrier',
+    'ChainReading.alignedCrossingSeats_card',
+    'ChainReading.mem_alignedCrossingSeats_iff',
+    'ChainReading.alignedCrossingSeats_card_stable',
 )
 
 
