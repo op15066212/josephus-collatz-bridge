@@ -311,6 +311,10 @@
 
 小实例：从 32 出发的 306 人圈在第 1、2 圈读到 50→38；从 56 出发的 4,698 人圈在第 3、4 圈读到 50→41。当时偶游标分别为 32 和 14，相差 3 的是下一原座号。两例以实际淘汰独立核对；另用整数迭代独立代入了 6 组理论构造。任意间隔由 Lean 证明，不由这些算例外推。这个障碍只针对丢掉圈次的规则，不排除携带圈次或其他状态信息的动态桥。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**只知道圈次模一个固定整数，仍不能修复偶分支。** 任取正整数 `m` 和座号差 `D`，[可构造两个非终端偶游标，原座号相同且圈次模 m 相同，但下一原座号相差大于 D](https://github.com/op15066212/josephus-collatz-bridge/blob/c47e2e60f3038c0e9f2f020a4c076c3673854d60/ChainReadingCollatz.lean#L5117)。因此，[把原座号和圈次余数一起交给预测函数，仍没有统一绝对误差界](https://github.com/op15066212/josephus-collatz-bridge/blob/c47e2e60f3038c0e9f2f020a4c076c3673854d60/ChainReadingCollatz.lean#L5237)。例如模 3 时，450 人圈第 1、2 圈读到 74→56，27,702 人圈第 4、5 圈读到 74→61；两处读 74 时游标分别是 48 和 14。两例经实际报数模拟核对。
+
+**保留完整圈次则可直接恢复游标。** 若 `s` 是第 `j+1` 圈按规定读到的原座号，[游标恰为 `⌊2^(j+1)·(s−2) / 3^(j+1)⌋`](https://github.com/op15066212/josephus-collatz-bridge/blob/c47e2e60f3038c0e9f2f020a4c076c3673854d60/ChainReadingCollatz.lean#L5253)，无需重复反推座次。独立核对了 320 次实际读数及 28 组模数与差值的理论构造。该公式只用于合法读数；余数反例也不否定任意其他方式补充状态信息。两者都不推出收敛。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
