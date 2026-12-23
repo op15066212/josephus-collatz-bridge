@@ -305,6 +305,40 @@ theorem leastOddPrefixStart_monotone (label : ℕ → ℕ) : Monotone (leastOddP
   obtain ⟨hp, he, h⟩ := leastOddPrefixStart_valid label (n+1)
   exact leastOddPrefixStart_le label ⟨hp, he, hasOddLabelPrefix_mono label n h⟩
 
+/-- 最小正偶起点不超过该前缀的余类模数。 -/
+theorem leastOddPrefixStart_le_modulus (label : ℕ → ℕ) (n : ℕ) :
+    leastOddPrefixStart label n ≤ 2^(oddLabelWordClock (oddLabelPrefix label n)+1) := by
+  let w := oddLabelPrefix label n
+  let M := 2^(oddLabelWordClock w+1)
+  let x := leastOddPrefixStart label n
+  obtain ⟨_, xe, h⟩ := leastOddPrefixStart_valid label n
+  have hm : 0 < M := by dsimp [M]; positivity
+  have hd : 2 ∣ M := by dsimp [M]; rw [pow_succ']; exact dvd_mul_right _ _
+  let r := x % M
+  by_cases hr : r = 0
+  · have e : x ≡ M [MOD M] := by change r = M % M; simpa using hr
+    have me : M % 2 = 0 := Nat.mod_eq_zero_of_dvd hd
+    exact leastOddPrefixStart_le label ⟨hm, me, (hasOddLabelWord_iff_modEq w xe me hm h).mpr e⟩
+  · have e : x ≡ r [MOD M] := by
+      change r = (x % M) % M
+      rw [Nat.mod_mod]
+    have modTwo := e.of_dvd hd
+    change x % 2 = r % 2 at modTwo
+    have he : r % 2 = 0 := modTwo.symm.trans xe
+    have hp : 0 < r := Nat.pos_of_ne_zero hr
+    exact (leastOddPrefixStart_le label ⟨hp, he,
+      (hasOddLabelWord_iff_modEq w xe he hp h).mpr e⟩).trans (Nat.mod_lt x hm).le
+
+/-- 每次延长前缀时，最小起点的增量是旧模数的非负整数倍。 -/
+theorem leastOddPrefixStart_dvd_succ_sub (label : ℕ → ℕ) (n : ℕ) :
+    2^(oddLabelWordClock (oddLabelPrefix label n)+1) ∣
+      leastOddPrefixStart label (n+1) - leastOddPrefixStart label n := by
+  obtain ⟨_, xe, hx⟩ := leastOddPrefixStart_valid label n
+  obtain ⟨hp, ye, hy⟩ := leastOddPrefixStart_valid label (n+1)
+  have mono := leastOddPrefixStart_monotone label (Nat.le_succ n)
+  exact (Nat.modEq_iff_dvd' mono).mp
+    ((hasOddLabelWord_iff_modEq _ xe ye hp hx).mp (hasOddLabelPrefix_mono label n hy))
+
 /-- 无限字有正整数实现，当且仅当所有有限前缀的最小起点有统一上界。 -/
 theorem infinite_odd_labels_iff_bounded_minima (label : ℕ → ℕ) :
     (∃ v : ℕ → ℕ, ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) ↔

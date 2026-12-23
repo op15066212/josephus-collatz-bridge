@@ -114,6 +114,8 @@ REQUIRED = (
     'ChainReading.no_infinite_zero_odd_labels',
     'ChainReading.all_prefixes_iff_infinite_odd_labels',
     'ChainReading.leastOddPrefixStart_monotone',
+    'ChainReading.leastOddPrefixStart_le_modulus',
+    'ChainReading.leastOddPrefixStart_dvd_succ_sub',
     'ChainReading.infinite_odd_labels_iff_bounded_minima',
     'ChainReading.oddWordPath_closed_iff',
     'ChainReading.oddWordPath_iff_affine',

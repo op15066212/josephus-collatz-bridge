@@ -84,6 +84,8 @@
 
 [无限标签字的实现判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`infinite_odd_labels_iff_bounded_minima` 把正整数实现等价为有限前缀的最小正偶起点一致有界。
 
+[最小起点的模数与增量](ResetRotation.md#用三个相邻根检查轨道拼接)：`leastOddPrefixStart_le_modulus` 给每个最小正偶起点一个随前缀变化的上界；`leastOddPrefixStart_dvd_succ_sub` 证明延长一步的增量是旧模数的非负整数倍。这不是所有前缀的统一上界。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。
