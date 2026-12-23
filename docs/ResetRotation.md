@@ -315,6 +315,9 @@
 
 以期限 2、余数 5 的两条边 `3→5`、`5→8` 为例，形式化阈值分别为 3 和 4，故一张边表的最小共同 bulk 是 4（初始圈长 41）；bulk 3 缺第二条边。
 
+
+theorem `bounded_prefix_reads_at_bulk_one` 的边界：一个有界假想轨道，随着 K 增大，可由人数随 K 增长的圆环前缀读出；这不是在固定有限圆环中继续无限走，也不意味着这样的循环确实存在。
+
 **有限图不只可嵌入，而且阈值精确。** 每条转移边的最小容量由一个整除上取整公式给出；整张有限边表的最小容量取所有边阈值最大值。在此阈值以下至少缺一条边，达到阈值时全部边同时出现。`;
 
 For fixed horizon K and initial remainder a, any finite list of layer-labelled transitions occurs in one physical circle for some bulk if and only if every listed transition satisfies Tc. This is stronger than recovering one branch at a time: one capacity simultaneously realizes a coherent finite edge diagram, while increasing capacity preserves every existing edge. It still asserts nothing about a single finite circle realizing an infinite graph.

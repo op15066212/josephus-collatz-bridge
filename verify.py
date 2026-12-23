@@ -248,6 +248,8 @@ REQUIRED = (
     'ChainReading.residualPredecessor_finite_graph_at_bulk_iff',
     'ChainReading.residualPredecessor_finite_graph_least',
     'ChainReading.residualPredecessor_graph_capacity_example',
+    'ChainReading.residualDenominator_ge_pow_two',
+    'ChainReading.bounded_prefix_reads_at_bulk_one',
     'ChainReading.residualPredecessor_capacity_example',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',

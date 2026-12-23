@@ -484,6 +484,10 @@ import ChainReadingWords
 #print axioms ChainReading.residualPredecessor_finite_graph_least
 #check ChainReading.residualPredecessor_graph_capacity_example
 #print axioms ChainReading.residualPredecessor_graph_capacity_example
+#check ChainReading.residualDenominator_ge_pow_two
+#print axioms ChainReading.residualDenominator_ge_pow_two
+#check ChainReading.bounded_prefix_reads_at_bulk_one
+#print axioms ChainReading.bounded_prefix_reads_at_bulk_one
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer

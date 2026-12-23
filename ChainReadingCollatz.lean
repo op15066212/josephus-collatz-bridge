@@ -4306,4 +4306,36 @@ theorem residualPredecessor_graph_capacity_example :
       [(0,3,5),(1,5,8)] (by decide)).mp all
     norm_num [residualGraphBulkNeed,residualEdgeBulkNeed,threeResidual] at h
 
+theorem residualDenominator_ge_pow_two {K j : ℕ} (h : j < K) :
+    2^K ≤ 2^(j+1)*3^(K-(j+1)) := by
+  let n := K-(j+1)
+  have sum : j+1+n = K := by dsimp [n]; omega
+  calc
+    2^K = 2^(j+1+n) := by rw [← sum]
+    _ = 2^(j+1)*2^n := by rw [Nat.pow_add]
+    _ ≤ 2^(j+1)*3^n :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide : 2 ≤ 3) _)
+    _ = 2^(j+1)*3^(K-(j+1)) := by rfl
+
+/-- If a whole K-prefix is bounded below the binary capacity, then bulk one already
+realizes it in the zero-wrap class. This is a limitation of a proposed escape argument:
+finite-circle readout alone cannot separate such a bounded prefix from the algebraic orbit. -/
+theorem bounded_prefix_reads_at_bulk_one {K x M : ℕ}
+    (bound : ∀ i < K, TcIter i x ≤ M) (cap : M+2 ≤ 2^K) :
+    residualCircleRead K 1 0 x K = some (TcIter K x) := by
+  have zero (n : ℕ) : threeResidual n 0 = 0 := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [threeResidual,ih]
+  have fits : residualReadFits K 1 0 x K := by
+    intro i hi
+    have state := bound i hi
+    have den := residualDenominator_ge_pow_two hi
+    rw [zero] at *
+    have upper : TcIter i x+2 ≤ 2^(i+1)*3^(K-(i+1)) := by omega
+    simpa using upper
+  rw [residualCircleRead_eq (Nat.le_refl K)]
+  have min := (residualMinimumBulk_le_iff K 0 x K 1).mpr fits
+  simp [min]
+
 end ChainReading
