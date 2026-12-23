@@ -801,3 +801,7 @@ import SelectedResidueDescent
 #print axioms ChainReading.no_even_raw_seat_update
 #check ChainReading.adaptiveRawOrderClock_eq
 #print axioms ChainReading.adaptiveRawOrderClock_eq
+#check ChainReading.even_raw_seat_collision_unbounded
+#print axioms ChainReading.even_raw_seat_collision_unbounded
+#check ChainReading.no_bounded_error_even_raw_seat_rule
+#print axioms ChainReading.no_bounded_error_even_raw_seat_rule

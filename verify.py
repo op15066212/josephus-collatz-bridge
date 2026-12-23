@@ -406,6 +406,8 @@ REQUIRED = (
     'ChainReading.adaptiveOriginalSeat_ties_iff',
     'ChainReading.no_even_raw_seat_update',
     'ChainReading.adaptiveRawOrderClock_eq',
+    'ChainReading.even_raw_seat_collision_unbounded',
+    'ChainReading.no_bounded_error_even_raw_seat_rule',
 )
 
 

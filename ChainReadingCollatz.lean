@@ -5083,6 +5083,153 @@ theorem saturated_crossing_sets_can_be_avoided (K : ℕ) :
   rw [stableThreeSeat_mem_alignedCrossingSeats_iff fit, stableThreeCursor_eq, ← TcIter_succ]
   exact Nat.not_lt.mpr (high (j+1) (by omega))
 
+private theorem tcIter_halving_prefix (k r : ℕ) : TcIter k (2^k*r) = r := by
+  induction k with
+  | zero => simp [TcIter]
+  | succ k ih =>
+    have step : Tc (2^(k+1)*r) = 2^k*r := by
+      rw [pow_succ, mul_right_comm]
+      unfold Tc
+      rw [ite_eq_left (by omega)]
+      omega
+    calc
+      TcIter (k+1) (2^(k+1)*r) = TcIter (1+k) (2^(k+1)*r) := by rw [Nat.add_comm k 1]
+      _ = TcIter k (Tc (2^(k+1)*r)) := TcIter_add_bridge 1 k _
+      _ = r := by rw [step,ih]
+
+private theorem two_mul_three_pow_lower (n : ℕ) :
+    (n+2)*2^n ≤ 2*3^n := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [pow_succ, pow_succ]
+    calc
+      (n+1+2)*(2^n*2) ≤ 3*((n+2)*2^n) := by
+        calc
+          _ = (2*(n+1+2))*2^n := by ring
+          _ ≤ (3*(n+2))*2^n := Nat.mul_le_mul_right _ (by omega)
+          _ = _ := by ring
+      _ ≤ 3*(2*3^n) := Nat.mul_le_mul_left 3 ih
+      _ = 2*(3^n*3) := by ring
+
+/-- Even when both cursors are nonterminal and even, equal current original
+seats can have successors separated by an arbitrarily large prescribed gap,
+if the sweep index is discarded. -/
+theorem even_raw_seat_collision_unbounded (D : ℕ) :
+    ∃ x y j, 2 < TcIter 0 x ∧ 2 < TcIter j y ∧
+      TcIter 0 x % 2 = 0 ∧ TcIter j y % 2 = 0 ∧
+      adaptiveOriginalSeat x 0 = adaptiveOriginalSeat y j ∧
+      adaptiveOriginalSeat x 1+D < adaptiveOriginalSeat y (j+1) := by
+  let n := 4*D+10
+  let q := JnextC.jiter n 6 % 2
+  let a := 2^(n-3)*q
+  let v := 8*a+2
+  let Y := JnextC.jiter n (36*a+9)
+  let Z := JnextC.jiter n (27*a+8)
+  have nv : 3*v = 2^n*(3*q)+6 := by
+    have en : 2^n = 2^3*2^(n-3) := by
+      rw [← pow_add]
+      congr 1
+      dsimp [n]
+      omega
+    rw [en]
+    dsimp [v,a]
+    ring
+  have liftY : JnextC.jiter (n+1) (3*v) = Y := by
+    rw [← show 1+n = n+1 by omega, ← JnextC.jiter_add_steps n 1]
+    change JnextC.jiter n (JosephusW.jnext (3*v)) = Y
+    have h : JosephusW.jnext (3*v) = 36*a+9 := by
+      unfold JosephusW.jnext
+      dsimp [v]
+      omega
+    rw [h]
+  have liftZ : JnextC.jiter (n+1) (JnextC.jiter 2 v) = Z := by
+    rw [← show 1+n = n+1 by omega, ← JnextC.jiter_add_steps n 1]
+    change JnextC.jiter n (JosephusW.jnext (JosephusW.jnext (JosephusW.jnext v))) = Z
+    have h : JosephusW.jnext (JosephusW.jnext (JosephusW.jnext v)) = 27*a+8 := by
+      unfold JosephusW.jnext
+      dsimp [v]
+      omega
+    rw [h]
+  have Ymultiple : Y % 3 = 0 := by
+    have A : JnextC.jiter n (3*v) % 2 = 0 := by
+      rw [nv, JnextC.jiter_add_modulus_mul, Nat.add_mod, Nat.mul_mod (3^n),
+        Nat.pow_mod]
+      norm_num
+      dsimp [q]
+      omega
+    rw [← liftY]
+    change JosephusW.jnext (JnextC.jiter n (3*v)) % 3 = 0
+    unfold JosephusW.jnext
+    omega
+  let u := Y/3
+  let T := JnextC.jiter 2 u
+  have yu : Y = 3*u := by dsimp [u]; omega
+  have Tlt : 4*T < 3*Y+9 := by
+    have h := JnextC.jiter_lt 2 u
+    norm_num at h
+    rw [yu]
+    change 4*JnextC.jiter 2 u < 3*(3*u)+9
+    omega
+  have Ylt : 2^n*Y < 3^n*(36*a+10) := by simpa [Y] using JnextC.jiter_lt n (36*a+9)
+  have Zge : 3^n*(27*a+8) ≤ 2^n*Z := by
+    change _ ≤ 2^n*JnextC.jiter n (27*a+8)
+    rw [JnextC.jiter_expand]
+    omega
+  have scale : (4*D+9)*2^n ≤ 2*3^n := by
+    exact (Nat.mul_le_mul_right _ (show 4*D+9 ≤ n+2 by dsimp [n]; omega)).trans
+      (two_mul_three_pow_lower n)
+  have gap : T+D < Z := by
+    apply Nat.lt_of_mul_lt_mul_left (a := 4*2^n)
+    calc
+      4*2^n*(T+D) = (4*D)*2^n+2^n*(4*T) := by ring
+      _ < (4*D)*2^n+2^n*(3*Y+9) :=
+        Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_left Tlt (by positivity)) _
+      _ = 3*(2^n*Y)+(4*D+9)*2^n := by ring
+      _ ≤ 3*(3^n*(36*a+10))+2*3^n :=
+        Nat.add_le_add (Nat.mul_le_mul_left _ Ylt.le) scale
+      _ = 4*(3^n*(27*a+8)) := by ring
+      _ ≤ 4*2^n*Z := by simpa only [Nat.mul_assoc] using Nat.mul_le_mul_left 4 Zge
+  have ybig : 6 ≤ Y := by
+    rw [← liftY]
+    have hh (k z : ℕ) : z ≤ JnextC.jiter k z := by
+      induction k with
+      | zero => rfl
+      | succ k ih =>
+        apply ih.trans
+        change JnextC.jiter k z ≤ JosephusW.jnext (JnextC.jiter k z)
+        unfold JosephusW.jnext
+        omega
+    exact (show 6 ≤ 3*v by dsimp [v]; omega).trans (hh _ _)
+  let x := 2*u
+  let y := 2^(n+1)*(2*v)
+  have ex : TcIter 0 x = 2*u := rfl
+  have ey : TcIter (n+1) y = 2*v := tcIter_halving_prefix _ _
+  obtain ⟨lx,rx⟩ := adaptiveOriginalSeat_even_pair ex
+  obtain ⟨ly,ry⟩ := adaptiveOriginalSeat_even_pair ey
+  change adaptiveOriginalSeat x 0 = 3*u+2 at lx
+  rw [liftY] at ly
+  rw [liftZ] at ry
+  refine ⟨x,y,n+1,by rw [ex]; omega,by rw [ey]; dsimp [v]; omega,
+    by rw [ex]; omega,by rw [ey]; omega,by rw [lx,ly,yu],?_⟩
+  rw [rx,ry]
+  change T+2+D < Z+2
+  omega
+
+/-- No function of the raw seat alone can approximate all nonterminal
+even successors with one uniform additive error. -/
+theorem no_bounded_error_even_raw_seat_rule (E : ℕ) :
+    ¬ ∃ f : ℕ → ℕ, ∀ x j, 2 < TcIter j x → TcIter j x % 2 = 0 →
+      f (adaptiveOriginalSeat x j) ≤ adaptiveOriginalSeat x (j+1)+E ∧
+      adaptiveOriginalSeat x (j+1) ≤ f (adaptiveOriginalSeat x j)+E := by
+  rintro ⟨f,h⟩
+  obtain ⟨x,y,j,bx,by_,ex,ey,e,gap⟩ := even_raw_seat_collision_unbounded (2*E)
+  have p := (h x 0 bx ex).1
+  change f (adaptiveOriginalSeat x 0) ≤ adaptiveOriginalSeat x 1+E at p
+  have q := (h y j by_ ey).2
+  rw [← e] at q
+  omega
+
 theorem TcIter_period_multiple {x p q : ℕ} (cycle : TcIter p x = x) :
     TcIter (p*q) x = x := by
   induction q with
