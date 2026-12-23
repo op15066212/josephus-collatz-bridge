@@ -1404,4 +1404,52 @@ theorem constant_two_invGain_summable_not_realized :
     norm_num at he
     omega
 
+private theorem replicate_two_witness (n t : ℕ) (ht : 0 < t) :
+    HasOddLabelWord (List.replicate n 2) (2 * 8^n * t - 10) := by
+  induction n generalizing t with
+  | zero => trivial
+  | succ n ih =>
+    let A := 8^n * t
+    have hA : 0 < A := by dsimp [A]; positivity
+    have ex : 2 * 8^(n+1) * t = 16*A := by dsimp [A]; rw [pow_succ]; ring
+    have ey : 2 * 8^n * (9*t) = 18*A := by dsimp [A]; ring
+    have edge : NextWithOddCount (16*A-10) (18*A-10) 2 := by
+      apply nextWithOddCount_iff_affine.mpr
+      norm_num
+      omega
+    rw [List.replicate_succ, ex]
+    exact ⟨18*A-10, edge, ey ▸ ih (9*t) (by omega)⟩
+
+/-- 恒二标签的非空前缀，其最小正偶起点恰是对应余类的正代表。 -/
+theorem constant_two_least_start (n : ℕ) :
+    leastOddPrefixStart (fun _ ↦ 2) (n+1) = 2*8^(n+1)-10 := by
+  let w := oddLabelPrefix (fun _ ↦ 2) (n+1)
+  let M := 2^(oddLabelWordClock w+1)
+  let x := 2*8^(n+1)-10
+  have em : M = 2*8^(n+1) := by
+    have hc : oddLabelWordClock w = 3 * (n+1) := by
+      simp [w, constTwoPrefix, oddLabelWordClock, List.sum_replicate, Nat.mul_comm]
+    rw [show M = 2^(oddLabelWordClock w+1) from rfl, hc, pow_succ', pow_mul]
+    rfl
+  have powpos : 0 < 8^n := by positivity
+  have ex : x = 16 * 8^n - 10 := by dsimp [x]; rw [pow_succ]; ring_nf
+  have hx : 0 < x := by rw [ex]; omega
+  have xe : x % 2 = 0 := by rw [ex]; omega
+  have ltM : x < M := by rw [em]; dsimp [x]; rw [pow_succ]; omega
+  have wit : HasOddLabelWord w x := by
+    simpa [w, constTwoPrefix, x] using replicate_two_witness (n+1) 1 (by decide)
+  let z := leastOddPrefixStart (fun _ ↦ 2) (n+1)
+  classical
+  change Nat.find _ = x
+  apply le_antisymm (Nat.find_min' _ ⟨hx, xe, wit⟩)
+  have hz : 0 < z ∧ z % 2 = 0 ∧ HasOddLabelWord w z := by
+    unfold z leastOddPrefixStart
+    exact Nat.find_spec (show ∃ x, 0 < x ∧ x % 2 = 0 ∧ HasOddLabelWord w x from
+      exists_hasOddLabelWord w)
+  change x ≤ z
+  have mod := (hasOddLabelWord_iff_modEq w xe hz.2.1 hz.1 wit).mp hz.2.2
+  change x % M = z % M at mod
+  rw [Nat.mod_eq_of_lt ltM] at mod
+  exact mod.trans_le (Nat.mod_le _ _)
+
 end ChainReading

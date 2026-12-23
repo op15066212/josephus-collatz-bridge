@@ -208,6 +208,7 @@ REQUIRED = (
     'ChainReading.oddLabelScaledHeight_succ',
     'ChainReading.oddLabelScaledHeight_eq_sum',
     'ChainReading.oddLabel_invGain_summable_iff',
+    'ChainReading.constant_two_least_start',
     'ChainReading.constant_two_invGain_summable_not_realized',
     'ChainReading.odd_label_prefix_gain_tends_zero',
     'ChainReading.cover',
