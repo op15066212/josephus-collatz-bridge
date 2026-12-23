@@ -4889,6 +4889,77 @@ theorem no_uniform_terminal_or_selected_horizon :
   · exact (not_le_of_gt (avoid i hi).1) hit
   · simp [(avoid i hi).2] at hit
 
+/-- Once the queried position fits, being in the low-seat set is equivalent
+to the next accelerated state crossing the threshold. -/
+theorem stableThreeSeat_mem_alignedCrossingSeats_iff {j b B r : ℕ}
+    (fit : r+1 < 2^(j+1)*b) :
+    stableThreeSeat (j+1) (r+1) ∈ alignedCrossingSeats j b B ↔ Tc r < B := by
+  change stableCrossingSeat j r ∈ alignedCrossingSeats j b B ↔ Tc r < B
+  unfold alignedCrossingSeats
+  constructor
+  · intro h
+    obtain ⟨u, hu, e⟩ := Finset.mem_map.mp h
+    have eq : u = r := (stableCrossingSeat j).injective e
+    subst u
+    exact (stableThreeSeat_below_cutoff_iff j B r).mp (Finset.mem_filter.mp hu).2.2
+  · intro h
+    exact Finset.mem_map.mpr ⟨r, Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (by omega), fit, (stableThreeSeat_below_cutoff_iff j B r).mpr h⟩, rfl⟩
+
+/-- Every available low-seat set can have its full stable cardinality while
+the actual read misses all of those sets for a prescribed finite horizon.
+The start varies with the horizon, but the failure holds in every extension
+of that horizon using the same start. -/
+theorem saturated_crossing_sets_can_be_avoided (K : ℕ) :
+    ∃ x > 2, ∀ L ≥ K, ∀ j < K,
+      let b := 3^(L-(j+1))*(x+2)
+      let seats := (circleRun 3 (alignedThreeFuel (j+1) b)
+        (List.range' 1 (3^L*(x+2)))).2
+      (alignedCrossingSeats j b x).card = x+x/3 ∧
+        ∃ s, seats[stableThreeCursor x j+1]? = some s ∧
+          s ∉ alignedCrossingSeats j b x := by
+  let x := 256*(2^K*1)-1
+  have avoid (i : ℕ) (hi : i ≤ K) := tcIter_selected_avoid_witness K 1 (by decide) i hi
+  have up (i : ℕ) (hi : i < K) : TcIter i x < TcIter (i+1) x := by
+    obtain ⟨r,hr,e⟩ := avoid i (by omega)
+    rw [TcIter_succ, show TcIter i x = 256*r-1 from e,
+      show 256*r-1 = 2*(128*r)-1 by omega, tc_twice_sub_one _ (by omega)]
+    omega
+  have high (i : ℕ) (hi : i ≤ K) : x ≤ TcIter i x := by
+    induction i with
+    | zero => rfl
+    | succ i ih => exact (ih (by omega)).trans (up i (by omega)).le
+  have start : 2 < x := (selected_avoid_prefix K 1 (by decide) 0 (Nat.zero_le K)).1
+  refine ⟨x,start,?_⟩
+  intro L hL j hj
+  let b := 3^(L-(j+1))*(x+2)
+  have big : x+2 ≤ b := by
+    dsimp [b]
+    have p : 1 ≤ (3:ℕ)^(L-(j+1)) := Nat.succ_le_of_lt (by positivity)
+    simpa only [one_mul] using (Nat.mul_le_mul_right (x+2) p)
+  have fit : stableThreeCursor x j+1 < 2^(j+1)*b := by
+    rw [stableThreeCursor_eq]
+    have h := (accelerated_seat_budget j x).trans (Nat.mul_le_mul_left (2^j) big)
+    have h' : 2^j*b ≤ 2^(j+1)*b := by rw [pow_succ, mul_right_comm]; omega
+    omega
+  have saturated : 2*x ≤ 2^(j+1)*b := by
+    have f : 1 ≤ (2:ℕ)^j := Nat.succ_le_of_lt (by positivity)
+    calc
+      2*x ≤ 2*b := by omega
+      _ ≤ 2*(2^j*b) := Nat.mul_le_mul_left 2 (by simpa using Nat.mul_le_mul_right b f)
+      _ = 2^(j+1)*b := by rw [pow_succ]; ring
+  have init : 3^L*(x+2) = 3^(j+1)*b := by
+    dsimp [b]
+    rw [← mul_assoc, ← pow_add, show j+1+(L-(j+1)) = L by omega]
+  refine ⟨alignedCrossingSeats_card_stable j b x saturated, ?_⟩
+  change ∃ s, (circleRun 3 (alignedThreeFuel (j+1) b)
+    (List.range' 1 (3^L*(x+2)))).2[stableThreeCursor x j+1]? = some s ∧
+      s ∉ alignedCrossingSeats j b x
+  rw [init]
+  refine ⟨stableThreeSeat (j+1) (stableThreeCursor x j+1), stableThreeSeat_realized fit, ?_⟩
+  rw [stableThreeSeat_mem_alignedCrossingSeats_iff fit, stableThreeCursor_eq, ← TcIter_succ]
+  exact Nat.not_lt.mpr (high (j+1) (by omega))
+
 theorem TcIter_period_multiple {x p q : ℕ} (cycle : TcIter p x = x) :
     TcIter (p*q) x = x := by
   induction q with

@@ -781,3 +781,7 @@ import SelectedResidueDescent
 #print axioms ChainReading.mem_alignedCrossingSeats_iff
 #check ChainReading.alignedCrossingSeats_card_stable
 #print axioms ChainReading.alignedCrossingSeats_card_stable
+#check ChainReading.stableThreeSeat_mem_alignedCrossingSeats_iff
+#print axioms ChainReading.stableThreeSeat_mem_alignedCrossingSeats_iff
+#check ChainReading.saturated_crossing_sets_can_be_avoided
+#print axioms ChainReading.saturated_crossing_sets_can_be_avoided
