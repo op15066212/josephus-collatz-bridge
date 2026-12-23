@@ -3639,4 +3639,207 @@ theorem tailThree_shift_rigid {r s : ℕ} (h : r+1 < s)
   unfold firstSweepSeat at zero one
   omega
 
+/-- The unaligned remainder shrinks like an independent population, and supplies all actual
+tail remainders in the first k scans. -/
+def threeResidual : ℕ → ℕ → ℕ
+  | 0, a => a
+  | k+1, a => threeResidual k (a-a/3)
+
+theorem threeResidual_le (k a : ℕ) : threeResidual k a ≤ a := by
+  induction k generalizing a with
+  | zero => rfl
+  | succ k ih => exact (ih (a-a/3)).trans (Nat.sub_le ..)
+
+/-- Fuel for the scans of a circle of size 3^k*b+a, including the deletions from the residual. -/
+def residualThreeFuel : ℕ → ℕ → ℕ → ℕ
+  | 0, _, _ => 0
+  | k+1, b, a => (3^k*b+a/3) + residualThreeFuel k (2*b) (a-a/3)
+
+/-- Decompose the first scan into the true elimination count, the current tail, and the
+next population. The tail sequence is not held fixed. -/
+theorem threeResidual_next (m a : ℕ) :
+    (3*m+a)/3 = m+a/3 ∧ (3*m+a)%3 = a%3 ∧
+      (3*m+a)-(3*m+a)/3 = 2*m+(a-a/3) ∧
+      3*(a-a/3) = 2*a+a%3 := by omega
+
+private theorem circleRun_residualThree_unfold (k b a : ℕ) :
+    let m := 3^k*b
+    let n := 2*m+(a-a/3)
+    let ranks := fun r : ℕ ↦ if r ≤ a%3 then 2*(m+a/3)+r else r-a%3
+    (circleRun 3 (residualThreeFuel (k+1) b a) (List.range' 1 (3^(k+1)*b+a))).2 =
+      (circleRun 3 (residualThreeFuel k (2*b) (a-a/3)) (List.range' 1 n)).2.map
+        (firstSweepSeat 3 ∘ ranks) := by
+  let m := 3^k*b
+  have form : 3^(k+1)*b+a = 3*m+a := by dsimp [m]; rw [pow_succ]; ring
+  have hn := threeResidual_next m a
+  have decomp : 3*m+a = 3*(m+a/3)+a%3 := by omega
+  have e := congrArg Prod.snd (circleRun_after_firstSweep 3 (3*m+a)
+    (residualThreeFuel k (2*b) (a-a/3)) (by decide))
+  rw [hn.1] at e
+  have ranks : sweepResumeRanks 3 (3*m+a) =
+      (List.range' 1 (2*m+(a-a/3))).map
+        (fun r : ℕ ↦ if r ≤ a%3 then 2*(m+a/3)+r else r-a%3) := by
+    conv_lhs => rw [decomp]
+    rw [sweepResumeRanks_tailThree_map (by omega)]
+    rw [show 2*(m+a/3)+a%3 = 2*m+(a-a/3) by omega]
+  rw [ranks, circleRun_map, List.map_map] at e
+  rw [form, residualThreeFuel]
+  simpa only [List.map_map] using e
+
+theorem circleRun_residualThree_length (k b a : ℕ) :
+    (circleRun 3 (residualThreeFuel k b a) (List.range' 1 (3^k*b+a))).2.length =
+      2^k*b+threeResidual k a := by
+  induction k generalizing b a with
+  | zero => simp [residualThreeFuel, threeResidual, circleRun]
+  | succ k ih =>
+    rw [circleRun_residualThree_unfold, List.length_map,
+      show 2*(3^k*b) = 3^k*(2*b) by ring, ih, threeResidual]
+    rw [pow_succ]
+    ring
+
+/-- The initial shift is 3a+2; the shift after k scans is 3 times the surviving
+residual population plus 2. This transports the rank even when the tail changes. -/
+theorem circleRun_residualThree_at_rank {k b a x : ℕ}
+    (fit : x+3*threeResidual k a+2 ≤ 2^k*b+threeResidual k a) :
+    (circleRun 3 (residualThreeFuel k b a) (List.range' 1 (3^k*b+a))).2[x+3*threeResidual k a+1]? = some (JnextC.jiter k x+3*a+2) := by
+  induction k generalizing b a with
+  | zero =>
+    simp only [residualThreeFuel, threeResidual, circleRun, JnextC.jiter, pow_zero, one_mul] at fit ⊢
+    rw [List.getElem?_range' (by omega)]
+    congr 1
+    simp
+    omega
+  | succ k ih =>
+    have sz : 2^k*(2*b) = 2^(k+1)*b := by rw [pow_succ]; ring
+    have subFit : x+3*threeResidual k (a-a/3)+2 ≤ 2^k*(2*b)+threeResidual k (a-a/3) := by
+      rw [sz, ← threeResidual]
+      exact fit
+    have sub := ih subFit
+    rw [circleRun_residualThree_unfold, threeResidual, List.getElem?_map,
+      show 2*(3^k*b) = 3^k*(2*b) by ring, sub]
+    let y := JnextC.jiter k x
+    have hn := (threeResidual_next (3^k*b) a).2.2.2
+    change some (firstSweepSeat 3 (if y+3*(a-a/3)+2 ≤ a%3 then
+      2*(3^k*b+a/3)+(y+3*(a-a/3)+2) else y+3*(a-a/3)+2-a%3)) = _
+    rw [ite_eq_right (by omega), show y+3*(a-a/3)+2-a%3 = (y+2*a)+2 by omega,
+      firstSweepSeat_three_shift_two]
+    have hz : JosephusW.jnext (y+2*a) = JosephusW.jnext y+3*a := by
+      have e₁ := JnextC.two_jnext y
+      have e₂ := JnextC.two_jnext (y+2*a)
+      omega
+    rw [hz]
+    rfl
+
+/-- Take any residual, not just a fixed tail. At each scan, the shifted survivor seat realizes
+a complete standard-time block. The aligned bulk is only a size budget. -/
+theorem circleRun_residualThree_block (x a K j bulk : ℕ) (hj : j < K)
+    (large : x+2+2*a ≤ bulk) :
+    let b := 3^(K-(j+1))*bulk
+    let seats := (circleRun 3 (residualThreeFuel (j+1) b a)
+      (List.range' 1 (3^K*bulk+a))).2
+    ∃ s, seats[stableThreeCursor x j+3*threeResidual (j+1) a+1]? = some s ∧
+      tailThreeBlock a j s = stableThreeBlock x j := by
+  let r := TcIter j x
+  let d := K-(j+1)
+  let a' := threeResidual (j+1) a
+  have form : 3^K*bulk+a = 3^(j+1)*(3^d*bulk)+a := by
+    rw [← mul_assoc, ← pow_add, show j+1+d = K by dsimp [d]; omega]
+  have res : a' ≤ a := threeResidual_le _ _
+  have powPos : 1 ≤ 2^j := by exact (by positivity : 0 < (2:ℕ)^j)
+  have grow : 2*a ≤ 2^j*(2*a) := by
+    simpa using Nat.mul_le_mul_right (2*a) powPos
+  have scale : 2^j ≤ 2^(j+1)*3^d := by
+    rw [pow_succ, mul_assoc]
+    exact Nat.le_mul_of_pos_right _ (by positivity)
+  have fit : r+3*a'+2 ≤ 2^(j+1)*(3^d*bulk)+a' := by
+    have base := Nat.add_le_add (accelerated_seat_budget j x) grow
+    rw [← Nat.mul_add] at base
+    have big := (base.trans (Nat.mul_le_mul_left _ large)).trans (Nat.mul_le_mul_right bulk scale)
+    rw [← mul_assoc]
+    dsimp [r] at big ⊢
+    omega
+  refine ⟨JnextC.jiter (j+1) r+3*a+2, ?_, ?_⟩
+  · change (circleRun 3 (residualThreeFuel (j+1) (3^d*bulk) a)
+      (List.range' 1 (3^K*bulk+a))).2[stableThreeCursor x j+3*a'+1]? = _
+    rw [form, stableThreeCursor_eq]
+    exact circleRun_residualThree_at_rank fit
+  · have sub : JnextC.jiter (j+1) r+3*a+2-(3*a+2) = JnextC.jiter (j+1) r := by omega
+    have unlift := threeSweepUnlift_next j r
+    simp only [threeSweepUnlift, Nat.add_sub_cancel] at unlift
+    unfold tailThreeBlock
+    rw [sub, unlift, stableThreeBlock_eq, threeSweepPhaseBlock_jnext]
+
+/-- A single index rule reads every positive standard time across every residue class
+of sufficiently large physical circles. -/
+theorem circleRun_residualThree_every_standard_time (x t : ℕ) (ht : 0 < t) :
+    ∃ j i : ℕ, j < t ∧ t = j+oddCount j x+i+1 ∧
+      ∀ K > j, ∀ a bulk : ℕ, x+2+2*a ≤ bulk →
+        let b := 3^(K-(j+1))*bulk
+        let seats := (circleRun 3 (residualThreeFuel (j+1) b a)
+          (List.range' 1 (3^K*bulk+a))).2
+        ∃ s, seats[stableThreeCursor x j+3*threeResidual (j+1) a+1]? = some s ∧
+          (tailThreeBlock a j s)[i]? = some (citer t x) := by
+  obtain ⟨j, i, lt, _, clock, block⟩ := stableThreeBlock_covers x t ht
+  refine ⟨j, i, lt, clock, fun K hk a bulk large ↦ ?_⟩
+  obtain ⟨s, seat, state⟩ := circleRun_residualThree_block x a K j bulk hk large
+  exact ⟨s, seat, state ▸ block⟩
+
+/-- Tail sizes seen in successive scans of a population with no aligned bulk. -/
+def threeTailWord : ℕ → ℕ → List ℕ
+  | 0, _ => []
+  | k+1, a => a%3 :: threeTailWord k (a-a/3)
+
+theorem threeTailWord_add_bulk (k b a : ℕ) :
+    threeTailWord k (3^k*b+a) = threeTailWord k a := by
+  induction k generalizing a b with
+  | zero => rfl
+  | succ k ih =>
+    have form : 3^(k+1)*b+a = 3*(3^k*b)+a := by rw [pow_succ]; ring
+    rw [form, threeTailWord, threeTailWord,
+      (threeResidual_next (3^k*b) a).2.1, (threeResidual_next (3^k*b) a).2.2.1,
+      show 2*(3^k*b) = 3^k*(2*b) by ring, ih]
+
+/-- Every finite word over {0,1,2} is realized by a physical circle, with any sufficiently
+large aligned bulk appended to the residual that realizes it. -/
+theorem threeTailWord_surjective (w : List ℕ) (h : ∀ r ∈ w, r < 3) :
+    ∃ a < 3^w.length, threeTailWord w.length a = w := by
+  have unrestricted : ∀ v : List ℕ, (∀ r ∈ v, r < 3) → ∃ a, threeTailWord v.length a = v := by
+    intro v
+    induction v with
+    | nil => exact fun _ ↦ ⟨0, rfl⟩
+    | cons r v ih =>
+      intro all
+      have hr := all r (List.mem_cons_self)
+      obtain ⟨z, hz⟩ := ih (fun s hs ↦ all s (List.mem_cons_of_mem _ hs))
+      let m := (3:ℕ)^v.length
+      have pos : 0 < m := by positivity
+      have odd : m%2 = 1 := by simp [m, Nat.pow_mod]
+      let e := (z+2*m-r)%2
+      let u := (z+(2+e)*m-r)/2
+      have eu : e = 0 ∨ e = 1 := by dsimp [e]; omega
+      have hu : 2*u+r = (2+e)*m+z := by
+        rcases eu with he | he
+        · dsimp [u]; rw [he]; dsimp [e] at he; omega
+        · dsimp [u]; rw [he]; dsimp [e] at he; omega
+      refine ⟨3*u+r, ?_⟩
+      have red : (3*u+r)-((3*u+r)/3) = 2*u+r := by omega
+      change (3*u+r)%3 :: threeTailWord v.length ((3*u+r)-(3*u+r)/3) = _
+      rw [show (3*u+r)%3 = r by omega, red, hu, mul_comm (2+e) m, threeTailWord_add_bulk, hz]
+  obtain ⟨a, ha⟩ := unrestricted w h
+  refine ⟨a % 3^w.length, Nat.mod_lt _ (by positivity), ?_⟩
+  have eq := threeTailWord_add_bulk w.length (a/3^w.length) (a%3^w.length)
+  rw [Nat.add_comm, Nat.mod_add_div] at eq
+  exact eq.symm.trans ha
+
+set_option maxRecDepth 8192 in
+/-- One 59-seat circle with successive tails 2,1,0 realizes the same three blocks.
+The 32-seat circle has the same tails, but its second requested rank is out of range. -/
+theorem circleRun_residualThree_varying_example :
+    threeTailWord 3 59 = [2,1,0] ∧ threeTailWord 3 32 = [2,1,0] ∧
+    (circleRun 3 (residualThreeFuel 2 3 5) (List.range' 1 32)).2[15]? = none ∧
+    let seats := fun j b ↦ (circleRun 3 (residualThreeFuel j b 5) (List.range' 1 59)).2
+    (seats 1 18)[16]? = some 22 ∧ tailThreeBlock 5 0 22 = [10,5] ∧
+    (seats 2 6)[15]? = some 29 ∧ tailThreeBlock 5 1 29 = [16,8] ∧
+    (seats 3 2)[15]? = some 44 ∧ tailThreeBlock 5 2 44 = [4] := by decide
+
 end ChainReading

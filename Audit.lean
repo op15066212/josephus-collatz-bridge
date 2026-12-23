@@ -418,6 +418,24 @@ import ChainReadingWords
 #print axioms ChainReading.circleRun_tailThree_mixed_example
 #check ChainReading.tailThree_shift_rigid
 #print axioms ChainReading.tailThree_shift_rigid
+#check ChainReading.threeResidual_le
+#print axioms ChainReading.threeResidual_le
+#check ChainReading.threeResidual_next
+#print axioms ChainReading.threeResidual_next
+#check ChainReading.circleRun_residualThree_length
+#print axioms ChainReading.circleRun_residualThree_length
+#check ChainReading.circleRun_residualThree_at_rank
+#print axioms ChainReading.circleRun_residualThree_at_rank
+#check ChainReading.circleRun_residualThree_block
+#print axioms ChainReading.circleRun_residualThree_block
+#check ChainReading.circleRun_residualThree_every_standard_time
+#print axioms ChainReading.circleRun_residualThree_every_standard_time
+#check ChainReading.threeTailWord_add_bulk
+#print axioms ChainReading.threeTailWord_add_bulk
+#check ChainReading.threeTailWord_surjective
+#print axioms ChainReading.threeTailWord_surjective
+#check ChainReading.circleRun_residualThree_varying_example
+#print axioms ChainReading.circleRun_residualThree_varying_example
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
