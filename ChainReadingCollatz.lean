@@ -5687,4 +5687,125 @@ theorem residualOrbitBulk_universally_bounded (x a : ℕ) :
     ∃ B, ∀ K, residualOrbitBulkNeed x a K ≤ B := by
   exact ⟨x+2*a+2, fun K ↦ residualOrbitBulk_uniform_explicit_bound x a K⟩
 
+/-- A sweep index and a seat attainable at that sweep in a finite circle
+with tail a. The index is zero-based: index j uses sweep j+1. -/
+def ResidualSeatWorld (a : ℕ) :=
+  {p : ℕ × ℕ // ∃ b r, residualCursorSeat (p.1+1) b a (p.1+1) r = some p.2}
+
+private theorem residualCursorSeat_exists_bulk {H a k r : ℕ} (hk : k ≤ H) :
+    ∃ b, residualCursorSeat H b a k r = some (JnextC.jiter k r+3*a+2) := by
+  let b := r+2*threeResidual k a+2
+  refine ⟨b,(residualCursorSeat_eq_some_iff hk).mpr ⟨?_,rfl⟩⟩
+  have pos : 0 < 2^k*3^(H-k) := by positivity
+  change b ≤ 2^k*(3^(H-k)*b)
+  rw [← mul_assoc]
+  exact Nat.le_mul_of_pos_left b pos
+
+/-- The physical seat at a sweep and its decoded cursor are equivalent
+coordinates on the union of all finite capacities. -/
+def residualSeatWorldEquiv (a : ℕ) : (ℕ × ℕ) ≃ ResidualSeatWorld a where
+  toFun p := ⟨(p.1,JnextC.jiter (p.1+1) p.2+3*a+2), by
+    obtain ⟨b,h⟩ := residualCursorSeat_exists_bulk (H := p.1+1)
+      (a := a) (r := p.2) (le_refl (p.1+1))
+    exact ⟨b,p.2,h⟩⟩
+  invFun p := (p.val.1,residualSeatCursor a (p.val.1+1) p.val.2)
+  left_inv p := by
+    change (p.1,residualSeatCursor a (p.1+1)
+      (JnextC.jiter (p.1+1) p.2+3*a+2)) = p
+    rw [residualSeatCursor_lift]
+  right_inv p := by
+    obtain ⟨b,r,h⟩ := p.property
+    have label := ((residualCursorSeat_eq_some_iff (le_refl _)).mp h).2
+    apply Subtype.ext
+    change (p.val.1,JnextC.jiter (p.val.1+1)
+      (residualSeatCursor a (p.val.1+1) p.val.2)+3*a+2) = p.val
+    rw [label,residualSeatCursor_lift]
+    exact Prod.ext rfl label.symm
+
+/-- Geometric successor: undo the preceding scans, decode the exposed
+block and lift the resulting cursor into the next sweep. -/
+def residualSeatWorldNext {a : ℕ} (p : ResidualSeatWorld a) : ResidualSeatWorld a :=
+  residualSeatWorldEquiv a
+    (p.val.1+1,threeSweepDecode (Josephus32.iter p.val.1 (p.val.2-(3*a+2))))
+
+theorem residualSeatWorldNext_equiv (a j r : ℕ) :
+    residualSeatWorldNext (residualSeatWorldEquiv a (j,r)) =
+      residualSeatWorldEquiv a (j+1,Tc r) := by
+  unfold residualSeatWorldNext
+  congr 2
+  change threeSweepDecode
+    (Josephus32.iter j (JnextC.jiter (j+1) r+3*a+2-(3*a+2))) = Tc r
+  rw [show JnextC.jiter (j+1) r+3*a+2-(3*a+2) = JnextC.jiter (j+1) r by omega]
+  have unlift := threeSweepUnlift_next j r
+  simp only [threeSweepUnlift, Nat.add_sub_cancel] at unlift
+  rw [unlift, (threeSweepDecode_jnext r).1]
+
+/-- A transition in the union holds exactly when the two original seats can
+both be observed in a common physical circle. It can be witnessed at any
+specified horizon containing the two sweeps. -/
+theorem residualSeatWorldNext_iff {a : ℕ} (p q : ResidualSeatWorld a) {H : ℕ}
+    (hH : p.val.1+2 ≤ H) :
+    residualSeatWorldNext p = q ↔
+      q.val.1 = p.val.1+1 ∧
+      ∃ b, residualRawSeatEdge H b a p.val.1 p.val.2 q.val.2 := by
+  obtain ⟨⟨j,r⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective p
+  obtain ⟨⟨k,y⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective q
+  change j+2 ≤ H at hH
+  rw [residualSeatWorldNext_equiv, (residualSeatWorldEquiv a).injective.eq_iff]
+  change (j+1,Tc r) = (k,y) ↔
+    k = j+1 ∧ ∃ b, residualRawSeatEdge H b a j
+      (JnextC.jiter (j+1) r+3*a+2) (JnextC.jiter (k+1) y+3*a+2)
+  constructor
+  · intro eq
+    injection eq with hk hy
+    subst k
+    subst y
+    let b := (r+2*threeResidual (j+1) a+2)+(Tc r+2*threeResidual (j+2) a+2)
+    have fits (n : ℕ) : b ≤ 2^n*(3^(H-n)*b) := by
+      rw [← mul_assoc]
+      exact Nat.le_mul_of_pos_left _ (by positivity)
+    have src := (residualCursorSeat_eq_some_iff (K := H) (bulk := b)
+      (a := a) (k := j+1) (r := r) (by omega)).mpr
+      ⟨(Nat.le_add_right _ _).trans (fits _),rfl⟩
+    have dst := (residualCursorSeat_eq_some_iff (K := H) (bulk := b)
+      (a := a) (k := j+2) (r := Tc r) hH).mpr
+      ⟨(Nat.le_add_left _ _).trans (fits _),rfl⟩
+    refine ⟨rfl,b,(residualRawSeatEdge_iff hH).mpr ?_⟩
+    simp only [residualSeatCursor_lift]
+    exact ⟨dst,src,(Tc_predecessor_iff _ _).mp rfl⟩
+  · rintro ⟨rfl,b,edge⟩
+    have e := (residualRawSeatEdge_iff hH).mp edge
+    simp only [residualSeatCursor_lift] at e
+    rw [(Tc_predecessor_iff _ _).mpr e.2.2]
+
+/-- Changing the tail only translates canonical original seats by the
+corresponding offset. The translation intertwines the geometric successors. -/
+def residualSeatWorldChangeTail (a b : ℕ) : ResidualSeatWorld a ≃ ResidualSeatWorld b :=
+  (residualSeatWorldEquiv a).symm.trans (residualSeatWorldEquiv b)
+
+theorem residualSeatWorldChangeTail_next (a b : ℕ) (p : ResidualSeatWorld a) :
+    residualSeatWorldChangeTail a b (residualSeatWorldNext p) =
+      residualSeatWorldNext (residualSeatWorldChangeTail a b p) := by
+  obtain ⟨⟨j,r⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective p
+  rw [residualSeatWorldNext_equiv]
+  simpa only [residualSeatWorldChangeTail, Equiv.trans_apply, Equiv.symm_apply_apply] using
+    (residualSeatWorldNext_equiv b j r).symm
+
+theorem residualSeatWorldChangeTail_offset (a b : ℕ) (p : ResidualSeatWorld a) :
+    (residualSeatWorldChangeTail a b p).val.2+3*a = p.val.2+3*b := by
+  obtain ⟨⟨j,r⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective p
+  simp only [residualSeatWorldChangeTail,Equiv.trans_apply,Equiv.symm_apply_apply]
+  change JnextC.jiter (j+1) r+3*b+2+3*a = JnextC.jiter (j+1) r+3*a+2+3*b
+  omega
+
+/-- Every finite traversal of the geometric successor agrees in both
+directions with the accelerated orbit, at the corresponding sweep. -/
+theorem residualSeatWorldNext_iterate (a j r k : ℕ) :
+    (residualSeatWorldNext (a := a))^[k] (residualSeatWorldEquiv a (j,r)) =
+      residualSeatWorldEquiv a (j+k,TcIter k r) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', ih, residualSeatWorldNext_equiv, TcIter_succ, Nat.add_assoc]
+
 end ChainReading
