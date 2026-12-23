@@ -4420,9 +4420,34 @@ theorem bounded_orbit_eventually_bulk_one (x M : ℕ)
   · exact fun i _ ↦ bound i
   · omega
 
-/-- The selected-residue mechanism is not itself a universal trigger: its finite
-residue filter misses at least the state 0. Any global descent proof must therefore
-supply a separate orbit-hitting theorem, rather than treating selection as automatic. -/
+private theorem terminal_one_pair (m : ℕ) :
+    Accelerated.TcIter (2*m) 1 = 1 ∧ Accelerated.TcIter (2*m+1) 1 = 2 := by
+  induction m with
+  | zero => norm_num [Accelerated.TcIter, Accelerated.Tc]
+  | succ m ih =>
+    constructor
+    · rw [show 2*(m+1)=2*m+1+1 by omega,
+        Accelerated.TcIter_succ, ih.2]
+      norm_num [Accelerated.Tc]
+    · rw [show 2*(m+1)+1=(2*m+1+1)+1 by omega,
+        Accelerated.TcIter_succ, Accelerated.TcIter_succ, ih.2]
+      norm_num [Accelerated.Tc]
+
+/-- The accelerated terminal Collatz orbit alternates between 1 and 2, neither of
+which lies in the selected residues. Thus a trigger-based descent theorem must exempt
+the terminal orbit; it cannot claim every positive orbit hits the selected set. -/
+theorem terminal_one_never_selected (k : ℕ) :
+    BlockDescent.selected (Accelerated.TcIter k 1) = false := by
+  let m := k/2
+  have h : k=2*m ∨ k=2*m+1 := by dsimp [m]; omega
+  rcases h with h|h
+  · rw [h, (terminal_one_pair m).1]
+    decide
+  · rw [h, (terminal_one_pair m).2]
+    decide
+
+/-- The selected-residue mechanism is not a universal trigger over all natural states:
+the state zero is rejected. -/
 theorem selected_trigger_not_universal :
     ¬ ∀ n, BlockDescent.selected n = true := by
   intro h

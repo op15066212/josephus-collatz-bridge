@@ -255,6 +255,7 @@ REQUIRED = (
     'ChainReading.bounded_orbit_eventually_bulk_one',
     'ChainReading.selected_descent_has_josephus_readout',
     'ChainReading.selected_trigger_not_universal',
+    'ChainReading.terminal_one_never_selected',
     'ChainReading.residualOrbitPath_in_one_circle',
     'ChainReading.residualOrbitPath_capacity_iff',
     'ChainReading.periodic_orbit_has_all_large_finite_circle_reads',
