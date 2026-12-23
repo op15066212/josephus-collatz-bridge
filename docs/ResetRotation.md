@@ -327,6 +327,9 @@ theorem `bounded_prefix_reads_at_bulk_one` 的边界：一个有界假想轨道�
 
 **前缀容量是可计算的精确最大值。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)等价刻画整段前 K 条轨道边的可读性与 bulk 阈值；没有额外的“路径兼容”惩罚项，因为这些边已经来自同一确定轨道。
 
+
+**周期分支的反向检验。** [`periodic_orbit_has_all_large_finite_circle_reads`](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)表明，一个假设的有界加速周期不会被逐期限圆环模型排除；每增加期限就允许使用更大的圆环。故此结构本身不能证明周期不存在。
+
 若存在统一上界 M，则 K≥M+1 时，bulk 1 的零尾圆环足以读前 K 轮；这不是一个固定圆环承载无限轮，也不构成周期轨道存在的证明。
 
 **有限图不只可嵌入，而且阈值精确。** 每条转移边的最小容量由一个整除上取整公式给出；整张有限边表的最小容量取所有边阈值最大值。在此阈值以下至少缺一条边，达到阈值时全部边同时出现。`;

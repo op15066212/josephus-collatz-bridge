@@ -154,6 +154,8 @@
 
 **整段有限轨道可共用一只圆环。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437)把任意给定 K 步加速轨道前缀的全部边同时实现于一只固定尾长类的报三圆环。圆环允许随 K 变化；这不是一只有限圆环承载无限轨道。
 
+**周期假设不会被有限读数排除。** [周期前缀定理](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)：若相位状态有界，足够长的每个有限前缀仍能在人数随期限增大的 bulk 1 圆环中实现。这没有证明周期存在，但表明“每个有限前缀都能找到一只圆环”不与周期假设矛盾。
+
 **约瑟夫座位能读到条件下降端点。** [联合定理](https://github.com/op15066212/josephus-collatz-bridge/blob/2e1b9e3f6f41e52ac0012f8e2b80dba1191488a6/ChainReadingCollatz.lean#L4365)在子仓给出的模类和预算假设下，证明存在 11 或 13 个加速步的严格下降；同一个足够大期限的报三圆环可以读出该终点。它没有证明轨道一定进入这些条件，也没有把期限增长圆环变成一个固定无限运行的装置。
 
 ## 假如轨道形成了循环，能推出什么？

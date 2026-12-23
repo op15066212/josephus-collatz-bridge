@@ -254,6 +254,7 @@ REQUIRED = (
     'ChainReading.selected_descent_has_josephus_readout',
     'ChainReading.residualOrbitPath_in_one_circle',
     'ChainReading.residualOrbitPath_capacity_iff',
+    'ChainReading.periodic_orbit_has_all_large_finite_circle_reads',
     'ChainReading.residualPredecessor_capacity_example',
     'ChainReading.nextWithOddCount_citer',
     'ChainReading.nextWithOddCount_TcIter',

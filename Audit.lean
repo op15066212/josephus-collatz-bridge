@@ -497,6 +497,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualOrbitPath_in_one_circle
 #check ChainReading.residualOrbitPath_capacity_iff
 #print axioms ChainReading.residualOrbitPath_capacity_iff
+#check ChainReading.periodic_orbit_has_all_large_finite_circle_reads
+#print axioms ChainReading.periodic_orbit_has_all_large_finite_circle_reads
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer

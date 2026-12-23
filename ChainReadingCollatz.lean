@@ -4482,4 +4482,47 @@ theorem residualOrbitPath_capacity_iff (x K a bulk : ℕ) :
   · intro need
     exact ⟨valid,need⟩
 
+theorem TcIter_add_bridge (a b n : ℕ) :
+    TcIter (a+b) n = TcIter b (TcIter a n) := by
+  induction b with
+  | zero => simp [TcIter]
+  | succ b ih =>
+    rw [Nat.add_succ, TcIter_succ, TcIter_succ, ih]
+
+theorem TcIter_period_multiple {x p q : ℕ} (cycle : TcIter p x = x) :
+    TcIter (p*q) x = x := by
+  induction q with
+  | zero => simp [TcIter]
+  | succ q ih =>
+    rw [Nat.mul_succ, TcIter_add_bridge, ih, cycle]
+
+/-- If an accelerated orbit really were periodic with p-step return and its p-phase
+states were bounded by M, then every prefix has the same bound. -/
+theorem TcIter_periodic_bounded {x p M : ℕ} (hp : 0 < p)
+    (cycle : TcIter p x = x)
+    (bound : ∀ r < p, TcIter r x ≤ M) :
+    ∀ i, TcIter i x ≤ M := by
+  intro i
+  let q := i/p
+  let r := i%p
+  have hr : r < p := Nat.mod_lt _ (by omega)
+  have decomp : p*q+r = i := by
+    dsimp [q,r]
+    have eq := Nat.mod_add_div i p
+    change p*(i/p)+i%p=i
+    omega
+  rw [← decomp, TcIter_add_bridge, TcIter_period_multiple cycle]
+  exact bound r hr
+
+/-- Every bounded periodic accelerated orbit would also appear as arbitrarily long
+prefixes in growing bulk-one physical circles. This explicitly shows why finite
+readout alone cannot eliminate a nontrivial cycle. -/
+theorem periodic_orbit_has_all_large_finite_circle_reads {x p M : ℕ}
+    (hp : 0 < p) (cycle : TcIter p x = x)
+    (bound : ∀ r < p, TcIter r x ≤ M) :
+    ∀ K, M+1 ≤ K → residualCircleRead K 1 0 x K = some (TcIter K x) := by
+  intro K hK
+  exact bounded_orbit_eventually_bulk_one x M
+    (TcIter_periodic_bounded hp cycle bound) hK
+
 end ChainReading

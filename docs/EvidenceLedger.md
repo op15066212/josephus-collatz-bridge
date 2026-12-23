@@ -283,6 +283,8 @@
 
 **有限前缀的精确最低容量。** [`residualOrbitPath_capacity_iff`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4463)补上数值阈值：固定起点、期限 K 与余数类 a，前 K 条真实转移边能在同一圆环全部出现，当且仅当它们逐边整数阈值的最大值不超过 bulk。K 增长时最低 bulk 也可能增长。
 
+**周期候选也逐期限可读。** [`periodic_orbit_has_all_large_finite_circle_reads`](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)说明：若某个加速轨道周期返回且相位状态有界 M，则 K≥M+1 后每个 K 前缀都能在 bulk 1 的 (3^K) 人圆环读完。圆环人数随期限增长；这是一项失效边界，不排除也不证明非平凡周期。
+
 1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。
 2. unique_extra 需要 LogGap14 参数；该参数不是已证明的无条件事实。
 3. corrected_count 的修正项是规格定义；一次轨道遍历算法仍需新实现和基准。
