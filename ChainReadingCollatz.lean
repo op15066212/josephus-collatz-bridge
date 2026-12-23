@@ -4571,4 +4571,29 @@ theorem residualOrbitBulk_bounded_iff_two_exponential_bound (x a : ℕ) :
     dsimp [residualEdgeBulkNeed]
     omega
 
+private theorem Tc_le_double (n : ℕ) : Tc n ≤ 2*n := by
+  unfold Tc
+  by_cases h : n%2=0
+  · simp [h]
+    omega
+  · have odd : n%2=1 := by omega
+    simp [odd]
+    omega
+
+theorem TcIter_le_double_pow (j n : ℕ) : TcIter j n ≤ n*2^j := by
+  induction j with
+  | zero => simp [TcIter]
+  | succ j ih =>
+    rw [TcIter_succ]
+    have h := Tc_le_double (TcIter j n)
+    have pow : 2^(j+1) = 2^j*2 := by rw [pow_succ]
+    nlinarith
+
+/-- Uniform normalized capacity is automatic for every Collatz orbit, since each accelerated
+step is at most a doubling. Thus this capacity-growth invariant cannot distinguish a counterexample. -/
+theorem residualOrbitBulk_universally_bounded (x a : ℕ) :
+    ∃ B, ∀ K, residualOrbitBulkNeed x a K ≤ B := by
+  apply (residualOrbitBulk_bounded_iff_two_exponential_bound x a).mpr
+  exact ⟨x, fun j ↦ TcIter_le_double_pow j x⟩
+
 end ChainReading
