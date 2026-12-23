@@ -146,7 +146,7 @@
 
 **动态名次的完整标准时语义。** [`circleClockTrace_spec`](https://github.com/op15066212/josephus-collatz-bridge/blob/b9cc05406ee07a02bd01fb1227def117638583f6/ChainReadingCollatz.lean#L3339)证明：同一固定期限圆环的递归读数在第 (j) 轮恰返回 ((operatorname{citer}(j+operatorname{oddCount}(j,x),x),,j+operatorname{oddCount}(j,x)))。第一分量是标准 Collatz 状态，第二分量是精确标准时间；证明过程不调用 Collatz 收敛假设。它把“约瑟夫读数”与“考拉兹时钟”组成了严格的有限时域关系，但没有把有限期限提升成无限固定圆环。
 
-[嵌套圆环与全部标准时刻](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_horizon_prefix` 不借助考拉兹计算，证明共同圈次下，扩大对齐圆环只在原幸存名单末尾追加座号。`circleRun_realizes_every_standard_time` 将每个正标准时刻对应到一个稳定的圈次和块内位置，并可由足够大的实际圆环实现。这是对齐族上的一致模型，不是对一般回绕或收敛的结论。
+**嵌套圆环的函子式前缀关系。** [`circleRun_horizon_prefix`](https://github.com/op15066212/josephus-collatz-bridge/blob/4abca6c6dc326df56a7d1738195443fce06333c8/ChainReadingCollatz.lean#L3389)不借助考拉兹计算，证明共同圈次下，较大对齐圆环的幸存名单前缀恰等于较小圆环的完整幸存名单；[`circleRun_realizes_every_standard_time`](https://github.com/op15066212/josephus-collatz-bridge/blob/4abca6c6dc326df56a7d1738195443fce06333c8/ChainReadingCollatz.lean#L3525)再把每个正标准时刻实现为稳定圈次和块内位置。这是对齐族上的一致模型，不是一般回绕或收敛结论。
 
 [固定尾长的真实回绕](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_tailThree_length` 核验扫描人数，`circleRun_tailThree_at_rank` 核验回绕后的原座号；`tailThree_shift_rigid` 证明平移原点唯一；`circleRun_tailThree_every_standard_time` 在两个非零尾长族中也覆盖全部标准时刻。
 
