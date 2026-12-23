@@ -291,6 +291,8 @@
 
 **容量曲线的极限：所有考拉兹轨道都通过统一 bulk 上界。** [精确判据](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L4552)把容量统一有界等价于 `TcIter j x ≤ C·2^j`；而[加速映射逐步至多翻倍](https://github.com/op15066212/josephus-c...
 
+**显式上界而非渐近猜测。** [`residualOrbitBulk_uniform_explicit_bound`](https://github.com/op15066212/josephus-collatz-bridge/blob/7d497fde6abdc16b1f0ce992af91ba7d68f53007/ChainReadingCollatz.lean#L4656)逐边证明任意起点 (x)、回绕余数 (a)、期限 (K) 都满足 `residualOrbitBulkNeed x a K ≤ x+2a+2`。它把容量诊断的失效边界形式化：Josephus 容量不会区分收敛、周期和逃逸；真正尚未解决的是 Collatz 动力学本身。
+
 **周期候选也逐期限可读。** [`periodic_orbit_has_all_large_finite_circle_reads`](https://github.com/op15066212/josephus-collatz-bridge/blob/2fd1df2dd9f176a8a9029dd20b66f06ca0951e94/ChainReadingCollatz.lean#L4520)说明：若某个加速轨道周期返回且相位状态有界 M，则 K≥M+1 后每个 K 前缀都能在 bulk 1 的 (3^K) 人圆环读完。圆环人数随期限增长；这是一项失效边界，不排除也不证明非平凡周期。
 
 1. `stopping5754` 限起点大于 1 且加速步数不超过 5754；`full_count` 还要求奇公差和编码底数 B > 2^k + 1。
