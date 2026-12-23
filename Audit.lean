@@ -470,6 +470,10 @@ import ChainReadingWords
 #print axioms ChainReading.residualPredecessor_full_branch_iff
 #check ChainReading.residualPredecessor_even_branch_exists
 #print axioms ChainReading.residualPredecessor_even_branch_exists
+#check ChainReading.residualPredecessor_mono
+#print axioms ChainReading.residualPredecessor_mono
+#check ChainReading.residualPredecessor_finite_graph_iff
+#print axioms ChainReading.residualPredecessor_finite_graph_iff
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer

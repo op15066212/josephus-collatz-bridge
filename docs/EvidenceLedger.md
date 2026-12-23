@@ -154,6 +154,8 @@
 
 [有限图族的逆边并正好恢复标准逆图](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_full_branch_iff` 判定奇逆支在随容量增长的并图中是否存在；`residualPredecessor_even_branch_exists` 保证每个目标最终都有偶逆支。因各有限圆只删容量不足的边，所有容量圆环的并图恰等于经典的加速考拉兹逆图。
 
+[有限边图在同一容量下同时实现](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_finite_graph_iff` 对有限的层标记边表作充要刻画；这不只是逐边取并，而是一个容量同时实现整个有限图。
+
 [有限圆环逆图的容量截断](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_iff` 将原座号排名和加速映射逆支合并；`residualPredecessor_has_two_iff` 精确定位第二个前驱出现的容量门槛。
 
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。

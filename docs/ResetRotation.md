@@ -313,6 +313,8 @@
 
 **把“圆环变大”形式化为图的并。** 对每个状态与固定时间层，任意足够大的圆环都实现偶逆支；当且仅当目标模 3 余 2 时，也最终实现奇逆支。因此每个有限圆环只是逆图的有限容量截断，而扩大容量的并图精确恢复了通常代数逆图。它不证明任意长路径或无限向上的轨道。
 
+For fixed horizon K and initial remainder a, any finite list of layer-labelled transitions occurs in one physical circle for some bulk if and only if every listed transition satisfies Tc. This is stronger than recovering one branch at a time: one capacity simultaneously realizes a coherent finite edge diagram, while increasing capacity preserves every existing edge. It still asserts nothing about a single finite circle realizing an infinite graph.
+
 **有限圆环也给出逆考拉兹图的精确截断。** 在一个可读的前缀里，目标状态 y 的通常两个加速前驱候选是偶支 `2y`，以及（仅当 `y≡2 mod 3` 时）奇支 `(2y−1)/3`。`residualPredecessor_iff` 证明约瑟夫原座号读取产生的逆边当且仅当代数前驱成立、且其名次满足精确容量不等式；因而不额外创造前驱，只按容量删边。目标 2 的两支中，六人圆只能容纳奇支 1；九人圆两支都容纳。这个逆图刻画是有限状态与有限容量的精确对应，不是前驱链的无界存在证明，也不排除无限逃逸或循环。
 
 **起点能被 3 整除，也有同样的轨道二分。** 如果一条折半边的标签为 0，就只是把偶数减半；连续这样的边不可能无限走下去。只要标签大于 0，最后一轮把奇数 t 送到 (3t+1)/2，这个结果不能被 3 整除，后续也不会再进入模三零类。例如折半状态 12 → 6 → 8，标签依次是 0、2。对任何真实正偶折半轨道，相邻根对最终离开每个有界方框，当且仅当标签没有周期尾。因此标准轨道避开 1 当且仅当进入非平凡周期（任何正周期都大于 6），或根对逃离每个有界方框。两类互斥；定理没有排除任何一类。

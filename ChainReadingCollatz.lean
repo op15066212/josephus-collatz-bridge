@@ -4161,4 +4161,46 @@ theorem residualPredecessor_even_branch_exists {K a j y : ℕ} (h : j < K) :
   refine ⟨bulk,?_⟩
   exact (residualPredecessor_iff h).mpr ⟨cap,Or.inl rfl⟩
 
+/-- Enlarging the aligned bulk cannot remove any normalized edge. -/
+theorem residualPredecessor_mono {K b c a j y r : ℕ} (h : j < K) (hc : b ≤ c) :
+    residualPredecessor K b a j y r → residualPredecessor K c a j y r := by
+  rw [residualPredecessor_iff h, residualPredecessor_iff h]
+  rintro ⟨fit, branch⟩
+  exact ⟨fit.trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hc)), branch⟩
+
+/-- Simultaneously realize any finite list of edges, even in different sweep layers,
+with one fixed physical circle in the chosen wrap class. The reverse direction
+rules out spurious edges, not just missing branches at a single vertex. -/
+theorem residualPredecessor_finite_graph_iff {K a : ℕ} (edges : List (ℕ × ℕ × ℕ))
+    (layers : ∀ e ∈ edges, e.1 < K) :
+    (∃ bulk, ∀ e ∈ edges, residualPredecessor K bulk a e.1 e.2.2 e.2.1) ↔
+      ∀ e ∈ edges, Tc e.2.1 = e.2.2 := by
+  constructor
+  · rintro ⟨bulk, all⟩ e mem
+    have h := all e mem
+    unfold residualPredecessor at h
+    rw [residualReadStep_eq (layers e mem)] at h
+    split at h
+    · exact Option.some.inj h
+    · cases h
+  · induction edges with
+    | nil => intro _; exact ⟨0, by simp⟩
+    | cons e es ih =>
+      intro all
+      have hl := layers e List.mem_cons_self
+      obtain ⟨bulk, hbulk⟩ := ih (fun u hu ↦ layers u (List.mem_cons_of_mem _ hu))
+        (fun u hu ↦ all u (List.mem_cons_of_mem _ hu))
+      let need := e.2.1+2*threeResidual (e.1+1) a+2
+      let m := max bulk need
+      have scale : 0 < 2^(e.1+1)*3^(K-(e.1+1)) := by positivity
+      have fits : need ≤ 2^(e.1+1)*(3^(K-(e.1+1))*m) := by
+        rw [← Nat.mul_assoc]
+        exact (le_max_right bulk need).trans (Nat.le_mul_of_pos_left _ scale)
+      refine ⟨m, fun u hu ↦ ?_⟩
+      rcases List.mem_cons.mp hu with rfl | hu
+      · unfold residualPredecessor
+        rw [residualReadStep_eq hl, ite_eq_left fits, all _ List.mem_cons_self]
+      · exact residualPredecessor_mono (layers u (List.mem_cons_of_mem _ hu))
+          (le_max_left bulk need) (hbulk u hu)
+
 end ChainReading
