@@ -277,13 +277,15 @@
 ## C. 条件性结果与明确缺口
 
 
-**已公开：局部条件下降。** 形式化命题 `BlockDescent.selected_drop` / `after_prefix`：四个模类的指定状态，或其带额外 `243x+287<256n` 预算的轨道前缀，保证 11 或 13 个加速步之一下降。缺口是轨道命中与预算覆盖。
+**已公开：局部条件下降。** 形式化命题 `BlockDescent.selected_drop` / `after_prefix`：四个模类的指定状态，或其带额外 `243x+287<256n` 预算的轨道前缀，保证 11 或 13 个标准步之一下降。缺口是轨道命中与预算覆盖。
 
 **最小反例若命中四类，必须先越过精确高度门槛。** [least_selected_visit_height](https://github.com/op15066212/josephus-collatz-bridge/blob/ebf3966f56a0b0af4834584fe841d7b3bb50fce0/SelectedResidueDescent.lean#L125)证明：若 m 是最小反例且第 a 个加速状态落入四类之一，则必有 256m≤243·TcIter(a,m)+287。否则条件下降块会把轨道带到 m 以下，违背最小性。该必要条件仍允许轨道在高处命中，未证明排除。
 
 **联合定理：条件下降端点有实际约瑟夫座位。** [`selected_descent_has_josephus_readout`](https://github.com/op15066212/josephus-collatz-bridge/blob/272eca06221941a7618fde065701a15a0825c85c/ChainReadingCollatz.lean#L4426)把子仓的四模类条件下降与同仓的标准时刻回绕读法合成：在选中模类条件与大小预算成立时，存在 (d\in\{11,13\}) 使 `citer (a+d) n < n`，且该下降端点对应报三圆环中的实际稳定幸存座位。圆环期限和人数随端点增长，不是固定圆环上的无限行走；轨道是否触发模类与预算仍未证明。
 
-**触发缺口的形式化边界。** [精确端点](https://github.com/op15066212/josephus-collatz-bridge/blob/9b341b400a907bccc4d0f838fdca2697b0673a1/ChainReadingCollatz.lean#L4447)是 `citer 11 1=2`、`citer 13 1=4`；[一般排除定理](https://github.com/op15066212/josephus-collatz-bridge/blob/9b341b400a907bccc4d0f838fdca2697b0673a1/ChainReadingCollatz.lean#L4439)因此证明任何对所有被选状态都声称 11/13 严格下降的 sound trigger 必须排除 1。另有 [`terminal_one_never_selected`](https://github.com/op15066212/josephus-collatz-bridge/blob/9b341b400a907bccc4d0f838fdca2697b0673a1/ChainReadingCollatz.lean#L4452)：已知终端加速轨道 1↔2 始终不被所选残差触发。这修正“所有正轨道都触发”的过强表述；非终端最小反例是否命中过滤器并满足预算，仍未解决。
+**触发缺口的形式化边界。** [`strict_drop_trigger_excludes_one`](https://github.com/op15066212/josephus-collatz-bridge/blob/09ff20115ad48b56377ce7b572f6ce6b9b50689e/ChainReadingCollatz.lean#L4439)对任意候选 trigger 谓词作一般性证明：若 trigger 为真就保证 citer 11 或 citer 13 严格下降，则它必须排除状态 1，因为精确端点分别是 2、4（[`terminal_one_11_13_endpoints`](https://github.com/op15066212/josephus-collatz-bridge/blob/09ff20115ad48b56377ce7b572f6ce6b9b50689e/ChainReadingCollatz.lean#L4456)）。已用 trigger 本身还证明：256 个余数中恰有 6 个被选中，列表为 7、15、95、135、143、219（[`selected_residues_mod_256`](https://github.com/op15066212/josephus-collatz-bridge/blob/09ff20115ad48b56377ce7b572f6ce6b9b50689e/ChainReadingCollatz.lean#L4449)）；这只是状态残类密度 3/128，不代表轨道命中频率。终端加速轨道 1↔2 始终不命中过滤器（[`terminal_one_never_selected`](https://github.com/op15066212/josephus-collatz-bridge/blob/09ff20115ad48b56377ce7b572f6ce6b9b50689e/ChainReadingCollatz.lean#L4461)）。所以任何覆盖断言须豁免终端轨道；对非终端最小反例的命中及预算，仍无无条件证明。
+
+**任意长的未触发前缀仍可读。** [显式族证明](https://github.com/op15066212/josephus-collatz-bridge/blob/a68e5406dc5e8c8a53269e7ca2f31c45477205d6/ChainReadingCollatz.lean#L4644)给出每个加速期限 `K` 的起点 `256*2^K-1`：从第 0 步到第 K 步既不进入终端轨道，也不命中所选模类。[同圈定理](https://github.com/op15066212/josephus-collatz-bridge/blob/a68e5406dc5e8c8a53269e7ca2f31c45477205d6/ChainReadingCollatz.lean#L4656)仍可在一只报三圆环读出这段前缀的所有边；所以[没有统一的命中或终止期限](https://github.com/op15066212/josephus-collatz-bridge/blob/a68e5406dc5e8c8a53269e7ca2f31c45477205d6/ChainReadingCollatz.lean#L4665)。起点随 K 改变，不等于存在一条正轨道永不终止且永不命中，也没有否定只针对最小反例的路线。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
