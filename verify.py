@@ -181,6 +181,8 @@ REQUIRED = (
     'ChainReading.folded_orbit_eventually_unit',
     'ChainReading.root_pair_escape_iff_aperiodic_labels',
     'ChainReading.avoids_one_iff_six_excluded_or_root_escape',
+    'ChainReading.root_pair_escape_iff_standard_escape',
+    'ChainReading.avoids_one_iff_long_period_or_standard_escape',
     'ChainReading.collatz_iff_excludes_root_obstructions',
     'ChainReading.nextWithOddCount_lt_of_le_one',
     'ChainReading.exists_vertex_two_of_odd_labels_eventually_le_one',

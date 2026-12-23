@@ -116,6 +116,8 @@
 
 [任意正偶起点的轨道二分](ResetRotation.md#用三个相邻根检查轨道拼接)：`folded_orbit_eventually_unit` 证明先进入模三非零域，之后不再离开；`root_pair_escape_iff_aperiodic_labels` 因此无需限制起点余类。`avoids_one_iff_six_excluded_or_root_escape` 用六边闭路排除，刻画真实折半轨道避开 1 的两种互斥方式。
 
+[根对逃逸与标准轨道趋向无穷](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_pair_escape_iff_standard_escape` 给出严格双向迁移；`avoids_one_iff_long_period_or_standard_escape` 把反例的非周期一支改写成标准时间里的趋向无穷。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

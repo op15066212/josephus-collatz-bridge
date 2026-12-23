@@ -2023,4 +2023,50 @@ example : NextWithOddCount 12 6 0 ∧ NextWithOddCount 6 8 2 := by
   exact ⟨nextWithOddCount_iff_affine.mpr (by decide),
     nextWithOddCount_iff_affine.mpr (by decide)⟩
 
+/-- 相邻根对逃离每个有界方框，当且仅当原标准轨道最终高于每个界。 -/
+theorem root_pair_escape_iff_standard_escape {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (∀ B, ∃ N, ∀ i ≥ N, B < max (root (v i)) (root (v (i+1)))) ↔
+      ∀ B, ∃ T, ∀ t ≥ T, B < citer t (v 0) := by
+  constructor
+  · intro escape B
+    have inj := standard_injective_of_aperiodic_odd_labels h
+      ((root_pair_escape_iff_aperiodic_labels h).mp escape)
+    have finite : {t | citer t (v 0) ∈ Set.Iic B}.Finite :=
+      (Set.finite_Iic B).preimage inj.injOn
+    obtain ⟨T, bound⟩ := finite.bddAbove
+    exact ⟨T+1, fun t ht ↦ by
+      by_contra! low
+      have upper := bound low
+      omega⟩
+  · intro escape
+    apply (root_pair_escape_iff_aperiodic_labels h).mpr
+    rintro ⟨a, p, hp, per⟩
+    have state := (eventually_periodic_odd_labels_iff v label h a p).mp per
+    have rep (k : ℕ) : v (a+k*p) = v a := by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [Nat.succ_mul, ← Nat.add_assoc, state (a+k*p) (by omega), ih]
+    obtain ⟨T, late⟩ := escape (v a)
+    let i := a+T*p
+    let w := oddLabelPrefix label i
+    have path : OddWordPath w (v 0) (v i) := by
+      simpa only [w, Nat.zero_add] using oddLabelPrefix_window h 0 i
+    have eq := (oddWordPath_standard_counts path).1
+    have it : T ≤ i := (Nat.le_mul_of_pos_right T hp).trans (by dsimp [i]; omega)
+    have len : w.length = i := by simp [w, oddLabelPrefix]
+    have ht : T ≤ w.length+2*w.sum := by omega
+    have lt := late _ ht
+    rw [eq, rep T] at lt
+    omega
+/-- 两类可能的反例也可以直接在标准时间中区分。 -/
+theorem avoids_one_iff_long_period_or_standard_escape {v label : ℕ → ℕ}
+    (h : ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) :
+    (¬ ∃ t, citer t (v 0) = 1) ↔
+      (∃ a p, 6 < p ∧ v a ≠ 2 ∧ ∀ i ≥ a, label (i+p) = label i) ∨
+        (∀ B, ∃ T, ∀ t ≥ T, B < citer t (v 0)) := by
+  rw [← root_pair_escape_iff_standard_escape h]
+  exact avoids_one_iff_six_excluded_or_root_escape h
+
 end ChainReading
