@@ -309,6 +309,8 @@ import ChainReadingWords
 #print axioms ChainReading.periodicLabelStart_independent
 #check ChainReading.collatz_iff_zero_carries_eventually_one
 #print axioms ChainReading.collatz_iff_zero_carries_eventually_one
+#check ChainReading.collatz_iff_grafted_infinite_labels_eventually_one
+#print axioms ChainReading.collatz_iff_grafted_infinite_labels_eventually_one
 #check ChainReading.graftedWordSteps_iff_oddWordPath
 #print axioms ChainReading.graftedWordSteps_iff_oddWordPath
 #check ChainReading.graftedCountedSteps_iff_exists_word

@@ -2069,4 +2069,26 @@ theorem avoids_one_iff_long_period_or_standard_escape {v label : ℕ → ℕ}
   rw [← root_pair_escape_iff_standard_escape h]
   exact avoids_one_iff_six_excluded_or_root_escape h
 
+/-- 考拉兹猜想等价于：根对射线图上每条可实现的无限标签流最终全为 1。 -/
+theorem collatz_iff_grafted_infinite_labels_eventually_one :
+    (∀ x : ℕ, 0 < x → ∃ t, citer t x = 1) ↔
+      ∀ label : ℕ → ℕ,
+        (∃ p : ℕ → GraftedVertex,
+          ∀ i, GraftedWordSteps [label i] (p i) (p (i+1))) →
+        ∃ a, ∀ i ≥ a, label i = 1 := by
+  rw [collatz_iff_zero_carries_eventually_one]
+  constructor
+  · intro hc label realized
+    exact hc label ((graftedInfiniteLabels_iff_zero_carries label).mp realized)
+  · intro hc label carries
+    obtain ⟨v, h⟩ := (infinite_odd_labels_iff_eventually_zero_carries label).mpr carries
+    let p (i : ℕ) : GraftedVertex :=
+      graftedDecode.symm ⟨v i, (h i).1, (h i).2.1⟩
+    apply hc label
+    refine ⟨p, fun i ↦ ?_⟩
+    apply (graftedWordSteps_iff_oddWordPath _ _ _).mpr
+    simpa only [p, Equiv.apply_symm_apply] using
+      (show OddWordPath [label i] (v i) (v (i+1)) from
+        ⟨_, h i, rfl, (h i).2.2.1⟩)
+
 end ChainReading

@@ -118,6 +118,8 @@
 
 [根对逃逸与标准轨道趋向无穷](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_pair_escape_iff_standard_escape` 给出严格双向迁移；`avoids_one_iff_long_period_or_standard_escape` 把反例的非周期一支改写成标准时间里的趋向无穷。
 
+[根对射线图无限标签流的总判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`collatz_iff_grafted_infinite_labels_eventually_one` 把标准考拉兹猜想等价地迁移为：每条在根对射线图中确实可实现的无限标签流，最终标签全为 1。实现性由 `GraftedWordSteps` 明确约束；提升数位 `oddPrefixCarry` 负责证明对应，不把任意标签序列当作轨道。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

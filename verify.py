@@ -157,6 +157,7 @@ REQUIRED = (
     'ChainReading.oddWordSource_append',
     'ChainReading.periodicLabelStart_independent',
     'ChainReading.collatz_iff_zero_carries_eventually_one',
+    'ChainReading.collatz_iff_grafted_infinite_labels_eventually_one',
     'ChainReading.graftedWordSteps_iff_oddWordPath',
     'ChainReading.graftedCountedSteps_iff_exists_word',
     'ChainReading.graftedCountedSteps_clocks',
