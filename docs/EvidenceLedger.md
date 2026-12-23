@@ -128,6 +128,8 @@
 
 [七边闭路排除及其独立复算](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_seven_eq_two` 用标签总和及仿射偏移界把七边起点限制在 300 以下，仅对小起点用 Lean 内核计算；`graftedSteps_closed_seven_eq_two` 将排除迁移到根对射线图。`scripts/check-cycle-seven.py` 独立枚举 31,824 个标签字并用整数考拉兹复走唯一候选；它是复算，不是 Lean 证明的前提。
 
+[十六边闭路排除与沿途高度下界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_floor_gain` 把每边的高度约束合成为整段乘法不等式；`oddWordCycleStart_sixteen_eq_two` 只核验字长和标签总和的组合，并复用 300 以下起点已回到标准三循环的证书；`graftedSteps_closed_sixteen_eq_two` 将结论迁移至根对射线图。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

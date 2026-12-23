@@ -2209,26 +2209,19 @@ private theorem small_positive_citer_stable (x : ℕ) (lt : x < 300)
   have row := List.all_eq_true.mp ok x (List.mem_range.mpr lt)
   simpa [show x ≠ 0 by omega, or_assoc] using row
 
-/-- 至多七条折半边的闭路只能从 2 出发；七边情形只需核查小起点。 -/
-theorem oddWordCycleStart_seven_eq_two {w : List ℕ} {x : ℕ}
-    (hn : w.length ≤ 7) (h : oddWordCycleStart w = some x) : x = 2 := by
-  by_cases h6 : w.length ≤ 6
-  · exact oddWordCycleStart_six_eq_two h6 h
-  have len : w.length = 7 := by omega
-  obtain ⟨_, xp, xe, path⟩ := (oddWordCycleStart_eq_some w x).mp h
-  have e := small_positive_citer_stable x (length_seven_cycle_start_lt_300 len h) xp
+private theorem closedOddWord_eq_two_of_hits_one {w : List ℕ} {x : ℕ}
+    (hw : w ≠ []) (xe : x % 2 = 0) (path : OddWordPath w x x)
+    (onCycle : ∃ m, citer m x = 1) : x = 2 := by
   let t := w.length+2*w.sum
-  have tp : 0 < t := by dsimp [t]; omega
+  have tp : 0 < t := by
+    have : 0 < w.length := List.length_pos_iff.mpr hw
+    dsimp [t]
+    omega
   have period : citer t x = x := (oddWordPath_standard_counts path).1
   have repeats (k : ℕ) : citer (k*t) x = x := by
     induction k with
     | zero => simp [citer]
     | succ k ih => rw [Nat.succ_mul, ← citer_add, period, ih]
-  have onCycle : ∃ m, citer m x = 1 := by
-    rcases e with e | e | e
-    · exact ⟨180, e⟩
-    · exact ⟨181, by rw [show 181 = 1+180 by decide, ← citer_add, e]; decide⟩
-    · exact ⟨182, by rw [show 182 = 2+180 by decide, ← citer_add, e]; decide⟩
   obtain ⟨m, hm⟩ := onCycle
   have hm' : m ≤ m*t := Nat.le_mul_of_pos_right m tp
   have rr := repeats m
@@ -2248,7 +2241,7 @@ theorem oddWordCycleStart_seven_eq_two {w : List ℕ} {x : ℕ}
   · have x4 : x = 4 := rr.symm.trans e
     have closedFour : OddWordPath w 4 4 := by simpa only [x4] using path
     cases w with
-    | nil => simp at len
+    | nil => exact (hw rfl).elim
     | cons k u =>
       obtain ⟨z, first, rest⟩ := closedFour
       have z2 := next_unique (next_iff_exists_odd_count.mpr ⟨k, first⟩)
@@ -2256,11 +2249,121 @@ theorem oddWordCycleStart_seven_eq_two {w : List ℕ} {x : ℕ}
       have impossible := twoTo (z2 ▸ rest)
       omega
 
+private theorem small_positive_hits_one {x : ℕ} (lt : x < 300) (xp : 0 < x) :
+    ∃ m, citer m x = 1 := by
+  have e := small_positive_citer_stable x lt xp
+  rcases e with e | e | e
+  · exact ⟨180, e⟩
+  · exact ⟨181, by rw [show 181 = 1+180 by decide, ← citer_add, e]; decide⟩
+  · exact ⟨182, by rw [show 182 = 2+180 by decide, ← citer_add, e]; decide⟩
+
+/-- 至多七条折半边的闭路只能从 2 出发；七边情形只需核查小起点。 -/
+theorem oddWordCycleStart_seven_eq_two {w : List ℕ} {x : ℕ}
+    (hn : w.length ≤ 7) (h : oddWordCycleStart w = some x) : x = 2 := by
+  by_cases h6 : w.length ≤ 6
+  · exact oddWordCycleStart_six_eq_two h6 h
+  have len : w.length = 7 := by omega
+  obtain ⟨hw, xp, xe, path⟩ := (oddWordCycleStart_eq_some w x).mp h
+  exact closedOddWord_eq_two_of_hits_one hw xe path
+    (small_positive_hits_one (length_seven_cycle_start_lt_300 len h) xp)
+
 /-- 六边以上的阈值可推进一边：根对射线图的非空七边以内闭路只在解码值 2。 -/
 theorem graftedSteps_closed_seven_eq_two {n : ℕ} {p : GraftedVertex}
     (hn : 0 < n) (hb : n ≤ 7) (path : GraftedSteps n p p) :
     (graftedDecode p).val = 2 := by
   obtain ⟨w, len, h⟩ := (graftedSteps_closed_iff_cycle_word hn p).mp path
   exact oddWordCycleStart_seven_eq_two (len.trans_le hb) h
+
+/-- 中途各折半状态不低于 M 时，逐边误差可合成同一个幂上界。 -/
+theorem oddWordPath_floor_gain {w : List ℕ} {x y M : ℕ} (path : OddWordPath w x y)
+    (floor : ∀ a b z, w = a ++ b → OddWordPath a x z → OddWordPath b z y → M ≤ z) :
+    oddWordDen w * (M+1)^w.length * (y+2) ≤
+      oddWordGain w * (M+2)^w.length * (x+2) := by
+  induction w generalizing x with
+  | nil => simp [oddWordDen, oddWordGain, oddLabelWordClock, path.1]
+  | cons k u ih =>
+    obtain ⟨z, edge, tail⟩ := path
+    have mz : M ≤ z := floor [k] u z rfl ⟨z, edge, rfl, edge.2.2.1⟩ tail
+    have rest := ih tail (fun a b v eq aPath bPath ↦
+      floor (k::a) b v (by rw [eq]; rfl) ⟨z, edge, aPath⟩ bPath)
+    have aff := (nextWithOddCount_iff_affine.mp edge).2.2.2
+    have hx : 2*(x/2+1) = x+2 := by have := edge.2.1; omega
+    have eq : 2^(k+1)*(z+1) = 3^k*(x+2) := calc
+      _ = 2*(2^k*(z+1)) := by rw [pow_succ]; ring
+      _ = 3^k*(x+2) := by rw [aff, ← hx]; ring
+    have cross : (M+1)*(z+2) ≤ (M+2)*(z+1) := calc
+      _ = (M+1)*(z+1)+(M+1) := by ring
+      _ ≤ (M+1)*(z+1)+(z+1) := by omega
+      _ = _ := by ring
+    have first : 2^(k+1)*(M+1)*(z+2) ≤ 3^k*(M+2)*(x+2) := calc
+      _ = 2^(k+1)*((M+1)*(z+2)) := by ring
+      _ ≤ 2^(k+1)*((M+2)*(z+1)) := Nat.mul_le_mul_left _ cross
+      _ = (M+2)*(2^(k+1)*(z+1)) := by ring
+      _ = _ := by rw [eq]; ring
+    change oddWordDen ([k] ++ u) * (M+1)^(u.length+1) * (y+2) ≤
+      oddWordGain ([k] ++ u) * (M+2)^(u.length+1) * (x+2)
+    rw [oddWordDen_append, oddWordGain_append, pow_succ, pow_succ]
+    change (2^(k+1) * oddWordDen u) * ((M+1)^u.length*(M+1)) * (y+2) ≤
+      (3^k * oddWordGain u) * ((M+2)^u.length*(M+2)) * (x+2)
+    calc
+      _ = (2^(k+1)*(M+1)) * (oddWordDen u * (M+1)^u.length * (y+2)) := by ring
+      _ ≤ (2^(k+1)*(M+1)) * (oddWordGain u * (M+2)^u.length * (z+2)) :=
+        Nat.mul_le_mul_left _ rest
+      _ = (oddWordGain u * (M+2)^u.length) * (2^(k+1)*(M+1)*(z+2)) := by ring
+      _ ≤ (oddWordGain u * (M+2)^u.length) * (3^k*(M+2)*(x+2)) :=
+        Nat.mul_le_mul_left _ first
+      _ = _ := by ring
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 5000000 in
+private theorem no_300_floor_cycle_at_most_sixteen
+    {n s : ℕ} (hn : 0 < n) (hi : n ≤ 16) (hs : s < 2*n)
+    (contract : 3^s < 2^(n+s)) :
+    3^s * 302^n < 2^(n+s) * 301^n := by
+  have check : (List.range 17).all (fun n ↦ (List.range 32).all (fun s ↦
+      decide (n = 0 ∨ 2^(n+s) ≤ 3^s ∨ 3^s * 302^n < 2^(n+s) * 301^n))) = true := by
+    decide
+  have first := List.all_eq_true.mp check n (List.mem_range.mpr (by omega))
+  have row := of_decide_eq_true (List.all_eq_true.mp first s (List.mem_range.mpr (by omega)))
+  exact (row.resolve_left (by omega)).resolve_left (Nat.not_le_of_gt contract)
+
+/-- 十六条折半边内的闭路只能从 2 出发；闭路不能始终停在 300 或更高。 -/
+theorem oddWordCycleStart_sixteen_eq_two {w : List ℕ} {x : ℕ}
+    (hn : w.length ≤ 16) (h : oddWordCycleStart w = some x) : x = 2 := by
+  obtain ⟨hw, xp, xe, path⟩ := (oddWordCycleStart_eq_some w x).mp h
+  classical
+  by_cases floor : ∀ a b z, w = a ++ b → OddWordPath a x z → OddWordPath b z x → 300 ≤ z
+  · have bound := oddWordPath_floor_gain path floor
+    have bound' := Nat.le_of_mul_le_mul_right bound (by omega : 0 < x+2)
+    have aff := (oddWordPath_closed_iff w xp xe).mp path
+    have strict : oddWordGain w < oddWordDen w := by
+      by_contra! bad
+      have mul := Nat.mul_le_mul_right (x+2) bad
+      have offset := oddWordOffset_pos hw
+      omega
+    have ctr : 3^w.sum < 2^(w.length+w.sum) := by
+      simpa [oddWordGain, oddWordDen, oddLabelWordClock_eq_length_add_sum] using strict
+    have excluded := no_300_floor_cycle_at_most_sixteen (List.length_pos_iff.mpr hw)
+      hn (oddWordCycleStart_sum_lt_twice_length h) ctr
+    have contrary : 2^(w.length+w.sum) * 301^w.length ≤ 3^w.sum * 302^w.length := by
+      simpa [oddWordGain, oddWordDen, oddLabelWordClock_eq_length_add_sum] using bound'
+    exact ((Nat.not_lt_of_ge contrary) excluded).elim
+  · push Not at floor
+    obtain ⟨a, b, z, _, init, rest, lt⟩ := floor
+    have zp : 0 < z := by
+      cases b with
+      | nil => exact rest.1.symm ▸ xp
+      | cons k b => obtain ⟨_, first, _⟩ := rest; exact first.1
+    obtain ⟨m, hm⟩ := small_positive_hits_one lt zp
+    have visited := (oddWordPath_standard_counts init).1
+    apply closedOddWord_eq_two_of_hits_one hw xe path
+    exact ⟨m+(a.length+2*a.sum), by rw [← citer_add, visited, hm]⟩
+
+/-- 同一排除结论迁移到根对射线图。 -/
+theorem graftedSteps_closed_sixteen_eq_two {n : ℕ} {p : GraftedVertex}
+    (hn : 0 < n) (hb : n ≤ 16) (path : GraftedSteps n p p) :
+    (graftedDecode p).val = 2 := by
+  obtain ⟨w, len, h⟩ := (graftedSteps_closed_iff_cycle_word hn p).mp path
+  exact oddWordCycleStart_sixteen_eq_two (len.trans_le hb) h
 
 end ChainReading
