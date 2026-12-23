@@ -307,6 +307,10 @@
 
 **原座号不是独立的无时刻状态。** 设 `J(z)=⌊(3z+1)/2⌋`。奇分支的[下一原座号](https://github.com/op15066212/josephus-collatz-bridge/blob/d08733fb2600ed803eb25bb8efdd697233304f0c/ChainReadingCollatz.lean#L4572)是 `J(J(s−2))+2`，不依赖圈次；偶分支则[不存在只看当前原座号就能给出下一座号的统一函数](https://github.com/op15066212/josephus-collatz-bridge/blob/d08733fb2600ed803eb25bb8efdd697233304f0c/ChainReadingCollatz.lean#L4649)。从 14 出发的 144 人圈（第 1、2 圈）读到 23→19；从 24 出发的 2,106 人圈（第 3、4 圈）读到 23→20。两处读 23 时游标分别为偶数 14、6。独立报数模拟共核对 124 次相邻座号比较。此结论说明直接丢掉圈次会丢失信息，不推出收敛。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
 
+**偶分支丢掉圈次，连固定精度近似也做不到。** 给任意间隔 `D`，[可构造两个当前游标都大于 2 的偶分支读数](https://github.com/op15066212/josephus-collatz-bridge/blob/a6db0f967e24af688e869724db9069478dd7a1bf/ChainReadingCollatz.lean#L5118)：它们读到同一个原座号，而下一原座号相差大于 D。取 `D=2E`，[排除任何仅用当前原座号、且声称统一绝对误差不超过 E 的偶分支预测](https://github.com/op15066212/josephus-collatz-bridge/blob/a6db0f967e24af688e869724db9069478dd7a1bf/ChainReadingCollatz.lean#L5221)。证明利用模 `2^n` 的整周期平移让两处原座号相同，再用约瑟夫迭代的整数上下界把后续座号分开。
+
+小实例：从 32 出发的 306 人圈在第 1、2 圈读到 50→38；从 56 出发的 4,698 人圈在第 3、4 圈读到 50→41。当时偶游标分别为 32 和 14，相差 3 的是下一原座号。两例以实际淘汰独立核对；另用整数迭代独立代入了 6 组理论构造。任意间隔由 Lean 证明，不由这些算例外推。这个障碍只针对丢掉圈次的规则，不排除携带圈次或其他状态信息的动态桥。 在公开仓运行 `lake build` 和 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
