@@ -1069,4 +1069,100 @@ theorem oddWordPath_short_nondescending_bound {w : List ℕ} {x y L : ℕ}
       oddWordPath_nondescending_source_bound path contract rise
     _ ≤ _ := Nat.add_le_add den (Nat.mul_le_mul pow (contract.le.trans den))
 
+/-- 起点每增加一个余类周期，末点增加两倍字增益。 -/
+theorem oddWordPath_translate (w : List ℕ) {x y : ℕ}
+    (xp : 0 < x) (xe : x % 2 = 0) (ye : y % 2 = 0) (t : ℕ) :
+    OddWordPath w (x + 2 * oddWordDen w * t) (y + 2 * oddWordGain w * t) ↔
+    OddWordPath w x y := by
+  have xp' : 0 < x + 2 * oddWordDen w * t := by positivity
+  have xe' : (x + 2 * oddWordDen w * t) % 2 = 0 := by
+    rw [mul_assoc]; omega
+  have ye' : (y + 2 * oddWordGain w * t) % 2 = 0 := by
+    rw [mul_assoc]; omega
+  rw [oddWordPath_iff_affine w xp' xe' ye', oddWordPath_iff_affine w xp xe ye]
+  rw [show oddWordDen w * (y + 2 * oddWordGain w * t + 2) =
+    oddWordDen w * (y+2) + oddWordDen w * (2 * oddWordGain w * t) by ring]
+  rw [show oddWordGain w * (x + 2 * oddWordDen w * t + 2) + oddWordOffset w =
+    (oddWordGain w * (x+2) + oddWordOffset w) + oddWordDen w * (2 * oddWordGain w * t) by ring]
+  exact ⟨Nat.add_right_cancel, fun eq ↦ congrArg (· + _) eq⟩
+
+/-- 读出唯一的提升数位只需要旧前缀的增益和其最小起点所到达的末点。 -/
+theorem oddPrefixCarry_iff_local (label : ℕ → ℕ) (n y t : ℕ)
+    (hy : OddWordPath (oddLabelPrefix label n) (leastOddPrefixStart label n) y)
+    (ht : t < 2^(label n+1)) :
+    t = oddPrefixCarry label n ↔
+      (y/2 + 1 + oddWordGain (oddLabelPrefix label n) * t).factorization 2 = label n := by
+  let w := oddLabelPrefix label n
+  let x := leastOddPrefixStart label n
+  let d := oddPrefixCarry label n
+  let k := label n
+  let M := 2 * oddWordDen w
+  let A := oddWordGain w
+  have hm : M = 2^(oddLabelWordClock w+1) := by simp [M, oddWordDen, pow_succ']
+  have split : oddLabelPrefix label (n+1) = w ++ [k] := by
+    unfold w k oddLabelPrefix
+    rw [List.ofFn_add]
+    simp [List.ofFn_succ]
+  obtain ⟨xp, xe, _⟩ := leastOddPrefixStart_valid label n
+  have ye := oddWordPath_even w hy
+  have pos (s : ℕ) : 0 < x + M*s := by exact lt_of_lt_of_le xp (Nat.le_add_right _ _)
+  have even (s : ℕ) : (x + M*s) % 2 = 0 := by dsimp [M]; rw [mul_assoc]; omega
+  have path (s : ℕ) : OddWordPath w (x+M*s) (y+2*A*s) :=
+    (oddWordPath_translate w xp xe ye s).mpr hy
+  have forw (s : ℕ) (h : HasOddLabelWord (w ++ [k]) (x+M*s)) :
+      (y/2 + 1 + A*s).factorization 2 = k := by
+    obtain ⟨z, full⟩ := oddWordPath_of_word _ (even s) h
+    obtain ⟨u, pre, z', edge, _⟩ := (oddWordPath_append_iff w [k] (even s)).mp full
+    have ha := (oddWordPath_iff_affine w (pos s) (even s) edge.2.1).mp pre
+    have hb := (oddWordPath_iff_affine w (pos s) (even s)
+      (oddWordPath_even w (path s))).mp (path s)
+    have he := ha.trans hb.symm
+    have eu : u = y+2*A*s := by
+      have hd : 0 < oddWordDen w := by unfold oddWordDen; positivity
+      have h := Nat.eq_of_mul_eq_mul_left hd he
+      omega
+    have e := (nextWithOddCount_eq_factorization edge).symm
+    rw [eu, mul_assoc (2 : ℕ), show (y + 2*(A*s))/2+1 = y/2+1+A*s by omega] at e
+    exact e
+  have atD : HasOddLabelWord (w ++ [k]) (x+M*d) := by
+    have he := (oddPrefixCarry_spec label n).1
+    rw [← hm] at he
+    rw [← split, ← he]
+    exact (leastOddPrefixStart_valid label (n+1)).2.2
+  refine ⟨fun h ↦ h.symm ▸ forw d atD, fun h ↦ ?_⟩
+  have zp : 0 < y+2*A*t := by
+    have hn := nextN_source_le (oddWordPath_nextN hy)
+    by_contra! no
+    have y0 : y = 0 := by omega
+    simp [y0] at hn
+    omega
+  have ze : (y+2*A*t)%2 = 0 := by rw [mul_assoc]; omega
+  obtain ⟨z, edge⟩ := next_exists zp ze
+  obtain ⟨k', e⟩ := next_iff_exists_odd_count.mp edge
+  have hk := nextWithOddCount_eq_factorization e
+  rw [mul_assoc (2 : ℕ), show (y + 2*(A*t))/2+1 = y/2+1+A*t by omega, h] at hk
+  rw [hk] at e
+  have word (u : List ℕ) {a b : ℕ} (p : OddWordPath u a b) : HasOddLabelWord u a := by
+    induction u generalizing a with
+    | nil => trivial
+    | cons l u ih =>
+      obtain ⟨c, st, tail⟩ := p
+      exact ⟨c, st, ih tail⟩
+  have atT : HasOddLabelWord (w ++ [k]) (x+M*t) :=
+    word _ ((oddWordPath_append_iff w [k] (even t)).mpr ⟨_, path t, z, e, rfl, e.2.2.1⟩)
+  have eq := (hasOddLabelWord_iff_modEq _ (even t) (even d) (pos d) atT).mp atD
+  have clock : 2^(oddLabelWordClock (w ++ [k])+1) = M * 2^(k+1) := by
+    rw [hm, ← pow_add]
+    congr 1
+    simp [oddLabelWordClock, List.sum_append]
+    omega
+  rw [clock] at eq
+  have mod := (Nat.ModEq.mul_left_cancel' (show M ≠ 0 by rw [hm]; positivity))
+    (Nat.ModEq.add_left_cancel' x eq)
+  change t % 2^(k+1) = d % 2^(k+1) at mod
+  have ht' : t < 2^(k+1) := ht
+  have hd' : d < 2^(k+1) := (oddPrefixCarry_spec label n).2
+  rw [Nat.mod_eq_of_lt ht', Nat.mod_eq_of_lt hd'] at mod
+  exact mod
+
 end ChainReading

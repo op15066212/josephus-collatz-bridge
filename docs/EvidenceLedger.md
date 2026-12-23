@@ -88,6 +88,8 @@
 
 [提升数位与无限实现](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddPrefixCarry_spec` 计算延长一条边时的最小起点增量；`infinite_odd_labels_iff_eventually_zero_carries` 说明整条标签流有正偶实现，当且仅当提升数位最终全为零。这里的数位不是奇轮标签。
 
+[提升数位的局部证书](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_translate` 给出起点与末点的联动平移；`oddPrefixCarry_iff_local` 只用旧前缀的增益和最小起点对应的末点认证下一数位。它不提供数位最终为零的全局判据。
+
 [约瑟夫根的有界性与奇轮标签](ResetRotation.md#用三个相邻根检查轨道拼接)：`root_bounded_iff_odd_labels_periodic` 和 `root_pairs_escape_of_aperiodic_odd_labels` 迁移有界与非周期行为；`collatz_iff_realized_odd_labels_eventually_one` 仅在已实现的轨道上量化，把考拉兹命中 1 精确对应到最终全 1 的标签。
 
 [周期字的精确闭路判据](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_closed_iff` 把闭路等价为一个仿射不动点等式；`oddWordPath_closed_unique` 证明每个非空字至多有一个闭路起点。
