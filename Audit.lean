@@ -227,6 +227,10 @@ import ChainReadingWords
 #print axioms ChainReading.leastOddPrefixStart_le_modulus
 #check ChainReading.leastOddPrefixStart_dvd_succ_sub
 #print axioms ChainReading.leastOddPrefixStart_dvd_succ_sub
+#check ChainReading.oddPrefixCarry_spec
+#print axioms ChainReading.oddPrefixCarry_spec
+#check ChainReading.infinite_odd_labels_iff_eventually_zero_carries
+#print axioms ChainReading.infinite_odd_labels_iff_eventually_zero_carries
 #check ChainReading.infinite_odd_labels_iff_bounded_minima
 #print axioms ChainReading.infinite_odd_labels_iff_bounded_minima
 #check ChainReading.oddWordPath_closed_iff

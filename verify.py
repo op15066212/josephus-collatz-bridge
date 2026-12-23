@@ -116,6 +116,8 @@ REQUIRED = (
     'ChainReading.leastOddPrefixStart_monotone',
     'ChainReading.leastOddPrefixStart_le_modulus',
     'ChainReading.leastOddPrefixStart_dvd_succ_sub',
+    'ChainReading.oddPrefixCarry_spec',
+    'ChainReading.infinite_odd_labels_iff_eventually_zero_carries',
     'ChainReading.infinite_odd_labels_iff_bounded_minima',
     'ChainReading.oddWordPath_closed_iff',
     'ChainReading.oddWordPath_iff_affine',

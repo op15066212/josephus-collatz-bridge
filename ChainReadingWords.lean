@@ -51,6 +51,15 @@ def oddLabelWordClock (w : List ℕ) : ℕ := (w.map (· + 1)).sum
 private theorem oddLabelWordClock_cons (k : ℕ) (w : List ℕ) :
     oddLabelWordClock (k :: w) = k+1+oddLabelWordClock w := rfl
 
+/-- 总加速步数就是折半边数加上边内奇轮的总次数。 -/
+theorem oddLabelWordClock_eq_length_add_sum (w : List ℕ) :
+    oddLabelWordClock w = w.length + w.sum := by
+  induction w with
+  | nil => rfl
+  | cons k w ih =>
+    change k+1+oddLabelWordClock w = w.length+1+(k+w.sum)
+    omega
+
 private theorem hasOddLabelWord_lift (w : List ℕ) {x u : ℕ}
     (a : HasOddLabelWord w x) (up : 0 < u)
     (hm : x ≡ u [MOD 2^(oddLabelWordClock w+1)]) : HasOddLabelWord w u := by
@@ -380,6 +389,84 @@ theorem infinite_odd_labels_iff_bounded_minima (label : ℕ → ℕ) :
     obtain ⟨v, _, hv⟩ := (all_prefixes_iff_infinite_odd_labels label _).mp h
     exact ⟨v, hv⟩
 
+/-- 延长标签前缀时，以旧模数为单位的最小起点增量。 -/
+noncomputable def oddPrefixCarry (label : ℕ → ℕ) (n : ℕ) : ℕ :=
+  (leastOddPrefixStart label (n+1) - leastOddPrefixStart label n) /
+    2^(oddLabelWordClock (oddLabelPrefix label n)+1)
+
+/-- 每个增量是旧模数乘以一个小于新旧模数之比的数位。 -/
+theorem oddPrefixCarry_spec (label : ℕ → ℕ) (n : ℕ) :
+    let M := 2^(oddLabelWordClock (oddLabelPrefix label n)+1)
+    leastOddPrefixStart label (n+1) = leastOddPrefixStart label n + M * oddPrefixCarry label n ∧
+      oddPrefixCarry label n < 2^(label n+1) := by
+  let M := 2^(oddLabelWordClock (oddLabelPrefix label n)+1)
+  let x := leastOddPrefixStart label n
+  let y := leastOddPrefixStart label (n+1)
+  let d := oddPrefixCarry label n
+  have sub : M * d = y-x := by
+    change M * ((y-x)/M) = y-x
+    rw [mul_comm, Nat.div_mul_cancel (leastOddPrefixStart_dvd_succ_sub label n)]
+  have eq : y = x + M*d := by
+    rw [sub, Nat.add_sub_of_le (leastOddPrefixStart_monotone label (Nat.le_succ n))]
+  refine ⟨eq, ?_⟩
+  have split : oddLabelPrefix label (n+1) = oddLabelPrefix label n ++ [label n] := by
+    unfold oddLabelPrefix
+    rw [List.ofFn_add]
+    simp [List.ofFn_succ]
+  have clock : oddLabelWordClock (oddLabelPrefix label (n+1)) =
+      oddLabelWordClock (oddLabelPrefix label n) + (label n+1) := by
+    simp [split, oddLabelWordClock, List.sum_append]
+  have upper := leastOddPrefixStart_le_modulus label (n+1)
+  rw [clock, show oddLabelWordClock (oddLabelPrefix label n) + (label n+1) + 1 =
+    (oddLabelWordClock (oddLabelPrefix label n)+1) + (label n+1) by omega, pow_add] at upper
+  have xpos : 0 < x := by
+    classical
+    change 0 < leastOddPrefixStart label n
+    unfold leastOddPrefixStart
+    exact (Nat.find_spec (exists_hasOddLabelWord (oddLabelPrefix label n))).1
+  apply Nat.lt_of_mul_lt_mul_left (a := M)
+  change y ≤ M * 2^(label n+1) at upper
+  change M*d < M * 2^(label n+1)
+  calc
+    M*d < y := by rw [eq]; omega
+    _ ≤ _ := upper
+
+/-- 整条标签流有正偶实现，当且仅当从某处起不再需要非零提升数位。 -/
+theorem infinite_odd_labels_iff_eventually_zero_carries (label : ℕ → ℕ) :
+    (∃ v : ℕ → ℕ, ∀ i, NextWithOddCount (v i) (v (i+1)) (label i)) ↔
+    ∃ N, ∀ n ≥ N, oddPrefixCarry label n = 0 := by
+  rw [infinite_odd_labels_iff_bounded_minima]
+  constructor
+  · rintro ⟨B, bound⟩
+    refine ⟨B, fun n hn ↦ ?_⟩
+    let M := 2^(oddLabelWordClock (oddLabelPrefix label n)+1)
+    have len : (oddLabelPrefix label n).length = n := by simp [oddLabelPrefix]
+    have big : B < M := by
+      apply lt_of_le_of_lt _ Nat.lt_two_pow_self
+      rw [oddLabelWordClock_eq_length_add_sum, len]
+      omega
+    have eq := (oddPrefixCarry_spec label n).1
+    change leastOddPrefixStart label (n+1) = _ + M * oddPrefixCarry label n at eq
+    by_contra ne
+    have hd : 1 ≤ oddPrefixCarry label n := Nat.pos_of_ne_zero ne
+    have mul := Nat.mul_le_mul_left M hd
+    simp only [mul_one] at mul
+    have b := bound (n+1)
+    omega
+  · rintro ⟨N, zero⟩
+    have eq (k : ℕ) : leastOddPrefixStart label (N+k) = leastOddPrefixStart label N := by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [← Nat.add_assoc, (oddPrefixCarry_spec label (N+k)).1, zero _ (by omega), mul_zero,
+          add_zero, ih]
+    refine ⟨leastOddPrefixStart label N, fun n ↦ ?_⟩
+    by_cases hn : N ≤ n
+    · have h := eq (n-N)
+      rw [Nat.add_sub_of_le hn] at h
+      exact h.le
+    · exact leastOddPrefixStart_monotone label (by omega)
+
 /-- 同时记录一段奇轮标签字的起点和末点。 -/
 def OddWordPath : List ℕ → ℕ → ℕ → Prop
   | [], x, y => x = y ∧ y % 2 = 0
@@ -594,15 +681,6 @@ theorem oddWordCycleStart_eq_some (w : List ℕ) (x : ℕ) :
 example : oddWordCycleStart [1,1,1] = some 2 := by decide
 example : oddWordCycleStart [0,2] = none := by decide
 example : oddWordCycleStart [2] = none := by decide
-
-/-- 总加速步数就是折半边数加上边内奇轮的总次数。 -/
-theorem oddLabelWordClock_eq_length_add_sum (w : List ℕ) :
-    oddLabelWordClock w = w.length + w.sum := by
-  induction w with
-  | nil => rfl
-  | cons k w ih =>
-    change k+1+oddLabelWordClock w = w.length+1+(k+w.sum)
-    omega
 
 /-- 标签字拼接时，分子与分母分别相乘。 -/
 theorem oddWordGain_append (u v : List ℕ) :
