@@ -126,6 +126,8 @@
 
 [短周期尾的标签刚性](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_two_iff_all_one` 证明从 2 出发又回到 2 的标签字只能全为 1；结合六边闭路排除，`periodic_grafted_tail_labels_all_one` 证明任何图中可实现、周期不超过六边的尾字都只能由 1 组成。
 
+[七边闭路排除及其独立复算](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordCycleStart_seven_eq_two` 用标签总和及仿射偏移界把七边起点限制在 300 以下，仅对小起点用 Lean 内核计算；`graftedSteps_closed_seven_eq_two` 将排除迁移到根对射线图。`scripts/check-cycle-seven.py` 独立枚举 31,824 个标签字并用整数考拉兹复走唯一候选；它是复算，不是 Lean 证明的前提。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

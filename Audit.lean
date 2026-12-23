@@ -278,6 +278,10 @@ import ChainReadingWords
 #print axioms ChainReading.graftedSteps_closed_short_eq_two
 #check ChainReading.graftedSteps_closed_six_eq_two
 #print axioms ChainReading.graftedSteps_closed_six_eq_two
+#check ChainReading.oddWordCycleStart_seven_eq_two
+#print axioms ChainReading.oddWordCycleStart_seven_eq_two
+#check ChainReading.graftedSteps_closed_seven_eq_two
+#print axioms ChainReading.graftedSteps_closed_seven_eq_two
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter
