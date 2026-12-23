@@ -283,7 +283,7 @@
 
 **联合定理：条件下降端点有实际约瑟夫座位。** [`selected_descent_has_josephus_readout`](https://github.com/op15066212/josephus-collatz-bridge/blob/272eca06221941a7618fde065701a15a0825c85c/ChainReadingCollatz.lean#L4426)把子仓的四模类条件下降与同仓的标准时刻回绕读法合成：在选中模类条件与大小预算成立时，存在 (d\in\{11,13\}) 使 `citer (a+d) n < n`，且该下降端点对应报三圆环中的实际稳定幸存座位。圆环期限和人数随端点增长，不是固定圆环上的无限行走；轨道是否触发模类与预算仍未证明。
 
-**触发缺口的形式化反例。** [`selected_trigger_not_universal`](https://github.com/op15066212/josephus-collatz-bridge/blob/e800edd555656f7becc0b245a08f00e513be3293/ChainReadingCollatz.lean#L4429)证明选中残差过滤器不是全状态触发器：状态 0 已足以反驳“所有 n 都 selected(n)=true”。因此条件下降定理不能被误读成无条件下降；缺少的数学问题准确地落在“每条相关轨道是否命中过滤器并满足预算”。
+**触发缺口的形式化边界。** [`terminal_one_never_selected`](https://github.com/op15066212/josephus-collatz-bridge/blob/bd9a5ec236d6909cdebc273f7166b46365c579a1/ChainReadingCollatz.lean#L4439)证明加速终端轨道 1↔2 永不进入所选残差；[`selected_trigger_not_universal`](https://github.com/op15066212/josephus-collatz-bridge/blob/bd9a5ec236d6909cdebc273f7166b46365c579a1/ChainReadingCollatz.lean#L4451)也证明状态 0 不在过滤器。因此“每条正轨道都命中过滤器”这一全称说法本身过强，必须豁免已知终止轨道。对原定理仍缺少的准确问题是：非终端候选（特别是最小反例）的轨道是否会命中过滤器，并在该次命中满足预算。此处只精炼所需命题，不声称已解决命中性。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
