@@ -418,6 +418,11 @@ REQUIRED = (
     'ChainReading.residualRawSeatEdge_iff',
     'ChainReading.residualRawSeatEdge_sources',
     'ChainReading.residualRawSeatEdge_twenty_eight',
+    'ChainReading.residualRawSeatTrace_reads_iff',
+    'ChainReading.residualRawSeatTrace_capacity_iff',
+    'ChainReading.residualRawSeatTrace_at_minimum',
+    'ChainReading.residualRawSeatTrace_prefix',
+    'ChainReading.residualRawSeatTrace_twenty_eight_capacity',
 )
 
 

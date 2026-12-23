@@ -5504,6 +5504,96 @@ theorem periodic_orbit_has_all_large_finite_circle_reads {x p M : ℕ}
 def residualOrbitBulkNeed (x a K : ℕ) : ℕ :=
   residualGraphBulkNeed K a (residualOrbitEdgeList x K)
 
+/-- A path of raw seats in successive sweeps, starting at the first sweep
+and using a single physical circle. There are K edges and K+1 read seats. -/
+def residualRawSeatTrace (x a K bulk : ℕ) (seats : ℕ → ℕ) : Prop :=
+  residualCursorSeat (K+1) bulk a 1 x = some (seats 0) ∧
+    ∀ j < K, residualRawSeatEdge (K+1) bulk a j (seats j) (seats (j+1))
+
+theorem residualRawSeatTrace_reads_iff (x a K bulk : ℕ) (seats : ℕ → ℕ) :
+    residualRawSeatTrace x a K bulk seats ↔
+      ∀ j ≤ K, residualCursorSeat (K+1) bulk a (j+1) (TcIter j x) = some (seats j) := by
+  have recover {k r s : ℕ} (hk : k ≤ K+1)
+      (read : residualCursorSeat (K+1) bulk a k r = some s) :
+      residualSeatCursor a k s = r := by
+    rw [(residualCursorSeat_eq_some_iff hk).mp read |>.2, residualSeatCursor_lift]
+  have advance {j r s : ℕ} (hj : j ≤ K)
+      (read : residualCursorSeat (K+1) bulk a (j+1) r = some s) :
+      threeSweepDecode (Josephus32.iter j (s-(3*a+2))) = Tc r := by
+    rw [← Option.some.injEq, ← Option.map_some (f := fun s ↦
+      threeSweepDecode (Josephus32.iter j (s-(3*a+2)))), ← read]
+    change residualReadStep (K+1) bulk a j r = some (Tc r)
+    rw [residualReadStep_eq (by omega)]
+    exact ite_eq_left ((residualCursorSeat_eq_some_iff (by omega)).mp read).1
+  constructor
+  · rintro ⟨start,steps⟩ j hj
+    induction j with
+    | zero => exact start
+    | succ j ih =>
+      obtain ⟨r,y,src,eq,dst⟩ := steps j (by omega)
+      have prev := ih (by omega)
+      have same := (recover (by omega) src).symm.trans (recover (by omega) prev)
+      subst r
+      have next := (advance (by omega) prev).symm.trans eq
+      rw [TcIter_succ,next]
+      exact dst
+  · intro reads
+    refine ⟨reads 0 (Nat.zero_le _), fun j hj ↦ ?_⟩
+    have src := reads j (by omega)
+    refine ⟨TcIter j x,TcIter (j+1) x,src,?_,reads (j+1) (by omega)⟩
+    rw [TcIter_succ]
+    exact advance (by omega) src
+
+/-- Exact bulk threshold for physical reads at both ends of every edge.
+The last vertex contributes its own capacity check. Above the threshold
+every visible original seat is fixed by the tail and sweep, independent of bulk. -/
+theorem residualRawSeatTrace_capacity_iff (x a K bulk : ℕ) (seats : ℕ → ℕ) :
+    residualRawSeatTrace x a K bulk seats ↔
+      residualOrbitBulkNeed x a (K+1) ≤ bulk ∧
+      ∀ j ≤ K, seats j = JnextC.jiter (j+1) (TcIter j x)+3*a+2 := by
+  rw [residualRawSeatTrace_reads_iff]
+  change _ ↔ residualGraphBulkNeed (K+1) a (residualOrbitEdgeList x (K+1)) ≤ bulk ∧ _
+  rw [← residualOrbitPath_capacity_iff]
+  constructor
+  · intro seen
+    constructor
+    · intro j hj
+      have fit := ((residualCursorSeat_eq_some_iff (by omega)).mp (seen j (by omega))).1
+      rw [residualPredecessor_iff hj]
+      exact ⟨fit,Tc_predecessor_iff _ _ |>.mp ((TcIter_succ j x).symm)⟩
+    · intro j hj
+      exact ((residualCursorSeat_eq_some_iff (by omega)).mp (seen j hj)).2
+  · rintro ⟨path,labels⟩ j hj
+    have hj' : j < K+1 := by omega
+    exact (residualCursorSeat_eq_some_iff (by omega)).mpr
+      ⟨((residualPredecessor_iff hj').mp (path j hj')).1,labels j hj⟩
+
+/-- At the exact threshold the entire trace is physically present. -/
+theorem residualRawSeatTrace_at_minimum (x a K : ℕ) :
+    residualRawSeatTrace x a K (residualOrbitBulkNeed x a (K+1))
+      (fun j ↦ JnextC.jiter (j+1) (TcIter j x)+3*a+2) :=
+  (residualRawSeatTrace_capacity_iff ..).mpr ⟨le_rfl,fun _ _ ↦ rfl⟩
+
+/-- Two realizations at the same tail have identical raw seats on every
+shared sweep, even when the horizons and bulk parameters differ. -/
+theorem residualRawSeatTrace_prefix {x a K L b c : ℕ} {s t : ℕ → ℕ}
+    (first : residualRawSeatTrace x a K b s)
+    (second : residualRawSeatTrace x a L c t) {j : ℕ} (hj : j ≤ K) (hj' : j ≤ L) :
+    s j = t j :=
+  ((residualRawSeatTrace_capacity_iff ..).mp first).2 j hj |>.trans
+    (((residualRawSeatTrace_capacity_iff ..).mp second).2 j hj').symm
+
+/-- In the 28-seat example the final read raises the necessary bulk to three. -/
+theorem residualRawSeatTrace_twenty_eight_capacity (bulk : ℕ) :
+    (∃ seats, residualRawSeatTrace 5 1 1 bulk seats) ↔ 3 ≤ bulk := by
+  have bound : residualOrbitBulkNeed 5 1 2 = 3 := by decide
+  constructor
+  · rintro ⟨seats,trace⟩
+    simpa only [bound] using ((residualRawSeatTrace_capacity_iff ..).mp trace).1
+  · intro fit
+    exact ⟨_, (residualRawSeatTrace_capacity_iff ..).mpr
+      ⟨by simpa only [bound] using fit, fun _ _ ↦ rfl⟩⟩
+
 /-- The capacity profile over all finite prefixes is bounded exactly when the accelerated
 orbit has at most base-2 exponential growth. This is weaker than boundedness and is therefore
 a precise diagnostic of what circle capacity alone can and cannot detect. -/

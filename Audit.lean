@@ -825,3 +825,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualRawSeatEdge_sources
 #check ChainReading.residualRawSeatEdge_twenty_eight
 #print axioms ChainReading.residualRawSeatEdge_twenty_eight
+#check ChainReading.residualRawSeatTrace_reads_iff
+#print axioms ChainReading.residualRawSeatTrace_reads_iff
+#check ChainReading.residualRawSeatTrace_capacity_iff
+#print axioms ChainReading.residualRawSeatTrace_capacity_iff
+#check ChainReading.residualRawSeatTrace_at_minimum
+#print axioms ChainReading.residualRawSeatTrace_at_minimum
+#check ChainReading.residualRawSeatTrace_prefix
+#print axioms ChainReading.residualRawSeatTrace_prefix
+#check ChainReading.residualRawSeatTrace_twenty_eight_capacity
+#print axioms ChainReading.residualRawSeatTrace_twenty_eight_capacity
