@@ -50,6 +50,8 @@
 [工作区只读盘点工具](scripts/workspace-inventory.py)：`python3 -B scripts/workspace-inventory.py "目录" --git --limit 100`。每次只列一层；有 `next_after` 就用相同参数加 `--after` 接续。盘点期间目录若有变动，重新从第一页开始。工具不跟随链接或 Windows 重解析点；`--git` 只给本页普通文件标注 Git 索引和忽略状态，不能用这些状态判断文件是否可删除。`page_logical_bytes` 不含子目录，也不是可回收空间。回归测试：`python3 -B -m unittest test_workspace_inventory`。
 
 GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消息含 `[lean]` 才运行该任务。手动运行须勾选 `run_lean`。阅读页一致性单独核验；判断远端 Lean 是否通过，要看 `build` 任务是否成功，不能只看整个工作流是否显示绿色。
+
+同一 Git ref 的核验仍串行，但使用 GitHub Actions 的 [`queue: max`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。后续推送不会按默认单等待位规则替换前一个待运行核验；每组最多允许 100 个等待项，超过上限仍可能取消。排队不是核验通过，请查目标提交对应的 `build` 任务。
 第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的指定声明，具体范围见[证据台账](docs/EvidenceLedger.md)。其中包括[两根恢复与取整链计数](ChainReading.lean)，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
 
 检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。[取整链的五项类型检查](ChainReadingSpec.lean)在构建时另外用 Lean 固定关键命题，避免仅凭名称相同就接受变弱的结论；其余声明的假设仍需人工核对。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。

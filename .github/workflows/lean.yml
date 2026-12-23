@@ -14,6 +14,7 @@ env:
 concurrency:
   group: lean-${{ github.ref }}
   cancel-in-progress: false
+  queue: max # Keep queued proof runs when a later docs push arrives.
 permissions:
   contents: read
 jobs:
