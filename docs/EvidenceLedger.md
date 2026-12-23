@@ -283,6 +283,8 @@
 
 **联合定理：条件下降端点有实际约瑟夫座位。** [`selected_descent_has_josephus_readout`](https://github.com/op15066212/josephus-collatz-bridge/blob/272eca06221941a7618fde065701a15a0825c85c/ChainReadingCollatz.lean#L4426)把子仓的四模类条件下降与同仓的标准时刻回绕读法合成：在选中模类条件与大小预算成立时，存在 (d\in\{11,13\}) 使 `citer (a+d) n < n`，且该下降端点对应报三圆环中的实际稳定幸存座位。圆环期限和人数随端点增长，不是固定圆环上的无限行走；轨道是否触发模类与预算仍未证明。
 
+**触发缺口的形式化反例。** [`selected_trigger_not_universal`](https://github.com/op15066212/josephus-collatz-bridge/blob/e800edd555656f7becc0b245a08f00e513be3293/ChainReadingCollatz.lean#L4429)证明选中残差过滤器不是全状态触发器：状态 0 已足以反驳“所有 n 都 selected(n)=true”。因此条件下降定理不能被误读成无条件下降；缺少的数学问题准确地落在“每条相关轨道是否命中过滤器并满足预算”。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
