@@ -4203,4 +4203,87 @@ theorem residualPredecessor_finite_graph_iff {K a : ℕ} (edges : List (ℕ × �
       · exact residualPredecessor_mono (layers u (List.mem_cons_of_mem _ hu))
           (le_max_left bulk need) (hbulk u hu)
 
+private theorem residualGraph_ceiling (r a d b : ℕ) (hd : 0 < d) :
+    (r+2*a+1)/d+1 ≤ b ↔ r+2*a+2 ≤ d*b := by
+  constructor
+  · intro h
+    have q : (r+2*a+1)/d < b := by omega
+    have lt := (Nat.div_lt_iff_lt_mul hd).mp q
+    nlinarith [lt]
+  · intro h
+    have lt : r+2*a+1 < b*d := by nlinarith [h]
+    have q := (Nat.div_lt_iff_lt_mul hd).mpr lt
+    omega
+
+def residualEdgeBulkNeed (K a j r : ℕ) : ℕ :=
+  (r+2*threeResidual (j+1) a+1) / (2^(j+1)*3^(K-(j+1)))+1
+
+theorem residualPredecessor_requirement_iff {K bulk a j y r : ℕ} (h : j < K) :
+    residualPredecessor K bulk a j y r ↔
+      Tc r = y ∧ residualEdgeBulkNeed K a j r ≤ bulk := by
+  rw [residualPredecessor_iff h]
+  have dpos : 0 < 2^(j+1)*3^(K-(j+1)) := by positivity
+  have assoc : 2^(j+1)*(3^(K-(j+1))*bulk) =
+      (2^(j+1)*3^(K-(j+1)))*bulk := by ring
+  constructor
+  · rintro ⟨fit,branch⟩
+    have cap : r+2*threeResidual (j+1) a+2 ≤
+        (2^(j+1)*3^(K-(j+1)))*bulk := by nlinarith [fit]
+    exact ⟨(Tc_predecessor_iff r y).mpr branch,
+      (residualGraph_ceiling r (threeResidual (j+1) a)
+        (2^(j+1)*3^(K-(j+1))) bulk dpos).mpr cap⟩
+  · rintro ⟨trans,need⟩
+    have cap := (residualGraph_ceiling r (threeResidual (j+1) a)
+      (2^(j+1)*3^(K-(j+1))) bulk dpos).mp need
+    exact ⟨by nlinarith [cap],(Tc_predecessor_iff r y).mp trans⟩
+
+def residualGraphBulkNeed (K a : ℕ) (edges : List (ℕ × ℕ × ℕ)) : ℕ :=
+  edges.foldr (fun e b ↦ max (residualEdgeBulkNeed K a e.1 e.2.1) b) 0
+
+theorem residualGraphBulkNeed_le_iff {K a bulk : ℕ} (edges : List (ℕ × ℕ × ℕ)) :
+    residualGraphBulkNeed K a edges ≤ bulk ↔
+      ∀ e ∈ edges, residualEdgeBulkNeed K a e.1 e.2.1 ≤ bulk := by
+  induction edges with
+  | nil => simp [residualGraphBulkNeed]
+  | cons e es ih =>
+    change (max (residualEdgeBulkNeed K a e.1 e.2.1) (residualGraphBulkNeed K a es) ≤ bulk) ↔
+      ∀ u ∈ e::es, residualEdgeBulkNeed K a u.1 u.2.1 ≤ bulk
+    rw [Nat.max_le, ih]
+    constructor
+    · rintro ⟨head,tail⟩ u hu
+      rcases List.mem_cons.mp hu with eq | tailMem
+      · simpa [eq] using head
+      · exact tail u tailMem
+    · intro all
+      exact ⟨all e List.mem_cons_self, fun u hu ↦ all u (List.mem_cons_of_mem _ hu)⟩
+
+/-- Exact threshold for a whole finite diagram, not merely a sufficient capacity. -/
+theorem residualPredecessor_finite_graph_at_bulk_iff {K a bulk : ℕ}
+    (edges : List (ℕ × ℕ × ℕ)) (layers : ∀ e ∈ edges, e.1 < K) :
+    (∀ e ∈ edges, residualPredecessor K bulk a e.1 e.2.2 e.2.1) ↔
+      (∀ e ∈ edges, Tc e.2.1 = e.2.2) ∧ residualGraphBulkNeed K a edges ≤ bulk := by
+  constructor
+  · intro all
+    constructor
+    · intro e mem
+      exact ((residualPredecessor_requirement_iff (layers e mem)).mp (all e mem)).1
+    · apply (residualGraphBulkNeed_le_iff edges).mpr
+      intro e mem
+      exact ((residualPredecessor_requirement_iff (layers e mem)).mp (all e mem)).2
+  · rintro ⟨valid,cap⟩ e mem
+    exact (residualPredecessor_requirement_iff (layers e mem)).mpr
+      ⟨valid e mem,(residualGraphBulkNeed_le_iff edges).mp cap e mem⟩
+
+theorem residualPredecessor_finite_graph_least {K a : ℕ}
+    (edges : List (ℕ × ℕ × ℕ)) (layers : ∀ e ∈ edges, e.1 < K)
+    (valid : ∀ e ∈ edges, Tc e.2.1 = e.2.2) :
+    IsLeast {bulk | ∀ e ∈ edges, residualPredecessor K bulk a e.1 e.2.2 e.2.1}
+      (residualGraphBulkNeed K a edges) := by
+  constructor
+  · intro e mem
+    exact (residualPredecessor_finite_graph_at_bulk_iff edges layers).mpr
+      ⟨valid,le_rfl⟩ e mem
+  · intro bulk all
+    exact ((residualPredecessor_finite_graph_at_bulk_iff edges layers).mp all).2
+
 end ChainReading

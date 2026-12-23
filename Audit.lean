@@ -474,6 +474,14 @@ import ChainReadingWords
 #print axioms ChainReading.residualPredecessor_mono
 #check ChainReading.residualPredecessor_finite_graph_iff
 #print axioms ChainReading.residualPredecessor_finite_graph_iff
+#check ChainReading.residualGraphBulkNeed_le_iff
+#print axioms ChainReading.residualGraphBulkNeed_le_iff
+#check ChainReading.residualPredecessor_requirement_iff
+#print axioms ChainReading.residualPredecessor_requirement_iff
+#check ChainReading.residualPredecessor_finite_graph_at_bulk_iff
+#print axioms ChainReading.residualPredecessor_finite_graph_at_bulk_iff
+#check ChainReading.residualPredecessor_finite_graph_least
+#print axioms ChainReading.residualPredecessor_finite_graph_least
 #check ChainReading.residualPredecessor_capacity_example
 #print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer
