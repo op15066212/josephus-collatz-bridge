@@ -161,6 +161,8 @@
 
 报三首圈的第 r 名幸存者，若 r 为奇数、圆环够长，其原座号 s 能读出标准轨道 `r→2(s+1)→s+1`。四人圈和五人圈都能读出 `3→10→5`，绕回后下一淘汰却分别是 2 号和 1 号。因此，保留了考拉兹相位，并不等于保留了圆环计数器或完整淘汰史。[首圈](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654) · [回绕反例](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720)
 
+**完整圆环现已可重放。** [Lean 模型](ChainReadingCollatz.lean#L2919)以表头记录续报位置，逐次删除并旋转余表，直到只剩赢家。首圈公式给出一般报数下的淘汰序列和续报位置；报三四人圈与五人圈的赢家分别是 1 和 4。全程淘汰模型不等于全程考拉兹对应。
+
 [折半图内十六边闭路排除（#8）](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2363)是另一个已证结果，不另计主题。它按折半边计时，不等于标准步数的周期下界，也不排除更长周期或逃逸。
 
 ## 从记录回到实际轨道

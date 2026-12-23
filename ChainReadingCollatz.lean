@@ -2732,4 +2732,221 @@ example : ¬ FirstDeletionAfterWrap 2 1 1 := by
   unfold FirstDeletionAfterWrap
   decide
 
+section CircleElimination
+variable {α β : Type*}
+
+/-- The list begins at the next seat to count. Remove the q-th living seat and resume at its successor. -/
+def circleDelete (q : ℕ) (seats : List α) : Option (α × List α) :=
+  if seats.length < 2 then none
+  else
+    let i := (q-1) % seats.length
+    match seats.drop i with
+    | [] => none
+    | a :: rest => some (a, rest ++ seats.take i)
+
+/-- Replay at most fuel deletions. Stopping at a singleton leaves the winner intact. -/
+def circleRun (q : ℕ) : ℕ → List α → List α × List α
+  | 0, seats => ([], seats)
+  | fuel+1, seats =>
+    match circleDelete q seats with
+    | none => ([], seats)
+    | some (a, rest) =>
+      let (deleted, live) := circleRun q fuel rest
+      (a :: deleted, live)
+
+theorem circleDelete_of_split (q : ℕ) (left right : List α) (a : α)
+    (enough : 2 ≤ (left ++ a :: right).length)
+    (idx : (q-1) % (left ++ a :: right).length = left.length) :
+    circleDelete q (left ++ a :: right) = some (a, right ++ left) := by
+  rw [circleDelete, ite_eq_right (by omega), idx]
+  dsimp only
+  rw [List.drop_left, List.take_left]
+
+/-- Circular counting depends on current positions, not the original seat labels. -/
+theorem circleDelete_map (f : α → β) (q : ℕ) (seats : List α) :
+    circleDelete q (seats.map f) =
+      (circleDelete q seats).map (fun (a, rest) ↦ (f a, rest.map f)) := by
+  unfold circleDelete
+  simp only [List.length_map, ← List.map_drop, ← List.map_take]
+  split
+  · rfl
+  · cases seats.drop ((q-1) % seats.length) <;> simp [List.map_append]
+
+theorem circleRun_map (f : α → β) (q fuel : ℕ) (seats : List α) :
+    circleRun q fuel (seats.map f) =
+      ((circleRun q fuel seats).1.map f, (circleRun q fuel seats).2.map f) := by
+  induction fuel generalizing seats with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [circleRun, circleDelete_map]
+    rcases he : circleDelete q seats with _ | ⟨a, rest⟩
+    · rfl
+    · simp [ih rest]
+
+/-- A deletion and the resumed circle partition the original list up to its cyclic order. -/
+theorem circleDelete_partition {q : ℕ} {seats rest : List α} {a : α}
+    (h : circleDelete q seats = some (a, rest)) :
+    (a :: rest).Perm seats := by
+  let i := (q-1) % seats.length
+  unfold circleDelete at h
+  split at h
+  · contradiction
+  · dsimp only at h
+    change (match seats.drop i with
+      | [] => (none : Option (α × List α))
+      | b :: bs => some (b, bs ++ seats.take i)) = some (a, rest) at h
+    cases hd : seats.drop i with
+    | nil => simp [hd] at h
+    | cons b bs =>
+      have eq : (b, bs ++ seats.take i) = (a, rest) := Option.some.inj (by simpa [hd] using h)
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq
+      have swap : ((b :: bs) ++ seats.take i).Perm (seats.take i ++ b :: bs) :=
+        List.perm_append_comm
+      rw [← hd] at swap
+      rw [List.take_append_drop] at swap
+      simpa [hd] using swap
+
+/-- The complete list of emitted labels followed by the remaining seats is a permutation of the input. -/
+theorem circleRun_partition (q fuel : ℕ) (seats : List α) :
+    ((circleRun q fuel seats).1 ++ (circleRun q fuel seats).2).Perm seats := by
+  induction fuel generalizing seats with
+  | zero => simp [circleRun]
+  | succ fuel ih =>
+    simp only [circleRun]
+    rcases h : circleDelete q seats with _ | ⟨a, rest⟩
+    · simp
+    · exact ((ih rest).cons a).trans (circleDelete_partition h)
+
+/-- Nonempty inputs do not lose the last seat, and each scheduled deletion is possible. -/
+theorem circleDelete_exists {q : ℕ} {seats : List α} (h : 2 ≤ seats.length) :
+    ∃ a rest, circleDelete q seats = some (a, rest) := by
+  let i := (q-1) % seats.length
+  have lt : i < seats.length := Nat.mod_lt _ (by omega)
+  have nonempty : 0 < (seats.drop i).length := by rw [List.length_drop]; omega
+  cases hd : seats.drop i with
+  | nil => simp [hd] at nonempty
+  | cons a rest =>
+    refine ⟨a, rest ++ seats.take i, ?_⟩
+    rw [circleDelete, ite_eq_right (by omega)]
+    change (match seats.drop i with
+      | [] => none
+      | b :: bs => some (b, bs ++ seats.take i)) = _
+    rw [hd]
+
+/-- Enough fuel replays all eliminations and leaves exactly one winner. -/
+theorem circleRun_complete (q fuel : ℕ) (seats : List α) (hp : 0 < seats.length)
+    (hf : seats.length ≤ fuel+1) :
+    ∃ last, (circleRun q fuel seats).2 = [last] := by
+  induction fuel generalizing seats with
+  | zero =>
+    cases seats with
+    | nil => simp at hp
+    | cons a tail =>
+      have len : tail.length = 0 := by simp only [List.length_cons] at hf; omega
+      rw [List.length_eq_zero_iff.mp len]
+      exact ⟨a, rfl⟩
+  | succ fuel ih =>
+    by_cases hs : seats.length < 2
+    · cases seats with
+      | nil => simp at hp
+      | cons a tail =>
+        have len : tail.length = 0 := by simp only [List.length_cons] at hs; omega
+        rw [List.length_eq_zero_iff.mp len]
+        exact ⟨a, rfl⟩
+    · obtain ⟨a, rest, step⟩ := circleDelete_exists (q := q) (by omega : 2 ≤ seats.length)
+      have len := (circleDelete_partition step).length_eq
+      simp only [List.length_cons] at len
+      obtain ⟨last, hl⟩ := ih rest (by omega) (by omega)
+      exact ⟨last, by simpa [circleRun, step] using hl⟩
+
+/-- The unwrapped part of a sweep consists of one victim after each group of q−1 living seats. -/
+theorem circleRun_sweep (q : ℕ) (hq : 2 ≤ q) (blocks : List (List α × α))
+    (valid : ∀ b ∈ blocks, b.1.length = q-1) (tail : List α) :
+    circleRun q blocks.length (blocks.flatMap (fun b ↦ b.1 ++ [b.2]) ++ tail) =
+      (blocks.map Prod.snd, tail ++ blocks.flatMap Prod.fst) := by
+  induction blocks generalizing tail with
+  | nil => simp [circleRun]
+  | cons b blocks ih =>
+    obtain ⟨left,a⟩ := b
+    let right := blocks.flatMap (fun b ↦ b.1 ++ [b.2]) ++ tail
+    have len : left.length = q-1 := valid (left,a) (by simp)
+    have big : 2 ≤ (left ++ a :: right).length := by simp [len]; omega
+    have idx : (q-1) % (left ++ a :: right).length = left.length := by
+      rw [Nat.mod_eq_of_lt (by simp [len]), len]
+    have step := circleDelete_of_split q left right a big idx
+    have run := ih (fun b hb ↦ valid b (by simp [hb])) (tail ++ left)
+    simp only [List.length_cons, List.flatMap_cons, List.map_cons]
+    rw [List.append_assoc]
+    change circleRun q (blocks.length+1) ((left ++ [a]) ++ right) = _
+    rw [show (left ++ [a]) ++ right = left ++ a :: right by simp [List.append_assoc]]
+    simp [circleRun, step, right, List.append_assoc, run]
+
+end CircleElimination
+
+/-- Consecutive numbered blocks before the first wrap. Each pair records survivors, then victim. -/
+def numberedSweepBlocks (q : ℕ) : ℕ → ℕ → List (List ℕ × ℕ)
+  | 0, _ => []
+  | m+1, offset =>
+    (List.range' (offset+1) (q-1), offset+q) :: numberedSweepBlocks q m (offset+q)
+
+private theorem numberedSweepBlocks_spec (q m offset : ℕ) :
+    (numberedSweepBlocks q m offset).length = m ∧
+    ∀ b ∈ numberedSweepBlocks q m offset, b.1.length = q-1 := by
+  induction m generalizing offset with
+  | zero => simp [numberedSweepBlocks]
+  | succ m ih =>
+    simp [numberedSweepBlocks, (ih (offset+q)).1]
+    intro a b hab
+    exact (ih (offset+q)).2 (a,b) hab
+
+private theorem numberedSweepBlocks_pack (q m offset : ℕ) (hq : 2 ≤ q) :
+    (numberedSweepBlocks q m offset).flatMap (fun b ↦ b.1 ++ [b.2]) =
+      List.range' (offset+1) (q*m) := by
+  induction m generalizing offset with
+  | zero => simp [numberedSweepBlocks]
+  | succ m ih =>
+    simp only [numberedSweepBlocks, List.flatMap_cons]
+    have e : List.range' (offset+1) (q-1) ++ [offset+q] = List.range' (offset+1) q := by
+      have eq : q-1+1 = q := by omega
+      have nxt : offset+1+(q-1) = offset+q := by omega
+      simpa only [eq, nxt] using (List.range'_1_concat (s := offset+1) (n := q-1)).symm
+    rw [e, ih, Nat.mul_succ, Nat.add_comm (q*m) q, ← List.range'_append_1]
+    congr 2
+    omega
+
+/-- After deleting exactly the first-sweep victims, counting resumes on the unscanned tail,
+then on the survivors of the completed blocks in their original order. -/
+theorem circleRun_firstSweep (q N : ℕ) (hq : 2 ≤ q) :
+    let blocks := numberedSweepBlocks q (N/q) 0
+    circleRun q (N/q) (List.range' 1 N) =
+      (blocks.map Prod.snd, List.range' (q*(N/q)+1) (N%q) ++ blocks.flatMap Prod.fst) := by
+  dsimp
+  have spec := numberedSweepBlocks_spec q (N/q) 0
+  have h := circleRun_sweep q hq _ spec.2 (List.range' (q*(N/q)+1) (N%q))
+  rw [spec.1, numberedSweepBlocks_pack q (N/q) 0 hq] at h
+  have pack : List.range' 1 (q*(N/q)) ++ List.range' (q*(N/q)+1) (N%q) =
+      List.range' 1 N := by
+    rw [Nat.add_comm (q*(N/q)) 1, List.range'_append_1, Nat.add_comm, Nat.mod_add_div]
+  rw [pack] at h
+  exact h
+
+private theorem numberedSweepBlocks_victims (q m offset : ℕ) :
+    (numberedSweepBlocks q m offset).map Prod.snd = List.range' (offset+q) m q := by
+  induction m generalizing offset with
+  | zero => rfl
+  | succ m ih =>
+    rw [List.range'_succ]
+    simp [numberedSweepBlocks, ih]
+
+/-- For the original numbering, every first-pass victim is a multiple of q, in ascending order. -/
+theorem circleRun_firstSweep_victims (q N : ℕ) (hq : 2 ≤ q) :
+    (circleRun q (N/q) (List.range' 1 N)).1 = List.range' q (N/q) q := by
+  rw [circleRun_firstSweep q N hq]
+  simpa using numberedSweepBlocks_victims q (N/q) 0
+
+/-- The two small wrap obstructions persist in the full elimination histories. -/
+theorem circleRun_wrap_obstruction :
+    circleRun 3 3 (List.range' 1 4) = ([3,2,4],[1]) ∧
+    circleRun 3 4 (List.range' 1 5) = ([3,1,5,2],[4]) := by decide
+
 end ChainReading

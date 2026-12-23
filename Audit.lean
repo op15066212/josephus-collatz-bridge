@@ -320,6 +320,24 @@ import ChainReadingWords
 #print axioms ChainReading.firstDeletionAfterWrap_distinct_same_odd_phase
 #check ChainReading.no_next_deletion_from_odd_phase_alone
 #print axioms ChainReading.no_next_deletion_from_odd_phase_alone
+#check ChainReading.circleDelete_of_split
+#print axioms ChainReading.circleDelete_of_split
+#check ChainReading.circleDelete_map
+#print axioms ChainReading.circleDelete_map
+#check ChainReading.circleRun_map
+#print axioms ChainReading.circleRun_map
+#check ChainReading.circleRun_partition
+#print axioms ChainReading.circleRun_partition
+#check ChainReading.circleRun_complete
+#print axioms ChainReading.circleRun_complete
+#check ChainReading.circleRun_sweep
+#print axioms ChainReading.circleRun_sweep
+#check ChainReading.circleRun_firstSweep
+#print axioms ChainReading.circleRun_firstSweep
+#check ChainReading.circleRun_firstSweep_victims
+#print axioms ChainReading.circleRun_firstSweep_victims
+#check ChainReading.circleRun_wrap_obstruction
+#print axioms ChainReading.circleRun_wrap_obstruction
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

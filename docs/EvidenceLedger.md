@@ -136,6 +136,8 @@
 
 [完整两步轨迹仍不能恢复回绕淘汰](ResetRotation.md#用三个相邻根检查轨道拼接)：圈长 4 与 5 都给出奇排名 3、原座 4，因而读到同一段 `3→10→5`，但报三绕回后的下一淘汰分别是原座 2 和 1。`no_next_deletion_from_odd_phase_alone` 严格排除了只用这段轨迹恢复淘汰的办法。若尚有至少两名幸存者且未再次绕回，`firstDeletionAfterWrap_iff` 证明余数 `N%q` 和存活范围精确决定这一次淘汰。
 
+[完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
