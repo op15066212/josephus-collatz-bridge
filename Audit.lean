@@ -460,6 +460,14 @@ import ChainReadingWords
 #print axioms ChainReading.residualCircleRead_all_wraps_iff
 #check ChainReading.threeTailWord_max_residual
 #print axioms ChainReading.threeTailWord_max_residual
+#check ChainReading.residualPredecessor_no_extra_branch
+#print axioms ChainReading.residualPredecessor_no_extra_branch
+#check ChainReading.residualPredecessor_iff
+#print axioms ChainReading.residualPredecessor_iff
+#check ChainReading.residualPredecessor_has_two_iff
+#print axioms ChainReading.residualPredecessor_has_two_iff
+#check ChainReading.residualPredecessor_capacity_example
+#print axioms ChainReading.residualPredecessor_capacity_example
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

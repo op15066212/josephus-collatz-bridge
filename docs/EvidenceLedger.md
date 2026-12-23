@@ -152,6 +152,8 @@
 
 [尾长唯一分类与精确最小圈长](ResetRotation.md#用三个相邻根检查轨道拼接)：`threeTailWord_eq_iff` 给出同尾长词的充要同余条件，`residualMinimumBulk_least` 刻画可读容量的最小值；`residualCircleRead_all_wraps_iff` 与 `threeTailWord_max_residual` 把所有回绕词的统一容量核验缩到一个尾长词。
 
+[有限圆环逆图的容量截断](ResetRotation.md#用三个相邻根检查轨道拼接)：`residualPredecessor_iff` 将原座号排名和加速映射逆支合并；`residualPredecessor_has_two_iff` 精确定位第二个前驱出现的容量门槛。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

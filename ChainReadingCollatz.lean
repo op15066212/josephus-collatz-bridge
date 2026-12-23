@@ -4050,4 +4050,84 @@ theorem threeTailWord_max_residual (k : ℕ) :
     | succ j ih => simp [threeTailWord, ih, List.replicate_succ]
   rw [zeroWord]
 
+/-- A finite physical circle induces a directed graph on accelerated states: an edge
+exists exactly when the corresponding literal survivor rank exists. -/
+def residualPredecessor (K bulk a j y r : ℕ) : Prop :=
+  residualReadStep K bulk a j r = some y
+
+private theorem Tc_predecessor_iff (r y : ℕ) :
+    Tc r = y ↔ r = 2*y ∨ y%3 = 2 ∧ r = (2*y-1)/3 := by
+  constructor
+  · intro h
+    by_cases even : r%2 = 0
+    · left
+      unfold Tc at h
+      rw [if_pos even] at h
+      omega
+    · right
+      have odd : r%2 = 1 := by omega
+      unfold Tc at h
+      rw [if_neg even] at h
+      exact ⟨by omega, by omega⟩
+  · intro h
+    rcases h with h | ⟨mod, h⟩
+    · subst r
+      unfold Tc
+      have even : (2*y)%2 = 0 := by omega
+      rw [if_pos even]
+      omega
+    · subst r
+      unfold Tc
+      have even : ((2*y-1)/3)%2 = 1 := by omega
+      rw [if_neg (by omega : ¬ ((2*y-1)/3)%2 = 0)]
+      omega
+
+theorem residualPredecessor_iff {K bulk a j y r : ℕ} (h : j < K) :
+    residualPredecessor K bulk a j y r ↔
+      r+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk) ∧
+      (r = 2*y ∨ y%3 = 2 ∧ r = (2*y-1)/3) := by
+  unfold residualPredecessor
+  rw [residualReadStep_eq h]
+  by_cases fit : r+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk)
+  · simp only [if_pos fit, Option.some.injEq]
+    constructor <;> intro h
+    · exact ⟨fit, (Tc_predecessor_iff r y).mp h⟩
+    · exact (Tc_predecessor_iff r y).mpr h.2
+  · simp [fit]
+
+theorem residualPredecessor_has_two_iff {K bulk a j y : ℕ} (h : j < K) :
+    (∃ r s, r ≠ s ∧ residualPredecessor K bulk a j y r ∧ residualPredecessor K bulk a j y s) ↔
+      y%3 = 2 ∧ 2*y+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk) := by
+  constructor
+  · rintro ⟨r,s,ne,hr,hs⟩
+    rw [residualPredecessor_iff h] at hr hs
+    rcases hr.2 with even | ⟨mod,odd⟩ <;> rcases hs.2 with even' | ⟨mod',odd'⟩
+    · omega
+    · exact ⟨mod', by omega⟩
+    · exact ⟨mod, by omega⟩
+    · omega
+  · rintro ⟨mod,cap⟩
+    refine ⟨2*y,(2*y-1)/3,by omega,?_,?_⟩
+    · apply (residualPredecessor_iff h).mpr
+      exact ⟨cap,Or.inl rfl⟩
+    · apply (residualPredecessor_iff h).mpr
+      exact ⟨by omega,Or.inr ⟨mod,rfl⟩⟩
+/-- The finite-circle graph never invents an inverse Collatz edge: every incoming
+vertex is one of the two classical algebraic branches. -/
+theorem residualPredecessor_no_extra_branch {K bulk a j y r : ℕ} (h : j < K)
+    (edge : residualPredecessor K bulk a j y r) :
+    r = 2*y ∨ y%3 = 2 ∧ r = (2*y-1)/3 := by
+  exact (residualPredecessor_iff h).mp edge |>.2
+
+/-- Example of a censored inverse edge: in the first unshifted sweep, source 1 exists
+for target 2 in a six-seat circle, while source 4 requires the nine-seat circle. -/
+theorem residualPredecessor_capacity_example :
+    residualPredecessor 1 2 0 0 2 1 ∧
+      ¬ residualPredecessor 1 2 0 0 2 4 ∧
+      residualPredecessor 1 3 0 0 2 1 ∧
+      residualPredecessor 1 3 0 0 2 4 := by
+  rw [residualPredecessor_iff (by decide), residualPredecessor_iff (by decide),
+    residualPredecessor_iff (by decide), residualPredecessor_iff (by decide)]
+  norm_num [threeResidual]
+
 end ChainReading
