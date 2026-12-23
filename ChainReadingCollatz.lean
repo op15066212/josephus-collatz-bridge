@@ -4607,6 +4607,73 @@ theorem TcIter_add_bridge (a b n : ℕ) :
   | succ b ih =>
     rw [Nat.add_succ, TcIter_succ, TcIter_succ, ih]
 
+private theorem tc_twice_sub_one (u : ℕ) (hu : 0 < u) :
+    Tc (2*u-1) = 3*u-1 := by
+  unfold Tc
+  rw [ite_eq_right (by omega : ¬ (2*u-1) % 2 = 0)]
+  omega
+
+private theorem tcIter_selected_avoid_witness (K q : ℕ) (hq : 0 < q)
+    (i : ℕ) (hi : i ≤ K) :
+    ∃ r : ℕ, 0 < r ∧ TcIter i (256*(2^K*q)-1) = 256*r-1 := by
+  induction K generalizing q i with
+  | zero =>
+      have : i = 0 := by omega
+      subst i
+      exact ⟨q, hq, by simp [TcIter]⟩
+  | succ K ih =>
+      cases i with
+      | zero =>
+          exact ⟨2^(K+1)*q, by positivity, rfl⟩
+      | succ i =>
+          have harg : 256*(2^(K+1)*q)-1 = 2*(256*(2^K*q))-1 := by
+            rw [pow_succ]
+            ring_nf
+          have hfirst : Tc (256*(2^(K+1)*q)-1) = 256*(2^K*(3*q))-1 := by
+            rw [harg, tc_twice_sub_one _ (by positivity)]
+            ring_nf
+          rw [show i+1 = 1+i by omega, TcIter_add_bridge]
+          change ∃ r : ℕ, 0 < r ∧
+            TcIter i (Tc (256*(2^(K+1)*q)-1)) = 256*r-1
+          rw [hfirst]
+          exact ih (3*q) (by omega) i (by omega)
+
+/-- The all-odd prefix starting at `256 * 2^K * q - 1`, with `q > 0`,
+avoids both the terminal accelerated states and the selected residue filter
+through time `K`. The start depends on the horizon. -/
+theorem selected_avoid_prefix (K q : ℕ) (hq : 0 < q) :
+    ∀ i ≤ K, 2 < TcIter i (256*(2^K*q)-1) ∧
+      BlockDescent.selected (TcIter i (256*(2^K*q)-1)) = false := by
+  intro i hi
+  obtain ⟨r, hr, e⟩ := tcIter_selected_avoid_witness K q hq i hi
+  rw [e]
+  have h128 : (256*r-1) % 128 = 127 := by omega
+  have h256 : (256*r-1) % 256 = 255 := by omega
+  exact ⟨by omega, by simp [BlockDescent.selected, h128, h256]⟩
+
+/-- The finite orbit that avoids the trigger is still read in a report-three
+Josephus circle. Existence of the read does not entail a selected-residue hit. -/
+theorem selected_avoid_prefix_in_one_circle (K a : ℕ) :
+    ∃ x bulk, (∀ i ≤ K, 2 < TcIter i x ∧ BlockDescent.selected (TcIter i x) = false) ∧
+      ∀ i < K, residualPredecessor K bulk a i (TcIter (i+1) x) (TcIter i x) := by
+  let x := 256*(2^K*1)-1
+  obtain ⟨bulk, hbulk⟩ := residualOrbitPath_in_one_circle x K a
+  exact ⟨x, bulk, selected_avoid_prefix K 1 (by decide), hbulk⟩
+/-- No uniform horizon guarantees either a terminal state or a selected-residue
+hit from every start above two. This does not assert that a single orbit avoids
+the filter forever without reaching the terminal orbit. -/
+theorem no_uniform_terminal_or_selected_horizon :
+    ¬ ∃ K : ℕ, ∀ x : ℕ, 2 < x →
+      ∃ i ≤ K, TcIter i x ≤ 2 ∨ BlockDescent.selected (TcIter i x) = true := by
+  rintro ⟨K, hK⟩
+  let x := 256*(2^K*1)-1
+  have avoid : ∀ i ≤ K, 2 < TcIter i x ∧ BlockDescent.selected (TcIter i x) = false :=
+    selected_avoid_prefix K 1 (by decide)
+  have hx : 2 < x := (avoid 0 (Nat.zero_le K)).1
+  obtain ⟨i, hi, hit | hit⟩ := hK x hx
+  · exact (not_le_of_gt (avoid i hi).1) hit
+  · simp [(avoid i hi).2] at hit
+
 theorem TcIter_period_multiple {x p q : ℕ} (cycle : TcIter p x = x) :
     TcIter (p*q) x = x := by
   induction q with
