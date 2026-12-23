@@ -144,6 +144,8 @@
 
 [自选排名读取任意有限奇偶前缀](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleClockTrace` 按上一轮读数选名次，按回收座号解码下一状态和时钟；循环本身不调用考拉兹迭代。`circleClockTrace_spec` 在同一个对齐圆环中同时核验可读性、状态和计时。没有建立不限圈长的回绕对应。
 
+[嵌套圆环与全部标准时刻](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_horizon_prefix` 不借助考拉兹计算，证明共同圈次下，扩大对齐圆环只在原幸存名单末尾追加座号。`circleRun_realizes_every_standard_time` 将每个正标准时刻对应到一个稳定的圈次和块内位置，并可由足够大的实际圆环实现。这是对齐族上的一致模型，不是对一般回绕或收敛的结论。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

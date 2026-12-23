@@ -380,6 +380,30 @@ import ChainReadingWords
 #print axioms ChainReading.circleClockTrace_spec
 #check ChainReading.circleClockTrace_mixed_example
 #print axioms ChainReading.circleClockTrace_mixed_example
+#check ChainReading.circleRun_alignedThree_prefix
+#print axioms ChainReading.circleRun_alignedThree_prefix
+#check ChainReading.threeSweepPhaseBlock_jnext
+#print axioms ChainReading.threeSweepPhaseBlock_jnext
+#check ChainReading.circleRun_horizon_prefix
+#print axioms ChainReading.circleRun_horizon_prefix
+#check ChainReading.stableThreeSeat_realized
+#print axioms ChainReading.stableThreeSeat_realized
+#check ChainReading.stableThreeCursor_eq
+#print axioms ChainReading.stableThreeCursor_eq
+#check ChainReading.stableThreeBlock_eq
+#print axioms ChainReading.stableThreeBlock_eq
+#check ChainReading.stableThreeBlock_get
+#print axioms ChainReading.stableThreeBlock_get
+#check ChainReading.stableThreeBlock_length
+#print axioms ChainReading.stableThreeBlock_length
+#check ChainReading.stableThreeBlock_covers
+#print axioms ChainReading.stableThreeBlock_covers
+#check ChainReading.stableThreeBlock_realized
+#print axioms ChainReading.stableThreeBlock_realized
+#check ChainReading.circleRun_realizes_every_standard_time
+#print axioms ChainReading.circleRun_realizes_every_standard_time
+#check ChainReading.stableThreeBlock_example
+#print axioms ChainReading.stableThreeBlock_example
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

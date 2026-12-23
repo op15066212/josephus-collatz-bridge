@@ -3295,4 +3295,184 @@ set_option maxRecDepth 8192 in
 theorem circleClockTrace_mixed_example :
     circleClockTrace 3 3 3 = some (4,5) := by decide
 
+/-- At the same complete sweep, increasing the aligned initial circle only appends survivors.
+Original seat labels and their order in the shorter circle are unchanged. -/
+theorem circleRun_alignedThree_prefix (k b c : ℕ) (le : b ≤ c) :
+    ((circleRun 3 (alignedThreeFuel k c) (List.range' 1 (3^k*c))).2).take (2^k*b) =
+      (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b))).2 := by
+  rw [circleRun_alignedThree, circleRun_alignedThree, ← List.map_take,
+    List.take_range'_of_length_ge (Nat.mul_le_mul_left _ le)]
+
+/-- A seat gives the entire standard-time block after the current state:
+either one even step, or the odd step's intermediate even state and its half. -/
+def threeSweepPhaseBlock (z : ℕ) : List ℕ :=
+  if z % 3 = 0 then [z/3] else [2*z, z]
+
+theorem threeSweepPhaseBlock_jnext (x : ℕ) :
+    threeSweepPhaseBlock (JosephusW.jnext x) =
+      if x%2 = 0 then [collatz x] else [collatz x, collatz (collatz x)] := by
+  have j := JnextC.two_jnext x
+  by_cases even : x%2 = 0
+  · have eq : JosephusW.jnext x = 3*(x/2) := by omega
+    rw [eq]
+    simp [threeSweepPhaseBlock, collatz_even even, even]
+  · have odd : x%2 = 1 := by omega
+    have mod : JosephusW.jnext x % 3 = 2 := by omega
+    have first : 2*JosephusW.jnext x = collatz x := by rw [j, collatz_odd odd, odd]
+    rw [threeSweepPhaseBlock, mod, ite_eq_right (by decide), ite_eq_right even,
+      first, JnextC.jnext_odd x odd]
+
+/-- At horizon extension, the entire smaller survivor list is an initial segment at every
+shared sweep. This is independent of any decoded Collatz values. -/
+theorem circleRun_horizon_prefix (K L j x : ℕ) (h : j ≤ K) (hle : K ≤ L) :
+    let small := 3^(K-j)*(x+2)
+    let big := 3^(L-j)*(x+2)
+    ((circleRun 3 (alignedThreeFuel j big) (List.range' 1 (3^L*(x+2)))).2).take (2^j*small) =
+      (circleRun 3 (alignedThreeFuel j small) (List.range' 1 (3^K*(x+2)))).2 := by
+  have rebase (H : ℕ) (hj : j ≤ H) :
+      3^H*(x+2) = 3^j*(3^(H-j)*(x+2)) := by
+    rw [← mul_assoc, ← pow_add, Nat.add_comm j, Nat.sub_add_cancel hj]
+  dsimp only
+  rw [rebase L (h.trans hle), rebase K h]
+  exact circleRun_alignedThree_prefix j _ _ (Nat.mul_le_mul_right _
+    (Nat.pow_le_pow_right (by decide : 0 < 3) (by omega)))
+
+/-- Independent of the horizon: the eventual array of original seats after j whole sweeps. -/
+def stableThreeSeat (j rank : ℕ) : ℕ := liftThreeRank j (rank+1)
+
+theorem stableThreeSeat_realized {j b rank : ℕ} (h : rank < 2^j*b) :
+    (circleRun 3 (alignedThreeFuel j b) (List.range' 1 (3^j*b))).2[rank]? =
+      some (stableThreeSeat j rank) := by
+  rw [circleRun_alignedThree]
+  simp [stableThreeSeat, h, Nat.add_comm]
+
+/-- The infinite cursor is defined from the stable survivor rankings only, with no circle-size
+parameter, no Collatz test and no clock oracle. Each node emits a finite standard-time block. -/
+def stableThreeCursor (x : ℕ) : ℕ → ℕ
+  | 0 => x
+  | j+1 => threeSweepDecode (threeSweepUnlift j (stableThreeSeat (j+1) (stableThreeCursor x j+1)))
+
+theorem stableThreeCursor_eq (x j : ℕ) : stableThreeCursor x j = TcIter j x := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [stableThreeCursor, ih]
+    have eq : stableThreeSeat (j+1) (TcIter j x+1) = JnextC.jiter (j+1) (TcIter j x)+2 := by
+      unfold stableThreeSeat
+      exact liftThreeRank_shift_two _ _
+    rw [eq, threeSweepUnlift_next, (threeSweepDecode_jnext _).1, TcIter_succ]
+
+def stableThreeBlock (x j : ℕ) : List ℕ :=
+  threeSweepPhaseBlock (threeSweepUnlift j (stableThreeSeat (j+1) (stableThreeCursor x j+1)))
+
+theorem stableThreeBlock_eq (x j : ℕ) :
+    stableThreeBlock x j =
+      if TcIter j x%2 = 0 then [collatz (TcIter j x)]
+      else [collatz (TcIter j x), collatz (collatz (TcIter j x))] := by
+  unfold stableThreeBlock stableThreeSeat
+  rw [stableThreeCursor_eq, liftThreeRank_shift_two, threeSweepUnlift_next,
+    threeSweepPhaseBlock_jnext]
+
+/-- Read a standard-time phase directly from a stable survivor seat. Index zero is the
+first standard step after the cursor; index one exists exactly on an odd block. -/
+theorem stableThreeBlock_get (x j i : ℕ) (h : i < (stableThreeBlock x j).length) :
+    (stableThreeBlock x j)[i]? = some (citer (j+oddCount j x+i+1) x) := by
+  have t := TcIter_eq_citer j x
+  rw [stableThreeBlock_eq] at h ⊢
+  by_cases he : TcIter j x%2 = 0
+  · rw [ite_eq_left he] at h ⊢
+    have eq : i = 0 := by simpa using h
+    subst i
+    have a : collatz (TcIter j x) = citer (j+oddCount j x+1) x := by
+      rw [t, Nat.add_comm (j+oddCount j x) 1]
+      exact citer_add 1 (j+oddCount j x) x
+    simpa using congrArg some a
+  · rw [ite_eq_right he] at h ⊢
+    have lt : i < 2 := by simpa using h
+    have a : collatz (TcIter j x) = citer (j+oddCount j x+1) x := by
+      rw [t, Nat.add_comm (j+oddCount j x) 1]
+      exact citer_add 1 (j+oddCount j x) x
+    have b : collatz (collatz (TcIter j x)) = citer (j+oddCount j x+1+1) x := by
+      rw [a, Nat.add_comm (j+oddCount j x+1) 1]
+      exact citer_add 1 (j+oddCount j x+1) x
+    have eq : i = 0 ∨ i = 1 := by omega
+    rcases eq with rfl | rfl
+    · simpa using congrArg some a
+    · simpa using congrArg some b
+
+theorem stableThreeBlock_length (x j : ℕ) :
+    (stableThreeBlock x j).length = 1 + (if TcIter j x%2 = 0 then 0 else 1) := by
+  rw [stableThreeBlock_eq]
+  split <;> rfl
+
+/-- Every positive standard time belongs to one of the geometrically read blocks. -/
+theorem stableThreeBlock_covers (x t : ℕ) (pos : 0 < t) :
+    ∃ j i : ℕ, j < t ∧ i < (stableThreeBlock x j).length ∧
+      t = j+oddCount j x+i+1 ∧ (stableThreeBlock x j)[i]? = some (citer t x) := by
+  let T := fun j : ℕ => j+oddCount j x
+  have hits : ∃ k, t ≤ T k := ⟨t, by dsimp [T]; omega⟩
+  obtain ⟨j, eq⟩ : ∃ j, Nat.find hits = j+1 := by
+    have h := Nat.find_spec hits
+    cases e : Nat.find hits with
+    | zero =>
+      rw [e] at h
+      simp [T, oddCount] at h
+      omega
+    | succ j => exact ⟨j, rfl⟩
+  have hi := Nat.find_spec hits
+  rw [eq] at hi
+  have min := Nat.find_min hits (show j < Nat.find hits by omega)
+  have lo : T j < t := by omega
+  have step : T (j+1) = T j+(stableThreeBlock x j).length := by
+    simp only [T, stableThreeBlock_length, oddCount_succ]
+    omega
+  let i := t-(T j+1)
+  have lt : i < (stableThreeBlock x j).length := by dsimp [i]; omega
+  have time : t = T j+i+1 := by dsimp [i]; omega
+  have bound : j < t := by dsimp [T] at lo; omega
+  refine ⟨j, i, bound, lt, time, ?_⟩
+  have get := stableThreeBlock_get x j i lt
+  rw [time]
+  exact get
+
+/-- The stable cursor's standard-time block is realized by a literal seat in every
+sufficiently large aligned circle. No equality of decoded values is used to compare seats. -/
+theorem stableThreeBlock_realized {x j K : ℕ} (h : j < K) :
+    let b := 3^(K-(j+1))*(x+2)
+    let seats := (circleRun 3 (alignedThreeFuel (j+1) b) (List.range' 1 (3^K*(x+2)))).2
+    ∃ s, seats[stableThreeCursor x j+1]? = some s ∧
+      threeSweepPhaseBlock (threeSweepUnlift j s) = stableThreeBlock x j := by
+  obtain ⟨s, hs, _, _⟩ := circleRun_adaptive_reads_collatz K x j h
+  have rebase : 3^K*(x+2) = 3^(j+1)*(3^(K-(j+1))*(x+2)) := by
+    rw [← mul_assoc, ← pow_add, Nat.add_comm (j+1), Nat.sub_add_cancel (by omega : j+1 ≤ K)]
+  have hs' := hs
+  rw [rebase, circleRun_alignedThree] at hs'
+  have fits : TcIter j x + 1 < 2^(j+1)*(3^(K-(j+1))*(x+2)) := by
+    by_contra! no
+    rw [List.getElem?_map, List.getElem?_eq_none (by simpa using no)] at hs'
+    cases hs'
+  have seat := stableThreeSeat_realized (j := j+1) (rank := TcIter j x+1) fits
+  rw [← rebase, hs] at seat
+  have id : s = stableThreeSeat (j+1) (TcIter j x+1) := Option.some.inj seat
+  refine ⟨s, ?_, ?_⟩
+  · simpa only [stableThreeCursor_eq] using hs
+  · rw [id, stableThreeBlock, stableThreeCursor_eq]
+
+/-- At every positive standard time, one literal survivor read in every sufficiently
+large aligned horizon realizes the state, including the intermediate even number of an odd step. -/
+theorem circleRun_realizes_every_standard_time (x t : ℕ) (ht : 0 < t) :
+    ∃ j i : ℕ, j < t ∧ t = j+oddCount j x+i+1 ∧
+      ∀ K > j,
+        let b := 3^(K-(j+1))*(x+2)
+        let seats := (circleRun 3 (alignedThreeFuel (j+1) b) (List.range' 1 (3^K*(x+2)))).2
+        ∃ s, seats[stableThreeCursor x j+1]? = some s ∧
+          (threeSweepPhaseBlock (threeSweepUnlift j s))[i]? = some (citer t x) := by
+  obtain ⟨j, i, bound, _, clock, state⟩ := stableThreeBlock_covers x t ht
+  refine ⟨j, i, bound, clock, fun K h ↦ ?_⟩
+  obtain ⟨s, seat, phase⟩ := stableThreeBlock_realized (x := x) (K := K) h
+  exact ⟨s, seat, phase ▸ state⟩
+
+theorem stableThreeBlock_example : stableThreeBlock 3 0 = [10,5] ∧ stableThreeBlock 3 1 = [16,8] ∧
+    stableThreeBlock 3 2 = [4] := by decide
+
 end ChainReading
