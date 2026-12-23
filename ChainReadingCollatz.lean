@@ -3842,4 +3842,212 @@ theorem circleRun_residualThree_varying_example :
     (seats 2 6)[15]? = some 29 ∧ tailThreeBlock 5 1 29 = [16,8] ∧
     (seats 3 2)[15]? = some 44 ∧ tailThreeBlock 5 2 44 = [4] := by decide
 
+/-- Two circles have identical finite wrap histories exactly when their sizes agree modulo
+the corresponding power of three. Unlike mere realizability, this also identifies the fiber. -/
+theorem threeTailWord_eq_iff (k a b : ℕ) :
+    threeTailWord k a = threeTailWord k b ↔ a ≡ b [MOD 3^k] := by
+  constructor
+  · induction k generalizing a b with
+    | zero => intro _; simp [Nat.ModEq, Nat.mod_one]
+    | succ k ih =>
+      intro h
+      simp only [threeTailWord, List.cons.injEq] at h
+      obtain ⟨rem, next⟩ := h
+      have sub := ih _ _ next
+      have ea : a-a/3 = 2*(a/3)+a%3 := by omega
+      have eb : b-b/3 = 2*(b/3)+b%3 := by omega
+      rw [ea, eb, rem] at sub
+      have div : a/3 ≡ b/3 [MOD 3^k] :=
+        Nat.ModEq.cancel_left_of_coprime (((by decide : Nat.Coprime 2 3).pow_right k).symm)
+          (Nat.ModEq.add_right_cancel (Nat.ModEq.refl _) sub)
+      have scale := div.mul_left' 3
+      rw [← pow_succ'] at scale
+      have sum := scale.add (Nat.ModEq.refl (a%3))
+      rw [show 3*(a/3)+a%3 = a by omega, show 3*(b/3)+a%3 = b by omega] at sum
+      exact sum
+  · intro h
+    have ha := threeTailWord_add_bulk k (a/3^k) (a%3^k)
+    have hb := threeTailWord_add_bulk k (b/3^k) (b%3^k)
+    rw [Nat.add_comm, Nat.mod_add_div] at ha hb
+    exact ha.trans ((congrArg (threeTailWord k) h).trans hb.symm)
+
+theorem threeTailWord_existsUnique (w : List ℕ) (h : ∀ r ∈ w, r < 3) :
+    ∃! a, a < 3^w.length ∧ threeTailWord w.length a = w := by
+  obtain ⟨a, fit, read⟩ := threeTailWord_surjective w h
+  refine ⟨a, ⟨fit, read⟩, fun b ⟨fitB, readB⟩ ↦ ?_⟩
+  have mod := (threeTailWord_eq_iff w.length b a).mp (readB.trans read.symm)
+  simpa only [Nat.ModEq, Nat.mod_eq_of_lt fitB, Nat.mod_eq_of_lt fit] using mod
+
+/-- At a fixed horizon, all rounds are taken from the original physical circle. -/
+def residualReadSeats (K bulk a j : ℕ) : List ℕ :=
+  (circleRun 3 (residualThreeFuel j (3^(K-j)*bulk) a)
+    (List.range' 1 (3^K*bulk+a))).2
+
+theorem residualReadSeats_length {K bulk a j : ℕ} (h : j ≤ K) :
+    (residualReadSeats K bulk a j).length = 2^j*(3^(K-j)*bulk)+threeResidual j a := by
+  unfold residualReadSeats
+  rw [show 3^K*bulk+a = 3^j*(3^(K-j)*bulk)+a by
+    rw [← mul_assoc, ← pow_add, Nat.add_comm j, Nat.sub_add_cancel h]]
+  exact circleRun_residualThree_length j _ a
+
+/-- There is no accelerated or standard Collatz call in the circle reader. -/
+def residualReadStep (K bulk a j r : ℕ) : Option ℕ :=
+  ((residualReadSeats K bulk a (j+1))[r+3*threeResidual (j+1) a+1]?).map fun seat ↦
+    threeSweepDecode (Josephus32.iter j (seat-(3*a+2)))
+
+theorem residualReadStep_eq {K bulk a j r : ℕ} (hj : j < K) :
+    residualReadStep K bulk a j r =
+      if r+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk) then some (Tc r)
+      else none := by
+  have h := Nat.succ_le_of_lt hj
+  by_cases fit : r+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk)
+  · have shape : 3^K*bulk+a = 3^(j+1)*(3^(K-(j+1))*bulk)+a := by
+      rw [← mul_assoc, ← pow_add, Nat.add_comm (j+1), Nat.sub_add_cancel h]
+    have seat := circleRun_residualThree_at_rank (a := a) (k := j+1) (x := r)
+      (b := 3^(K-(j+1))*bulk) (by omega)
+    rw [← shape] at seat
+    unfold residualReadStep residualReadSeats
+    rw [seat, Option.map_some, ite_eq_left fit]
+    have sub : JnextC.jiter (j+1) r+3*a+2-(3*a+2) = JnextC.jiter (j+1) r := by omega
+    have undo := threeSweepUnlift_next j r
+    simp only [threeSweepUnlift, Nat.add_sub_cancel] at undo
+    simp only [sub, undo, (threeSweepDecode_jnext r).1]
+  · have len := residualReadSeats_length (bulk := bulk) (a := a) h
+    have miss : (residualReadSeats K bulk a (j+1)).length ≤ r+3*threeResidual (j+1) a+1 := by
+      rw [len]
+      change 2^(j+1)*(3^(K-(j+1))*bulk)+threeResidual (j+1) a ≤ _
+      omega
+    rw [residualReadStep, List.getElem?_eq_none miss, ite_eq_right fit]
+    rfl
+
+def residualCircleRead (K bulk a x : ℕ) : ℕ → Option ℕ
+  | 0 => some x
+  | j+1 => (residualCircleRead K bulk a x j).bind (residualReadStep K bulk a j)
+
+def residualReadFits (K bulk a x j : ℕ) : Prop :=
+  ∀ i < j, TcIter i x+2*threeResidual (i+1) a+2 ≤ 2^(i+1)*(3^(K-(i+1))*bulk)
+
+/-- Exact minimal aligned bulk for reading j states in a horizon of K sweeps. Each round
+contributes one ceiling, and a failure anywhere invalidates the whole prefix. -/
+def residualMinimumBulk (K a x : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | j+1 => max (residualMinimumBulk K a x j)
+      ((TcIter j x+2*threeResidual (j+1) a+1) / (2^(j+1)*3^(K-(j+1)))+1)
+
+private theorem residualReadFits_succ (K bulk a x j : ℕ) :
+    residualReadFits K bulk a x (j+1) ↔ residualReadFits K bulk a x j ∧
+      TcIter j x+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-(j+1))*bulk) := by
+  constructor
+  · intro h
+    exact ⟨fun i hi ↦ h i (by omega), h j (by omega)⟩
+  · intro ⟨h, last⟩ i hi
+    by_cases eq : i = j
+    · subst i; exact last
+    · exact h i (by omega)
+
+private theorem residualRound_ceiling (r a d b : ℕ) (hd : 0 < d) :
+    (r+2*a+1)/d+1 ≤ b ↔ r+2*a+2 ≤ d*b := by
+  rw [← Nat.lt_iff_add_one_le, Nat.div_lt_iff_lt_mul hd, Nat.mul_comm b d,
+    Nat.lt_iff_add_one_le]
+
+theorem residualMinimumBulk_le_iff (K a x j bulk : ℕ) :
+    residualMinimumBulk K a x j ≤ bulk ↔ residualReadFits K bulk a x j := by
+  induction j with
+  | zero => simp [residualMinimumBulk, residualReadFits]
+  | succ j ih =>
+    rw [residualMinimumBulk, Nat.max_le, ih, residualReadFits_succ,
+      residualRound_ceiling _ _ _ _ (by positivity), Nat.mul_assoc]
+
+/-- Readability is a sharp threshold in actual circle size within each wrap class. -/
+theorem residualCircleRead_eq {K bulk a x j : ℕ} (hj : j ≤ K) :
+    residualCircleRead K bulk a x j =
+      if residualMinimumBulk K a x j ≤ bulk then some (TcIter j x) else none := by
+  induction j with
+  | zero => simp [residualCircleRead, residualMinimumBulk, TcIter]
+  | succ j ih =>
+    have lt : j < K := by omega
+    rw [residualCircleRead, ih (Nat.le_of_lt lt), residualMinimumBulk]
+    have cap := residualRound_ceiling (TcIter j x) (threeResidual (j+1) a)
+      (2^(j+1)*3^(K-(j+1))) bulk (by positivity)
+    simp only [Nat.max_le, cap, Nat.mul_assoc]
+    by_cases p : residualMinimumBulk K a x j ≤ bulk
+    · simp only [p, ite_true, true_and]
+      change residualReadStep K bulk a j (TcIter j x) = _
+      rw [residualReadStep_eq lt, TcIter_succ]
+    · simp [p]
+
+theorem residualMinimumBulk_least {K a x j : ℕ} (hj : j ≤ K) :
+    IsLeast {bulk : ℕ | (residualCircleRead K bulk a x j).isSome} (residualMinimumBulk K a x j) := by
+  constructor
+  · simp [residualCircleRead_eq hj]
+  · intro b h
+    change (residualCircleRead K b a x j).isSome = true at h
+    rw [residualCircleRead_eq hj] at h
+    split at h
+    · assumption
+    · simp at h
+
+theorem residualMinimumBulk_varying_example :
+    residualMinimumBulk 3 5 3 3 = 2 ∧
+      residualCircleRead 3 2 5 3 3 = some 4 ∧ residualCircleRead 3 1 5 3 3 = none := by
+  refine ⟨by decide, ?_, ?_⟩
+  · rw [residualCircleRead_eq (by decide)]
+    decide
+  · rw [residualCircleRead_eq (by decide)]
+    decide
+
+theorem threeResidual_mono (j : ℕ) : Monotone (threeResidual j) := by
+  induction j with
+  | zero => exact fun _ _ h ↦ h
+  | succ j ih =>
+    intro a c le
+    exact ih (show a-a/3 ≤ c-c/3 by omega)
+
+theorem residualMinimumBulk_mono (K x j : ℕ) :
+    Monotone (fun a ↦ residualMinimumBulk K a x j) := by
+  intro a c le
+  apply (residualMinimumBulk_le_iff K a x j _).mpr
+  have fit := (residualMinimumBulk_le_iff K c x j _).mp le_rfl
+  intro i hi
+  have h := fit i hi
+  have m := threeResidual_mono (i+1) le
+  dsimp only
+  omega
+
+/-- To guarantee all possible finite wrap words at once, it is necessary and sufficient
+to reserve the exact bulk for the largest residual. -/
+theorem residualCircleRead_all_wraps_iff {K j x bulk : ℕ} (h : j ≤ K) :
+    (∀ a < 3^K, (residualCircleRead K bulk a x j).isSome) ↔
+      residualMinimumBulk K (3^K-1) x j ≤ bulk := by
+  have pos : 0 < (3:ℕ)^K := by positivity
+  constructor
+  · intro all
+    have endCase := all (3^K-1) (by omega)
+    rw [residualCircleRead_eq h] at endCase
+    split at endCase
+    · assumption
+    · simp at endCase
+  · intro maxFit a lt
+    have fit := (residualMinimumBulk_mono K x j (show a ≤ 3^K-1 by omega)).trans maxFit
+    simp [residualCircleRead_eq h, fit]
+
+/-- The maximum residual first wraps by two seats, then is aligned. In particular the
+universal capacity test does not need to include a word consisting entirely of twos. -/
+theorem threeTailWord_max_residual (k : ℕ) :
+    threeTailWord (k+1) (3^(k+1)-1) = 2 :: List.replicate k 0 := by
+  let m := (3:ℕ)^k
+  have pos : 0 < m := by positivity
+  have eq : (3:ℕ)^(k+1)-1 = 3*m-1 := by dsimp [m]; rw [pow_succ']
+  have rem : (3*m-1)%3 = 2 := by omega
+  have next : (3*m-1)-(3*m-1)/3 = 2*m := by omega
+  rw [eq, threeTailWord, rem, next, Nat.mul_comm 2 m]
+  have z := threeTailWord_add_bulk k 2 0
+  rw [Nat.add_zero] at z
+  rw [z]
+  have zeroWord (j : ℕ) : threeTailWord j 0 = List.replicate j 0 := by
+    induction j with
+    | zero => rfl
+    | succ j ih => simp [threeTailWord, ih, List.replicate_succ]
+  rw [zeroWord]
+
 end ChainReading

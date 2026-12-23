@@ -436,6 +436,30 @@ import ChainReadingWords
 #print axioms ChainReading.threeTailWord_surjective
 #check ChainReading.circleRun_residualThree_varying_example
 #print axioms ChainReading.circleRun_residualThree_varying_example
+#check ChainReading.threeTailWord_eq_iff
+#print axioms ChainReading.threeTailWord_eq_iff
+#check ChainReading.threeTailWord_existsUnique
+#print axioms ChainReading.threeTailWord_existsUnique
+#check ChainReading.residualReadSeats_length
+#print axioms ChainReading.residualReadSeats_length
+#check ChainReading.residualReadStep_eq
+#print axioms ChainReading.residualReadStep_eq
+#check ChainReading.residualMinimumBulk_le_iff
+#print axioms ChainReading.residualMinimumBulk_le_iff
+#check ChainReading.residualCircleRead_eq
+#print axioms ChainReading.residualCircleRead_eq
+#check ChainReading.residualMinimumBulk_least
+#print axioms ChainReading.residualMinimumBulk_least
+#check ChainReading.residualMinimumBulk_varying_example
+#print axioms ChainReading.residualMinimumBulk_varying_example
+#check ChainReading.threeResidual_mono
+#print axioms ChainReading.threeResidual_mono
+#check ChainReading.residualMinimumBulk_mono
+#print axioms ChainReading.residualMinimumBulk_mono
+#check ChainReading.residualCircleRead_all_wraps_iff
+#print axioms ChainReading.residualCircleRead_all_wraps_iff
+#check ChainReading.threeTailWord_max_residual
+#print axioms ChainReading.threeTailWord_max_residual
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

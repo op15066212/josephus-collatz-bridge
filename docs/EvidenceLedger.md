@@ -150,6 +150,8 @@
 
 [可变尾长与容量边界](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_residualThree_at_rank` 给出每一圈真实回绕下的精确原座号；`threeTailWord_surjective` 核验任意尾长词可实现；`circleRun_residualThree_every_standard_time` 给出各剩余类足够大圆环的标准时刻读法。`circleRun_residualThree_varying_example` 对照同尾长但容量不同的两圈。
 
+[尾长唯一分类与精确最小圈长](ResetRotation.md#用三个相邻根检查轨道拼接)：`threeTailWord_eq_iff` 给出同尾长词的充要同余条件，`residualMinimumBulk_least` 刻画可读容量的最小值；`residualCircleRead_all_wraps_iff` 与 `threeTailWord_max_residual` 把所有回绕词的统一容量核验缩到一个尾长词。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。
