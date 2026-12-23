@@ -3475,4 +3475,168 @@ theorem circleRun_realizes_every_standard_time (x t : ℕ) (ht : 0 < t) :
 theorem stableThreeBlock_example : stableThreeBlock 3 0 = [10,5] ∧ stableThreeBlock 3 1 = [16,8] ∧
     stableThreeBlock 3 2 = [4] := by decide
 
+/-- Resuming after one sweep rotates the sorted ranks by moving the last tail seats to the front. -/
+theorem sweepResumeRanks_tailThree_map {tail : ℕ} (ht : tail < 3) (m : ℕ) :
+    sweepResumeRanks 3 (3*m+tail) =
+      (List.range' 1 (2*m+tail)).map (fun r ↦ if r≤tail then 2*m+r else r-tail) := by
+  have d : (3*m+tail)/3 = m := by omega
+  have mod : (3*m+tail)%3 = tail := by omega
+  apply List.ext_getElem?
+  intro i
+  simp only [sweepResumeRanks, d, mod, List.getElem?_map]
+  by_cases h : i < tail
+  · rw [List.getElem?_append_left (by simpa using h),
+      List.getElem?_range' h, List.getElem?_range' (by omega : i < 2*m+tail)]
+    simp [show 1+i ≤ tail by omega, Nat.add_assoc]
+  · rw [List.getElem?_append_right (by simpa using Nat.le_of_not_gt h)]
+    simp only [List.length_range']
+    by_cases ok : i < 2*m+tail
+    · rw [List.getElem?_range' (by omega : i-tail < 2*m), List.getElem?_range' ok]
+      simp only [one_mul, Option.map_some, ite_eq_right (show ¬ 1+i ≤ tail by omega)]
+      congr 1
+      omega
+    · rw [List.getElem?_eq_none (by simpa using (show 2*m ≤ i-tail by omega)),
+        List.getElem?_eq_none (by simpa using Nat.le_of_not_gt ok)]
+      rfl
+
+/-- The tail contains r seats at each sweep of 3^k*b+r, for r<3.
+Moving the reading origin by three seats per tail seat restores the same rounding lift. -/
+theorem circleRun_tailThree_at_rank {tail : ℕ} (ht : tail < 3) (k b x : ℕ)
+    (fit : x+3*tail+2 ≤ 2^k*b+tail) :
+    (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b+tail))).2[x+3*tail+1]? =
+      some (JnextC.jiter k x+3*tail+2) := by
+  induction k generalizing b with
+  | zero =>
+    simp only [alignedThreeFuel, circleRun, JnextC.jiter, pow_zero, one_mul] at fit ⊢
+    rw [List.getElem?_range' (by omega)]
+    congr 1
+    simp
+    omega
+  | succ k ih =>
+    let m := 3^k*b
+    have nform : 3^(k+1)*b+tail = 3*m+tail := by dsimp [m]; rw [pow_succ]; ring
+    have d : (3*m+tail)/3 = m := by omega
+    have len : 2^k*(2*b) = 2^(k+1)*b := by rw [pow_succ]; ring
+    have mid := ih (2*b) (by rw [len]; exact fit)
+    have midlen : 3^k*(2*b) = 2*m := by dsimp [m]; ring
+    rw [midlen] at mid
+    have e := congrArg Prod.snd (circleRun_after_firstSweep 3 (3*m+tail)
+      (alignedThreeFuel k (2*b)) (by decide))
+    rw [d] at e
+    rw [nform, alignedThreeFuel]
+    change (circleRun 3 (m+alignedThreeFuel k (2*b)) _).2[_]? = _
+    rw [e, List.getElem?_map]
+    let y := JnextC.jiter k x
+    have mem : y+3*tail+2 ∈ (circleRun 3 (alignedThreeFuel k (2*b))
+        (List.range' 1 (2*m+tail))).2 := List.mem_of_getElem? mid
+    have memboth : y+3*tail+2 ∈
+        (circleRun 3 (alignedThreeFuel k (2*b)) (List.range' 1 (2*m+tail))).1 ++
+        (circleRun 3 (alignedThreeFuel k (2*b)) (List.range' 1 (2*m+tail))).2 :=
+      List.mem_append_right _ mem
+    have le := (circleRun_partition 3 (alignedThreeFuel k (2*b)) (List.range' 1 (2*m+tail))).mem_iff.mp memboth
+    have bound : y+3*tail+2 ≤ 2*m+tail := by
+      simp only [List.mem_range'_1] at le
+      omega
+    rw [sweepResumeRanks_tailThree_map ht, circleRun_map, List.getElem?_map, mid]
+    change some (firstSweepSeat 3 (if y+3*tail+2 ≤ tail then 2*m+(y+3*tail+2) else
+      y+3*tail+2-tail)) = _
+    rw [ite_eq_right (by omega), show y+3*tail+2-tail = (y+2*tail)+2 by omega,
+      firstSweepSeat_three_shift_two]
+    have hz : JosephusW.jnext (y+2*tail) = JosephusW.jnext y+3*tail := by
+      have a := JnextC.two_jnext y
+      have b := JnextC.two_jnext (y+2*tail)
+      omega
+    rw [hz]
+    rfl
+
+/-- The number of survivors at each sweep keeps the original tail remainder. -/
+theorem circleRun_tailThree_length {tail : ℕ} (ht : tail < 3) (k b : ℕ) :
+    (circleRun 3 (alignedThreeFuel k b) (List.range' 1 (3^k*b+tail))).2.length =
+      2^k*b+tail := by
+  induction k generalizing b with
+  | zero => simp [alignedThreeFuel, circleRun]
+  | succ k ih =>
+    let m := 3^k*b
+    have nform : 3^(k+1)*b+tail = 3*m+tail := by dsimp [m]; rw [pow_succ]; ring
+    have d : (3*m+tail)/3 = m := by omega
+    have midlen : 3^k*(2*b) = 2*m := by dsimp [m]; ring
+    have len : 2^k*(2*b) = 2^(k+1)*b := by rw [pow_succ]; ring
+    have e := congrArg Prod.snd (circleRun_after_firstSweep 3 (3*m+tail)
+      (alignedThreeFuel k (2*b)) (by decide))
+    rw [d] at e
+    rw [nform, alignedThreeFuel]
+    change (circleRun 3 (m+alignedThreeFuel k (2*b)) _).2.length = _
+    rw [e, List.length_map, sweepResumeRanks_tailThree_map ht, circleRun_map,
+      List.length_map, ← midlen, ih, len]
+
+/-- Shifted nonlinear coordinate read on circles with the same nonzero tail at every sweep. -/
+def tailThreeBlock (tail j seat : ℕ) : List ℕ :=
+  threeSweepPhaseBlock (Josephus32.iter j (seat-(3*tail+2)))
+
+theorem circleRun_tailThree_realizes_block {tail : ℕ} (ht : tail < 3) {K x j : ℕ} (hj : j < K) :
+    let b := 3^(K-(j+1))*(x+2+2*tail)
+    let seats := (circleRun 3 (alignedThreeFuel (j+1) b)
+      (List.range' 1 (3^K*(x+2+2*tail)+tail))).2
+    ∃ s, seats[stableThreeCursor x j+3*tail+1]? = some s ∧
+      tailThreeBlock tail j s = stableThreeBlock x j := by
+  let r := TcIter j x
+  let d := K-(j+1)
+  have form : 3^K*(x+2+2*tail)+tail = 3^(j+1)*(3^d*(x+2+2*tail))+tail := by
+    rw [← mul_assoc, ← pow_add, show j+1+d = K by dsimp [d]; omega]
+  have prod : 1 ≤ 2^j := by
+    exact (by positivity : 0 < (2:ℕ)^j)
+  have grow : 2*tail ≤ 2^j*(2*tail) := by
+    simpa using Nat.mul_le_mul_right (2*tail) prod
+  have powBound : 2^j ≤ 2^(j+1)*3^d := by
+    rw [pow_succ, mul_assoc]
+    exact Nat.le_mul_of_pos_right _ (by positivity)
+  have fit : r+3*tail+2 ≤ 2^(j+1)*(3^d*(x+2+2*tail))+tail := by
+    have base := Nat.add_le_add (accelerated_seat_budget j x) grow
+    rw [← Nat.mul_add] at base
+    have big := base.trans (Nat.mul_le_mul_right (x+2+2*tail) powBound)
+    rw [← mul_assoc]
+    dsimp [r]
+    omega
+  refine ⟨JnextC.jiter (j+1) r+3*tail+2, ?_, ?_⟩
+  · rw [form, stableThreeCursor_eq]
+    exact circleRun_tailThree_at_rank ht _ _ _ fit
+  · have sub : JnextC.jiter (j+1) r+3*tail+2-(3*tail+2) = JnextC.jiter (j+1) r := by omega
+    have unlift := threeSweepUnlift_next j r
+    simp only [threeSweepUnlift, Nat.add_sub_cancel] at unlift
+    unfold tailThreeBlock
+    rw [sub, unlift, stableThreeBlock_eq, threeSweepPhaseBlock_jnext]
+
+/-- Every standard state occurs at the same logical time even with a persistent nonzero wrap
+tail. It is produced by an original survivor in each sufficiently long physical circle. -/
+theorem circleRun_tailThree_every_standard_time {tail : ℕ} (h : tail < 3) (x t : ℕ) (ht : 0 < t) :
+    ∃ j i : ℕ, j < t ∧ t = j+oddCount j x+i+1 ∧
+      ∀ K > j,
+        let b := 3^(K-(j+1))*(x+2+2*tail)
+        let seats := (circleRun 3 (alignedThreeFuel (j+1) b)
+          (List.range' 1 (3^K*(x+2+2*tail)+tail))).2
+        ∃ s, seats[stableThreeCursor x j+3*tail+1]? = some s ∧
+          (tailThreeBlock tail j s)[i]? = some (citer t x) := by
+  obtain ⟨j, i, lt, _, clock, block⟩ := stableThreeBlock_covers x t ht
+  refine ⟨j, i, lt, clock, fun K hk ↦ ?_⟩
+  obtain ⟨s, seat, state⟩ := circleRun_tailThree_realizes_block h (K := K) (x := x) hk
+  exact ⟨s, seat, state ▸ block⟩
+
+set_option maxRecDepth 16384 in
+/-- With one unscanned tail seat at each sweep, 190 seats reproduce all three blocks. -/
+theorem circleRun_tailThree_mixed_example :
+    let seats := fun j b ↦ (circleRun 3 (alignedThreeFuel j b) (List.range' 1 190)).2
+    ∃ a b c, (seats 1 63)[7]? = some a ∧ tailThreeBlock 1 0 a = [10,5] ∧
+      (seats 2 21)[9]? = some b ∧ tailThreeBlock 1 1 b = [16,8] ∧
+      (seats 3 7)[12]? = some c ∧ tailThreeBlock 1 2 c = [4] := by
+  exact ⟨10,17,32,by decide⟩
+
+/-- Among translations that avoid the tail, the lift at ranks zero and one
+already forces the correction 3r+2. -/
+theorem tailThree_shift_rigid {r s : ℕ} (h : r+1 < s)
+    (zero : firstSweepSeat 3 (s-r) = s)
+    (one : firstSweepSeat 3 (s+1-r) = s+2) :
+    s = 3*r+2 := by
+  unfold firstSweepSeat at zero one
+  omega
+
 end ChainReading
