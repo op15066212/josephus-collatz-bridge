@@ -288,6 +288,18 @@ import ChainReadingWords
 #print axioms ChainReading.oddWordCycleStart_sixteen_eq_two
 #check ChainReading.graftedSteps_closed_sixteen_eq_two
 #print axioms ChainReading.graftedSteps_closed_sixteen_eq_two
+#check ChainReading.foldPhaseValue_eq_citer
+#print axioms ChainReading.foldPhaseValue_eq_citer
+#check ChainReading.foldPhaseValue_seam
+#print axioms ChainReading.foldPhaseValue_seam
+#check ChainReading.foldPhaseValue_covers_positive
+#print axioms ChainReading.foldPhaseValue_covers_positive
+#check ChainReading.foldWorldStep_iff_read
+#print axioms ChainReading.foldWorldStep_iff_read
+#check ChainReading.foldWorldEquivPositive
+#print axioms ChainReading.foldWorldEquivPositive
+#check ChainReading.foldWorld_has_nontrivial_seam
+#print axioms ChainReading.foldWorld_has_nontrivial_seam
 #check ChainReading.nextWithOddCount_citer
 #print axioms ChainReading.nextWithOddCount_citer
 #check ChainReading.nextWithOddCount_TcIter

@@ -130,6 +130,8 @@
 
 [十六边闭路排除与沿途高度下界](ResetRotation.md#用三个相邻根检查轨道拼接)：`oddWordPath_floor_gain` 把每边的高度约束合成为整段乘法不等式；`oddWordCycleStart_sixteen_eq_two` 只核验字长和标签总和的组合，并复用 300 以下起点已回到标准三循环的证书；`graftedSteps_closed_sixteen_eq_two` 将结论迁移至根对射线图。
 
+[保留中间状态的相位世界](ResetRotation.md#用三个相邻根检查轨道拼接)：`foldPhaseValue_eq_citer` 用约瑟夫取整迭代和倍增恢复折半段里的每个标准时刻。`foldWorld_has_nontrivial_seam` 认证从 14 起的第 3 步和从 22 起的第 1 步必须黏合。`foldWorldEquivPositive` 与 `foldWorldStep_iff_read` 分别证明黏合后覆盖且不重算正整数，以及完整保持标准单步。这是报三取整和标准考拉兹之间的共同状态图；不声称所有报数参数或所有约瑟夫圆环过程都已统一。
+
 同一结论由 `graftedSteps_closed_six_eq_two` 迁移到根对射线图：一至六条边的闭路解码只能从 2 出发。
 
 [短闭路分类迁移到根对射线图](ResetRotation.md#用三个相邻根检查轨道拼接)：`graftedSteps_closed_short_eq_two` 将带标签的有限分类用于整张约瑟夫根对射线图。

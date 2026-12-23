@@ -2366,4 +2366,172 @@ theorem graftedSteps_closed_sixteen_eq_two {n : ℕ} {p : GraftedVertex}
   obtain ⟨w, len, h⟩ := (graftedSteps_closed_iff_cycle_word hn p).mp path
   exact oddWordCycleStart_sixteen_eq_two (len.trans_le hb) h
 
+/-- 从折半段起点读出标准时钟的相位；定义只用约瑟夫取整迭代与倍增。 -/
+def foldPhaseValue (x t : ℕ) : ℕ :=
+  if t = 0 then x
+  else if t % 2 = 1 then JnextC.jiter (t/2) (x/2)
+  else 2 * JnextC.jiter (t/2) (x/2)
+
+/-- 在一条真实折半边上，约瑟夫相位读数保留每个标准中间状态。 -/
+theorem foldPhaseValue_eq_citer {x y k t : ℕ} (h : NextWithOddCount x y k)
+    (ht : t ≤ 2*k+1) : foldPhaseValue x t = citer t x := by
+  obtain ⟨_, xe, _, aff⟩ := nextWithOddCount_iff_affine.mp h
+  have cop : (2^k).Coprime (3^k) := ((by decide : Nat.Coprime 2 3).pow_left k).pow_right k
+  have div : 2^k ∣ x/2+1 := cop.dvd_of_dvd_mul_left ⟨y+1, aff.symm⟩
+  have odds := (JnextC.jiter_odd_prefix_iff k (x/2)).mpr div
+  have clock (i : ℕ) (hi : i ≤ k) : citer (2*i+1) x = JnextC.jiter i (x/2) := by
+    induction i with
+    | zero => exact collatz_even xe
+    | succ i ih =>
+      rw [show 2*(i+1)+1 = 2+(2*i+1) by omega, ← citer_add, ih (by omega)]
+      exact (JnextC.jnext_odd _ (odds i (by omega))).symm
+  by_cases z : t = 0
+  · subst t; rfl
+  by_cases o : t % 2 = 1
+  · have e : 2*(t/2)+1 = t := by omega
+    have c := clock (t/2) (by omega)
+    rw [e] at c
+    simpa [foldPhaseValue, z, o] using c.symm
+  · let i := t/2-1
+    have e : t = 1+(2*i+1) := by dsimp [i]; omega
+    have q : t/2 = i+1 := by dsimp [i]; omega
+    have p : i < k := by omega
+    have c := clock i p.le
+    have step : collatz (JnextC.jiter i (x/2)) = 2*JnextC.jiter (i+1) (x/2) := by
+      rw [JnextC.jiter, JnextC.two_jnext, odds i p]
+      unfold collatz
+      rw [odds i p]
+      rfl
+    have ct : citer t x = collatz (JnextC.jiter i (x/2)) := by
+      rw [e, ← citer_add, c]
+      rfl
+    rw [ct]
+    simpa [foldPhaseValue, z, o, q] using step.symm
+
+/-- 相位相遇后，只要两段仍覆盖后续时刻，它们读出的状态始终相同。 -/
+theorem foldPhaseValue_seam {x y k s u v l t d : ℕ}
+    (left : NextWithOddCount x y k) (right : NextWithOddCount u v l)
+    (sl : s+d ≤ 2*k+1) (tr : t+d ≤ 2*l+1)
+    (same : foldPhaseValue x s = foldPhaseValue u t) :
+    foldPhaseValue x (s+d) = foldPhaseValue u (t+d) := by
+  rw [foldPhaseValue_eq_citer left sl, foldPhaseValue_eq_citer right tr,
+    Nat.add_comm s d, Nat.add_comm t d, ← citer_add, ← citer_add]
+  rw [foldPhaseValue_eq_citer left (by omega), foldPhaseValue_eq_citer right (by omega)] at same
+  rw [same]
+
+/-- 每个标准正整数都出现在某条真实折半段的第一个内部时刻或末点。 -/
+theorem foldPhaseValue_covers_positive {n : ℕ} (hp : 0 < n) :
+    ∃ x y k, NextWithOddCount x y k ∧ 1 ≤ 2*k+1 ∧ foldPhaseValue x 1 = n := by
+  have ⟨y, edge⟩ := next_exists (x := 2*n) (by omega) (by omega)
+  obtain ⟨k, h⟩ := next_iff_exists_odd_count.mp edge
+  exact ⟨2*n, y, k, h, by omega, by simp [foldPhaseValue, JnextC.jiter]⟩
+
+/-- 若不黏合，两个不同的相位坐标会把同一个 11 当作两个状态。 -/
+theorem foldPhaseValue_distinct_seam :
+    NextWithOddCount 14 26 3 ∧ NextWithOddCount 22 26 2 ∧
+      (14, 3) ≠ (22, 1) ∧ foldPhaseValue 14 3 = 11 ∧ foldPhaseValue 22 1 = 11 :=
+  ⟨nextWithOddCount_iff_affine.mpr (by decide), nextWithOddCount_iff_affine.mpr (by decide),
+    by decide, by decide, by decide⟩
+
+/-- 标准时间中的带证明相位。末点也在表示范围内，稍后按共同读数黏合。 -/
+structure FoldPhase where
+  start : ℕ
+  finish : ℕ
+  oddCount : ℕ
+  tick : ℕ
+  edge : NextWithOddCount start finish oddCount
+  within : tick ≤ 2*oddCount+1
+
+/-- 相位坐标不等于状态：同读数的坐标属于同一个状态。 -/
+abbrev foldPhaseSetoid : Setoid FoldPhase :=
+  Setoid.ker (fun p ↦ foldPhaseValue p.start p.tick)
+
+abbrev FoldWorld := Quotient foldPhaseSetoid
+
+/-- 先在折半段内走；到末点时从下一段的第一个时刻接上。 -/
+def FoldPhaseStep (p q : FoldPhase) : Prop :=
+  (p.tick < 2*p.oddCount+1 ∧ q.start = p.start ∧ q.tick = p.tick+1) ∨
+  (p.tick = 2*p.oddCount+1 ∧ q.start = p.finish ∧ q.tick = 1)
+
+private theorem phaseCiter_pos {x : ℕ} (hx : 0 < x) (t : ℕ) : 0 < citer t x := by
+  induction t with
+  | zero => exact hx
+  | succ t ih =>
+    change 0 < collatz (citer t x)
+    unfold collatz
+    split <;> omega
+
+theorem foldPhaseStep_total (p : FoldPhase) : ∃ q, FoldPhaseStep p q := by
+  by_cases inside : p.tick < 2*p.oddCount+1
+  · exact ⟨{p with tick := p.tick+1, within := by omega}, Or.inl ⟨inside, rfl, rfl⟩⟩
+  · have ⟨y, e⟩ := next_exists
+      (by rw [← nextWithOddCount_citer p.edge]; exact phaseCiter_pos p.edge.1 _)
+      p.edge.2.2.1
+    obtain ⟨k, h⟩ := next_iff_exists_odd_count.mp e
+    exact ⟨⟨p.finish, y, k, 1, h, by omega⟩, Or.inr ⟨by have := p.within; omega, rfl, rfl⟩⟩
+
+/-- 相位的两种接续都以同一个标准单步为语义，不依赖坐标代表元。 -/
+theorem foldPhaseStep_read {p q : FoldPhase} (h : FoldPhaseStep p q) :
+    foldPhaseValue q.start q.tick = collatz (foldPhaseValue p.start p.tick) := by
+  rw [foldPhaseValue_eq_citer p.edge p.within, foldPhaseValue_eq_citer q.edge q.within]
+  rcases h with ⟨_, a, b⟩ | ⟨clock, a, b⟩
+  · rw [a, b]
+    rfl
+  · rw [clock, nextWithOddCount_citer p.edge, a, b]
+    rfl
+
+/-- 黏合后的状态读取，不再区分相同整数来自哪段、哪个时刻。 -/
+def foldWorldRead : FoldWorld → ℕ :=
+  Quotient.lift (fun p ↦ foldPhaseValue p.start p.tick) (fun _ _ h ↦ h)
+
+/-- 黏合后保留相位接续的有向边。 -/
+def FoldWorldStep (p q : FoldWorld) : Prop :=
+  ∃ a b : FoldPhase, Quotient.mk foldPhaseSetoid a = p ∧ Quotient.mk foldPhaseSetoid b = q ∧
+    FoldPhaseStep a b
+
+theorem foldWorldRead_injective : Function.Injective foldWorldRead := by
+  intro p q
+  refine Quotient.inductionOn₂ p q ?_
+  intro a b h
+  exact Quotient.sound h
+
+/-- 新世界的有向边恰好恢复标准单步；相遇时无需选择特定的相位坐标。 -/
+theorem foldWorldStep_iff_read (p q : FoldWorld) :
+    FoldWorldStep p q ↔ foldWorldRead q = collatz (foldWorldRead p) := by
+  constructor
+  · rintro ⟨a, b, rfl, rfl, h⟩
+    exact foldPhaseStep_read h
+  · induction p using Quotient.inductionOn with
+    | _ a =>
+      intro h
+      obtain ⟨b, ab⟩ := foldPhaseStep_total a
+      refine ⟨a, b, rfl, foldWorldRead_injective ?_, ab⟩
+      exact (foldPhaseStep_read ab).trans h.symm
+
+/-- 正整数的每个标准状态恰由一个黏合后的点表示。 -/
+noncomputable def foldWorldEquivPositive : FoldWorld ≃ {n : ℕ // 0 < n} :=
+  Equiv.ofBijective (fun a ↦ ⟨foldWorldRead a,
+    Quotient.inductionOn a (fun p ↦ by
+      change 0 < foldPhaseValue p.start p.tick
+      rw [foldPhaseValue_eq_citer p.edge p.within]
+      exact phaseCiter_pos p.edge.1 _)⟩) (by
+    constructor
+    · intro a b eq
+      exact foldWorldRead_injective (congrArg Subtype.val eq)
+    · intro ⟨n, hp⟩
+      obtain ⟨x, y, k, h, len, eq⟩ := foldPhaseValue_covers_positive hp
+      refine ⟨Quotient.mk foldPhaseSetoid ⟨x, y, k, 1, h, len⟩, Subtype.ext ?_⟩
+      simpa [foldWorldRead, Quotient.lift_mk] using eq)
+
+/-- 黏合严格压缩原坐标集，不能把各折半段当作相互分离的时间线。 -/
+theorem foldWorld_has_nontrivial_seam :
+    ∃ a b : FoldPhase, a ≠ b ∧ Quotient.mk foldPhaseSetoid a = Quotient.mk foldPhaseSetoid b := by
+  obtain ⟨left, right, _, readLeft, readRight⟩ := foldPhaseValue_distinct_seam
+  let a : FoldPhase := ⟨14, 26, 3, 3, left, by decide⟩
+  let b : FoldPhase := ⟨22, 26, 2, 1, right, by decide⟩
+  refine ⟨a, b, ?_, Quotient.sound (readLeft.trans readRight.symm)⟩
+  intro eq
+  have e : (14 : ℕ) = 22 := congrArg FoldPhase.start eq
+  omega
+
 end ChainReading
