@@ -563,6 +563,14 @@ REQUIRED = (
     'ChainReading.forward_terminal_seat_order_tail_iff_hits_one',
     'ChainReading.seatPrefixLoopStart_eq_some_iff',
     'ChainReading.seatPrefixLoopStart_small_examples',
+    'ChainReading.seatBlock_affine_of_parity',
+    'ChainReading.seatBlock_parity_iff_affine_divisible',
+    'ChainReading.seatBlock_repeats_iff_fixed',
+    'ChainReading.seatBlockLoopStart_eq_some_iff',
+    'ChainReading.seatBlockLoopStart_rotate',
+    'ChainReading.seatBlockLoopStart_rotate_exists',
+    'ChainReading.seatBlockLoopStart_agrees_with_prefix',
+    'ChainReading.seatBlockLoopStart_alternating_examples',
 )
 
 

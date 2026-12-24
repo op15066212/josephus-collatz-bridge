@@ -11,6 +11,7 @@ import ChainReadingCollatz
 import ForwardSeatGrowth
 import ForwardSeatBudget
 import ForwardSeatWords
+import ForwardSeatBlock
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1118,3 +1119,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatPrefixLoopStart_eq_some_iff
 #check ChainReading.seatPrefixLoopStart_small_examples
 #print axioms ChainReading.seatPrefixLoopStart_small_examples
+#check ChainReading.seatBlock_affine_of_parity
+#print axioms ChainReading.seatBlock_affine_of_parity
+#check ChainReading.seatBlock_parity_iff_affine_divisible
+#print axioms ChainReading.seatBlock_parity_iff_affine_divisible
+#check ChainReading.seatBlock_repeats_iff_fixed
+#print axioms ChainReading.seatBlock_repeats_iff_fixed
+#check ChainReading.seatBlockLoopStart_eq_some_iff
+#print axioms ChainReading.seatBlockLoopStart_eq_some_iff
+#check ChainReading.seatBlockLoopStart_rotate
+#print axioms ChainReading.seatBlockLoopStart_rotate
+#check ChainReading.seatBlockLoopStart_rotate_exists
+#print axioms ChainReading.seatBlockLoopStart_rotate_exists
+#check ChainReading.seatBlockLoopStart_agrees_with_prefix
+#print axioms ChainReading.seatBlockLoopStart_agrees_with_prefix
+#check ChainReading.seatBlockLoopStart_alternating_examples
+#print axioms ChainReading.seatBlockLoopStart_alternating_examples
