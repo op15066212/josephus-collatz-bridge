@@ -473,6 +473,14 @@ REQUIRED = (
     'ChainReading.forward_seat_descent_of_three_fifths',
     'ChainReading.collatz_iff_eventual_three_fifths',
     'ChainReading.forward_three_fifths_fifteen_example',
+    'ChainReading.forward_oddCount_upper_of_floor',
+    'ChainReading.forward_descent_of_ratio',
+    'ChainReading.forward_ratio_budget_of_gap',
+    'ChainReading.forward_seventeen_twentysevenths_exact_floor',
+    'ChainReading.least_counterexample_ge_seventeen_floor',
+    'ChainReading.least_counterexample_odd_seventeen_twentysevenths',
+    'ChainReading.collatz_iff_eventual_seventeen_twentysevenths',
+    'ChainReading.forward_seventeen_circle_175',
 )
 
 

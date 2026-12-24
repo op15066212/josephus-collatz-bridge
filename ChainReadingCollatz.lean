@@ -6766,10 +6766,9 @@ theorem reverseHistory_oddLayers_circle_reverse :
   · rw [((residualRawSeatTrace_capacity_iff ..).mp ht).2 0 (by decide)]
     decide
 
-/-- A forward estimate conditional on staying above the fixed cutoff six.
-The odd multiplier 19/6 bounds (3r+1)/r for every r at or above that cutoff. -/
-theorem forward_oddCount_upper_of_six {x K : ℕ} (high : ∀ j < K, 6 ≤ TcIter j x) :
-    2^K*6^(oddCount K x)*TcIter K x ≤ 19^(oddCount K x)*x := by
+/-- Parametric forward gain bound with integer arithmetic. -/
+theorem forward_oddCount_upper_of_floor {m x K : ℕ} (high : ∀ j < K, m ≤ TcIter j x) :
+    2^K*m^(oddCount K x)*TcIter K x ≤ (3*m+1)^(oddCount K x)*x := by
   induction K with
   | zero => simp [TcIter,oddCount]
   | succ k ih =>
@@ -6781,45 +6780,52 @@ theorem forward_oddCount_upper_of_six {x K : ℕ} (high : ∀ j < K, 6 ≤ TcIte
     · simp only [ite_eq_left he,Nat.add_zero]
       have even : 2*Tc r = r := by unfold Tc; rw [ite_eq_left he]; omega
       calc
-        _ = 2^k*6^(oddCount k x)*(2*Tc r) := by ring
+        _ = 2^k*m^(oddCount k x)*(2*Tc r) := by ring
         _ ≤ _ := by rw [even]; exact ih
     · simp only [ite_eq_right he,pow_succ]
       have odd : 2*Tc r = 3*r+1 := by unfold Tc; rw [ite_eq_right he]; omega
-      have h : 6*(2*Tc r) ≤ 19*r := by rw [odd]; omega
+      have h : m*(2*Tc r) ≤ (3*m+1)*r := by
+        rw [odd]
+        calc
+          _ = 3*m*r+m := by ring
+          _ ≤ 3*m*r+r := Nat.add_le_add_left b _
+          _ = _ := by ring
       calc
-        _ = (2^k*6^(oddCount k x))*(6*(2*Tc r)) := by ring
-        _ ≤ (2^k*6^(oddCount k x))*(19*r) := Nat.mul_le_mul_left _ h
-        _ = 19*(2^k*6^(oddCount k x)*r) := by ring
-        _ ≤ 19*(19^(oddCount k x)*x) := Nat.mul_le_mul_left _ ih
+        _ = (2^k*m^(oddCount k x))*(m*(2*Tc r)) := by ring
+        _ ≤ (2^k*m^(oddCount k x))*((3*m+1)*r) := Nat.mul_le_mul_left _ h
+        _ = (3*m+1)*(2^k*m^(oddCount k x)*r) := by ring
+        _ ≤ (3*m+1)*((3*m+1)^(oddCount k x)*x) := Nat.mul_le_mul_left _ ih
         _ = _ := by ring
 
-private theorem forward_three_fifths_power {q K : ℕ} (pos : 0 < K) (few : 5*q ≤ 3*K) :
-    (19:ℕ)^q < 2^K*6^q := by
-  let d := 3*K-5*q
-  have eq : 5*q+d = 3*K := by dsimp [d]; omega
-  have p : 19^(5*q)*6^d ≤ 19^(3*K) := by
+private theorem forward_ratio_power {m p d q K : ℕ}
+    (pos : 0 < K) (slope : (3*m+1)^p < 2^d*m^p) (few : d*q ≤ p*K) :
+    (3*m+1)^q < 2^K*m^q := by
+  let e := p*K-d*q
+  have eq : d*q+e = p*K := by dsimp [e]; omega
+  have p1 : (3*m+1)^(d*q)*m^e ≤ (3*m+1)^(p*K) := by
     rw [← eq,pow_add]
-    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide) _)
-  have b : (19^3:ℕ)^K < (2^5*6^3)^K := Nat.pow_lt_pow_left (by decide) (by omega)
-  have less : ((19:ℕ)^q)^5 < (2^K*6^q)^5 := by
-    have e : (19^(5*q):ℕ)*6^d < (2^K*6^q)^5*6^d := by
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+  have b := Nat.pow_lt_pow_left slope (show K ≠ 0 by omega)
+  have less : ((3*m+1)^q)^d < (2^K*m^q)^d := by
+    have e1 : (3*m+1)^(d*q)*m^e < (2^K*m^q)^d*m^e := by
       calc
-        _ ≤ 19^(3*K) := p
-        _ = (19^3)^K := by rw [← pow_mul]
-        _ < (2^5*6^3)^K := b
-        _ = (2^K*6^q)^5*6^d := by
+        _ ≤ (3*m+1)^(p*K) := p1
+        _ = ((3*m+1)^p)^K := by rw [← pow_mul]
+        _ < (2^d*m^p)^K := b
+        _ = (2^K*m^q)^d*m^e := by
           rw [mul_pow,mul_pow,← pow_mul,← pow_mul,← pow_mul,← pow_mul, mul_assoc,← pow_add]
-          rw [Nat.mul_comm K 5,Nat.mul_comm q 5,eq]
-    apply Nat.lt_of_mul_lt_mul_right (a := 6^d)
-    rw [← pow_mul,Nat.mul_comm q 5]
-    exact e
+          rw [Nat.mul_comm K d,Nat.mul_comm q d,eq]
+    apply Nat.lt_of_mul_lt_mul_right (a := m^e)
+    rw [← pow_mul,Nat.mul_comm q d]
+    exact e1
   by_contra h
   exact (not_le_of_gt less) (Nat.pow_le_pow_left (Nat.le_of_not_gt h) _)
 
-/-- At most three fifths odd steps in a positive accelerated prefix
-forces descent at some time in that prefix, for any starting value ≥ 6. -/
-private theorem forward_descent_of_three_fifths_large {x K : ℕ} (big : 6 ≤ x)
-    (pos : 0 < K) (few : 5*oddCount K x ≤ 3*K) :
+/-- Any certified rational odd-step fraction forces a descent in that prefix,
+provided the start is positive and at or above the chosen floor. -/
+theorem forward_descent_of_ratio {x K m p d : ℕ} (positive : 0 < x) (big : m ≤ x)
+    (pos : 0 < K) (slope : (3*m+1)^p < 2^d*m^p)
+    (few : d*oddCount K x ≤ p*K) :
     ∃ j, 0 < j ∧ j ≤ K ∧ TcIter j x < x := by
   by_contra no
   have lower (j : ℕ) (h : j ≤ K) : x ≤ TcIter j x := by
@@ -6829,11 +6835,20 @@ private theorem forward_descent_of_three_fifths_large {x K : ℕ} (big : 6 ≤ x
       apply Nat.le_of_not_gt
       intro drop
       exact no ⟨j+1,by omega,h,drop⟩
-  have upper := forward_oddCount_upper_of_six (x := x) (K := K)
+  have upper := forward_oddCount_upper_of_floor (x := x) (K := K)
     (fun j hj ↦ big.trans (lower j (Nat.le_of_lt hj)))
-  have lim := Nat.mul_lt_mul_of_pos_right (forward_three_fifths_power pos few)
-    (show 0 < x by omega)
+  have lim := Nat.mul_lt_mul_of_pos_right (forward_ratio_power pos slope few) positive
   exact (not_le_of_gt lim) ((Nat.mul_le_mul_left _ (lower K le_rfl)).trans upper)
+
+/-- The fixed-floor estimate is a specialization of the integer bound. -/
+theorem forward_oddCount_upper_of_six {x K : ℕ} (high : ∀ j < K, 6 ≤ TcIter j x) :
+    2^K*6^(oddCount K x)*TcIter K x ≤ 19^(oddCount K x)*x :=
+  forward_oddCount_upper_of_floor high
+
+private theorem forward_descent_of_three_fifths_large {x K : ℕ} (big : 6 ≤ x)
+    (pos : 0 < K) (few : 5*oddCount K x ≤ 3*K) :
+    ∃ j, 0 < j ∧ j ≤ K ∧ TcIter j x < x :=
+  forward_descent_of_ratio (by omega) big pos (by decide) few
 
 /-- The small starts can be checked at their first strict descent.
 Thus the density certificate works for all starts above one. -/
@@ -6947,5 +6962,136 @@ theorem forward_three_fifths_fifteen_example :
   have b := adaptiveOriginalSeat_realized 7 15 6 (by decide)
   rw [a] at b
   exact ⟨by decide,by decide,a,by rw [stableThreeCursor_eq]; decide,b⟩
+
+/-- If a rational slope is strictly below the multiplicative limit, an
+explicit finite floor suffices to absorb all +1 corrections. -/
+theorem forward_ratio_budget_of_gap (p d : ℕ) (gap : 3^p < 2^d) :
+    let m := 4^p+1
+    (3*m+1)^p < 2^d*m^p := by
+  let m := 4^p+1
+  have mp : 0 < m := by dsimp [m]; positivity
+  have bound (k : ℕ) : m*(3*m+1)^k ≤ ((m-1)*3^k+4^k)*m^k := by
+    induction k with
+    | zero => simp; omega
+    | succ k ih =>
+      have le : 3^k ≤ 4^k := Nat.pow_le_pow_left (by decide) k
+      have aux : (m-1)*3^k+4^k ≤ m*4^k := by
+        calc
+          _ ≤ (m-1)*4^k+4^k := Nat.add_le_add_right (Nat.mul_le_mul_left _ le) _
+          _ = _ := by rw [← Nat.add_one_mul,Nat.sub_add_cancel (by omega : 1 ≤ m)]
+      rw [pow_succ (3*m+1),pow_succ (3:ℕ),pow_succ (4:ℕ),pow_succ m,← mul_assoc]
+      calc
+        _ ≤ (((m-1)*3^k+4^k)*m^k)*(3*m+1) := Nat.mul_le_mul_right _ ih
+        _ = m^k*(3*m*((m-1)*3^k+4^k)+((m-1)*3^k+4^k)) := by ring
+        _ ≤ m^k*(3*m*((m-1)*3^k+4^k)+m*4^k) :=
+          Nat.mul_le_mul_left _ (Nat.add_le_add_left aux _)
+        _ = ((m-1)*(3^k*3)+4^k*4)*(m^k*m) := by ring
+  change (3*m+1)^p < 2^d*m^p
+  apply Nat.lt_of_mul_lt_mul_left (a := m)
+  refine (bound p).trans_lt ?_
+  have c : (m-1)*3^p+4^p < m*2^d := by
+    have a : (m-1)*3^p ≤ m*3^p := Nat.mul_le_mul_right _ (Nat.sub_le ..)
+    have b : m*(3^p+1) ≤ m*2^d := Nat.mul_le_mul_left _ (by omega)
+    rw [Nat.mul_add,Nat.mul_one] at b
+    dsimp [m] at a b ⊢
+    omega
+  have t := Nat.mul_lt_mul_of_pos_right c (by positivity : 0 < m^p)
+  simpa only [mul_assoc] using t
+
+/-- Raising the floor weakens the affine correction, so any working
+integer margin continues to work. -/
+theorem forward_ratio_budget_mono {a b p d : ℕ} (le : a ≤ b)
+    (margin : (3*a+1)^p < 2^d*a^p) : (3*b+1)^p < 2^d*b^p := by
+  by_cases pp : p=0
+  · subst p
+    simpa using margin
+  have rel : (3*b+1)*a ≤ (3*a+1)*b := by
+    calc
+      _ = 3*a*b+a := by ring
+      _ ≤ 3*a*b+b := Nat.add_le_add_left le _
+      _ = _ := by ring
+  have raised := Nat.pow_le_pow_left rel p
+  rw [mul_pow,mul_pow] at raised
+  have hb : 0 < b := by
+    have ha : 0 < a := by
+      by_contra! h
+      have z : a = 0 := by omega
+      subst a
+      simp [Nat.zero_pow (Nat.pos_of_ne_zero pp)] at margin
+    exact ha.trans_le le
+  apply Nat.lt_of_mul_lt_mul_right (a := a^p)
+  exact raised.trans_lt (by
+    calc
+      (3*a+1)^p*b^p < (2^d*a^p)*b^p :=
+        Nat.mul_lt_mul_of_pos_right margin (by positivity)
+      _ = (2^d*b^p)*a^p := by ring)
+
+theorem forward_seventeen_twentysevenths_exact_floor (m : ℕ) :
+    (3*m+1)^17 < 2^27*m^17 ↔ 147 ≤ m := by
+  constructor
+  · intro fit
+    by_contra! h
+    have bad : ¬ ((3*146+1:ℕ)^17 < 2^27*146^17) := by decide
+    exact bad (forward_ratio_budget_mono (by omega : m ≤ 146) fit)
+  · intro h
+    exact forward_ratio_budget_mono h (by decide)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 6000000 in
+private theorem small_enough_for_seventeen :
+    ∀ x : Fin 147, 0 < x.val → TcIter 96 x.val ≤ 2 := by decide +kernel
+
+theorem least_counterexample_ge_seventeen_floor {m : ℕ} (hm : LeastCounterexample.IsLeast m) :
+    147 ≤ m := by
+  by_contra! h
+  have b := small_enough_for_seventeen ⟨m,h⟩ hm.1.1
+  change TcIter 96 m ≤ 2 at b
+  have high := LeastCounterexample.least_gt_four m hm
+  have drop : TcIter 96 m < m := by omega
+  rw [TcIter_eq_citer] at drop
+  exact LeastCounterexample.least_not_descend m hm _ drop
+
+/-- Every positive prefix of a least counterexample exceeds 17/27 odd steps. -/
+theorem least_counterexample_odd_seventeen_twentysevenths {m K : ℕ}
+    (hm : LeastCounterexample.IsLeast m) (pos : 0 < K) : 17*K < 27*oddCount K m := by
+  by_contra! few
+  obtain ⟨j,_,_,drop⟩ := forward_descent_of_ratio hm.1.1
+    (least_counterexample_ge_seventeen_floor hm) pos
+    ((forward_seventeen_twentysevenths_exact_floor 147).mpr le_rfl) few
+  rw [TcIter_eq_citer] at drop
+  exact LeastCounterexample.least_not_descend m hm _ drop
+
+/-- This fraction is strictly stronger than 3/5, yet still gives an exact
+equivalent formulation once the finite starting interval is certified. -/
+theorem collatz_iff_eventual_seventeen_twentysevenths :
+    (∀ x : ℕ, 0 < x → ∃ t, CollatzIterate.citer t x = 1) ↔
+    (∀ x : ℕ, 1 < x → ∃ K, 0 < K ∧ 27*oddCount K x ≤ 17*K) := by
+  constructor
+  · intro h x hx
+    obtain ⟨j,hit⟩ := accelerated_hits_one_of_standard hx (h x (by omega))
+    let d := 4*oddCount j x+1
+    refine ⟨j+2*d,by dsimp [d]; omega,?_⟩
+    rw [reverseHistory_oddCount_add,hit,(terminal_two_step_odd_balance d).2]
+    dsimp [d]
+    omega
+  · intro h x hx
+    by_contra! never
+    obtain ⟨m,hm⟩ := LeastCounterexample.exists_least ⟨x,hx,never⟩
+    have big := LeastCounterexample.least_gt_four m hm
+    obtain ⟨K,pos,few⟩ := h m (by omega)
+    exact (not_le_of_gt (least_counterexample_odd_seventeen_twentysevenths hm pos)) few
+
+/-- An actual eight-sweep read for which 17/27 certifies a crossing while
+3/5 does not certify it at that horizon. -/
+theorem forward_seventeen_circle_175 :
+    oddCount 8 175 = 5 ∧ TcIter 8 175 = 167 ∧
+      ¬ (5*oddCount 8 175 ≤ 3*8) ∧ 27*oddCount 8 175 ≤ 17*8 ∧
+      stableThreeDropCutoff 7 175 (stableThreeCursor 175 7) = 8980 ∧
+      (circleRun 3 (alignedThreeFuel 8 177)
+        (List.range' 1 (3^8*177))).2[stableThreeCursor 175 7+1]? = some 8569 := by
+  have label : adaptiveOriginalSeat 175 7 = 8569 := by rw [adaptiveOriginalSeat_eq]; decide
+  have read := adaptiveOriginalSeat_realized 8 175 7 (by decide)
+  rw [label] at read
+  exact ⟨by decide,by decide,by decide,by decide,by rw [stableThreeCursor_eq]; decide,read⟩
 
 end ChainReading
