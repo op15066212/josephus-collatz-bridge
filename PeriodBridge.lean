@@ -151,32 +151,125 @@ private theorem factor (a : ℕ) (ha : 1 < a) : (a-1)*(3*a+1)^6 ≤ (a+1)*(3*a)^
   ring_nf
   omega
 
-/-- Distinct odd heights above a floor give a sixth-power bound on the
-product of the multiplicative corrections from `+1`. -/
-theorem odd_height_product_bound (S : Finset ℕ) : ∀ L : ℕ, 1 < L → (∀ x ∈ S, L ≤ x ∧ x%2=1) →
-    (L-1)*(∏ x ∈ S, (3*x+1)^6) ≤ (L-1+2*S.card)*(∏ x ∈ S, (3*x)^6) := by
+/-- Partitioning arguments use the same spacing budget regardless of the orbit
+or of the power used in the multiplicative correction. -/
+theorem height_product_bound_of_spacing (S : Finset ℕ) (stride offset : ℕ)
+    (up down : ℕ → ℕ)
+    (dom : ∀ a, offset < a → down a ≤ up a)
+    (factor : ∀ a, offset < a → (a-offset)*up a ≤ (a-offset+stride)*down a)
+    (space : ∀ a ∈ S, ∀ b ∈ S, a < b → a+stride ≤ b) :
+    ∀ L, offset < L → (∀ a ∈ S, L ≤ a) →
+      (L-offset)*(∏ a ∈ S, up a) ≤
+        (L-offset+stride*S.card)*(∏ a ∈ S, down a) := by
   induction S using Finset.induction_on_min with
   | empty => simp
   | insert a S low ih =>
-    intro L pos floor
-    obtain ⟨ha,odd⟩ := floor a (Finset.mem_insert_self _ _)
+    intro L pos H
+    have ha := H a (Finset.mem_insert_self _ _)
+    have ap : offset < a := by omega
     have out : a ∉ S := fun h => (low a h).false
-    rw [Finset.prod_insert out, Finset.prod_insert out, Finset.card_insert_of_notMem out]
-    have h := ih (L+2) (by omega) (fun x m => by
-      have := (floor x (Finset.mem_insert_of_mem m)).2
-      have := low x m
-      omega)
-    rw [show L+2-1=L+1 by omega] at h
-    have f : (L-1)*(3*a+1)^6 ≤ (L+1)*(3*a)^6 := by
-      have e := factor a (by omega)
-      have w := Nat.pow_le_pow_left (show 3*a ≤ 3*a+1 by omega) 6
-      rw [show a-1=(a-L)+(L-1) by omega,show a+1=(a-L)+(L+1) by omega,add_mul,add_mul] at e
-      have := Nat.mul_le_mul_left (a-L) w
+    have ih' := ih (fun u hu v hv uv ↦ space u (Finset.mem_insert_of_mem hu)
+      v (Finset.mem_insert_of_mem hv) uv) (L+stride) (by omega) (fun z hz ↦
+        le_trans (Nat.add_le_add_right ha _) (space a (Finset.mem_insert_self ..)
+          z (Finset.mem_insert_of_mem hz) (low z hz)))
+    have bound : (L-offset)*up a ≤ (L-offset+stride)*down a := by
+      have h := factor a ap
+      have g := Nat.mul_le_mul_left (a-L) (dom a ap)
+      rw [show a-offset = (a-L)+(L-offset) by omega,
+        show (a-L)+(L-offset)+stride = (a-L)+(L-offset+stride) by omega,
+        add_mul,add_mul] at h
       omega
-    rw [show L-1+2*(S.card+1)=L+1+2*S.card by omega]
-    exact (by simpa only [mul_assoc,mul_left_comm,mul_comm] using
-      (Nat.mul_le_mul_right (∏ x ∈ S, (3*x+1)^6) f).trans (by
-        simpa only [mul_assoc,mul_left_comm,mul_comm] using Nat.mul_le_mul_left ((3*a)^6) h))
+    rw [Finset.prod_insert out,Finset.prod_insert out,Finset.card_insert_of_notMem out,
+      Nat.mul_succ,show L-offset+ (stride*S.card+stride) =
+        (L+stride-offset)+stride*S.card by omega]
+    calc
+      _ ≤ (L-offset+stride)*down a*(∏ a ∈ S, up a) := by
+        simpa only [mul_assoc] using Nat.mul_le_mul_right _ bound
+      _ ≤ _ := by
+        rw [show L-offset+stride = L+stride-offset by omega]
+        simpa only [mul_assoc,mul_left_comm,mul_comm] using Nat.mul_le_mul_left (down a) ih'
+
+/-- Odd heights are spaced by at least two. -/
+theorem odd_height_product_bound (S : Finset ℕ) (L : ℕ) (pos : 1 < L)
+    (good : ∀ a ∈ S, L ≤ a ∧ a%2=1) :
+    (L-1)*(∏ x ∈ S, (3*x+1)^6) ≤ (L-1+2*S.card)*(∏ x ∈ S, (3*x)^6) := by
+  apply height_product_bound_of_spacing S 2 1
+  · exact fun a _ ↦ Nat.pow_le_pow_left (by omega) _
+  · intro a ha
+    simpa only [show a-1+2 = a+1 by omega] using factor a ha
+  · intro a ha b hb ab
+    have ma := (good a ha).2
+    have mb := (good b hb).2
+    omega
+  · exact pos
+  · exact fun a h ↦ (good a h).1
+
+private theorem six_gap_factor (a : ℕ) (ha : 3 ≤ a) :
+    (a-3)*(3*a+1)^18 ≤ (a+3)*(3*a)^18 := by
+  let b : ℤ := (a : ℤ)-3
+  have hb : 0 ≤ b := by dsimp [b]; omega
+  have aux : 0 ≤ (b+6)*(3*b+9)^18-b*(3*b+10)^18 := by ring_nf; positivity
+  have aux' := sub_nonneg.mp aux
+  have hb1 : b+6 = (a : ℤ)+3 := by dsimp [b]; ring
+  have hb2 : 3*b+9 = 3*(a : ℤ) := by dsimp [b]; ring
+  have hb3 : 3*b+10 = 3*(a : ℤ)+1 := by dsimp [b]; ring
+  rw [hb1,hb2,hb3] at aux'
+  have hcast : ((a-3 : ℕ) : ℤ) = b := by rw [Int.ofNat_sub ha]; rfl
+  rw [← hcast] at aux'
+  exact_mod_cast aux'
+
+
+theorem odd_mod_six_height_product_bound (S : Finset ℕ) (r L : ℕ) (Lpos : 3 < L)
+    (good : ∀ a ∈ S, L ≤ a ∧ a % 6 = r) :
+    (L-3)*(∏ a ∈ S, (3*a+1)^18) ≤ (L-3+6*S.card)*(∏ a ∈ S, (3*a)^18) := by
+  apply height_product_bound_of_spacing S 6 3
+  · exact fun a _ ↦ Nat.pow_le_pow_left (by omega) _
+  · intro a ha
+    simpa only [show a-3+6 = a+3 by omega] using six_gap_factor a ha.le
+  · intro a ha b hb ab
+    have ma := (good a ha).2
+    have mb := (good b hb).2
+    omega
+  · exact Lpos
+  · exact fun a h ↦ (good a h).1
+
+/-- Splitting the odd heights into the two classes not divisible by 3
+allows the loss from the additive terms to be bounded at the ninth power. -/
+theorem coprime_odd_height_product_bound (S : Finset ℕ) (L : ℕ) (Lpos : 3 < L)
+    (good : ∀ a ∈ S, L ≤ a ∧ (a % 6 = 1 ∨ a % 6 = 5)) :
+    (L-3)^2*(∏ a ∈ S, (3*a+1)^18) ≤ (L-3+3*S.card)^2*(∏ a ∈ S, (3*a)^18) := by
+  let p := fun a : ℕ ↦ a % 6 = 1
+  let U := S.filter p
+  let V := S.filter (fun a ↦ ¬ p a)
+  have lo := odd_mod_six_height_product_bound U 1 L Lpos (by
+    intro a h
+    obtain ⟨mem,e⟩ := Finset.mem_filter.mp h
+    exact ⟨(good a mem).1,e⟩)
+  have hi := odd_mod_six_height_product_bound V 5 L Lpos (by
+    intro a h
+    obtain ⟨mem,ne⟩ := Finset.mem_filter.mp h
+    obtain ⟨v,r | r⟩ := good a mem
+    · exact (ne r).elim
+    · exact ⟨v,r⟩)
+  have counts : U.card+V.card = S.card := Finset.card_filter_add_card_filter_not p
+  have budget (D u v : ℕ) : (D+6*u)*(D+6*v) ≤ (D+3*(u+v))^2 := by
+    have h : ((D:ℤ)+6*u)*((D:ℤ)+6*v) ≤ ((D:ℤ)+3*((u:ℤ)+v))^2 := by
+      nlinarith [sq_nonneg ((u:ℤ)-v)]
+    exact_mod_cast h
+  have prod (f : ℕ → ℕ) : (∏ a ∈ U, f a)*(∏ a ∈ V, f a) = ∏ a ∈ S, f a :=
+    Finset.prod_filter_mul_prod_filter_not S p f
+  calc
+    _ = ((L-3)*(∏ a ∈ U, (3*a+1)^18))*((L-3)*(∏ a ∈ V, (3*a+1)^18)) := by
+      rw [← prod,pow_two]
+      ring
+    _ ≤ ((L-3+6*U.card)*(∏ a ∈ U, (3*a)^18))*
+        ((L-3+6*V.card)*(∏ a ∈ V, (3*a)^18)) := Nat.mul_le_mul lo hi
+    _ = ((L-3+6*U.card)*(L-3+6*V.card))*(∏ a ∈ S, (3*a)^18) := by
+      rw [← prod]
+      ring
+    _ ≤ _ := by
+      rw [← counts]
+      exact Nat.mul_le_mul_right _ (budget _ _ _)
 
 private def odds (p n : ℕ) := ((Finset.range p).filter fun t => citer t n % 2 = 1).image (fun t => citer t n)
 private theorem odds_step (p n : ℕ) : odds (p+1) n = if n%2=0 then odds p (collatz n) else insert n (odds p (collatz n)) := by

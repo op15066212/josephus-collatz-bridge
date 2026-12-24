@@ -993,3 +993,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_distinct_clock_example_3431
 #check ChainReading.forward_seat_budget_floor_counterexample
 #print axioms ChainReading.forward_seat_budget_floor_counterexample
+#check PeriodBridge.height_product_bound_of_spacing
+#print axioms PeriodBridge.height_product_bound_of_spacing
+#check PeriodBridge.odd_mod_six_height_product_bound
+#print axioms PeriodBridge.odd_mod_six_height_product_bound
+#check PeriodBridge.coprime_odd_height_product_bound
+#print axioms PeriodBridge.coprime_odd_height_product_bound
+#check ChainReading.forward_avoids_three_of_start
+#print axioms ChainReading.forward_avoids_three_of_start
+#check ChainReading.forward_avoids_three_after_odd
+#print axioms ChainReading.forward_avoids_three_after_odd
+#check ChainReading.forward_coprime_odd_budget
+#print axioms ChainReading.forward_coprime_odd_budget
+#check ChainReading.forward_coprime_seat_clock_descent
+#print axioms ChainReading.forward_coprime_seat_clock_descent
+#check ChainReading.forward_coprime_clock_example_1351
+#print axioms ChainReading.forward_coprime_clock_example_1351

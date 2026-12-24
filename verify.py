@@ -501,6 +501,14 @@ REQUIRED = (
     'ChainReading.forward_seat_clock_descent_or_odd_repeat',
     'ChainReading.forward_distinct_clock_example_3431',
     'ChainReading.forward_seat_budget_floor_counterexample',
+    'PeriodBridge.height_product_bound_of_spacing',
+    'PeriodBridge.odd_mod_six_height_product_bound',
+    'PeriodBridge.coprime_odd_height_product_bound',
+    'ChainReading.forward_avoids_three_of_start',
+    'ChainReading.forward_avoids_three_after_odd',
+    'ChainReading.forward_coprime_odd_budget',
+    'ChainReading.forward_coprime_seat_clock_descent',
+    'ChainReading.forward_coprime_clock_example_1351',
 )
 
 

@@ -42,11 +42,11 @@ private theorem mem_forwardOddHeights {x k y : ℕ} :
 def ForwardOddInjective (x K : ℕ) : Prop :=
   ∀ i < K, ∀ j < K, TcIter i x % 2 = 1 → TcIter i x = TcIter j x → i = j
 
-private theorem forward_odd_product (x K : ℕ) (unique : ForwardOddInjective x K) :
+private theorem forward_odd_product (x K e : ℕ) (unique : ForwardOddInjective x K) :
     let S := forwardOddHeights x K
     S.card = oddCount K x ∧
-      (2^K*TcIter K x)^6 * (∏ y ∈ S, (3*y)^6) =
-        (3^(oddCount K x)*x)^6 * (∏ y ∈ S, (3*y+1)^6) := by
+      (2^K*TcIter K x)^e * (∏ y ∈ S, (3*y)^e) =
+        (3^(oddCount K x)*x)^e * (∏ y ∈ S, (3*y+1)^e) := by
   induction K with
   | zero => simp [forwardOddHeights, TcIter, oddCount]
   | succ k ih =>
@@ -57,13 +57,13 @@ private theorem forward_odd_product (x K : ℕ) (unique : ForwardOddInjective x 
     let S := forwardOddHeights x k
     let q := oddCount k x
     change S.card = q at hc
-    change (2^k*y)^6 * (∏ a ∈ S, (3*a)^6) =
-      (3^q*x)^6 * (∏ a ∈ S, (3*a+1)^6) at h
+    change (2^k*y)^e * (∏ a ∈ S, (3*a)^e) =
+      (3^q*x)^e * (∏ a ∈ S, (3*a+1)^e) at h
     let R := if y%2=0 then S else insert y S
     let Q := q+(if y%2=0 then 0 else 1)
     change R.card = Q ∧
-      (2^(k+1)*Tc y)^6 * (∏ a ∈ R, (3*a)^6) =
-        (3^Q*x)^6 * (∏ a ∈ R, (3*a+1)^6)
+      (2^(k+1)*Tc y)^e * (∏ a ∈ R, (3*a)^e) =
+        (3^Q*x)^e * (∏ a ∈ R, (3*a+1)^e)
     by_cases even : y % 2 = 0
     · have double : 2*Tc y = y := by
         simp only [Tc,even,ite_true]
@@ -84,7 +84,7 @@ private theorem forward_odd_product (x K : ℕ) (unique : ForwardOddInjective x 
         Finset.prod_insert out,pow_succ (2:ℕ) k,mul_assoc (2^k),double,pow_succ (3:ℕ) q]
       refine ⟨congrArg (·+1) hc,?_⟩
       calc
-        _ = ((2^k*y)^6 * (∏ a ∈ S, (3*a)^6))*(3^6*(3*y+1)^6) := by
+        _ = ((2^k*y)^e * (∏ a ∈ S, (3*a)^e))*(3^e*(3*y+1)^e) := by
           rw [mul_pow (2^k) (3*y+1),mul_pow (2^k) y,mul_pow (3:ℕ) y]
           ring
         _ = _ := by
@@ -102,7 +102,7 @@ theorem forward_distinct_odd_budget {x K L : ℕ} (Lpos : 1 < L)
     intro y mem
     obtain ⟨i,hi,eq,odd⟩ := mem_forwardOddHeights.mp mem
     exact ⟨eq ▸ high i hi,odd⟩
-  obtain ⟨card,eq⟩ := forward_odd_product x K unique
+  obtain ⟨card,eq⟩ := forward_odd_product x K 6 unique
   change S.card = _ at card
   have bound := PeriodBridge.odd_height_product_bound S L Lpos good
   have nz : 0 < ∏ y ∈ S, (3*y)^6 := by
@@ -187,5 +187,96 @@ theorem forward_seat_budget_floor_counterexample :
   refine ⟨clock, by rw [clock]; decide, ?_, by decide, by decide⟩
   have h : ∀ i j : Fin 2, TcIter i 2 = TcIter j 2 → i = j := by decide
   exact fun i hi j hj _ e ↦ congrArg Fin.val (h ⟨i,hi⟩ ⟨j,hj⟩ e)
+
+private theorem forward_Tc_mod_three {x : ℕ} (h : x % 3 ≠ 0 ∨ x % 2 = 1) :
+    Tc x % 3 ≠ 0 := by
+  unfold Tc
+  split_ifs with even
+  · have d := Nat.div_add_mod x 2
+    omega
+  · have d := Nat.div_add_mod (3*x+1) 2
+    omega
+
+/-- The complement of multiples of 3 is forward invariant. -/
+theorem forward_avoids_three_of_start {x : ℕ} (h : x % 3 ≠ 0) (k : ℕ) :
+    TcIter k x % 3 ≠ 0 := by
+  induction k with
+  | zero => exact h
+  | succ k ih => exact forward_Tc_mod_three (.inl ih)
+
+/-- Even a start divisible by 3 enters the invariant region right after
+its first odd step. -/
+theorem forward_avoids_three_after_odd {x i : ℕ} (h : TcIter i x % 2 = 1) (k : ℕ) :
+    TcIter ((i+1)+k) x % 3 ≠ 0 := by
+  rw [TcIter_add_bridge]
+  exact forward_avoids_three_of_start (forward_Tc_mod_three (.inr h)) k
+
+/-- A window starting outside the multiples of 3 has the tighter ninth-power
+error bound. Only its odd input heights have to be distinct. -/
+theorem forward_coprime_odd_budget {x K L : ℕ} (Lpos : 3 < L) (h3 : x%3 ≠ 0)
+    (high : ∀ i < K, L ≤ TcIter i x) (unique : ForwardOddInjective x K) :
+    (L-3)*(2^K*TcIter K x)^9 ≤
+      (L-3+3*oddCount K x)*(3^(oddCount K x)*x)^9 := by
+  let S := forwardOddHeights x K
+  have good : ∀ y ∈ S, L ≤ y ∧ (y%6=1 ∨ y%6=5) := by
+    intro y mem
+    obtain ⟨i,hi,eq,odd⟩ := mem_forwardOddHeights.mp mem
+    have mod3 : y%3 ≠ 0 := eq ▸ forward_avoids_three_of_start h3 i
+    exact ⟨eq ▸ high i hi,by omega⟩
+  obtain ⟨card,eq⟩ := forward_odd_product x K 18 unique
+  change S.card = _ at card
+  have bound := PeriodBridge.coprime_odd_height_product_bound S L Lpos good
+  have nz : 0 < ∏ y ∈ S, (3*y)^18 := by
+    apply Finset.prod_pos
+    intro y mem
+    have hy := (good y mem).1
+    exact pow_pos (Nat.mul_pos (by decide) (lt_of_lt_of_le (by omega : 0 < L) hy)) _
+  have raw : (L-3)^2*(2^K*TcIter K x)^18 ≤
+      (L-3+3*oddCount K x)^2*(3^(oddCount K x)*x)^18 := by
+    apply Nat.le_of_mul_le_mul_right _ nz
+    rw [mul_assoc,eq,← mul_assoc]
+    have h := Nat.mul_le_mul_left ((3^oddCount K x*x)^18) bound
+    rw [card] at h
+    simpa only [mul_assoc,mul_comm,mul_left_comm] using h
+  apply (Nat.pow_le_pow_iff_left (n := 2) (by decide)).1
+  rw [mul_pow (L-3) ((2^K*TcIter K x)^9) 2,
+    mul_pow (L-3+3*oddCount K x) ((3^(oddCount K x)*x)^9) 2,
+    ← pow_mul (2^K*TcIter K x) 9 2, ← pow_mul (3^(oddCount K x)*x) 9 2]
+  exact raw
+
+theorem forward_coprime_seat_clock_descent {x K L : ℕ} (Lpos : 3 < L) (hx : 0 < x)
+    (h3 : x%3 ≠ 0) (high : ∀ i < K, L ≤ TcIter i x) (unique : ForwardOddInjective x K)
+    (margin : (L-3+3*(adaptiveRawOrderClock x K-K))*3^(9*(adaptiveRawOrderClock x K-K)) <
+      (L-3)*2^(9*K)) : TcIter K x < x := by
+  have same : adaptiveRawOrderClock x K-K = oddCount K x := by
+    rw [adaptiveRawOrderClock_eq]
+    omega
+  rw [same,Nat.mul_comm 9,Nat.mul_comm 9 K,pow_mul,pow_mul] at margin
+  have budget := forward_coprime_odd_budget Lpos h3 high unique
+  rw [mul_pow,mul_pow,← mul_assoc,← mul_assoc] at budget
+  by_contra! notdrop
+  have pos : 0 < x^9 := by positivity
+  have cmp := Nat.mul_lt_mul_of_pos_right margin pos
+  have le := Nat.mul_le_mul_left ((L-3)*(2^K)^9) (Nat.pow_le_pow_left notdrop 9)
+  exact (Nat.not_lt_of_ge (le.trans budget)) cmp
+
+/-- At this horizon and even with the actual minimum input height,
+the sixth-power margin fails but the ninth-power margin succeeds. -/
+theorem forward_coprime_clock_example_1351 :
+    adaptiveRawOrderClock 1351 78 = 127 ∧
+      (31-1)*2^(6*78) ≤ (31-1+2*oddCount 78 1351)*3^(6*oddCount 78 1351) ∧
+      TcIter 78 1351 = 1154 ∧ TcIter 78 1351 < 1351 := by
+  have clock : adaptiveRawOrderClock 1351 78 = 127 := by
+    rw [adaptiveRawOrderClock_eq]
+    decide
+  refine ⟨clock, ?_, by decide, ?_⟩
+  · set_option exponentiation.threshold 750 in decide
+  have high : ∀ i : Fin 78, 31 ≤ TcIter i 1351 := by decide
+  have nodup : ∀ i j : Fin 78, TcIter i 1351 = TcIter j 1351 → i = j := by decide
+  apply forward_coprime_seat_clock_descent (L := 31) (by decide) (by decide) (by decide)
+  · exact fun i hi ↦ high ⟨i,hi⟩
+  · exact fun i hi j hj _ eq ↦ congrArg Fin.val (nodup ⟨i,hi⟩ ⟨j,hj⟩ eq)
+  · rw [clock]
+    set_option exponentiation.threshold 750 in decide
 
 end ChainReading
