@@ -984,4 +984,142 @@ theorem chart_radix_positive_return_iff {a b o s : ℕ}
       apply doubled_injective
       rw [← twice_height c',← twice_height c,hc,eq]
 
+private theorem tcIter_first (n x : ℕ) :
+    TcIter (n+1) x=TcIter n (Tc x) := by
+  rw [show n+1=1+n by omega,ChainReading.TcIter_add_bridge]
+  rfl
+
+private theorem oddCount_first (n x : ℕ) :
+    oddCount (n+1) x=(if x%2=0 then 0 else 1)+oddCount n (Tc x) := by
+  induction n with
+  | zero =>
+    simp only [oddCount,TcIter,Nat.zero_add,Nat.add_zero]
+    rfl
+  | succ n ih =>
+    rw [oddCount_succ (n+1) x,ih,tcIter_first,oddCount_succ n (Tc x),Nat.add_assoc]
+
+/-- The mixed-walk relation reads exactly the accelerated endpoint
+and odd count, with no choice of labels or intermediate times. -/
+theorem walk_accel_readout {x o s y : ℕ} (p : Walk x o s y) :
+    TcIter (o+s) x=y ∧ oddCount (o+s) x=o := by
+  induction p with
+  | done x => exact ⟨rfl,rfl⟩
+  | @even x o s y he _ ih =>
+    have first : Tc x=x/2 := by simp [Tc,he]
+    rw [show o+(s+1)=o+s+1 by omega,tcIter_first,oddCount_first,first,ite_eq_left he,Nat.zero_add]
+    exact ih
+  | @odd x o s y ho _ ih =>
+    have hn : x%2≠0 := by omega
+    have first : Tc x=(3*x+1)/2 := by simp [Tc,hn]
+    rw [show o+1+s=o+s+1 by omega,tcIter_first,oddCount_first,first,ite_eq_right hn,ih.1,ih.2]
+    exact ⟨rfl,Nat.add_comm 1 o⟩
+
+/-- Compute the only possible positive return from one bounded
+representative. Invalid differences and noncontracting layers
+produce `none`. -/
+def walkReturnCandidate (a b o s : ℕ) : Option ℕ :=
+  let A := 2^(o+s)
+  let B := 3^o
+  let D := A-B
+  if B<A ∧ 0<b ∧ a≤b ∧ (b-a)%D=0
+    then some (a+A*((b-a)/D)) else none
+
+theorem walkReturnCandidate_spec {a b o s x : ℕ}
+    (base : Walk a o s b) (ha : a < 2^(o+s)) (hn : 0<o+s) :
+    walkReturnCandidate a b o s=some x ↔
+      0<x ∧ x%2^(o+s)=a ∧ Walk x o s x := by
+  let A := 2^(o+s)
+  let B := 3^o
+  let D := A-B
+  let Good := B<A ∧ 0<b ∧ a≤b ∧ (b-a)%D=0
+  change (if Good then some (a+A*((b-a)/D)) else none)=some x ↔ _
+  have closedData {x : ℕ} (hx : 0<x) (rem : x%A=a) (loop : Walk x o s x) :
+      Good ∧ x=a+A*((b-a)/D) := by
+    have gain := walk_return_contracts loop hn
+    have Dpos : 0<D := by dsimp only [D,A,B]; omega
+    have split : x=a+A*(x/A) := by rw [← rem,Nat.mod_add_div]
+    have p : Walk (a+A*(x/A)) o s (a+A*(x/A)) := split ▸ loop
+    have diagonal : a+D*(x/A)=b := (walk_radix_return_at_iff base gain _).mp p
+    have bp : 0<b := by
+      by_contra h
+      have mul : D*(x/A)=0 := by omega
+      have k0 := (Nat.mul_eq_zero.mp mul).resolve_left (Nat.ne_of_gt Dpos)
+      rw [k0,Nat.mul_zero,Nat.add_zero] at split
+      omega
+    have diff : b-a=D*(x/A) := by omega
+    refine ⟨⟨gain,bp,by omega,Nat.mod_eq_zero_of_dvd ⟨_,diff⟩⟩,?_⟩
+    rw [diff,Nat.mul_div_cancel_left _ Dpos,← split]
+  constructor
+  · intro eq
+    split at eq
+    next hg =>
+      have same : a+A*((b-a)/D)=x := Option.some.inj eq
+      have gain : 3^o<2^(o+s) := hg.1
+      have ⟨y,hy,_⟩ := (walk_radix_positive_return_iff base ha gain).mpr
+        ⟨hg.2.1,hg.2.2.1,Nat.dvd_of_mod_eq_zero hg.2.2.2⟩
+      obtain ⟨yp,rem,loop⟩ := hy
+      have align := (closedData yp rem loop).2
+      exact (align.trans same) ▸ ⟨yp,rem,loop⟩
+    next => contradiction
+  · rintro ⟨xp,rem,loop⟩
+    obtain ⟨good,eq⟩ := closedData xp rem loop
+    rw [ite_eq_left good,← eq]
+
+/-- Executable positive return checker for one start residue and
+an arbitrary positive accelerated depth. -/
+def radixReturnCandidate (n a : ℕ) : Option ℕ :=
+  walkReturnCandidate a (TcIter n a) (oddCount n a) (n-oddCount n a)
+
+/-- The executable answer is exact for all natural starting heights,
+not just for starts searched up to any fixed cutoff. -/
+theorem radixReturnCandidate_spec {n a x : ℕ} (hn : 0<n) (ha : a<2^n) :
+    radixReturnCandidate n a=some x ↔
+      0<x ∧ x%2^n=a ∧ TcIter n x=x := by
+  obtain ⟨o,s,b,len,base⟩ := walk_exists a n
+  have read := walk_accel_readout base
+  rw [len] at read
+  have es : n-o=s := by omega
+  unfold radixReturnCandidate
+  rw [read.1,read.2,es,walkReturnCandidate_spec base (by rwa [len]) (by rwa [len]),len]
+  constructor
+  · rintro ⟨xp,rem,loop⟩
+    have h := (walk_accel_readout loop).1
+    rw [len] at h
+    exact ⟨xp,rem,h⟩
+  · rintro ⟨xp,rem,loop⟩
+    obtain ⟨o',s',y,len',walk⟩ := walk_exists x n
+    have ey := (walk_accel_readout walk).1
+    rw [len',loop] at ey
+    subst y
+    have rest := ((walk_radix_decomposition x o' s' x).mp walk).2
+    rw [len',rem] at rest
+    have odd := (walk_accel_readout rest).2
+    rw [len',read.2] at odd
+    have even : s'=s := by omega
+    exact ⟨xp,rem,by simpa only [← odd,even] using walk⟩
+
+/-- Scan only the canonical binary residues at a fixed depth. -/
+def radixReturnScan (n : ℕ) : List ℕ :=
+  (List.range (2^n)).filterMap (radixReturnCandidate n)
+
+theorem mem_radixReturnScan_iff {n x : ℕ} (hn : 0<n) :
+    x ∈ radixReturnScan n ↔ 0<x ∧ TcIter n x=x := by
+  simp only [radixReturnScan,List.mem_filterMap,List.mem_range]
+  constructor
+  · rintro ⟨a,ha,h⟩
+    obtain ⟨xp,_,loop⟩ := (radixReturnCandidate_spec hn ha).mp h
+    exact ⟨xp,loop⟩
+  · rintro ⟨xp,loop⟩
+    have ha : x%2^n<2^n := Nat.mod_lt _ (by positivity)
+    exact ⟨x%2^n,ha,(radixReturnCandidate_spec hn ha).mpr ⟨xp,rfl,loop⟩⟩
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 400000 in
+/-- Kernel-reduced return lists for depths 1 through 12.
+A return at one of these depths need not have that least period. -/
+theorem radixReturnScan_first_twelve :
+    (List.range 12).map (fun i ↦ radixReturnScan (i+1)) =
+      [[],[1,2],[],[1,2],[],[1,2],[],[1,2],[],[1,2],[],[1,2]] := by
+  decide +kernel
+
 end JosephusOrbitChart

@@ -1477,6 +1477,16 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.walk_radix_positive_return_iff
 #check JosephusOrbitChart.chart_radix_positive_return_iff
 #print axioms JosephusOrbitChart.chart_radix_positive_return_iff
+#check JosephusOrbitChart.walk_accel_readout
+#print axioms JosephusOrbitChart.walk_accel_readout
+#check JosephusOrbitChart.walkReturnCandidate_spec
+#print axioms JosephusOrbitChart.walkReturnCandidate_spec
+#check JosephusOrbitChart.radixReturnCandidate_spec
+#print axioms JosephusOrbitChart.radixReturnCandidate_spec
+#check JosephusOrbitChart.mem_radixReturnScan_iff
+#print axioms JosephusOrbitChart.mem_radixReturnScan_iff
+#check JosephusOrbitChart.radixReturnScan_first_twelve
+#print axioms JosephusOrbitChart.radixReturnScan_first_twelve
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
