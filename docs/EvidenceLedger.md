@@ -335,6 +335,10 @@
 
 已知的 [1↔2 周期在商图里恰好两步返回](https://github.com/op15066212/josephus-collatz-bridge/blob/0ff69126e0d517ef04e5e7d1a481e8f6672d2fd7/ChainReadingCollatz.lean#L5888)。例如独立报数模拟在无尾圆环中读到原座号 4→7→7→14，游标却是 1→2→1→2；第 2、3 圈读到同一原座号也不意味着同一状态。共模拟核对 8 种尾长。该结果排除了用分层图的无环性来排除考拉兹周期的论证，并不排除其他周期。 在公开仓运行 `lake build` 与 `python -B verify.py` 可复核。
 
+**固定 bulk 时，整段读数允许多长的初始尾部？** 一圈后尾部按 `a ↦ a−⌊a/3⌋` 缩减。[反推不等式](https://github.com/op15066212/josephus-collatz-bridge/blob/9a89d45fd1ca857c5dcd90cb2fce923c7498abd8/ChainReadingCollatz.lean#L5924)给出精确的逆向上界：若剩余尾长至多为 `t`，则前一圈的尾长至多为 `⌊3t/2⌋`，反复应用即可反推到初始尾长。对于第 `k` 圈游标 `r`，设 `C=2^k·3^(H−k)·bulk`，其中 `H` 是圆环的期限参数。若 `C<r+2`，即使没有尾部也读不到；否则尾长上限从 `⌊(C−r−2)/2⌋` 反推 `k` 圈。[整段判据](https://github.com/op15066212/josephus-collatz-bridge/blob/9a89d45fd1ca857c5dcd90cb2fce923c7498abd8/ChainReadingCollatz.lean#L5960)取所有读数（含末端）上限的最小值。
+
+从 5 读到 8，固定 `H=2`、`bulk=3`，允许的初始尾长恰为 0 或 1。27 人圈读出 10→20，28 人圈读出 13→23；29 人圈只读到第一座 16，最后一座的查询名次超界。所以固定 bulk 时，多加一人不保证原有对应还能读出。[Lean 边界例](https://github.com/op15066212/josephus-collatz-bridge/blob/9a89d45fd1ca857c5dcd90cb2fce923c7498abd8/ChainReadingCollatz.lean#L5990)。独立报数模拟核对了 1,512 组边界情形。这个定理约束有限读数，不推出轨道下降。 在公开仓运行 `lake build` 与 `python -B verify.py` 可复核。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
