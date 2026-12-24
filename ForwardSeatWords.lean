@@ -317,13 +317,17 @@ theorem forward_positive_seat_rises_cofinally {x : ℕ} (pos : 0 < x) (N : ℕ) 
   have word : SameForwardParity 0 y K := by
     intro i _
     rw [forward_zero_iter,Nat.zero_mod]
-    have ne := (adaptiveOriginalSeat_rises_iff x (N+i)).not.mp (flat (N+i) (by omega))
+    have ne := (adaptiveOriginalSeat_rises_iff x (N+i)).not.mp
+      (not_lt_of_ge (flat (N+i) (by omega)))
     rw [TcIter_add_bridge] at ne
     change TcIter i y%2 ≠ 1 at ne
     omega
   obtain ⟨t,eq,_⟩ := (forward_same_parity_iff_exact_affine (Nat.zero_le y) K).mp word
   rw [zero_add] at eq
-  have tp : 1 ≤ t := by by_contra! no; have h : t = 0 := by omega; simp [h] at eq; omega
+  have tp : 1 ≤ t := by
+    cases t with
+    | zero => simp at eq; omega
+    | succ n => exact Nat.succ_le_succ (Nat.zero_le n)
   have ly : 2^K ≤ y := by
     rw [eq]
     simpa only [mul_one] using Nat.mul_le_mul_left (2^K) tp
