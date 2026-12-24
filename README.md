@@ -51,6 +51,8 @@
 
 启用 `--git` 时，`git_root` 是 Git 实际使用的仓库根；对子仓和母仓的普通子目录分别核对它。普通文件的 `git_xy` 使用 Git porcelain 的两字符状态（先索引、后工作树）：如 `"MM"` 表示两个层面都有修改，`" M"` 表示仅工作树修改。已暂存删除但又在磁盘重建的文件可能同时标为 `untracked` 与 `"D "`；两个字段不能互相替代。`"  "` 仅表示 Git 未报告该路径的受跟踪改动，不代表文件可清理。工具不列磁盘上不存在的路径；另用 `git status --short --untracked-files=all` 检查删除和在途改动。
 
+单次核验盘点工具时可用 `ruff check --no-cache scripts/workspace-inventory.py test_workspace_inventory.py` 和 `python3 -B -m unittest test_workspace_inventory`，避免在项目目录写入 Ruff 缓存或 Python 字节码。需要复用 Ruff 缓存时，可用 `RUFF_CACHE_DIR` 指向工作区之外；Git 忽略状态本身不是缓存或可删除性的证据。
+
 GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消息含 `[lean]` 才运行该任务。手动运行须勾选 `run_lean`。阅读页一致性单独核验；判断远端 Lean 是否通过，要看 `build` 任务是否成功，不能只看整个工作流是否显示绿色。
 
 同一 Git ref 的核验仍串行，但使用 GitHub Actions 的 [`queue: max`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。后续推送不会按默认单等待位规则替换前一个待运行核验；每组最多允许 100 个等待项，超过上限仍可能取消。排队不是核验通过，请查目标提交对应的 `build` 任务。
