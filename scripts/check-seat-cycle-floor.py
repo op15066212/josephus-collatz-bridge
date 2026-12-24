@@ -220,6 +220,20 @@ def verify_prefix_count_rows():
         results.append((horizon, sum(words)))
     if sum(orbit_histogram(1, 2, 2)) != 0 or sum(orbit_histogram(2, 1, 1)) != 2:
         raise AssertionError("expected failure of exact count outside its hypotheses")
+    low_blocks = 0
+    for horizon in range(13):
+        words = explicit_words(horizon)
+        for start in (0, 1, 2, 3):
+            for stride in (1, 3, 17):
+                expected = words.copy()
+                expected[0] += int(start == 0 and horizon >= 1)
+                if horizon >= 2 and (start == 1 or (start == 0 and stride == 1)):
+                    expected[(horizon + 1) // 2] += 1
+                got = orbit_histogram(horizon, start, stride)
+                if got != expected:
+                    raise AssertionError(("terminal correction", horizon, start, stride, got, expected))
+                low_blocks += 1
+
     first_drop_blocks = 0
     for depth in range(12):
         horizon = depth + 1
@@ -246,7 +260,7 @@ def verify_prefix_count_rows():
             if got != expected:
                 raise AssertionError(("first-drop histogram", horizon, start, stride, got, expected))
             first_drop_blocks += 1
-    return results, first_drop_blocks
+    return results, first_drop_blocks, low_blocks
 
 
 def verify_compatible_odd_tails():
@@ -399,10 +413,11 @@ def main():
     checked = verify_lift_thresholds()
     print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
     print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
-    prefix_rows, first_drop_blocks = verify_prefix_count_rows()
+    prefix_rows, first_drop_blocks, low_blocks = verify_prefix_count_rows()
     for horizon, count in prefix_rows:
         print(f"K={horizon}: {count} surviving prefix classes independently counted")
     print(f"{first_drop_blocks} exact first-drop histograms independently replayed")
+    print(f"{low_blocks} low-start histograms independently checked with terminal corrections")
     print(f"{verify_offset_bound()} first-contracting words independently checked against the offset bound")
     print(f"{verify_offset_256()} small starts independently replayed for the 256-step offset certificate")
     odd_stages, mixed_stages = verify_compatible_odd_tails()

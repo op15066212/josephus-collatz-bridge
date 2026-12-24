@@ -1,4 +1,4 @@
-import ForwardSeatFirstContraction
+import ForwardSeatOffsetBound
 
 /-! Exact finite counting of residue classes that have no contractive
 prefix. The update branches by the next seat-clock parity, not by
@@ -228,14 +228,17 @@ private theorem seat_progression_card (k a d : ℕ) (odd : d%2=1)
     exact ⟨i.val,mem_filter.mpr ⟨mem_range.mpr i.isLt,
       (test i.val i.isLt).mpr (by simpa only [modEq] using (mem_filter.mp hz).2)⟩,modEq⟩
 
-private theorem seat_prefix_residue_test (k x : ℕ) (big : k*2^k ≤ 3*x) :
-    (∀ j ≤ k, x ≤ TcIter j x) ↔ seatPrefixSafe k (x%2^k) := by
-  rw [seat_window_no_drop_iff_no_contraction big]
+private theorem seat_prefix_safe_mod (k x : ℕ) :
+    seatPrefixSafe k x ↔ seatPrefixSafe k (x%2^k) := by
   have eq := Nat.mod_add_div x (2^k)
   have same (j : ℕ) (hj : j ≤ k) : oddCount j x = oddCount j (x%2^k) := by
     simpa only [eq] using forward_shift_prefix_oddCount (x%2^k) k (x/2^k) j hj
   exact ⟨fun h j hj ↦ by simpa only [same j hj] using h j hj,
     fun h j hj ↦ by simpa only [same j hj] using h j hj⟩
+
+private theorem seat_prefix_residue_test (k x : ℕ) (big : k*2^k ≤ 3*x) :
+    (∀ j ≤ k, x ≤ TcIter j x) ↔ seatPrefixSafe k (x%2^k) :=
+  (seat_window_no_drop_iff_no_contraction big).trans (seat_prefix_safe_mod k x)
 
 /-- A starting index survives all prefixes through the given depth. -/
 def seatProgressionNoDrop (k a d i : ℕ) : Prop :=
@@ -244,13 +247,12 @@ def seatProgressionNoDrop (k a d i : ℕ) : Prop :=
 instance (k a d i : ℕ) : Decidable (seatProgressionNoDrop k a d i) :=
   inferInstanceAs (Decidable (∀ j ≤ k, a+d*i ≤ TcIter j (a+d*i)))
 
-/-- The full odd-step histogram, not just the row sum, transfers to
-any complete odd-stride progression above the cutoff. -/
-theorem seatPrefixCount_eq_progression_card (k q a d : ℕ) (odd : d%2=1)
-    (big : k*2^k ≤ 3*a) :
+/-- The coefficient histogram transfers to every full odd-stride
+progression, regardless of height. -/
+theorem seatPrefixCount_eq_coefficient_progression_card (k q a d : ℕ) (odd : d%2=1) :
     seatPrefixCount k q =
       ((range (2^k)).filter (fun i ↦
-        seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i) = q)).card := by
+        seatPrefixSafe k (a+d*i) ∧ oddCount k (a+d*i) = q)).card := by
   rw [seatPrefixCount_eq_card]
   symm
   apply seat_progression_card k a d odd
@@ -259,9 +261,24 @@ theorem seatPrefixCount_eq_progression_card (k q a d : ℕ) (odd : d%2=1)
   have eq := Nat.mod_add_div x (2^k)
   have same : oddCount k x = oddCount k (x%2^k) := by
     simpa only [eq] using (forward_shift_word_affine (x%2^k) k (x/2^k)).2.1
-  change ((∀ j ≤ k, x ≤ TcIter j x) ∧ oddCount k x = q) ↔
+  change (seatPrefixSafe k x ∧ oddCount k x = q) ↔
     seatPrefixSafe k (x%2^k) ∧ oddCount k (x%2^k) = q
-  rw [seat_prefix_residue_test k x (big.trans (by dsimp [x]; omega)),same]
+  rw [seat_prefix_safe_mod k x,same]
+
+/-- The full odd-step histogram, not just the row sum, transfers to
+any complete odd-stride progression above the cutoff. -/
+theorem seatPrefixCount_eq_progression_card (k q a d : ℕ) (odd : d%2=1)
+    (big : k*2^k ≤ 3*a) :
+    seatPrefixCount k q =
+      ((range (2^k)).filter (fun i ↦
+        seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i) = q)).card := by
+  rw [seatPrefixCount_eq_coefficient_progression_card k q a d odd]
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro i
+  rw [mem_filter,mem_filter]
+  have eq := seat_window_no_drop_iff_no_contraction (big.trans (by omega : 3*a≤3*(a+d*i)))
+  simp only [seatProgressionNoDrop,seatPrefixSafe,eq]
 
 /-- The exact recurrence row counts survival in any complete odd-stride
 progression block above the height cutoff, regardless of alignment. -/
@@ -433,5 +450,227 @@ theorem seat_first_drop_band_unique {k p q : ℕ}
     omega
   exact Nat.le_antisymm (Nat.le_of_not_gt (noLt hq.1 hp.2))
     (Nat.le_of_not_gt (noLt hp.1 hq.2))
+
+/-- Terminals that survive the orbit test but fail the prefix-gain test. -/
+def seatTerminalExcess (k x : ℕ) : Prop :=
+  (x=0 ∧ 0<k) ∨ (x=1 ∧ 2≤k)
+
+instance (k x : ℕ) : Decidable (seatTerminalExcess k x) :=
+  inferInstanceAs (Decidable ((x=0 ∧ 0<k) ∨ (x=1 ∧ 2≤k)))
+
+private theorem seat_prefix_safe_zero (k : ℕ) : seatPrefixSafe k 0 ↔ k=0 := by
+  constructor
+  · intro safe
+    by_contra! nz
+    have check := safe 1 (by omega)
+    norm_num [oddCount,TcIter] at check
+  · rintro rfl j hj
+    have eq : j=0 := by omega
+    simp [eq,oddCount]
+
+private theorem seat_prefix_safe_one (k : ℕ) : seatPrefixSafe k 1 ↔ k≤1 := by
+  constructor
+  · intro safe
+    by_contra! high
+    have check := safe 2 (by omega)
+    norm_num [oddCount,TcIter,Tc] at check
+  · intro low j jK
+    have hj := jK.trans low
+    interval_cases j <;> norm_num [oddCount,TcIter]
+
+private theorem seat_one_survives (j : ℕ) : 1≤TcIter j 1 := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    rw [TcIter_succ,Tc]
+    split <;> omega
+
+private theorem seat_survives_iff_safe_or_terminal (k x : ℕ) (hK : k≤256) :
+    (∀ j ≤ k, x ≤ TcIter j x) ↔ seatPrefixSafe k x ∨ seatTerminalExcess k x := by
+  rcases x with _ | x
+  · have h : ∀ j ≤ k, 0 ≤ TcIter j 0 := fun _ _ ↦ Nat.zero_le _
+    constructor
+    · intro _
+      by_cases z : k=0
+      · exact Or.inl ((seat_prefix_safe_zero k).mpr z)
+      · exact Or.inr (Or.inl ⟨rfl,by omega⟩)
+    · intro _
+      exact h
+  · rcases x with _ | x
+    · have h : ∀ j ≤ k, 1 ≤ TcIter j 1 := fun j _ ↦ seat_one_survives j
+      change (∀ j ≤ k, 1 ≤ TcIter j 1) ↔ seatPrefixSafe k 1 ∨ seatTerminalExcess k 1
+      constructor
+      · intro _
+        by_cases small : k≤1
+        · exact Or.inl ((seat_prefix_safe_one k).mpr small)
+        · exact Or.inr (Or.inr ⟨rfl,by omega⟩)
+      · intro _
+        exact h
+    · have hx : 2≤x+1+1 := by omega
+      change (∀ j ≤ k, x+1+1 ≤ TcIter j (x+1+1)) ↔ _
+      rw [seat_window_no_drop_iff_no_contraction_256 hx hK]
+      change seatPrefixSafe k (x+1+1) ↔ seatPrefixSafe k (x+1+1) ∨ seatTerminalExcess k (x+1+1)
+      simp [seatTerminalExcess]
+
+private theorem seat_safe_not_terminal (k x : ℕ) (safe : seatPrefixSafe k x) :
+    ¬ seatTerminalExcess k x := by
+  rintro (⟨rfl,pos⟩|⟨rfl,two⟩)
+  · exact (Nat.ne_of_gt pos) ((seat_prefix_safe_zero k).mp safe)
+  · exact (Nat.not_le_of_gt two) ((seat_prefix_safe_one k).mp safe)
+
+private theorem seat_progression_survival_partition (k a d : ℕ) (hK : k≤256)
+    (P : ℕ → Prop) [DecidablePred P] :
+    ((range (2^k)).filter (fun i ↦ seatProgressionNoDrop k a d i ∧ P i)).card =
+      ((range (2^k)).filter (fun i ↦ seatPrefixSafe k (a+d*i) ∧ P i)).card +
+      ((range (2^k)).filter (fun i ↦ seatTerminalExcess k (a+d*i) ∧ P i)).card := by
+  let R := range (2^k)
+  let A := R.filter (fun i ↦ seatPrefixSafe k (a+d*i) ∧ P i)
+  let B := R.filter (fun i ↦ seatTerminalExcess k (a+d*i) ∧ P i)
+  have disj : Disjoint A B := by
+    apply Finset.disjoint_left.mpr
+    intro i hi hb
+    exact seat_safe_not_terminal k (a+d*i) (mem_filter.mp hi).2.1 (mem_filter.mp hb).2.1
+  change _ = A.card+B.card
+  rw [← card_union_of_disjoint disj]
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro i
+  simp only [A,B,R,mem_union,mem_filter]
+  have eq : seatProgressionNoDrop k a d i ↔
+      seatPrefixSafe k (a+d*i) ∨ seatTerminalExcess k (a+d*i) :=
+    seat_survives_iff_safe_or_terminal k (a+d*i) hK
+  rw [eq]
+  tauto
+
+/-- In a complete odd-stride block, correct the no-drop histogram only
+for the terminal starts: 0 from depth 1, and 1 from depth 2. -/
+theorem seatPrefixCount_progression_with_terminals (k q a d : ℕ) (odd : d%2=1) (hK : k≤256) :
+    ((range (2^k)).filter (fun i ↦
+      seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i)=q)).card =
+      seatPrefixCount k q +
+      ((range (2^k)).filter (fun i ↦
+        seatTerminalExcess k (a+d*i) ∧ oddCount k (a+d*i)=q)).card := by
+  rw [seat_progression_survival_partition k a d hK,
+      ← seatPrefixCount_eq_coefficient_progression_card k q a d odd]
+
+/-- Up to depth 256 the exact count holds for all odd-stride blocks
+that exclude 0 and 1, with no further size condition. -/
+theorem seatPrefixCount_progression_256 (k q a d : ℕ) (odd : d%2=1) (hK : k≤256) (ha : 2≤a) :
+    ((range (2^k)).filter (fun i ↦
+      seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i)=q)).card = seatPrefixCount k q := by
+  rw [seatPrefixCount_progression_with_terminals k q a d odd hK]
+  have empty : (range (2^k)).filter (fun i ↦
+      seatTerminalExcess k (a+d*i) ∧ oddCount k (a+d*i)=q) = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro i hi
+    have h := (mem_filter.mp hi).2.1
+    unfold seatTerminalExcess at h
+    omega
+  rw [empty,card_empty,Nat.add_zero]
+
+theorem seatPrefixCount_total_progression_with_terminals (k a d : ℕ) (odd : d%2=1) (hK : k≤256) :
+    ((range (2^k)).filter (seatProgressionNoDrop k a d)).card =
+      (∑ q ∈ range (k+1), seatPrefixCount k q) +
+      ((range (2^k)).filter (fun i ↦ seatTerminalExcess k (a+d*i))).card := by
+  have transfer := seat_progression_card k a d odd
+    (fun i ↦ seatPrefixSafe k (a+d*i)) (seatPrefixSafe k)
+    (fun i _ ↦ seat_prefix_safe_mod k (a+d*i))
+  rw [seatPrefixCount_total,← transfer]
+  simpa only [and_true] using seat_progression_survival_partition k a d hK (fun _ ↦ True)
+
+/-- On the low aligned block both terminal corrections really occur. -/
+theorem seat_window_eight_zero_block_count :
+    ((range (2^8)).filter (seatProgressionNoDrop 8 0 1)).card = 21 := by
+  rw [seatPrefixCount_total_progression_with_terminals 8 0 1 (by decide) (by decide)]
+  have row : (∑ q ∈ range (8+1), seatPrefixCount 8 q) = 19 := seatPrefixCount_totals_examples.1
+  rw [row]
+  decide +kernel
+
+/-- The terminal correction needs no enumeration. The only way a
+block starting at zero contains 1 is to have stride 1. -/
+theorem seatTerminalExcess_card (k a d : ℕ) (hd : 0<d) :
+    ((range (2^k)).filter (fun i ↦ seatTerminalExcess k (a+d*i))).card =
+      (if a=0 ∧ 0<k then 1 else 0) +
+      (if (a=1 ∨ a=0 ∧ d=1) ∧ 2≤k then 1 else 0) := by
+  let R := range (2^k)
+  let A := R.filter (fun i ↦ a+d*i=0 ∧ 0<k)
+  let B := R.filter (fun i ↦ a+d*i=1 ∧ 2≤k)
+  have split : R.filter (fun i ↦ seatTerminalExcess k (a+d*i)) = A ∪ B := by
+    apply Finset.ext
+    intro i
+    simp only [A,B,mem_union]
+    rw [mem_filter,mem_filter,mem_filter]
+    unfold seatTerminalExcess
+    tauto
+  have disj : Disjoint A B := by
+    apply Finset.disjoint_left.mpr
+    intro i hi hb
+    have first := (mem_filter.mp hi).2.1
+    have second := (mem_filter.mp hb).2.1
+    omega
+  change (R.filter _).card = _
+  rw [split,card_union_of_disjoint disj]
+  have small : 0 < 2^k := by positivity
+  have big (hk : 2≤k) : 1 < 2^k := by
+    have h := Nat.pow_le_pow_right (by decide : 0<2) hk
+    norm_num at h
+    omega
+  have ha : A.card = if a=0 ∧ 0<k then 1 else 0 := by
+    have eq : A = if a=0 ∧ 0<k then {0} else ∅ := by
+      apply Finset.ext
+      intro i
+      unfold A
+      rw [mem_filter]
+      by_cases h : a=0 ∧ 0<k
+      · rw [ite_eq_left h,mem_singleton]
+        constructor
+        · intro hi
+          have mul : d*i=0 := by have := hi.2.1; omega
+          exact (Nat.mul_eq_zero.mp mul).resolve_left (Nat.ne_of_gt hd)
+        · rintro rfl
+          exact ⟨mem_range.mpr small,by simpa using h.1,h.2⟩
+      · rw [ite_eq_right h]
+        simp only [notMem_empty,iff_false]
+        intro hi
+        exact h ⟨by have := hi.2.1; omega,hi.2.2⟩
+    rw [eq]
+    split <;> simp
+  have hb : B.card = if (a=1 ∨ a=0 ∧ d=1) ∧ 2≤k then 1 else 0 := by
+    have limit {i : ℕ} (h : a+d*i=1) : i≤1 := by
+      have le := Nat.mul_le_mul_right i hd
+      omega
+    have eq : B = if (a=1 ∨ a=0 ∧ d=1) ∧ 2≤k then
+        (if a=1 then {0} else {1}) else ∅ := by
+      apply Finset.ext
+      intro i
+      unfold B
+      rw [mem_filter]
+      by_cases yes : (a=1 ∨ a=0 ∧ d=1) ∧ 2≤k
+      · rw [ite_eq_left yes]
+        rcases yes.1 with one | ⟨zero,one⟩
+        · rw [ite_eq_left one,mem_singleton]
+          constructor
+          · intro hi
+            have mul : d*i=0 := by have := hi.2.1; omega
+            exact (Nat.mul_eq_zero.mp mul).resolve_left (Nat.ne_of_gt hd)
+          · rintro rfl
+            exact ⟨mem_range.mpr small,by simpa using one,yes.2⟩
+        · have notOne : a≠1 := by omega
+          rw [ite_eq_right notOne,mem_singleton]
+          constructor
+          · intro hi
+            simpa only [zero,one,Nat.zero_add,Nat.one_mul] using hi.2.1
+          · rintro rfl
+            exact ⟨mem_range.mpr (big yes.2),by simp [zero,one],yes.2⟩
+      · rw [ite_eq_right yes]
+        simp only [notMem_empty,iff_false]
+        intro hi
+        have il := limit hi.2.1
+        exact yes ⟨by interval_cases i <;> simp_all; omega,hi.2.2⟩
+    rw [eq]
+    split
+    · split <;> simp
+    · simp
+  rw [ha,hb]
 
 end ChainReading
