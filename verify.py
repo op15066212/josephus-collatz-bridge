@@ -481,6 +481,14 @@ REQUIRED = (
     'ChainReading.least_counterexample_odd_seventeen_twentysevenths',
     'ChainReading.collatz_iff_eventual_seventeen_twentysevenths',
     'ChainReading.forward_seventeen_circle_175',
+    'ChainReading.forward_ratio_gap_refine',
+    'ChainReading.forward_escape_eventually_above_ratio',
+    'ChainReading.forward_return_odd_ratio_subcritical',
+    'ChainReading.forward_injective_escapes',
+    'ChainReading.forward_repeated_iff_arbitrarily_late_subcritical',
+    'ChainReading.forward_repeated_iff_eventually_subcritical',
+    'ChainReading.forward_repeated_iff_arbitrarily_late_seat_clock',
+    'ChainReading.forward_escape_iff_all_subcritical_ratios',
 )
 
 

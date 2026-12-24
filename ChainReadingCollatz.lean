@@ -7094,4 +7094,239 @@ theorem forward_seventeen_circle_175 :
   rw [label] at read
   exact ⟨by decide,by decide,by decide,by decide,by rw [stableThreeCursor_eq]; decide,read⟩
 
+private theorem forward_pow_linear_lower (a k : ℕ) :
+    (a+k)*a^k ≤ a*(a+1)^k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ,pow_succ,← mul_assoc a]
+    calc
+      _ ≤ ((a+k)*a^k)*(a+1) := by
+        have h : (a+(k+1))*a ≤ (a+k)*(a+1) := by
+          calc
+            _ = (a+k)*a+a := by ring
+            _ ≤ (a+k)*a+(a+k) := Nat.add_le_add_left (Nat.le_add_right ..) _
+            _ = _ := by ring
+        calc
+          _ = a^k*((a+(k+1))*a) := by ring
+          _ ≤ a^k*((a+k)*(a+1)) := Nat.mul_le_mul_left _ h
+          _ = _ := by ring
+      _ ≤ _ := Nat.mul_le_mul_right _ ih
+
+/-- Raise a subcritical rational slope slightly while keeping it subcritical.
+The witness has numerator p*c+1 and denominator d*c. -/
+theorem forward_ratio_gap_refine (p d : ℕ) (gap : 3^p < 2^d) :
+    ∃ c : ℕ, 0 < c ∧ 3^(p*c+1) < 2^(d*c) := by
+  let a := (3:ℕ)^p
+  let c := 2*a+1
+  have ap : 0 < a := by dsimp [a]; positivity
+  have cp : 0 < c := by dsimp [c]; omega
+  refine ⟨c,cp,?_⟩
+  rw [pow_succ,pow_mul,pow_mul]
+  change a^c*3 < ((2:ℕ)^d)^c
+  apply Nat.lt_of_mul_lt_mul_left (a := a)
+  calc
+    _ < (a+c)*a^c := by
+      rw [show a*(a^c*3) = (3*a)*a^c by ring]
+      exact Nat.mul_lt_mul_of_pos_right (by dsimp [c]; omega) (by positivity)
+    _ ≤ a*(a+1)^c := forward_pow_linear_lower a c
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by dsimp [a]; omega) _)
+
+/-- An escaping orbit eventually exceeds every fixed odd-step slope below
+the multiplicative limit. This concerns every sufficiently long prefix, not
+just the existence of arbitrarily long prefixes with large odd count. -/
+theorem forward_escape_eventually_above_ratio (x p d : ℕ) (gap : 3^p < 2^d)
+    (escape : ∀ B, ∃ N, ∀ n ≥ N, B ≤ TcIter n x) :
+    ∃ N, ∀ K ≥ N, p*K < d*oddCount K x := by
+  obtain ⟨c,cp,cgap⟩ := forward_ratio_gap_refine p d gap
+  let P := p*c+1
+  let D := d*c
+  let floor := 4^P+1
+  have margin : (3*floor+1)^P < 2^D*floor^P :=
+    forward_ratio_budget_of_gap P D cgap
+  obtain ⟨base,above⟩ := escape floor
+  classical
+  let candidates := fun a : ℕ => ∃ n ≥ base, TcIter n x = a
+  have found : ∃ a, candidates a := ⟨TcIter base x,base,le_rfl,rfl⟩
+  obtain ⟨t,tb,hit⟩ := Nat.find_spec found
+  let z := TcIter t x
+  have high : floor ≤ z := above t tb
+  have zp : 0 < z := (Nat.succ_pos (4^P)).trans_le high
+  have min (j : ℕ) : z ≤ TcIter j z := by
+    have w : candidates (TcIter (t+j) x) := ⟨t+j,by omega,rfl⟩
+    have e := Nat.find_min' found w
+    rw [← hit,TcIter_add_bridge] at e
+    exact e
+  refine ⟨t+p*c*t+1,?_⟩
+  intro K hK
+  let k := K-t
+  have e : K = t+k := by dsimp [k]; omega
+  have kp : 0 < k := by dsimp [k]; omega
+  have lt : P*k < D*oddCount k z := by
+    by_contra! few
+    obtain ⟨j,_,_,drop⟩ := forward_descent_of_ratio zp high kp margin few
+    exact (not_lt_of_ge (min j)) drop
+  rw [e,reverseHistory_oddCount_add]
+  apply Nat.lt_of_mul_lt_mul_left (a := c)
+  have slack : p*c*t < k := by dsimp [k]; omega
+  change (p*c+1)*k < (d*c)*oddCount k z at lt
+  calc
+    _ = p*c*k+p*c*t := by ring
+    _ < p*c*k+k := Nat.add_lt_add_left slack _
+    _ = (p*c+1)*k := by ring
+    _ < (d*c)*oddCount k z := lt
+    _ ≤ (d*c)*(oddCount t x+oddCount k z) :=
+      Nat.mul_le_mul_left _ (Nat.le_add_left ..)
+    _ = _ := by ring
+
+/-- A positive return is an obstruction distinct from escape: its average
+odd-step fraction is strictly below the multiplicative limit. -/
+theorem forward_return_odd_ratio_subcritical {x k : ℕ} (hx : 0 < x) (hk : 0 < k)
+    (back : TcIter k x = x) : 3^(oddCount k x) < 2^k := by
+  have nonzero : 0 < oddCount k x := by
+    by_contra! n
+    have same := (reverseHistory_oddCount_bound k x).2.2 (by omega)
+    rw [back] at same
+    have more : (2:ℕ)^0 < 2^k := Nat.pow_lt_pow_right (by decide) hk
+    exact (Nat.mul_lt_mul_of_pos_right more hx).ne (by simpa using same)
+  have lt := (reverseHistory_oddCount_bound k x).2.1 nonzero
+  rw [back] at lt
+  exact Nat.lt_of_mul_lt_mul_right lt
+
+/-- A nonrepeating orbit cannot visit any finite initial interval infinitely often. -/
+theorem forward_injective_escapes (x : ℕ) (inj : Function.Injective (fun k ↦ TcIter k x)) :
+    ∀ B, ∃ N, ∀ n ≥ N, B ≤ TcIter n x := by
+  intro B
+  obtain ⟨N,lim⟩ := ((Set.finite_lt_nat B).preimage inj.injOn).exists_le
+  refine ⟨N+1,fun n high ↦ Nat.le_of_not_gt ?_⟩
+  intro lo
+  have le := lim n lo
+  omega
+
+private theorem forward_return_oddCount_multiples {x k : ℕ} (back : TcIter k x = x)
+    (t : ℕ) : TcIter (t*k) x = x ∧ oddCount (t*k) x = t*oddCount k x := by
+  induction t with
+  | zero => simp [TcIter, oddCount]
+  | succ t ih =>
+    rw [Nat.succ_mul,TcIter_add_bridge,reverseHistory_oddCount_add,ih.1,ih.2,back,
+      Nat.succ_mul]
+    exact ⟨rfl,rfl⟩
+
+private theorem forward_oddCount_le_depth (k x : ℕ) : oddCount k x ≤ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [oddCount_succ]
+    split <;> omega
+
+private theorem forward_repeated_eventually_subcritical {x : ℕ} (hx : 0 < x)
+    (repeat_ : ∃ i j, i < j ∧ TcIter i x = TcIter j x) :
+    ∃ p d, 3^p < 2^d ∧ ∃ N, ∀ K ≥ N, d*oddCount K x ≤ p*K := by
+  obtain ⟨i,j,ij,same⟩ := repeat_
+  let z := TcIter i x
+  let b := j-i
+  let q := oddCount b z
+  have bp : 0 < b := by dsimp [b]; omega
+  have zp : 0 < z := by
+    dsimp [z]
+    rw [TcIter_eq_citer]
+    exact CycleMinimal.citer_pos x hx _
+  have back : TcIter b z = z := by
+    dsimp [z]
+    rw [← TcIter_add_bridge,show i+b = j by dsimp [b]; omega,← same]
+  have base : 3^q < 2^b := forward_return_odd_ratio_subcritical zp bp back
+  obtain ⟨c,_,gap⟩ := forward_ratio_gap_refine q b base
+  let B := b*c*(oddCount i x+b)
+  refine ⟨q*c+1,b*c,gap,i+(B+1)*b,?_⟩
+  intro K late
+  let t := (K-i)/b
+  let r := (K-i)%b
+  have splitK : K = (i+t*b)+r := by
+    have h := Nat.div_add_mod (K-i) b
+    dsimp [t,r]
+    rw [Nat.mul_comm b] at h
+    omega
+  have rt : r < b := Nat.mod_lt _ bp
+  have mt : B+1 ≤ t := (Nat.le_div_iff_mul_le bp).mpr (by omega)
+  have tb : t ≤ t*b := by simpa using Nat.mul_le_mul_left t (show 1 ≤ b by omega)
+  have slack : b*c*(oddCount i x+oddCount r z) ≤ t*b := by
+    calc
+      _ ≤ B := Nat.mul_le_mul_left _ (Nat.add_le_add_left
+        ((forward_oddCount_le_depth r z).trans rt.le) _)
+      _ ≤ t*b := by omega
+  have hm := forward_return_oddCount_multiples back t
+  rw [splitK,reverseHistory_oddCount_add,TcIter_add_bridge,reverseHistory_oddCount_add]
+  change b*c*(oddCount i x+oddCount (t*b) z+oddCount r (TcIter (t*b) z)) ≤ _
+  rw [hm.1,hm.2]
+  calc
+    _ = b*c*(oddCount i x+oddCount r z)+(q*c)*(t*b) := by dsimp [q]; ring
+    _ ≤ t*b+(q*c)*(t*b) := Nat.add_le_add_right slack _
+    _ = (q*c+1)*(t*b) := by ring
+    _ ≤ (q*c+1)*((i+t*b)+r) := Nat.mul_le_mul_left _ (by omega)
+
+/-- For a positive orbit, arbitrarily late subcritical odd ratios are
+equivalent to an eventual repetition. This does not identify the cycle. -/
+theorem forward_repeated_iff_arbitrarily_late_subcritical {x : ℕ} (hx : 0 < x) :
+    (∃ i j, i < j ∧ TcIter i x = TcIter j x) ↔
+      ∃ p d, 3^p < 2^d ∧ ∀ N, ∃ K ≥ N, d*oddCount K x ≤ p*K := by
+  constructor
+  · intro repeat_
+    obtain ⟨p,d,gap,N,low⟩ := forward_repeated_eventually_subcritical hx repeat_
+    exact ⟨p,d,gap,fun L ↦ ⟨max L N,le_max_left ..,low _ (le_max_right ..)⟩⟩
+  · rintro ⟨p,d,gap,late⟩
+    by_contra! no
+    have inj : Function.Injective (fun k ↦ TcIter k x) := by
+      intro a b eq
+      by_contra ne
+      rcases lt_or_gt_of_ne ne with ab | ba
+      · exact no a b ab eq
+      · exact no b a ba eq.symm
+    obtain ⟨N,high⟩ := forward_escape_eventually_above_ratio x p d gap
+      (forward_injective_escapes x inj)
+    obtain ⟨K,kN,low⟩ := late N
+    exact (Nat.not_le_of_gt (high K kN)) low
+
+/-- Repetition is also equivalent to eventual boundedness by a single
+subcritical odd slope, with no restriction to multiples of the period. -/
+theorem forward_repeated_iff_eventually_subcritical {x : ℕ} (hx : 0 < x) :
+    (∃ i j, i < j ∧ TcIter i x = TcIter j x) ↔
+      ∃ p d, 3^p < 2^d ∧ ∃ N, ∀ K ≥ N, d*oddCount K x ≤ p*K := by
+  refine ⟨forward_repeated_eventually_subcritical hx,?_⟩
+  rintro ⟨p,d,gap,N,low⟩
+  exact (forward_repeated_iff_arbitrarily_late_subcritical hx).mpr
+    ⟨p,d,gap,fun L ↦ ⟨max L N,le_max_left ..,low _ (le_max_right ..)⟩⟩
+
+/-- The same certificate can be expressed with the original-seat clock
+rather than Collatz parity counts. -/
+theorem forward_repeated_iff_arbitrarily_late_seat_clock {x : ℕ} (hx : 0 < x) :
+    (∃ i j, i < j ∧ TcIter i x = TcIter j x) ↔
+      ∃ p d, 3^p < 2^d ∧ ∀ N, ∃ K ≥ N, d*adaptiveRawOrderClock x K ≤ (d+p)*K := by
+  rw [forward_repeated_iff_arbitrarily_late_subcritical hx]
+  have eq (K p d : ℕ) :
+      d*oddCount K x ≤ p*K ↔ d*adaptiveRawOrderClock x K ≤ (d+p)*K := by
+    rw [adaptiveRawOrderClock_eq,mul_add,add_mul]
+    omega
+  simp only [eq]
+
+/-- The converse holds as well: all strictly subcritical rational slopes
+are eventually exceeded exactly on escaping positive orbits. The horizon may
+depend on the particular slope. -/
+theorem forward_escape_iff_all_subcritical_ratios {x : ℕ} (hx : 0 < x) :
+    (∀ B, ∃ N, ∀ n ≥ N, B ≤ TcIter n x) ↔
+      ∀ p d, 3^p < 2^d → ∃ N, ∀ K ≥ N, p*K < d*oddCount K x := by
+  constructor
+  · exact fun escape p d gap ↦ forward_escape_eventually_above_ratio x p d gap escape
+  · intro high
+    apply forward_injective_escapes
+    intro i j same
+    by_contra ne
+    have again : ∃ a b, a < b ∧ TcIter a x = TcIter b x := by
+      rcases lt_or_gt_of_ne ne with h | h
+      · exact ⟨i,j,h,same⟩
+      · exact ⟨j,i,h,same.symm⟩
+    obtain ⟨p,d,gap,N,low⟩ := (forward_repeated_iff_eventually_subcritical hx).mp again
+    obtain ⟨L,above⟩ := high p d gap
+    exact (Nat.not_le_of_gt (above (max N L) (le_max_right ..)))
+      (low (max N L) (le_max_left ..))
+
 end ChainReading
