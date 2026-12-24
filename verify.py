@@ -578,6 +578,14 @@ REQUIRED = (
     'ChainReading.seatBlockReducedDenominator_rotate',
     'ChainReading.seatBlock_alternating_five_denominator',
     'ChainReading.seatBlockLoopStart_isSome_iff_reduced_denominator_one',
+    'ChainReading.seatBlockOddCount_rotate',
+    'ChainReading.scaledTc_one',
+    'ChainReading.scaledSeatBlock_affine',
+    'ChainReading.scaledSeatBlockCycle_forced',
+    'ChainReading.scaledSeatBlockCycle_iff_denominator_dvd',
+    'ChainReading.scaledSeatBlock_minimal_parameter',
+    'ChainReading.scaledSeatBlock_five_example',
+    'ChainReading.scaledSeatBlock_five_no_unscaled_realization',
 )
 
 

@@ -1,6 +1,6 @@
 """Finite cross-check of cyclic seat-block denominators, not a cycle proof.
 
-Run: python -B scripts/check-seat-block-denominator.py [--max-length 14]
+Run: python -B scripts/check-seat-block-denominator.py [--max-length 14] [--scaled]
 """
 from __future__ import annotations
 
@@ -28,8 +28,22 @@ def direct_defect(word: Bits) -> int:
     return sum((1 << i) * 3 ** sum(word[i + 1 :]) for i, bit in enumerate(word) if bit)
 
 
-def verify(max_length: int) -> tuple[int, int, int]:
-    words = positive_gap = rotations = 0
+def verify_scaled_loop(word: Bits, numerator: int, denominator: int, multiple: int) -> None:
+    d = denominator * multiple
+    start = numerator * multiple
+    if d % 2 != 1 or start <= 0:
+        raise AssertionError(("parameter or initial height", word, d, start))
+    y = start
+    for bit in word:
+        if y % 2 != bit:
+            raise AssertionError(("scaled itinerary", word, d, y, bit))
+        y = (3 * y + d) // 2 if y % 2 else y // 2
+    if y != start:
+        raise AssertionError(("scaled endpoint", word, d, start, y))
+
+
+def verify(max_length: int, scaled: bool) -> tuple[int, int, int, int]:
+    words = positive_gap = rotations = scaled_loops = 0
     for k in range(1, max_length + 1):
         for word in product((0, 1), repeat=k):
             gap, c = coefficients(word)
@@ -44,7 +58,12 @@ def verify(max_length: int) -> tuple[int, int, int]:
             if gap <= 0:
                 continue
             positive_gap += 1
-            denominator = Fraction(c, gap).denominator
+            fixed = Fraction(c, gap)
+            denominator = fixed.denominator
+            if scaled and fixed.numerator > 0:
+                for multiple in (1, 3):
+                    verify_scaled_loop(word, fixed.numerator, denominator, multiple)
+                    scaled_loops += 1
             for j in range(k):
                 shifted = word[j:] + word[:j]
                 shifted_gap = (1 << k) - 3 ** sum(shifted)
@@ -52,15 +71,18 @@ def verify(max_length: int) -> tuple[int, int, int]:
                 if shifted_denominator != denominator:
                     raise AssertionError(("reduced denominator", word, shifted, denominator, shifted_denominator))
                 rotations += 1
-    return words, positive_gap, rotations
+    return words, positive_gap, rotations, scaled_loops
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-length", type=int, default=14, choices=range(1, 17))
+    parser.add_argument("--scaled", action="store_true", help="also replay integer lifts at odd parameters")
     args = parser.parse_args()
-    words, positive_gap, rotations = verify(args.max_length)
+    words, positive_gap, rotations, scaled_loops = verify(args.max_length, args.scaled)
     print(f"{words} signed balances; {positive_gap} positive gaps; {rotations} denominator comparisons")
+    if args.scaled:
+        print(f"{scaled_loops} directly replayed scaled loops at minimal and triple parameters")
 
 
 if __name__ == "__main__":

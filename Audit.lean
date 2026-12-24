@@ -12,6 +12,7 @@ import ForwardSeatGrowth
 import ForwardSeatBudget
 import ForwardSeatWords
 import ForwardSeatBlock
+import ForwardSeatScaled
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1149,3 +1150,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatBlock_alternating_five_denominator
 #check ChainReading.seatBlockLoopStart_isSome_iff_reduced_denominator_one
 #print axioms ChainReading.seatBlockLoopStart_isSome_iff_reduced_denominator_one
+#check ChainReading.seatBlockOddCount_rotate
+#print axioms ChainReading.seatBlockOddCount_rotate
+#check ChainReading.scaledTc_one
+#print axioms ChainReading.scaledTc_one
+#check ChainReading.scaledSeatBlock_affine
+#print axioms ChainReading.scaledSeatBlock_affine
+#check ChainReading.scaledSeatBlockCycle_forced
+#print axioms ChainReading.scaledSeatBlockCycle_forced
+#check ChainReading.scaledSeatBlockCycle_iff_denominator_dvd
+#print axioms ChainReading.scaledSeatBlockCycle_iff_denominator_dvd
+#check ChainReading.scaledSeatBlock_minimal_parameter
+#print axioms ChainReading.scaledSeatBlock_minimal_parameter
+#check ChainReading.scaledSeatBlock_five_example
+#print axioms ChainReading.scaledSeatBlock_five_example
+#check ChainReading.scaledSeatBlock_five_no_unscaled_realization
+#print axioms ChainReading.scaledSeatBlock_five_no_unscaled_realization

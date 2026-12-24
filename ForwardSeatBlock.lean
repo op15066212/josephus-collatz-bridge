@@ -249,7 +249,7 @@ theorem seatBlockLoopStart_agrees_with_prefix (x K : ℕ)
     | some y => have a := (same y).mp e; rw [h] at a; contradiction
   | some y => exact (same y).mpr h
 
-private theorem seatBlockOddCount_congr {u v : ℕ → Bool} {K : ℕ}
+theorem seatBlockOddCount_congr {u v : ℕ → Bool} {K : ℕ}
     (h : ∀ i < K, u i = v i) : seatBlockOddCount u K = seatBlockOddCount v K := by
   induction K with
   | zero => rfl
@@ -420,7 +420,7 @@ theorem seatBlockReducedDenominator_rotate_one (w : ℕ → Bool) {K : ℕ} (hk 
   dsimp only
   rw [seatBlock_gap_defect_gcd_rotate_one w hk gap]
 
-private theorem seatBlockRotate_succ (w : ℕ → Bool) (K J : ℕ) :
+theorem seatBlockRotate_succ (w : ℕ → Bool) (K J : ℕ) :
     seatBlockRotate w K (J+1) = seatBlockRotate (seatBlockRotate w K J) K 1 := by
   funext i
   simp only [seatBlockRotate,Nat.add_mod_mod,Nat.add_assoc]
@@ -429,29 +429,32 @@ private theorem seatBlockOddCount_rotate_zero (w : ℕ → Bool) (K : ℕ) :
     seatBlockOddCount (seatBlockRotate w K 0) K = seatBlockOddCount w K :=
   seatBlockOddCount_congr (fun i hi ↦ by simp [seatBlockRotate,Nat.mod_eq_of_lt hi])
 
-private theorem seatBlockDefect_congr {u v : ℕ → Bool} {K : ℕ}
+theorem seatBlockDefect_congr {u v : ℕ → Bool} {K : ℕ}
     (h : ∀ i < K, u i = v i) : seatBlockDefect u K = seatBlockDefect v K := by
   induction K with
   | zero => rfl
   | succ k ih =>
     rw [seatBlockDefect,seatBlockDefect,h k (by omega),ih (fun i hi ↦ h i (by omega))]
 
+/-- Cyclic shifts preserve the rise count for every starting phase. -/
+theorem seatBlockOddCount_rotate (w : ℕ → Bool) {K : ℕ} (hk : 0 < K) (J : ℕ) :
+    seatBlockOddCount (seatBlockRotate w K J) K = seatBlockOddCount w K := by
+  induction J with
+  | zero => exact seatBlockOddCount_rotate_zero w K
+  | succ j ih => rw [seatBlockRotate_succ,seatBlockOddCount_rotate_one _ hk,ih]
+
 /-- Every cyclic rotation preserves the reduced denominator of the
 candidate rational return, including on rejected subcritical words. -/
 theorem seatBlockReducedDenominator_rotate (w : ℕ → Bool) {K : ℕ} (hk : 0 < K)
     (gap : 3^seatBlockOddCount w K < 2^K) (J : ℕ) :
     seatBlockReducedDenominator (seatBlockRotate w K J) K = seatBlockReducedDenominator w K := by
-  have count (j : ℕ) : seatBlockOddCount (seatBlockRotate w K j) K = seatBlockOddCount w K := by
-    induction j with
-    | zero => exact seatBlockOddCount_rotate_zero w K
-    | succ j ih => rw [seatBlockRotate_succ,seatBlockOddCount_rotate_one _ hk,ih]
   induction J with
   | zero =>
     unfold seatBlockReducedDenominator
-    rw [count,seatBlockDefect_congr (u := seatBlockRotate w K 0) (v := w)
+    rw [seatBlockOddCount_rotate w hk,seatBlockDefect_congr (u := seatBlockRotate w K 0) (v := w)
       (fun i hi ↦ by simp [seatBlockRotate,Nat.mod_eq_of_lt hi])]
   | succ j ih =>
-    rw [seatBlockRotate_succ,seatBlockReducedDenominator_rotate_one _ hk (by rw [count]; exact gap),ih]
+    rw [seatBlockRotate_succ,seatBlockReducedDenominator_rotate_one _ hk (by rw [seatBlockOddCount_rotate w hk]; exact gap),ih]
 
 /-- The failed five-bit block has denominator 5 irrespective of which
 of its five rotations is read. -/
