@@ -6470,4 +6470,144 @@ theorem reverseHistory_rawSeat_second_deep {y a k bulk : ℕ} (h : y%3≠0)
     exact Nat.add_le_add_right (Nat.add_le_add_right
       ((jiter_strictMono_for_cutoff 1).monotone (top.2 ⟨finish,ne⟩)) _) _
 
+/-- With exactly one odd step, its position gives the exact affine defect. -/
+theorem reverseHistory_oneOdd_position {x K : ℕ} (one : oddCount K x = 1) :
+    ∃ i < K, 3*x+2^i = 2^K*TcIter K x := by
+  induction K with
+  | zero => simp [oddCount] at one
+  | succ k ih =>
+    rw [oddCount_succ] at one
+    rw [TcIter_succ,pow_succ,mul_assoc]
+    by_cases he : TcIter k x % 2 = 0
+    · simp only [ite_eq_left he,add_zero] at one
+      obtain ⟨i,hi,h⟩ := ih one
+      have ev : 2*Tc (TcIter k x) = TcIter k x := by
+        unfold Tc
+        rw [ite_eq_left he]
+        omega
+      rw [ev]
+      exact ⟨i,by omega,h⟩
+    · simp only [ite_eq_right he] at one
+      have zero : oddCount k x = 0 := by omega
+      have old := (reverseHistory_oddCount_bound k x).2.2 zero
+      have od : 2*Tc (TcIter k x) = 3*TcIter k x+1 := by
+        unfold Tc
+        rw [ite_eq_right he]
+        omega
+      refine ⟨k,by omega,?_⟩
+      rw [od]
+      calc
+        3*x+2^k = 3*(2^k*TcIter k x)+2^k := by rw [← old]
+        _ = _ := by ring
+
+/-- Two or more odd steps leave a strict factor-nine gap from the largest start. -/
+theorem reverseHistory_manyOdd_gap {x K : ℕ} (many : 2 ≤ oddCount K x) :
+    9*x < 2^K*TcIter K x := by
+  have h := (reverseHistory_oddCount_bound K x).2.1 (by omega)
+  have p : 3^2 ≤ 3^(oddCount K x) := Nat.pow_le_pow_right (by decide) many
+  exact (Nat.mul_le_mul_right x p).trans_lt h
+
+/-- At the same endpoint and depth, any one-odd history starts above
+every history with two or more odd steps, provided the endpoint is positive. -/
+theorem reverseHistory_oneOdd_above_many {x z K y : ℕ}
+    (one : oddCount K x = 1) (many : 2 ≤ oddCount K z)
+    (hx : TcIter K x = y) (hz : TcIter K z = y) (pos : 0 < y) :
+    z < x := by
+  obtain ⟨i,hi,e⟩ := reverseHistory_oneOdd_position one
+  rw [hx] at e
+  have h := reverseHistory_manyOdd_gap many
+  rw [hz] at h
+  have le : 2^i*2 ≤ 2^K := by
+    rw [← pow_succ]
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  have le' := le.trans (Nat.le_mul_of_pos_right (2^K) pos)
+  omega
+
+private theorem reverseHistory_oddCount_add (i k x : ℕ) :
+    oddCount (i+k) x = oddCount i x+oddCount k (TcIter i x) := by
+  induction k with
+  | zero => simp [oddCount]
+  | succ k ih =>
+    rw [show i+(k+1) = (i+k)+1 by omega,oddCount_succ,oddCount_succ,
+      TcIter_add_bridge,ih,Nat.add_assoc]
+
+private theorem reverseHistory_halving_oddCount (k y : ℕ) :
+    oddCount k (2^k*y) = 0 := by
+  induction k generalizing y with
+  | zero => rfl
+  | succ k ih =>
+    rw [oddCount_succ,pow_succ,mul_assoc,tcIter_halving_prefix,ih]
+    have even : (2*y)%2 = 0 := by omega
+    simp [even]
+
+/-- A candidate with only one odd move: halve i times, perform the odd move,
+then halve all the way to the prescribed endpoint. -/
+theorem reverseHistory_oneOdd_construct (i k y : ℕ)
+    (hm : (2^(k+1)*y)%3 = 1) :
+    let x := 2^i*((2^(k+1)*y-1)/3)
+    TcIter (i+1+k) x = y ∧ oddCount (i+1+k) x = 1 := by
+  let z := (2^(k+1)*y-1)/3
+  let x := 2^i*z
+  have e : 2^(k+1)*y = 2*(2^k*y) := by rw [pow_succ]; ring
+  have mod : (2^k*y)%3=2 := by rw [e] at hm; omega
+  have step : Tc z = 2^k*y := (Tc_predecessor_iff _ _).mpr
+    (Or.inr ⟨mod,by dsimp [z]; rw [e]⟩)
+  have zpos : z%2=1 := by dsimp [z]; rw [e]; omega
+  have moved : TcIter (i+1) x = 2^k*y := by
+    change Tc (TcIter i (2^i*z)) = _
+    rw [tcIter_halving_prefix,step]
+  constructor
+  · change TcIter ((i+1)+k) x = y
+    rw [TcIter_add_bridge,moved,tcIter_halving_prefix]
+  · change oddCount ((i+1)+k) x = 1
+    rw [reverseHistory_oddCount_add,moved,reverseHistory_halving_oddCount,oddCount_succ]
+    dsimp [x]
+    rw [reverseHistory_halving_oddCount,tcIter_halving_prefix]
+    simp [zpos]
+
+/-- Exact description of the one-odd layer, using the number of halvings
+before and after the odd move. -/
+theorem reverseHistory_oneOdd_iff (x y K : ℕ) :
+    (TcIter K x = y ∧ oddCount K x = 1) ↔
+      ∃ i k, K = i+1+k ∧ (2^(k+1)*y)%3 = 1 ∧ x = 2^i*((2^(k+1)*y-1)/3) := by
+  constructor
+  · rintro ⟨finish,one⟩
+    obtain ⟨i,hi,e⟩ := reverseHistory_oneOdd_position one
+    rw [finish] at e
+    let k := K-i-1
+    have total : K = i+1+k := by dsimp [k]; omega
+    let A := 2^(k+1)*y
+    have scale : 2^K*y = 2^i*A := by
+      dsimp [A]
+      rw [show K = i+(k+1) by omega,pow_add,mul_assoc]
+    rw [scale] at e
+    have mod : (2^i*A)%3 = 2^i%3 := by rw [← e]; omega
+    rw [Nat.mul_mod] at mod
+    have ha : A%3 = 1 := by
+      rcases CollatzIterate.two_pow_mod_three i with h | h <;> rw [h] at mod <;> omega
+    have eq : A = 3*((A-1)/3)+1 := by omega
+    have ef : 3*x+2^i = 3*(2^i*((A-1)/3))+2^i := by
+      calc
+        _ = 2^i*A := e
+        _ = 2^i*(3*((A-1)/3)+1) := congrArg (fun z ↦ 2^i*z) eq
+        _ = _ := by ring
+    refine ⟨i,k,total,ha,?_⟩
+    change x = 2^i*((A-1)/3)
+    omega
+  · rintro ⟨i,k,rfl,hm,rfl⟩
+    exact reverseHistory_oneOdd_construct i k y hm
+
+/-- The one-odd layer lies above the many-odd layer in first original-seat
+order too, whenever both trajectories are readable in the same circle. -/
+theorem reverseHistory_oneOdd_seat_above_many {x z K y a bulk : ℕ}
+    {s t : ℕ → ℕ} (one : oddCount K x = 1) (many : 2 ≤ oddCount K z)
+    (hx : TcIter K x = y) (hz : TcIter K z = y) (pos : 0 < y)
+    (readx : residualRawSeatTrace x a K bulk s) (readz : residualRawSeatTrace z a K bulk t) :
+    t 0 < s 0 := by
+  rw [((residualRawSeatTrace_capacity_iff ..).mp readx).2 0 (Nat.zero_le _),
+    ((residualRawSeatTrace_capacity_iff ..).mp readz).2 0 (Nat.zero_le _)]
+  change JnextC.jiter 1 z+3*a+2 < JnextC.jiter 1 x+3*a+2
+  have lt := jiter_strictMono_for_cutoff 1 (reverseHistory_oneOdd_above_many one many hx hz pos)
+  omega
+
 end ChainReading

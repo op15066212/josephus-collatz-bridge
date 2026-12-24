@@ -901,3 +901,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.reverseHistory_exists_nonmax_iff
 #check ChainReading.reverseHistory_rawSeat_second_deep
 #print axioms ChainReading.reverseHistory_rawSeat_second_deep
+#check ChainReading.reverseHistory_oneOdd_position
+#print axioms ChainReading.reverseHistory_oneOdd_position
+#check ChainReading.reverseHistory_manyOdd_gap
+#print axioms ChainReading.reverseHistory_manyOdd_gap
+#check ChainReading.reverseHistory_oneOdd_above_many
+#print axioms ChainReading.reverseHistory_oneOdd_above_many
+#check ChainReading.reverseHistory_oneOdd_iff
+#print axioms ChainReading.reverseHistory_oneOdd_iff
+#check ChainReading.reverseHistory_oneOdd_seat_above_many
+#print axioms ChainReading.reverseHistory_oneOdd_seat_above_many

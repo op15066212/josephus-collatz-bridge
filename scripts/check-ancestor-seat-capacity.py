@@ -93,6 +93,13 @@ def main() -> None:
                 seat_cutoff = (3 * cutoff + 1) // 2 + 3 * tail + 2
                 end_seats = set()
                 other_first_seats = []
+                one_odd: set[int] = set()
+                one_odd_seats: list[int] = []
+                many_odd_seats: list[int] = []
+                expected_one_odd = {
+                    2**i * ((2 ** (depth - i) * target - 1) // 3)
+                    for i in range(depth) if (2 ** (depth - i) * target) % 3 == 1
+                }
                 for start in starts:
                     route = read(start, enough)
                     if len(route) != depth + 1:
@@ -103,8 +110,22 @@ def main() -> None:
                         other_first_seats.append(route[0])
                     if target > 0 and (route[0] > seat_cutoff) != (start == maximum):
                         raise AssertionError(("raw seat gap differs", target, tail, depth, start))
+                    # Decode each simulated source seat, excluding the endpoint.
+                    odd_steps = sum(
+                        (2**k * (seat - 3 * tail - 2) // 3**k) % 2
+                        for k, seat in enumerate(route[:-1], start=1)
+                    )
+                    if odd_steps == 1:
+                        one_odd.add(start)
+                        one_odd_seats.append(route[0])
+                    elif odd_steps >= 2:
+                        many_odd_seats.append(route[0])
                     end_seats.add(route[-1])
                     paths += 1
+                if one_odd != expected_one_odd:
+                    raise AssertionError(("one-odd starts differ", target, tail, depth))
+                if one_odd_seats and many_odd_seats and min(one_odd_seats) <= max(many_odd_seats):
+                    raise AssertionError(("odd layers overlap in seat order", target, tail, depth))
                 if branch and max(other_first_seats) != seat_cutoff:
                     raise AssertionError(("second seat differs", target, tail, depth))
                 if len(end_seats) != 1:

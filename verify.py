@@ -456,6 +456,11 @@ REQUIRED = (
     'ChainReading.reverseHistory_second_deep',
     'ChainReading.reverseHistory_exists_nonmax_iff',
     'ChainReading.reverseHistory_rawSeat_second_deep',
+    'ChainReading.reverseHistory_oneOdd_position',
+    'ChainReading.reverseHistory_manyOdd_gap',
+    'ChainReading.reverseHistory_oneOdd_above_many',
+    'ChainReading.reverseHistory_oneOdd_iff',
+    'ChainReading.reverseHistory_oneOdd_seat_above_many',
 )
 
 
