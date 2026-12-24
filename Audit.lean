@@ -1009,3 +1009,21 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_coprime_seat_clock_descent
 #check ChainReading.forward_coprime_clock_example_1351
 #print axioms ChainReading.forward_coprime_clock_example_1351
+#check PeriodBridge.coprime_odd_height_class_budget
+#print axioms PeriodBridge.coprime_odd_height_class_budget
+#check PeriodBridge.class_budget_imbalance
+#print axioms PeriodBridge.class_budget_imbalance
+#check ChainReading.forward_coprime_class_budget
+#print axioms ChainReading.forward_coprime_class_budget
+#check ChainReading.forward_coprime_class_clock_descent
+#print axioms ChainReading.forward_coprime_class_clock_descent
+#check ChainReading.forward_coprime_class_clock_example_91
+#print axioms ChainReading.forward_coprime_class_clock_example_91
+#check ChainReading.forward_residue_after_odd_and_even_run
+#print axioms ChainReading.forward_residue_after_odd_and_even_run
+#check ChainReading.forward_odd_class_of_even_run
+#print axioms ChainReading.forward_odd_class_of_even_run
+#check ChainReading.forward_odd_class_of_seat_run
+#print axioms ChainReading.forward_odd_class_of_seat_run
+#check ChainReading.forward_clock_does_not_determine_first_class
+#print axioms ChainReading.forward_clock_does_not_determine_first_class

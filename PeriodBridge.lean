@@ -234,10 +234,10 @@ theorem odd_mod_six_height_product_bound (S : Finset ℕ) (r L : ℕ) (Lpos : 3 
   · exact fun a h ↦ (good a h).1
 
 /-- Splitting the odd heights into the two classes not divisible by 3
-allows the loss from the additive terms to be bounded at the ninth power. -/
-theorem coprime_odd_height_product_bound (S : Finset ℕ) (L : ℕ) (Lpos : 3 < L)
+retains the product of the two correction budgets before averaging. -/
+theorem coprime_odd_height_class_budget (S : Finset ℕ) (L : ℕ) (Lpos : 3 < L)
     (good : ∀ a ∈ S, L ≤ a ∧ (a % 6 = 1 ∨ a % 6 = 5)) :
-    (L-3)^2*(∏ a ∈ S, (3*a+1)^18) ≤ (L-3+3*S.card)^2*(∏ a ∈ S, (3*a)^18) := by
+    (L-3)^2*(∏ a ∈ S, (3*a+1)^18) ≤ ((L-3+6*(S.filter (· % 6 = 1)).card)*(L-3+6*(S.filter (· % 6 ≠ 1)).card))*(∏ a ∈ S, (3*a)^18) := by
   let p := fun a : ℕ ↦ a % 6 = 1
   let U := S.filter p
   let V := S.filter (fun a ↦ ¬ p a)
@@ -251,11 +251,6 @@ theorem coprime_odd_height_product_bound (S : Finset ℕ) (L : ℕ) (Lpos : 3 < 
     obtain ⟨v,r | r⟩ := good a mem
     · exact (ne r).elim
     · exact ⟨v,r⟩)
-  have counts : U.card+V.card = S.card := Finset.card_filter_add_card_filter_not p
-  have budget (D u v : ℕ) : (D+6*u)*(D+6*v) ≤ (D+3*(u+v))^2 := by
-    have h : ((D:ℤ)+6*u)*((D:ℤ)+6*v) ≤ ((D:ℤ)+3*((u:ℤ)+v))^2 := by
-      nlinarith [sq_nonneg ((u:ℤ)-v)]
-    exact_mod_cast h
   have prod (f : ℕ → ℕ) : (∏ a ∈ U, f a)*(∏ a ∈ V, f a) = ∏ a ∈ S, f a :=
     Finset.prod_filter_mul_prod_filter_not S p f
   calc
@@ -267,9 +262,29 @@ theorem coprime_odd_height_product_bound (S : Finset ℕ) (L : ℕ) (Lpos : 3 < 
     _ = ((L-3+6*U.card)*(L-3+6*V.card))*(∏ a ∈ S, (3*a)^18) := by
       rw [← prod]
       ring
-    _ ≤ _ := by
-      rw [← counts]
-      exact Nat.mul_le_mul_right _ (budget _ _ _)
+
+/-- The averaging loss is exactly the square of the class imbalance. -/
+theorem class_budget_imbalance (D u v : ℤ) :
+    (D+3*(u+v))^2 = (D+6*u)*(D+6*v) + 9*(u-v)^2 := by ring
+
+theorem class_budget_le_average (D u v : ℕ) :
+    (D+6*u)*(D+6*v) ≤ (D+3*(u+v))^2 := by
+  have h : ((D:ℤ)+6*u)*((D:ℤ)+6*v) ≤ ((D:ℤ)+3*((u:ℤ)+v))^2 := by
+    rw [class_budget_imbalance]
+    nlinarith [sq_nonneg ((D:ℤ)*0+(u-v))]
+  exact_mod_cast h
+
+/-- The averaged ninth-power bound follows by discarding the class imbalance. -/
+theorem coprime_odd_height_product_bound (S : Finset ℕ) (L : ℕ) (Lpos : 3 < L)
+    (good : ∀ a ∈ S, L ≤ a ∧ (a % 6 = 1 ∨ a % 6 = 5)) :
+    (L-3)^2*(∏ a ∈ S, (3*a+1)^18) ≤ (L-3+3*S.card)^2*(∏ a ∈ S, (3*a)^18) := by
+  let p := fun a : ℕ ↦ a % 6 = 1
+  let U := S.filter p
+  let V := S.filter (fun a ↦ ¬ p a)
+  have counts : U.card+V.card = S.card := Finset.card_filter_add_card_filter_not p
+  exact (coprime_odd_height_class_budget S L Lpos good).trans (by
+    rw [← counts]
+    exact Nat.mul_le_mul_right _ (class_budget_le_average _ _ _))
 
 private def odds (p n : ℕ) := ((Finset.range p).filter fun t => citer t n % 2 = 1).image (fun t => citer t n)
 private theorem odds_step (p n : ℕ) : odds (p+1) n = if n%2=0 then odds p (collatz n) else insert n (odds p (collatz n)) := by

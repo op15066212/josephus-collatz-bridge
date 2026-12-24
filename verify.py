@@ -509,6 +509,15 @@ REQUIRED = (
     'ChainReading.forward_coprime_odd_budget',
     'ChainReading.forward_coprime_seat_clock_descent',
     'ChainReading.forward_coprime_clock_example_1351',
+    'PeriodBridge.coprime_odd_height_class_budget',
+    'PeriodBridge.class_budget_imbalance',
+    'ChainReading.forward_coprime_class_budget',
+    'ChainReading.forward_coprime_class_clock_descent',
+    'ChainReading.forward_coprime_class_clock_example_91',
+    'ChainReading.forward_residue_after_odd_and_even_run',
+    'ChainReading.forward_odd_class_of_even_run',
+    'ChainReading.forward_odd_class_of_seat_run',
+    'ChainReading.forward_clock_does_not_determine_first_class',
 )
 
 

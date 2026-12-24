@@ -279,4 +279,137 @@ theorem forward_coprime_clock_example_1351 :
   · rw [clock]
     set_option exponentiation.threshold 750 in decide
 
+/-- Number of distinct odd input heights of a given residue in the window.
+When odd inputs do not repeat, this equals the number of visits in the class. -/
+def forwardOddClassCount (x K r : ℕ) : ℕ :=
+  ((forwardOddHeights x K).filter (· % 6 = r)).card
+
+theorem forward_coprime_class_budget {x K L : ℕ} (Lpos : 3 < L) (h3 : x%3 ≠ 0)
+    (high : ∀ i < K, L ≤ TcIter i x) (unique : ForwardOddInjective x K) :
+    (L-3)^2*(2^K*TcIter K x)^18 ≤
+      ((L-3+6*forwardOddClassCount x K 1)*(L-3+6*forwardOddClassCount x K 5))*
+      (3^(oddCount K x)*x)^18 := by
+  let S := forwardOddHeights x K
+  have good : ∀ y ∈ S, L ≤ y ∧ (y%6=1 ∨ y%6=5) := by
+    intro y mem
+    obtain ⟨i,hi,eq,odd⟩ := mem_forwardOddHeights.mp mem
+    have mod3 : y%3 ≠ 0 := eq ▸ forward_avoids_three_of_start h3 i
+    exact ⟨eq ▸ high i hi,by omega⟩
+  obtain ⟨_,eq⟩ := forward_odd_product x K 18 unique
+  have bound := PeriodBridge.coprime_odd_height_class_budget S L Lpos good
+  have eqFilter : S.filter (· % 6 ≠ 1) = S.filter (· % 6 = 5) := by
+    apply Finset.filter_congr
+    intro y hy
+    have h := (good y hy).2
+    omega
+  rw [eqFilter] at bound
+  have nz : 0 < ∏ y ∈ S, (3*y)^18 := by
+    apply Finset.prod_pos
+    intro y mem
+    have hy := (good y mem).1
+    exact pow_pos (Nat.mul_pos (by decide) (lt_of_lt_of_le (by omega : 0 < L) hy)) _
+  apply Nat.le_of_mul_le_mul_right _ nz
+  rw [mul_assoc,eq,← mul_assoc]
+  have h := Nat.mul_le_mul_left ((3^oddCount K x*x)^18) bound
+  simpa only [forwardOddClassCount,mul_assoc,mul_comm,mul_left_comm] using h
+
+/-- Keeping the residue counts separate gives a descent certificate for the
+same clock and floor, even when the averaged margin fails. -/
+theorem forward_coprime_class_clock_descent {x K L : ℕ} (Lpos : 3 < L) (hx : 0 < x)
+    (h3 : x%3 ≠ 0) (high : ∀ i < K, L ≤ TcIter i x) (unique : ForwardOddInjective x K)
+    (margin : ((L-3+6*forwardOddClassCount x K 1)*(L-3+6*forwardOddClassCount x K 5))*
+        3^(18*(adaptiveRawOrderClock x K-K)) < (L-3)^2*2^(18*K)) : TcIter K x < x := by
+  have same : adaptiveRawOrderClock x K-K = oddCount K x := by
+    rw [adaptiveRawOrderClock_eq]
+    omega
+  rw [same,Nat.mul_comm 18,Nat.mul_comm 18 K,pow_mul,pow_mul] at margin
+  have budget := forward_coprime_class_budget Lpos h3 high unique
+  rw [mul_pow,mul_pow,← mul_assoc,← mul_assoc] at budget
+  by_contra! notdrop
+  have pos : 0 < x^18 := by positivity
+  have cmp := Nat.mul_lt_mul_of_pos_right margin pos
+  have le := Nat.mul_le_mul_left ((L-3)^2*(2^K)^18) (Nat.pow_le_pow_left notdrop 18)
+  exact (Nat.not_lt_of_ge (le.trans budget)) cmp
+
+/-- At the same horizon and floor, the averaged ninth-power margin fails
+but the separate-class margin succeeds. The orbit may have earlier drops. -/
+theorem forward_coprime_class_clock_example_91 :
+    adaptiveRawOrderClock 91 51 = 83 ∧
+    forwardOddClassCount 91 51 1 = 10 ∧ forwardOddClassCount 91 51 5 = 22 ∧
+    20*2^(9*51) ≤ (20+3*oddCount 51 91)*3^(9*oddCount 51 91) ∧
+    TcIter 51 91 = 80 ∧ TcIter 51 91 < 91 := by
+  have clock : adaptiveRawOrderClock 91 51 = 83 := by
+    rw [adaptiveRawOrderClock_eq]
+    decide
+  have c1 : forwardOddClassCount 91 51 1 = 10 := by decide
+  have c5 : forwardOddClassCount 91 51 5 = 22 := by decide
+  refine ⟨clock,c1,c5,?_,by decide,?_⟩
+  · set_option exponentiation.threshold 1000 in decide
+  have high : ∀ i : Fin 51, 23 ≤ TcIter i 91 := by decide
+  have nodup : ∀ i j : Fin 51, TcIter i 91 = TcIter j 91 → i = j := by decide
+  apply forward_coprime_class_clock_descent (L := 23) (by decide) (by decide) (by decide)
+  · exact fun i hi ↦ high ⟨i,hi⟩
+  · exact fun i hi j hj _ eq ↦ congrArg Fin.val (nodup ⟨i,hi⟩ ⟨j,hj⟩ eq)
+  · rw [clock,c1,c5]
+    set_option exponentiation.threshold 1000 in decide
+
+
+private theorem after_odd_residue_two {y : Nat} (h : y%2 = 1) : Tc y%3 = 2 := by
+  have d := Nat.div_add_mod (3*y+1) 2
+  simp only [Tc,show ¬ y%2 = 0 by omega,ite_false]
+  omega
+
+private theorem after_even_residue_flip {y : Nat} (e : y%2 = 0) (h : y%3 ≠ 0) :
+    Tc y%3 = 3-y%3 := by
+  have d := Nat.div_add_mod y 2
+  simp only [Tc,e,ite_true]
+  omega
+
+/-- After an odd input, each intervening even input toggles the residue mod
+3. In particular parity alone identifies the class of the next odd height. -/
+theorem forward_residue_after_odd_and_even_run {x i : Nat} (odd : TcIter i x%2 = 1)
+    (k : Nat) (run : ∀ j < k, TcIter (i+1+j) x%2 = 0) :
+    TcIter (i+1+k) x%3 = (if k%2 = 0 then 2 else 1) := by
+  induction k with
+  | zero =>
+    simpa only [Nat.add_zero,TcIter_succ,ite_true] using after_odd_residue_two odd
+  | succ k ih =>
+    have h := ih (fun j hj ↦ run j (by omega))
+    have e := run k (by omega)
+    have hn : TcIter (i+1+k) x%3 ≠ 0 := by rw [h]; split <;> decide
+    rw [← Nat.add_assoc,TcIter_succ,after_even_residue_flip e hn,h]
+    split <;> split <;> omega
+
+/-- For every odd input after the first one, its mod-six class is encoded by
+the length parity of the intervening even run. -/
+theorem forward_odd_class_of_even_run {x i : Nat} (odd : TcIter i x%2 = 1)
+    (k : Nat) (run : ∀ j < k, TcIter (i+1+j) x%2 = 0)
+    (nextOdd : TcIter (i+1+k) x%2 = 1) :
+    TcIter (i+1+k) x%6 = (if k%2 = 0 then 5 else 1) := by
+  have h := forward_residue_after_odd_and_even_run odd k run
+  split at h <;> split <;> omega
+
+/-- Read the mod-six class of a noninitial odd input from original-seat
+comparisons: after a rise, an even number of non-rises gives class 5,
+while an odd number gives class 1 at the next rise. -/
+theorem forward_odd_class_of_seat_run (x i k : ℕ)
+    (rise : adaptiveOriginalSeat x i < adaptiveOriginalSeat x (i+1))
+    (run : ∀ j < k, ¬ adaptiveOriginalSeat x (i+1+j) < adaptiveOriginalSeat x (i+1+j+1))
+    (nextRise : adaptiveOriginalSeat x (i+1+k) < adaptiveOriginalSeat x (i+1+k+1)) :
+    TcIter (i+1+k) x%6 = (if k%2 = 0 then 5 else 1) := by
+  refine forward_odd_class_of_even_run ((adaptiveOriginalSeat_rises_iff x i).mp rise)
+    k (fun j hj ↦ ?_) ((adaptiveOriginalSeat_rises_iff x (i+1+k)).mp nextRise)
+  have hn := (adaptiveOriginalSeat_rises_iff x (i+1+j)).not.mp (run j hj)
+  omega
+
+/-- Even a one-round clock reading cannot distinguish the class of the
+first odd input. The extra residue information is necessary there. -/
+theorem forward_clock_does_not_determine_first_class :
+    adaptiveRawOrderClock 5 1 = adaptiveRawOrderClock 7 1 ∧
+      forwardOddClassCount 5 1 1 ≠ forwardOddClassCount 7 1 1 := by
+  constructor
+  · rw [adaptiveRawOrderClock_eq,adaptiveRawOrderClock_eq]
+    decide
+  · decide
+
 end ChainReading
