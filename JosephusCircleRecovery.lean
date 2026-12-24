@@ -2525,4 +2525,87 @@ theorem circleOddMeeting_prefix_condition_example :
       circleOddSeatStayCheck 6 1=true ∧ circleOddPrefixCapacity 3 7=7 := by
   decide +kernel
 
+/-- A standard-clock repetition has a finite set of representatives:
+every later state occurs strictly before the closing clock. -/
+theorem circleRepeat_representative {r i j : ℕ} (lt : i<j)
+    (eq : citer i r=citer j r) (t : ℕ) : ∃ k<j, citer k r=citer t r := by
+  induction t using Nat.strong_induction_on with
+  | h t ih =>
+    by_cases small : t<j
+    · exact ⟨t,small,rfl⟩
+    · have join : j+(t-j)=t := by omega
+      have earlier : i+(t-j)<t := by omega
+      obtain ⟨k,hk,hval⟩ := ih _ earlier
+      refine ⟨k,hk,hval.trans ?_⟩
+      calc
+        citer (i+(t-j)) r = citer (t-j) (citer j r) := by
+          rw [CollatzLeastCounterexample.citer_add,eq]
+        _ = citer t r := by rw [← CollatzLeastCounterexample.citer_add,join]
+
+/-- The first j states of any certified repetition determine the exact
+minimal circle, regardless of which repetition was supplied. -/
+theorem circleOddSeatStayCheck_iff_repeat_capacity {N r i j : ℕ}
+    (odd : r%2=1) (lt : i<j) (eq : citer i r=citer j r) :
+    circleOddSeatStayCheck N r=true ↔ circleOddPrefixCapacity r j≤N := by
+  rw [circleOddSeatStayCheck_iff odd,circleOddPrefixCapacity_le_iff]
+  constructor
+  · intro fit t _ ot
+    exact fit t ot
+  · intro fit t ot
+    obtain ⟨k,hk,he⟩ := circleRepeat_representative lt eq t
+    rw [← he] at ot ⊢
+    exact fit k hk ot
+
+/-- All repetition certificates for one orbit give the same capacity. -/
+theorem circleOddPrefixCapacity_repeat_eq {r i j a b : ℕ}
+    (odd : r%2=1) (ij : i<j) (ab : a<b)
+    (hij : citer i r=citer j r) (hab : citer a r=citer b r) :
+    circleOddPrefixCapacity r j=circleOddPrefixCapacity r b := by
+  have same (N : ℕ) : circleOddPrefixCapacity r j≤N ↔ circleOddPrefixCapacity r b≤N :=
+    (circleOddSeatStayCheck_iff_repeat_capacity odd ij hij).symm.trans
+      (circleOddSeatStayCheck_iff_repeat_capacity odd ab hab)
+  exact le_antisymm ((same _).mpr le_rfl) ((same _).mp le_rfl)
+
+/-- No visit to 1 can be hidden beyond the closing clock. -/
+theorem circleHitsOne_iff_repeat_prefix {r i j : ℕ}
+    (lt : i<j) (eq : citer i r=citer j r) :
+    (∃ t, citer t r=1) ↔ ∃ k<j, citer k r=1 := by
+  constructor
+  · rintro ⟨t,ht⟩
+    obtain ⟨k,hk,he⟩ := circleRepeat_representative lt eq t
+    exact ⟨k,hk,he.trans ht⟩
+  · rintro ⟨k,_,hk⟩
+    exact ⟨k,hk⟩
+
+/-- The first collision is canonical: the prefix is injective and
+there is a unique earlier index for the repeated state. Its exact
+circle capacity and hit-one verdict are certified by that prefix. -/
+theorem circleOddSeatStayCheck_first_collision {N r : ℕ} (odd : r%2=1)
+    (stay : circleOddSeatStayCheck N r=true) :
+    ∃ i j, i<j ∧ j≤circleOddSeatEnvelopeHorizon N ∧ citer i r=citer j r ∧
+      (∀ a b, a<b → b<j → citer a r≠citer b r) ∧
+      (∀ k<j, citer k r=citer j r → k=i) ∧
+      (∀ M, circleOddSeatStayCheck M r=true ↔ circleOddPrefixCapacity r j≤M) ∧
+      ((∃ t, citer t r=1) ↔ ∃ k<j, citer k r=1) := by
+  let P (j : ℕ) := ∃ i : Fin j, citer i.val r=citer j r
+  let (j : ℕ) : Decidable (P j) := by unfold P; infer_instance
+  have fit := (circleOddSeatStayCheck_iff odd).mp stay
+  obtain ⟨a,b,ab,hb,eq⟩ := circleOddSeatPrefix_envelope_repeat odd
+    (fun t _ ot ↦ fit t ot)
+  have found : ∃ j, P j := ⟨b,⟨⟨a,ab⟩,eq⟩⟩
+  let j := Nat.find found
+  obtain ⟨i,hi⟩ := Nat.find_spec found
+  have hj : j≤circleOddSeatEnvelopeHorizon N :=
+    (Nat.find_min' found (show P b from ⟨⟨a,ab⟩,eq⟩)).trans hb
+  have distinct (a b : ℕ) (ab : a<b) (bj : b<j) : citer a r≠citer b r :=
+    fun e ↦ Nat.find_min found bj ⟨⟨a,ab⟩,e⟩
+  refine ⟨i.val,j,i.isLt,hj,hi,distinct,?_,
+    fun _ ↦ circleOddSeatStayCheck_iff_repeat_capacity odd i.isLt hi,
+    circleHitsOne_iff_repeat_prefix i.isLt hi⟩
+  intro k hk he
+  rcases lt_trichotomy k i.val with less | same | more
+  · exact (distinct k i.val less i.isLt (he.trans hi.symm)).elim
+  · exact same
+  · exact (distinct i.val k more hk (hi.trans he.symm)).elim
+
 end JosephusCircleRecovery

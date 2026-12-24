@@ -451,6 +451,44 @@ def check_circle_odd_cycles(rejected: set[int]) -> tuple[int, int, int]:
     return circles, candidates, skipped
 
 
+def check_circle_repeat_certificates() -> tuple[int, int]:
+    certificates = probes = 0
+    for seed in range(1, 258, 2):
+        trace: list[int] = []
+        seen: dict[int, int] = {}
+        state = seed
+        for time in range(20_000):
+            if state in seen:
+                break
+            seen[state] = time
+            trace.append(state)
+            state = 3 * state + 1 if state % 2 else state // 2
+        else:
+            raise AssertionError(f"no repeat in oracle window for seed {seed}")
+
+        opening = seen[state]
+        closing = time
+        period = closing - opening
+        ranks = [rank for rank in trace if rank % 2]
+        minimum = max(rank + (rank - 1) // 2 for rank in ranks)
+        fitted = minimum - minimum // 3
+        horizon = 2 * ((fitted + 1) // 2) + (fitted + 3) // 4
+        require(closing <= horizon and trace.count(state) == 1, seed, closing, horizon)
+        extended = trace.copy()
+        for _ in range(3 * period):
+            extended.append(state)
+            state = 3 * state + 1 if state % 2 else state // 2
+        require(set(extended) == set(trace) and extended[opening:] == trace[opening:] * 4,
+                seed, opening, closing)
+        require((1 in extended) == (1 in trace), seed)
+        for size in (minimum - 1, minimum, minimum + 1):
+            _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
+            require(all(rank <= len(live) for rank in ranks) == (minimum <= size), seed, size)
+            probes += 1
+        certificates += 1
+    return certificates, probes
+
+
 def check_circle_prefix_gluing() -> tuple[int, int]:
     def run(seed: int, length: int) -> list[int]:
         path = []
@@ -704,6 +742,7 @@ def main() -> None:
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
     exit_pairs, record_bands = check_circle_first_exit_intervals()
     capacity_cuts, exit_meetings = check_circle_prefix_gluing()
+    repeat_certs, repeat_size_checks = check_circle_repeat_certificates()
     peak_classes = check_circle_peak_residue_classes()
     cycle_circles, cycle_candidates, skipped_peaks = check_circle_odd_cycles(peak_classes)
     print(
@@ -722,6 +761,7 @@ def main() -> None:
         f"{clock_states} exact envelope states, "
         f"{exit_pairs} first-exit probes, {record_bands} positive-time record bands, "
         f"{capacity_cuts} capacity splits, {exit_meetings} shifted first-exit probes, "
+        f"{repeat_certs} first collision certificates, {repeat_size_checks} minimum size probes, "
         f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
         f"{len(peak_classes)} rejected residue classes, {skipped_peaks} skipped peak scans, "
         "64 wrap states; all checks passed"
