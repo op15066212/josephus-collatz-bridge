@@ -85,6 +85,26 @@ def verify_lift_thresholds():
     return count
 
 
+def verify_odd_progression_counts():
+    rows = []
+    for n in (1, 2):
+        horizon = 8 * n
+        size = 2**horizon
+        for start, stride in ((147, 1), (251, 3), (256, 1), (4096, 5)):
+            count = sum(not has_drop(start + stride * i, horizon) for i in range(size))
+            if count * (2 * 8192**n) > 6561**n * size:
+                raise AssertionError(("progression count", start, stride, n, count))
+            if n == 1 and (start, stride) == (256, 1) and count != 19:
+                raise AssertionError(("exact aligned count", count))
+            rows.append((start, stride, horizon, count))
+    for horizon in (1, 8, 16, 40, 128):
+        # A long all-odd word can occur even above the floor.
+        witness = 149 * 2**horizon - 1
+        if has_drop(witness, horizon):
+            raise AssertionError(("unexpected all-odd drop", witness, horizon))
+    return rows
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
@@ -95,6 +115,8 @@ def main():
     if mask != exact_mask or lift_descent_threshold(1, 5) != 1:
         raise AssertionError(("exact mask or threshold", mask, exact_mask))
     checked = verify_lift_thresholds()
+    for start, stride, horizon, count in verify_odd_progression_counts():
+        print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]
     slowest2 = slowest_to_one(candidates, 200)
     first2 = first_not_excluded(32768, 485)

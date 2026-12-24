@@ -16,6 +16,7 @@ import ForwardSeatScaled
 import ScaledJosephusRead
 import ForwardSeatCycleBound
 import ForwardSeatDescentThreshold
+import ForwardSeatWindowDensity
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1267,3 +1268,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatWindowDescentThreshold_spec
 #check ChainReading.seatMinimumResidues8_iff_no_lift_descent
 #print axioms ChainReading.seatMinimumResidues8_iff_no_lift_descent
+#check ChainReading.seatWindow_no_drop_clock_large
+#print axioms ChainReading.seatWindow_no_drop_clock_large
+#check ChainReading.seatWindow_no_drop_count
+#print axioms ChainReading.seatWindow_no_drop_count
+#check ChainReading.seatWindow_no_uniform_deadline
+#print axioms ChainReading.seatWindow_no_uniform_deadline
+#check ChainReading.seatWindow_eight_aligned_count
+#print axioms ChainReading.seatWindow_eight_aligned_count

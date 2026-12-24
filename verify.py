@@ -635,6 +635,10 @@ REQUIRED = (
     'ChainReading.seatEndpointDescentThreshold_example',
     'ChainReading.seatWindowDescentThreshold_spec',
     'ChainReading.seatMinimumResidues8_iff_no_lift_descent',
+    'ChainReading.seatWindow_no_drop_clock_large',
+    'ChainReading.seatWindow_no_drop_count',
+    'ChainReading.seatWindow_no_uniform_deadline',
+    'ChainReading.seatWindow_eight_aligned_count',
 )
 
 
