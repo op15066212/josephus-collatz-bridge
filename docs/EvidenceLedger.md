@@ -463,6 +463,8 @@
 
 **[密度小不等于不存在](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L60)。** 对每个 K，都存在一个至少为 147 的起点，前 K 轮全是奇步，因而整段不降。起点可以随 K 变化，这不是反例轨道。[每个正对齐的 256 起点块](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L83)则精确有 19 个起点前八轮不降。独立复算：`python -B scripts/check-seat-cycle-floor.py`，对多组奇步长及 8、16 轮逐步验算。
 
+**[按奇偶分别加权，可进一步压低有限块的不降比例](https://github.com/op15066212/josephus-collatz-bridge/blob/28c977a4c094f3e3749d695284b069a0ac690ae3/ForwardSeatWindowDensity.lean#L133)。** 首项至少为 147、步长为奇数时，取一块 `2^(27n)` 个起点（n≥1），前 27n 个加速步不降的比例至多为 `(10/17)·(2/5)^n`。关键是[任意权重的恒等式](https://github.com/op15066212/josephus-collatz-bridge/blob/28c977a4c094f3e3749d695284b069a0ac690ae3/OrbitMass.lean#L36)：偶步权 e、奇步权 o 时，长度 K 的完整块总权恰为 `(e+o)^K`，原来只给奇步权 2 是它的特例，复用同一证明。座号时钟的不降条件在长度 27n 上迫使至少 17n+1 个奇步；代入 `e=10, o=17` 即得上界。独立脚本复算 135 组有限块加权和，另以二项式尾和复查若干尺度的计数上界；它们不是逐轨道的最终下降证明。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
