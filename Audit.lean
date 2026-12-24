@@ -1449,6 +1449,16 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.all_odd_inverse_layer_period_iff
 #check JosephusOrbitChart.chart_all_odd_inverse_layer_iff
 #print axioms JosephusOrbitChart.chart_all_odd_inverse_layer_iff
+#check JosephusOrbitChart.walk_radix_cutoff
+#print axioms JosephusOrbitChart.walk_radix_cutoff
+#check JosephusOrbitChart.walk_radix_quotient
+#print axioms JosephusOrbitChart.walk_radix_quotient
+#check JosephusOrbitChart.walk_radix_decomposition
+#print axioms JosephusOrbitChart.walk_radix_decomposition
+#check JosephusOrbitChart.chart_walk_radix_decomposition
+#print axioms JosephusOrbitChart.chart_walk_radix_decomposition
+#check JosephusOrbitChart.walk_radix_descent_iff
+#print axioms JosephusOrbitChart.walk_radix_descent_iff
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

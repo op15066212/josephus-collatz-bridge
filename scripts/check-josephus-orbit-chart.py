@@ -29,10 +29,7 @@ def check_layer_translations() -> int:
     for depth in range(8):
         forward: dict[tuple[int, int], list[int]] = defaultdict(list)
         for start in range(1, 32 * 2**depth + 1):
-            end, odds = start, 0
-            for _ in range(depth):
-                odds += end % 2
-                end = tc(end)
+            end, odds = follow(start, depth)
             if end <= 32:
                 forward[end, odds].append(start)
 
@@ -67,6 +64,31 @@ def check_all_odd_periods() -> tuple[int, int]:
             require(not inverse_odd_slice(witness + smaller, q, 0), q, smaller)
             rejected += 1
     return targets, rejected
+
+
+def follow(start: int, depth: int) -> tuple[int, int]:
+    end, odds = start, 0
+    for _ in range(depth):
+        odds += end % 2
+        end = tc(end)
+    return end, odds
+
+
+def check_radix_decompositions() -> int:
+    cases = 0
+    for depth in range(14):
+        width = 2**depth
+        for x in range(4096):
+            y, odds = follow(x, depth)
+            start_block, start_rem = divmod(x, width)
+            end_block, end_rem = divmod(y, 3**odds)
+            require(start_block == end_block, depth, x, y, odds)
+            require(follow(start_rem, depth) == (end_rem, odds), depth, x, y, odds)
+            require((y < x) == (end_rem - start_rem < (width - 3**odds) * start_block), depth, x, y)
+            cases += 1
+    # Positive walks need not have a positive representative.
+    require(follow(2, 1) == (1, 0) and follow(0, 1) == (0, 0), "zero representative")
+    return cases
 
 
 def main() -> None:
@@ -147,10 +169,12 @@ def main() -> None:
 
     translations = check_layer_translations()
     odd_targets, odd_shifts = check_all_odd_periods()
+    radix_cases = check_radix_decompositions()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
-        f"{odd_shifts} rejected shifts, 64 wrap states; all checks passed"
+        f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
+        "64 wrap states; all checks passed"
     )
 
 

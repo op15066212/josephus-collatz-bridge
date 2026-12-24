@@ -434,35 +434,42 @@ private theorem liftWalk {x o s y : ℕ} (p : Walk x o s y) (k : ℕ) :
         omega]
       exact ih (3*k))
 
-private theorem lowerWalk {x' o s y' : ℕ} (p : Walk x' o s y') :
-    ∀ y k, 0 < y → y'=y+3^o*k →
-      ∃ x, 0 < x ∧ x'=x+2^(o+s)*k ∧ Walk x o s y := by
+private theorem lowerWalkNat {x' o s y' : ℕ} (p : Walk x' o s y') :
+    ∀ y k, y'=y+3^o*k →
+      ∃ x, (0 < y → 0 < x) ∧ x'=x+2^(o+s)*k ∧ Walk x o s y := by
   induction p with
   | done x =>
-    intro y k hy h
-    exact ⟨y,hy,by simpa using h,.done y⟩
+    intro y k h
+    exact ⟨y,id,by simpa using h,.done y⟩
   | @even x' o s y' he p ih =>
-    intro y k hy h
-    obtain ⟨u,hu,eq,path⟩ := ih y k hy h
+    intro y k h
+    obtain ⟨u,hu,eq,path⟩ := ih y k h
     have pow : 2^(o+(s+1))*k = 2*(2^(o+s)*k) := by
       rw [← Nat.add_assoc,pow_succ',Nat.mul_assoc]
-    refine ⟨2*u,by omega,by rw [pow]; omega, Walk.even (by omega) ?_⟩
+    refine ⟨2*u,fun hy ↦ by have := hu hy; omega,by rw [pow]; omega, Walk.even (by omega) ?_⟩
     simpa using path
   | @odd x' o s y' ho p ih =>
-    intro y k hy h
+    intro y k h
     have target : 3^(o+1)*k = 3^o*(3*k) := by rw [pow_succ,Nat.mul_assoc]
     have pow : 2^(o+1+s)*k = 2*(2^(o+s)*k) := by
       rw [show o+1+s=o+s+1 by omega,pow_succ',Nat.mul_assoc]
     have shift : 2^(o+s)*(3*k) = 3*(2^(o+s)*k) := by ac_rfl
     rw [target] at h
-    obtain ⟨u,hu,eq,path⟩ := ih y (3*k) hy h
+    obtain ⟨u,_,eq,path⟩ := ih y (3*k) h
     rw [shift] at eq
     let x := (2*u-1)/3
     have hx : 0 < x := by dsimp [x]; omega
     have parity : x%2=1 := by dsimp [x]; omega
     have readout : (3*x+1)/2 = u := by dsimp [x]; omega
     have start : x'=x+2^(o+1+s)*k := by rw [pow]; dsimp [x]; omega
-    exact ⟨x,hx,start,.odd parity (by rwa [readout])⟩
+    exact ⟨x,fun _ ↦ hx,start,.odd parity (by rwa [readout])⟩
+
+private theorem lowerWalk {x' o s y' : ℕ} (p : Walk x' o s y') :
+    ∀ y k, 0 < y → y'=y+3^o*k →
+      ∃ x, 0 < x ∧ x'=x+2^(o+s)*k ∧ Walk x o s y := by
+  intro y k hy h
+  obtain ⟨x,pos,eq,path⟩ := lowerWalkNat p y k h
+  exact ⟨x,pos hy,eq,path⟩
 
 /-- Translating a positive target by a multiple of `3^o` translates
 the entire inverse layer with `o` odd and `s` even steps, without
@@ -617,5 +624,89 @@ theorem chart_all_odd_inverse_layer_iff (q : ℕ) (d : State) :
       rwa [hc]
     · apply doubled_injective
       rw [← twice_height u,← twice_height c,hc,unique _ p]
+
+/-- A walk preserves corresponding cutoffs in its two radices.
+The start block width is `2^(o+s)`; the terminal width is `3^o`. -/
+theorem walk_radix_cutoff {x o s y : ℕ} (path : Walk x o s y) (k : ℕ) :
+    x < 2^(o+s)*k ↔ y < 3^o*k := by
+  induction path generalizing k with
+  | done x => simp
+  | @even x o s y he _ ih =>
+    have source : 2^(o+(s+1))*k = 2*(2^(o+s)*k) := by
+      rw [← Nat.add_assoc,pow_succ',Nat.mul_assoc]
+    rw [source,← ih k]
+    omega
+  | @odd x o s y ho _ ih =>
+    have source : 2^(o+1+s)*k = 2*(2^(o+s)*k) := by
+      rw [show o+1+s=o+s+1 by omega,pow_succ',Nat.mul_assoc]
+    have target : 3^(o+1)*k = 3^o*(3*k) := by rw [pow_succ,Nat.mul_assoc]
+    have middle : 2^(o+s)*(3*k) = 3*(2^(o+s)*k) := by ac_rfl
+    rw [source,target,← ih (3*k),middle]
+    omega
+
+/-- The binary block number at the start equals the ternary block
+number at the end. This is an equality, not just an affine shift
+conditional on both walks already existing. -/
+theorem walk_radix_quotient {x o s y : ℕ} (path : Walk x o s y) :
+    x/2^(o+s)=y/3^o := by
+  have cut (k : ℕ) : x/2^(o+s)<k ↔ y/3^o<k := by
+    rw [Nat.div_lt_iff_lt_mul (by positivity : 0 < (2:ℕ)^(o+s)),
+      Nat.div_lt_iff_lt_mul (by positivity : 0 < (3:ℕ)^o)]
+    simpa only [Nat.mul_comm k] using walk_radix_cutoff path k
+  have left := (cut (y/3^o+1)).mpr (Nat.lt_succ_self _)
+  have right := (cut (x/2^(o+s)+1)).mp (Nat.lt_succ_self _)
+  omega
+
+/-- Exact bounded representative for an arbitrary mixed walk:
+strip the common block number, retaining only the two remainders.
+Zero remainders are allowed even when the original walk is positive. -/
+theorem walk_radix_decomposition (x o s y : ℕ) :
+    Walk x o s y ↔
+      x/2^(o+s)=y/3^o ∧ Walk (x%2^(o+s)) o s (y%3^o) := by
+  constructor
+  · intro p
+    have q := walk_radix_quotient p
+    have split : x = x%2^(o+s)+2^(o+s)*(y/3^o) := by
+      rw [← q,Nat.mod_add_div]
+    obtain ⟨u,_,eq,base⟩ := lowerWalkNat p (y%3^o) (y/3^o) (Nat.mod_add_div y _).symm
+    have same : u=x%2^(o+s) := by omega
+    exact ⟨q,same ▸ base⟩
+  · rintro ⟨q,base⟩
+    have split : x%2^(o+s)+2^(o+s)*(y/3^o) = x := by
+      rw [← q,Nat.mod_add_div]
+    have lift := liftWalk base (y/3^o)
+    rwa [split,Nat.mod_add_div] at lift
+
+/-- Decoding the two Josephus chart states gives exactly the same
+finite representative; its residues need not themselves be states. -/
+theorem chart_walk_radix_decomposition (c d : State) (o s : ℕ) :
+    Walk (height c) o s (height d) ↔
+      height c/2^(o+s)=height d/3^o ∧
+        Walk (height c%2^(o+s)) o s (height d%3^o) :=
+  walk_radix_decomposition (height c) o s (height d)
+
+/-- For a fixed residue pair, descent is a single linear comparison
+in the common block number. Both slope directions are explicit. -/
+theorem walk_radix_descent_iff {x o s y : ℕ} (path : Walk x o s y) :
+    y<x ↔
+      if 3^o ≤ 2^(o+s) then
+        y%3^o < x%2^(o+s)+(2^(o+s)-3^o)*(x/2^(o+s))
+      else
+        y%3^o+(3^o-2^(o+s))*(x/2^(o+s)) < x%2^(o+s) := by
+  have q := walk_radix_quotient path
+  have xsplit := Nat.mod_add_div x (2^(o+s))
+  have ysplit := Nat.mod_add_div y (3^o)
+  rw [← q] at ysplit
+  by_cases h : 3^o ≤ 2^(o+s)
+  · rw [if_pos h]
+    have mulEq : 2^(o+s)*(x/2^(o+s)) =
+        (2^(o+s)-3^o)*(x/2^(o+s))+3^o*(x/2^(o+s)) := by
+      rw [← Nat.add_mul,Nat.sub_add_cancel h]
+    omega
+  · rw [if_neg h]
+    have mulEq : 3^o*(x/2^(o+s)) =
+        (3^o-2^(o+s))*(x/2^(o+s))+2^(o+s)*(x/2^(o+s)) := by
+      rw [← Nat.add_mul,Nat.sub_add_cancel (by omega : 2^(o+s)≤3^o)]
+    omega
 
 end JosephusOrbitChart
