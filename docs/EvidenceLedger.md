@@ -469,6 +469,10 @@
 
 **[同一奇偶类的下降门槛有统一上界](https://github.com/op15066212/josephus-collatz-bridge/blob/a2b91c1d00e926bfaa16f81cf55d0dea6098e960/ForwardSeatFirstContraction.lean#L121)。** 对起点 `r+2^K·t`，若有某个收缩前缀，有限窗口的最小下降提升量至多为 `⌈K/3⌉`；若没有收缩前缀，则任何提升都不降。[边界样本](https://github.com/op15066212/josephus-collatz-bridge/blob/a2b91c1d00e926bfaa16f81cf55d0dea6098e960/ForwardSeatFirstContraction.lean#L164)：起点 1 在两步后回到 1，系数却为 `3/4`，说明不加高度条件不能直接推论。它不是起点大于 1 的反例。用 `python -B scripts/check-seat-cycle-floor.py` 独立逐步复算了 6,141 个提升窗口。
 
+**[不降窗口的精确计数递推](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L93)。** 令 `C(k,q)` 为前 `k` 轮没有收缩前缀、且恰有 `q` 个奇步的模 `2^k` 剩余类数。同一个剩余类的两个提升相差 `2^k`；前 `k` 步的奇偶相同，第 `k+1` 步一奇一偶。因此若 `2^(k+1) ≤ 3^q`，下一行等于 `C(k,q) + C(k,q−1)`，否则为零；初值只有 `C(0,0)=1`，负下标视为零。轨道高度并不相等。
+
+[Lean 核验了逐行算法](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L145)：截至第 `K` 行只有二次量级的表项，无须遍历 `2^K` 个起点。对齐块 `[2^K t, 2^K(t+1))` 在 `K ≤ 3t` 时，[行和恰好等于实际不降起点数](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L173)。[三个经内核核算的行和](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L183)是 `19, 2114, 286581`（分别对应 `K=8,16,24`）。`python -B scripts/check-seat-cycle-floor.py` 用显式分支独立复算三行，并对前两行逐起点比对了完整的奇步数直方图。这是有限块计数，不排除单个起点永远不降。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
