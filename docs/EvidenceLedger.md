@@ -377,6 +377,10 @@
 
 [原座号时钟版](https://github.com/op15066212/josephus-collatz-bridge/blob/02a4e7e59c53056c529ed90d7ad9804b9f85d172/ChainReadingCollatz.lean#L7301)把 `dq(K)≤pK` 改写成 `d·C(K)≤(d+p)K`，其中 `C(K)` 由相邻座号的升降累计得到。独立报数模拟：起点 3 的 10,935 人圈前 7 圈读到原座号 `7, 14, 29, 23, 20, 20, 43`，前 6 个加速转移对应 9 个标准步（3 奇步）。因此读座号可以复算某个有限前缀是否满足比例；要判定无穷行为，仍需定理要求的任意晚前缀，而不是一次或若干次实测。 复现：`lake build` 后运行 `python -B verify.py`。
 
+**临界座号时钟对应亚指数逃逸。** 对正起点，记前 `K` 轮的时钟为 `C(K)`，加速高度为 `x_K`。[定理](https://github.com/op15066212/josephus-collatz-bridge/blob/d4894576a42e07f90ce470d39fbb0dafaa4a6b1f/ForwardSeatGrowth.lean#L172)：`C(K)/K → 1 + log(2)/log(3)`，当且仅当 `x_K → ∞` 且 `log(x_K)/K → 0`。时钟趋于临界值本身就蕴含逃逸；反过来，只有逃逸还不够，另需归一化对数高度趋零。定理不假设这样的轨道存在。
+
+[有限对数账](https://github.com/op15066212/josephus-collatz-bridge/blob/d4894576a42e07f90ce470d39fbb0dafaa4a6b1f/ForwardSeatGrowth.lean#L39)精确记录 `log(x_K/x_0) = q(K)·log(3) − K·log(2) + E(K)`，其中 `E(K)` 是各奇步的 `log(1+1/(3x_i))` 之和。逃逸时这些单步修正趋零，因而 [`E(K)/K → 0`](https://github.com/op15066212/josephus-collatz-bridge/blob/d4894576a42e07f90ce470d39fbb0dafaa4a6b1f/ForwardSeatGrowth.lean#L83)（式中固定起点的对数除以 `K` 也趋零）。不能对周期轨道照搬：终端周期 `1→2→1` 每两步的对数修正是 `log(4/3)`，均值严格为正。独立用有理数验证了起点 1 至 400、长度 1、2、5、17、64 的 2,000 个有限前缀的乘积公式；这不验证无穷轨道。 复现形式证明：`lake build`、`python -B verify.py`。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
