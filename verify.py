@@ -658,6 +658,11 @@ REQUIRED = (
     'ChainReading.seatPrefixCount_total',
     'ChainReading.seatPrefixCount_total_lift',
     'ChainReading.seatPrefixCount_totals_examples',
+    'ChainReading.forward_shift_prefix_oddCount',
+    'ChainReading.seatProgressionResidue_bijective',
+    'ChainReading.seatPrefixCount_eq_progression_card',
+    'ChainReading.seatPrefixCount_total_progression',
+    'ChainReading.seatPrefixCount_progression_boundary',
 )
 
 

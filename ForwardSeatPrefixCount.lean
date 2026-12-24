@@ -69,9 +69,7 @@ private theorem seatPrefixMark_pair (k q x : ℕ) :
   obtain ⟨_,count,finish⟩ := forward_shift_word_affine x k 1
   simp only [mul_one] at count finish
   have same (j : ℕ) (hj : j ≤ k) : oddCount j y = oddCount j x := by
-    have eq : 2^j*(2^(k-j)) = 2^k := by
-      rw [← pow_add,Nat.add_sub_cancel' hj]
-    simpa only [y,eq] using (forward_shift_word_affine x j (2^(k-j))).2.1
+    simpa only [y,mul_one] using forward_shift_prefix_oddCount x k 1 j hj
   have h : seatPrefixSafe k y ↔ seatPrefixSafe k x :=
     ⟨fun f j hj ↦ by simpa only [same j hj] using f j hj,
      fun f j hj ↦ by simpa only [same j hj] using f j hj⟩
@@ -184,6 +182,103 @@ theorem seatPrefixCount_totals_examples :
     (∑ q ∈ range 9, seatPrefixCount 8 q) = 19 ∧
     (∑ q ∈ range 17, seatPrefixCount 16 q) = 2114 ∧
     (∑ q ∈ range 25, seatPrefixCount 24 q) = 286581 := by
+  simp_rw [← seatPrefixCountRow_spec]
+  decide +kernel
+
+/-- The residue of a depth-k progression index. -/
+def seatProgressionResidue (k a d : ℕ) (i : Fin (2^k)) : Fin (2^k) :=
+  ⟨(a+d*i.val) % 2^k, Nat.mod_lt _ (by positivity)⟩
+
+/-- An odd stride permutes the depth-k binary residue classes. -/
+theorem seatProgressionResidue_bijective (k a d : ℕ) (odd : d%2=1) :
+    Function.Bijective (seatProgressionResidue k a d) := by
+  have cop : (2^k).Coprime d := (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr odd)).pow_left k
+  have inj : Function.Injective (seatProgressionResidue k a d) := by
+    intro i l h
+    have hmod : a+d*i.val ≡ a+d*l.val [MOD 2^k] := congrArg Fin.val h
+    have hd := Nat.ModEq.cancel_left_of_coprime cop (hmod.add_left_cancel' a)
+    apply Fin.ext
+    simpa only [Nat.ModEq,Nat.mod_eq_of_lt i.isLt,Nat.mod_eq_of_lt l.isLt] using hd
+  exact ⟨inj,Finite.surjective_of_injective inj⟩
+
+private theorem seat_progression_card (k a d : ℕ) (odd : d%2=1)
+    (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
+    (test : ∀ i < 2^k, P i ↔ Q ((a+d*i)%2^k)) :
+    ((range (2^k)).filter P).card = ((range (2^k)).filter Q).card := by
+  obtain ⟨inj,surj⟩ := seatProgressionResidue_bijective k a d odd
+  refine card_bij (fun i _ ↦ (a+d*i)%2^k) ?_ ?_ ?_
+  · intro i hi
+    have h := mem_range.mp (mem_filter.mp hi).1
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ (by positivity)),
+      (test i h).mp (mem_filter.mp hi).2⟩
+  · intro i hi l hl eq
+    let u : Fin (2^k) := ⟨i,mem_range.mp (mem_filter.mp hi).1⟩
+    let v : Fin (2^k) := ⟨l,mem_range.mp (mem_filter.mp hl).1⟩
+    have uv : seatProgressionResidue k a d u = seatProgressionResidue k a d v := Fin.ext eq
+    exact congrArg Fin.val (inj uv)
+  · intro z hz
+    obtain ⟨i,eq⟩ := surj ⟨z,mem_range.mp (mem_filter.mp hz).1⟩
+    have modEq : (a+d*i.val)%2^k = z := congrArg Fin.val eq
+    exact ⟨i.val,mem_filter.mpr ⟨mem_range.mpr i.isLt,
+      (test i.val i.isLt).mpr (by simpa only [modEq] using (mem_filter.mp hz).2)⟩,modEq⟩
+
+private theorem seat_prefix_residue_test (k x : ℕ) (big : k*2^k ≤ 3*x) :
+    (∀ j ≤ k, x ≤ TcIter j x) ↔ seatPrefixSafe k (x%2^k) := by
+  rw [seat_window_no_drop_iff_no_contraction big]
+  have eq := Nat.mod_add_div x (2^k)
+  have same (j : ℕ) (hj : j ≤ k) : oddCount j x = oddCount j (x%2^k) := by
+    simpa only [eq] using forward_shift_prefix_oddCount (x%2^k) k (x/2^k) j hj
+  exact ⟨fun h j hj ↦ by simpa only [same j hj] using h j hj,
+    fun h j hj ↦ by simpa only [same j hj] using h j hj⟩
+
+/-- A starting index survives all prefixes through the given depth. -/
+def seatProgressionNoDrop (k a d i : ℕ) : Prop :=
+  ∀ j ≤ k, a+d*i ≤ TcIter j (a+d*i)
+
+instance (k a d i : ℕ) : Decidable (seatProgressionNoDrop k a d i) :=
+  inferInstanceAs (Decidable (∀ j ≤ k, a+d*i ≤ TcIter j (a+d*i)))
+
+/-- The full odd-step histogram, not just the row sum, transfers to
+any complete odd-stride progression above the cutoff. -/
+theorem seatPrefixCount_eq_progression_card (k q a d : ℕ) (odd : d%2=1)
+    (big : k*2^k ≤ 3*a) :
+    seatPrefixCount k q =
+      ((range (2^k)).filter (fun i ↦
+        seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i) = q)).card := by
+  have base : seatPrefixCount k q =
+      ((range (2^k)).filter (fun x ↦ seatPrefixSafe k x ∧ oddCount k x = q)).card := by
+    rw [Finset.card_filter]
+    rfl
+  rw [base]
+  symm
+  apply seat_progression_card k a d odd
+  intro i _
+  let x := a+d*i
+  have eq := Nat.mod_add_div x (2^k)
+  have same : oddCount k x = oddCount k (x%2^k) := by
+    simpa only [eq] using (forward_shift_word_affine (x%2^k) k (x/2^k)).2.1
+  change ((∀ j ≤ k, x ≤ TcIter j x) ∧ oddCount k x = q) ↔
+    seatPrefixSafe k (x%2^k) ∧ oddCount k (x%2^k) = q
+  rw [seat_prefix_residue_test k x (big.trans (by dsimp [x]; omega)),same]
+
+/-- The exact recurrence row counts survival in any complete odd-stride
+progression block above the height cutoff, regardless of alignment. -/
+theorem seatPrefixCount_total_progression (k a d : ℕ) (odd : d%2=1) (big : k*2^k ≤ 3*a) :
+    (∑ q ∈ range (k+1), seatPrefixCount k q) =
+      ((range (2^k)).filter (seatProgressionNoDrop k a d)).card := by
+  rw [seatPrefixCount_total]
+  symm
+  apply seat_progression_card k a d odd
+  intro i _
+  exact seat_prefix_residue_test k (a+d*i) (big.trans (by omega))
+
+/-- Even stride can repeat one class and miss another. Small starts
+can also fail the coefficient test for actual descent. -/
+theorem seatPrefixCount_progression_boundary :
+    ((range (2^1)).filter (seatProgressionNoDrop 1 2 2)).card = 0 ∧
+    (∑ q ∈ range 2, seatPrefixCount 1 q) = 1 ∧
+    ((range (2^2)).filter (seatProgressionNoDrop 2 1 1)).card = 2 ∧
+    (∑ q ∈ range 3, seatPrefixCount 2 q) = 1 := by
   simp_rw [← seatPrefixCountRow_spec]
   decide +kernel
 

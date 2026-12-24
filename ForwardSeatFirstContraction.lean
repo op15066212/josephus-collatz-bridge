@@ -97,6 +97,13 @@ theorem seat_first_contraction_is_first_drop {x k : ℕ} (large : k*2^k ≤ 3*x)
     hj.lt_or_eq.elim (earlier j) (fun eq ↦ eq.symm ▸ no)
   exact (Nat.not_lt_of_ge ((seat_window_no_drop_iff_no_contraction large).mp noDrop k le_rfl)) gap
 
+/-- A shift at depth K preserves every prefix odd-count up to K. -/
+theorem forward_shift_prefix_oddCount (x K t j : ℕ) (hj : j ≤ K) :
+    oddCount j (x+2^K*t) = oddCount j x := by
+  have eq : 2^j*(2^(K-j)*t) = 2^K*t := by
+    rw [← mul_assoc,← pow_add,Nat.add_sub_cancel' hj]
+  simpa only [eq] using (forward_shift_word_affine x j (2^(K-j)*t)).2.1
+
 /-- A uniform test for all sufficiently large lifts of a residue.
 The right side uses only the residue's prefix word, not its orbit
 heights after lifting. -/
@@ -107,11 +114,7 @@ theorem seat_window_stable_lifts (r K t : ℕ) (lift : K ≤ 3*t) :
     _ ≤ (3*t)*2^K := Nat.mul_le_mul_right _ lift
     _ ≤ _ := by nlinarith only [Nat.zero_le (3*r)]
   rw [seat_window_no_drop_iff_no_contraction floor]
-  have same (j : ℕ) (hj : j ≤ K) :
-      oddCount j (r+2^K*t) = oddCount j r := by
-    have eq : 2^j*(2^(K-j)*t) = 2^K*t := by
-      rw [← mul_assoc,← pow_add,Nat.add_sub_cancel' hj]
-    simpa only [eq] using (forward_shift_word_affine r j (2^(K-j)*t)).2.1
+  have same := forward_shift_prefix_oddCount r K t
   exact ⟨fun f j hj ↦ by simpa only [same j hj] using f j hj,
     fun f j hj ↦ by simpa only [same j hj] using f j hj⟩
 

@@ -191,11 +191,10 @@ def verify_prefix_count_rows():
         visit(0, 0, 1)
         return counts
 
-    def orbit_histogram(horizon):
+    def orbit_histogram(horizon, start, stride):
         size = 2**horizon
-        start = size * ((horizon + 2) // 3)
         counts = [0] * (horizon + 1)
-        for x in range(start, start + size):
+        for x in range(start, start + stride * size, stride):
             y = x
             q = 0
             for _ in range(horizon):
@@ -210,9 +209,17 @@ def verify_prefix_count_rows():
     results = []
     for horizon, expected in ((8, 19), (16, 2114), (24, 286581)):
         words = explicit_words(horizon)
-        if sum(words) != expected or (horizon <= 16 and words != orbit_histogram(horizon)):
+        if sum(words) != expected:
             raise AssertionError(("prefix word count", horizon, words))
+        if horizon <= 16:
+            minimum = (horizon * 2**horizon + 2) // 3
+            aligned = 2**horizon * ((horizon + 2) // 3)
+            for start, stride in ((aligned, 1), (minimum, 3), (minimum + 1, 17)):
+                if words != orbit_histogram(horizon, start, stride):
+                    raise AssertionError(("odd-stride histogram", horizon, start, stride))
         results.append((horizon, sum(words)))
+    if sum(orbit_histogram(1, 2, 2)) != 0 or sum(orbit_histogram(2, 1, 1)) != 2:
+        raise AssertionError("expected failure of exact count outside its hypotheses")
     return results
 
 

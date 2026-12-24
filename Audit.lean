@@ -1316,3 +1316,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatPrefixCount_total_lift
 #check ChainReading.seatPrefixCount_totals_examples
 #print axioms ChainReading.seatPrefixCount_totals_examples
+#check ChainReading.forward_shift_prefix_oddCount
+#print axioms ChainReading.forward_shift_prefix_oddCount
+#check ChainReading.seatProgressionResidue_bijective
+#print axioms ChainReading.seatProgressionResidue_bijective
+#check ChainReading.seatPrefixCount_eq_progression_card
+#print axioms ChainReading.seatPrefixCount_eq_progression_card
+#check ChainReading.seatPrefixCount_total_progression
+#print axioms ChainReading.seatPrefixCount_total_progression
+#check ChainReading.seatPrefixCount_progression_boundary
+#print axioms ChainReading.seatPrefixCount_progression_boundary
