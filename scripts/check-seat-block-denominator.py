@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 from itertools import product
+from math import gcd
 
 
 Bits = tuple[int, ...]
@@ -35,6 +36,8 @@ def verify_scaled_loop(word: Bits, numerator: int, denominator: int, multiple: i
         raise AssertionError(("parameter or initial height", word, d, start))
     y = start
     for bit in word:
+        if gcd(d, y) != multiple:
+            raise AssertionError(("phase gcd", word, d, y, multiple))
         if y % 2 != bit:
             raise AssertionError(("scaled itinerary", word, d, y, bit))
         y = (3 * y + d) // 2 if y % 2 else y // 2

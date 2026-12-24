@@ -1166,3 +1166,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.scaledSeatBlock_five_example
 #check ChainReading.scaledSeatBlock_five_no_unscaled_realization
 #print axioms ChainReading.scaledSeatBlock_five_no_unscaled_realization
+#check ChainReading.scaledSeatBlockCycle_parameter_dvd
+#print axioms ChainReading.scaledSeatBlockCycle_parameter_dvd
+#check ChainReading.scaledSeatBlockCycle_gcd_eq_scale
+#print axioms ChainReading.scaledSeatBlockCycle_gcd_eq_scale
+#check ChainReading.scaledSeatBlockCycle_coprime_iff_minimal
+#print axioms ChainReading.scaledSeatBlockCycle_coprime_iff_minimal
+#check ChainReading.scaledSeatBlockCycle_normalize
+#print axioms ChainReading.scaledSeatBlockCycle_normalize
+#check ChainReading.scaledTc_odd_dilation
+#print axioms ChainReading.scaledTc_odd_dilation
+#check ChainReading.scaledSeatBlockCycle_odd_dilation
+#print axioms ChainReading.scaledSeatBlockCycle_odd_dilation
+#check ChainReading.scaledSeatBlock_fifteen_example
+#print axioms ChainReading.scaledSeatBlock_fifteen_example
+#check ChainReading.scaledTc_even_dilation_counterexample
+#print axioms ChainReading.scaledTc_even_dilation_counterexample

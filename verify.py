@@ -586,6 +586,14 @@ REQUIRED = (
     'ChainReading.scaledSeatBlock_minimal_parameter',
     'ChainReading.scaledSeatBlock_five_example',
     'ChainReading.scaledSeatBlock_five_no_unscaled_realization',
+    'ChainReading.scaledSeatBlockCycle_parameter_dvd',
+    'ChainReading.scaledSeatBlockCycle_gcd_eq_scale',
+    'ChainReading.scaledSeatBlockCycle_coprime_iff_minimal',
+    'ChainReading.scaledSeatBlockCycle_normalize',
+    'ChainReading.scaledTc_odd_dilation',
+    'ChainReading.scaledSeatBlockCycle_odd_dilation',
+    'ChainReading.scaledSeatBlock_fifteen_example',
+    'ChainReading.scaledTc_even_dilation_counterexample',
 )
 
 

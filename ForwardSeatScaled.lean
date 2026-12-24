@@ -89,6 +89,16 @@ theorem scaledSeatBlockCycle_forced {w : ℕ → Bool} {K d : ℕ} {v : ℕ → 
   conv at h => lhs; rw [← eq,add_mul]
   omega
 
+/-- The reduced denominator divides the parameter of every positive
+integer realization of the block. -/
+theorem scaledSeatBlockCycle_parameter_dvd {w : ℕ → Bool} {K d : ℕ} {v : ℕ → ℕ}
+    (hk : 0 < K) (odd : d%2=1) (gap : 3^seatBlockOddCount w K < 2^K)
+    (cycle : ScaledSeatBlockCycle w K d v) :
+    seatBlockReducedDenominator w K ∣ d := by
+  have e := scaledSeatBlockCycle_forced hk odd gap cycle 0
+  rw [scaled_defect_rotate_zero] at e
+  exact (reduced_factor_dvd_iff (by omega : 0 < 2^K-3^seatBlockOddCount w K)).mpr ⟨v 0,e.symm⟩
+
 /-- The positive periodic integral lift exists precisely when its odd
 additive parameter is a multiple of the reduced denominator. If it exists,
 the phase-indexed sequence of heights is unique. -/
@@ -101,9 +111,7 @@ theorem scaledSeatBlockCycle_iff_denominator_dvd (w : ℕ → Bool) {K d : ℕ}
   have dp : 0 < D := by dsimp [D]; omega
   constructor
   · rintro ⟨v,h,_⟩
-    have e := scaledSeatBlockCycle_forced hk odd gap h 0
-    rw [scaled_defect_rotate_zero] at e
-    exact (reduced_factor_dvd_iff dp).mpr ⟨v 0,e.symm⟩
+    exact scaledSeatBlockCycle_parameter_dvd hk odd gap h
   · intro dvd
     let v (j : ℕ) := d*C j / D
     have mulEq (j : ℕ) : D*v j = d*C j := by
@@ -231,5 +239,143 @@ theorem scaledSeatBlock_five_no_unscaled_realization :
   have e := scaledSeatBlockCycle_forced (by decide) (by decide) (by decide) h 0
   change 5*v 0 = 37 at e
   omega
+
+/-- The exact factor shared by the parameter and any phase height is
+the parameter divided by the minimal one. It is not phase-dependent. -/
+theorem scaledSeatBlockCycle_gcd_eq_scale {w : ℕ → Bool} {K d : ℕ} {v : ℕ → ℕ}
+    (hk : 0 < K) (odd : d%2=1) (gap : 3^seatBlockOddCount w K < 2^K)
+    (cycle : ScaledSeatBlockCycle w K d v) (j : ℕ) :
+    Nat.gcd d (v j) = d / seatBlockReducedDenominator w K := by
+  let D := 2^K - 3^seatBlockOddCount w K
+  let C := seatBlockDefect (seatBlockRotate w K j) K
+  let g := Nat.gcd D C
+  let m := seatBlockReducedDenominator w K
+  let a := C/g
+  let s := d/m
+  have dp : 0 < D := by dsimp [D]; omega
+  have gp : 0 < g := Nat.gcd_pos_of_pos_left C dp
+  have mEq : m = D/g := by
+    have e := seatBlockReducedDenominator_rotate w hk gap j
+    unfold seatBlockReducedDenominator at e
+    rw [seatBlockOddCount_rotate w hk] at e
+    exact e.symm
+  have df : g*m = D := by
+    rw [mEq,mul_comm]
+    exact Nat.div_mul_cancel (Nat.gcd_dvd_left D C)
+  have cf : g*a = C := by
+    dsimp [a]
+    rw [mul_comm]
+    exact Nat.div_mul_cancel (Nat.gcd_dvd_right D C)
+  have mp : 0 < m := by
+    by_contra! he
+    have ez : m = 0 := by omega
+    rw [ez,mul_zero] at df
+    omega
+  have forced : D*v j = d*C := scaledSeatBlockCycle_forced hk odd gap cycle j
+  have div : m ∣ d := scaledSeatBlockCycle_parameter_dvd hk odd gap cycle
+  have ds : s*m = d := Nat.div_mul_cancel div
+  have norm : m*v j = d*a := by
+    apply Nat.mul_left_cancel gp
+    calc
+      g*(m*v j) = D*v j := by rw [← mul_assoc,df]
+      _ = d*C := forced
+      _ = g*(d*a) := by rw [← cf]; ring
+  have scale : v j = s*a := by
+    apply Nat.mul_left_cancel mp
+    rw [norm,← ds]
+    ring
+  have cop : m.Coprime a := by
+    rw [mEq]
+    exact Nat.coprime_div_gcd_div_gcd gp
+  change Nat.gcd d (v j) = s
+  calc
+    _ = Nat.gcd (s*m) (s*a) := by rw [ds,← scale]
+    _ = _ := by rw [Nat.gcd_mul_left,cop.gcd_eq_one,mul_one]
+
+/-- A primitive phase is equivalent to using the minimal parameter. -/
+theorem scaledSeatBlockCycle_coprime_iff_minimal {w : ℕ → Bool} {K d : ℕ} {v : ℕ → ℕ}
+    (hk : 0 < K) (odd : d%2=1) (gap : 3^seatBlockOddCount w K < 2^K)
+    (cycle : ScaledSeatBlockCycle w K d v) (j : ℕ) :
+    Nat.Coprime d (v j) ↔ d = seatBlockReducedDenominator w K := by
+  let m := seatBlockReducedDenominator w K
+  have h := scaledSeatBlockCycle_gcd_eq_scale hk odd gap cycle j
+  have div : m ∣ d := scaledSeatBlockCycle_parameter_dvd hk odd gap cycle
+  change Nat.gcd d (v j) = 1 ↔ d = m
+  rw [h]
+  constructor
+  · intro q
+    have eq := Nat.div_mul_cancel div
+    rw [show d/m = 1 from q,one_mul] at eq
+    exact eq.symm
+  · intro eq
+    have mp : 0 < m := by omega
+    change d/m = 1
+    rw [eq,Nat.div_self mp]
+
+/-- A cycle at any feasible odd parameter is the phasewise odd dilation
+of its unique cycle at the minimal parameter. -/
+theorem scaledSeatBlockCycle_normalize {w : ℕ → Bool} {K d : ℕ} {v : ℕ → ℕ}
+    (hk : 0 < K) (odd : d%2=1) (gap : 3^seatBlockOddCount w K < 2^K)
+    (cp : 0 < seatBlockDefect w K) (cycle : ScaledSeatBlockCycle w K d v) :
+    let m := seatBlockReducedDenominator w K
+    ∃ u, ScaledSeatBlockCycle w K m u ∧
+      (∀ j, v j = (d/m)*u j) ∧ ∀ j, Nat.Coprime m (u j) := by
+  let m := seatBlockReducedDenominator w K
+  have dp : 0 < 2^K-3^seatBlockOddCount w K := by omega
+  obtain ⟨mOdd,⟨u,hu,_⟩,_⟩ := scaledSeatBlock_minimal_parameter w hk gap cp
+  have div : m ∣ d := scaledSeatBlockCycle_parameter_dvd hk odd gap cycle
+  have ds : (d/m)*m = d := Nat.div_mul_cancel div
+  refine ⟨u,hu,fun j ↦ ?_,fun j ↦ ?_⟩
+  · have h := scaledSeatBlockCycle_forced hk odd gap cycle j
+    have e := scaledSeatBlockCycle_forced hk mOdd gap hu j
+    apply Nat.mul_left_cancel dp
+    rw [h,show (2^K-3^seatBlockOddCount w K)*((d/m)*u j) =
+      (d/m)*((2^K-3^seatBlockOddCount w K)*u j) by ring,e,← mul_assoc,ds]
+  · exact (scaledSeatBlockCycle_coprime_iff_minimal hk mOdd gap hu j).mpr rfl
+
+/-- Odd dilation commutes with a single accelerated step when the
+additive parameter is dilated as well. -/
+theorem scaledTc_odd_dilation {d s : ℕ} (oddD : d%2 = 1) (oddS : s%2 = 1) (x : ℕ) :
+    scaledTc (s*d) (s*x) = s*scaledTc d x := by
+  have par (n : ℕ) : (s*n)%2 = n%2 := by
+    rw [Nat.mul_mod,oddS,one_mul,Nat.mod_mod]
+  apply Nat.mul_left_cancel (by decide : 0 < (2:ℕ))
+  rcases Nat.mod_two_eq_zero_or_one x with h|h
+  · rw [scaled_step_double_even (by rwa [par]),mul_left_comm 2 s,scaled_step_double_even h]
+  · rw [scaled_step_double (by rwa [par]) (by rwa [par]),mul_left_comm 2 s,scaled_step_double h oddD]
+    ring
+
+/-- Dilation preserves the entire itinerary and the declared period. -/
+theorem scaledSeatBlockCycle_odd_dilation {w : ℕ → Bool} {K d s : ℕ} {v : ℕ → ℕ}
+    (oddD : d%2=1) (oddS : s%2=1) (cycle : ScaledSeatBlockCycle w K d v) :
+    ScaledSeatBlockCycle w K (s*d) (fun j ↦ s*v j) := by
+  obtain ⟨pos,period,parity,step⟩ := cycle
+  refine ⟨fun j ↦ Nat.mul_pos (by omega) (pos j),?_ ,?_ ,?_⟩
+  · intro j
+    exact congrArg (s*·) (period j)
+  · intro j
+    rw [Nat.mul_mod,oddS,one_mul,Nat.mod_mod]
+    exact parity j
+  · intro j
+    exact (congrArg (s*·) (step j)).trans (scaledTc_odd_dilation oddD oddS (v j)).symm
+
+/-- The five-bit cycle at parameter 15 is the threefold dilation of the
+one at parameter 5, and its common phase gcd is 3. -/
+theorem scaledSeatBlock_fifteen_example :
+    ∃ v, ScaledSeatBlockCycle (fun i ↦ i%2 == 0) 5 15 v ∧
+      v 0 = 111 ∧ v 1 = 174 ∧ v 2 = 87 ∧ v 3 = 138 ∧ v 4 = 69 ∧
+      ∀ j, Nat.gcd 15 (v j) = 3 := by
+  obtain ⟨u,hu,h0,h1,h2,h3,h4⟩ := scaledSeatBlock_five_example
+  have h : ScaledSeatBlockCycle (fun i ↦ i%2 == 0) 5 15 (fun i ↦ 3*u i) :=
+    scaledSeatBlockCycle_odd_dilation (s := 3) (by decide) (by decide) hu
+  refine ⟨fun i ↦ 3*u i,h,congrArg (3*·) h0,congrArg (3*·) h1,congrArg (3*·) h2,
+    congrArg (3*·) h3,congrArg (3*·) h4,?_⟩
+  intro j
+  exact scaledSeatBlockCycle_gcd_eq_scale (by decide) (by decide) (by decide) h j
+
+/-- Even dilation does not preserve the odd branch; the oddness of the
+scale is not a cosmetic hypothesis. -/
+theorem scaledTc_even_dilation_counterexample :
+    scaledTc 2 (2*1) = 1 ∧ 2*scaledTc 1 1 = 4 := by decide
 
 end ChainReading
