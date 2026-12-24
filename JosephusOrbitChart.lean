@@ -740,6 +740,13 @@ private theorem walk_comp_counts {a b c o₁ s₁ o₂ s₂ : ℕ}
   | @even x o s y hx p ih =>
     simpa only [Nat.succ_add] using Walk.even hx (ih second)
 
+private theorem radix_join_lt {a A t W : ℕ} (ha : a < A) (ht : t < W) :
+    a+A*t < A*W := by
+  calc
+    _ < A+A*t := Nat.add_lt_add_right ha _
+    _ = A*(t+1) := by rw [Nat.mul_succ,Nat.add_comm]
+    _ ≤ A*W := Nat.mul_le_mul_left A (Nat.succ_le_of_lt ht)
+
 /-- Glue two bounded representatives. One computes a single
 binary digit and the intermediate quotient; no full trajectory
 has to be recomputed. The result is again a bounded representative. -/
@@ -761,11 +768,85 @@ theorem walk_radix_glue {a b c d o₁ s₁ o₂ s₂ : ℕ}
   have bound : a+2^(o₁+s₁)*t < 2^((o₁+o₂)+(s₁+s₂)) := by
     rw [show o₁+o₂+(s₁+s₂)=o₁+s₁+(o₂+s₂) by omega,
       show (2:ℕ)^(o₁+s₁+(o₂+s₂))=2^(o₁+s₁)*2^(o₂+s₂) from pow_add ..]
-    have l := Nat.mul_le_mul_left (2^(o₁+s₁)) (Nat.succ_le_of_lt ht)
-    rw [Nat.mul_succ] at l
-    omega
+    exact radix_join_lt ha ht
   have bound' := (walk_radix_cutoff content 1).mp (by simpa using bound)
   exact ⟨t,⟨ht,rem,bound,by simpa using bound',content⟩,
     fun u h ↦ unique u ⟨h.1,h.2.1⟩⟩
+
+/-- The binary digit obtained by gluing a first representative
+to an already glued pair is the combined digit obtained by
+gluing in the opposite order. This is the mixed-radix carry law. -/
+theorem radix_glue_group_digits
+    (b₁ b₂ c₃ o₁ o₂ n₂ n₃ t₁₂ t₂₃ tL tR : ℕ)
+    (h₁₂ : t₁₂ < 2^n₂) (h₂₃ : t₂₃ < 2^n₃) (hL : tL < 2^n₃)
+    (hR : tR < 2^(n₂+n₃))
+    (hit₂₃ : (b₂+3^o₂*t₂₃)%2^n₃=c₃)
+    (hitL : (b₂+3^o₂*((b₁+3^o₁*t₁₂)/2^n₂)+3^(o₁+o₂)*tL)%2^n₃=c₃)
+    (hitR : (b₁+3^o₁*tR)%2^(n₂+n₃)=(b₁+3^o₁*t₁₂)%2^n₂+2^n₂*t₂₃) :
+    tR=t₁₂+2^n₂*tL := by
+  let z := b₁+3^o₁*t₁₂
+  let r := z%2^n₂
+  let q := z/2^n₂
+  let u := q+3^o₁*tL
+  have rlt : r < 2^n₂ := Nat.mod_lt _ (by positivity)
+  have split : z=r+2^n₂*q := (Nat.mod_add_div _ _).symm
+  have merged : b₂+3^o₂*u=b₂+3^o₂*q+3^(o₁+o₂)*tL := by
+    dsimp only [u]
+    rw [pow_add]
+    ring
+  have congr : b₂+3^o₂*u ≡ b₂+3^o₂*t₂₃ [MOD 2^n₃] := by
+    change (b₂+3^o₂*u)%2^n₃=(b₂+3^o₂*t₂₃)%2^n₃
+    rw [merged,hit₂₃]
+    exact hitL
+  have cop : Nat.Coprime (2^n₃) (3^o₂) :=
+    ((show Nat.Coprime 2 3 by decide).pow_left n₃).pow_right o₂
+  have urem : u%2^n₃=t₂₃ := by
+    have h := Nat.ModEq.cancel_left_of_coprime cop (Nat.ModEq.add_left_cancel' b₂ congr)
+    simpa only [Nat.ModEq,Nat.mod_eq_of_lt h₂₃] using h
+  have usplit : u=t₂₃+2^n₃*(u/2^n₃) := by
+    nth_rw 1 [← Nat.mod_add_div u (2^n₃)]
+    rw [urem]
+  have proposed : b₁+3^o₁*(t₁₂+2^n₂*tL) = r+2^n₂*u := calc
+    _ = z+2^n₂*(3^o₁*tL) := by dsimp only [z]; ring
+    _ = _ := by rw [split]; dsimp only [u]; ring
+  have cut : r+2^n₂*t₂₃ < 2^(n₂+n₃) := by
+    rw [pow_add]
+    exact radix_join_lt rlt h₂₃
+  have prop_lt : t₁₂+2^n₂*tL < 2^(n₂+n₃) := by
+    rw [pow_add]
+    exact radix_join_lt h₁₂ hL
+  have residue : (b₁+3^o₁*(t₁₂+2^n₂*tL))%2^(n₂+n₃)=r+2^n₂*t₂₃ := by
+    rw [proposed]
+    have regroup : r+2^n₂*u=2^(n₂+n₃)*(u/2^n₃)+(r+2^n₂*t₂₃) := by
+      nth_rw 1 [usplit]
+      rw [pow_add]
+      ring
+    rw [regroup]
+    have hm : (2^(n₂+n₃)*(u/2^n₃)+(r+2^n₂*t₂₃))%2^(n₂+n₃)
+        = (r+2^n₂*t₂₃)%2^(n₂+n₃) := Nat.ModEq.modulus_mul_add
+    exact hm.trans (Nat.mod_eq_of_lt cut)
+  obtain ⟨t,_,uniq⟩ := radix_glue_digit b₁ o₁ (n₂+n₃) (r+2^n₂*t₂₃) cut
+  exact (uniq tR ⟨hR,hitR⟩).trans (uniq _ ⟨prop_lt,residue⟩).symm
+
+/-- If both parenthesizations are built by the gluing rule, they
+have the same bounded representative, including the terminal
+ordinate. The latter follows from determinism of the walk. -/
+theorem walk_radix_grouping_eq
+    {a b₁ b₂ c₃ dL dR o₁ o₂ n₁ n₂ n₃ t₁₂ t₂₃ tL tR o s : ℕ}
+    (h₁₂ : t₁₂ < 2^n₂) (h₂₃ : t₂₃ < 2^n₃) (hL : tL < 2^n₃)
+    (hR : tR < 2^(n₂+n₃))
+    (hit₂₃ : (b₂+3^o₂*t₂₃)%2^n₃=c₃)
+    (hitL : (b₂+3^o₂*((b₁+3^o₁*t₁₂)/2^n₂)+3^(o₁+o₂)*tL)%2^n₃=c₃)
+    (hitR : (b₁+3^o₁*tR)%2^(n₂+n₃)=(b₁+3^o₁*t₁₂)%2^n₂+2^n₂*t₂₃)
+    (left : Walk (a+2^n₁*t₁₂+2^(n₁+n₂)*tL) o s dL)
+    (right : Walk (a+2^n₁*tR) o s dR) :
+    a+2^n₁*t₁₂+2^(n₁+n₂)*tL=a+2^n₁*tR ∧ dL=dR := by
+  have digit := radix_glue_group_digits b₁ b₂ c₃ o₁ o₂ n₂ n₃ t₁₂ t₂₃ tL tR
+    h₁₂ h₂₃ hL hR hit₂₃ hitL hitR
+  have source : a+2^n₁*t₁₂+2^(n₁+n₂)*tL=a+2^n₁*tR := by
+    rw [digit,pow_add]
+    ring
+  rw [source] at left
+  exact ⟨source,left.standard.1.symm.trans right.standard.1⟩
 
 end JosephusOrbitChart

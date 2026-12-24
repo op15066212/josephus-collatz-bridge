@@ -2,6 +2,7 @@
 """Independently replay the integer chart, ledger, and wrap boundary."""
 from bisect import bisect_right
 from collections import defaultdict
+from typing import NamedTuple
 
 
 def tc(x: int) -> int:
@@ -91,25 +92,53 @@ def check_radix_decompositions() -> int:
     return cases
 
 
+class RadixRep(NamedTuple):
+    depth: int
+    odds: int
+    start: int
+    end: int
+
+
+def radix_rep(start: int, depth: int) -> RadixRep:
+    end, odds = follow(start, depth)
+    return RadixRep(depth, odds, start, end)
+
+
+def glue_reps(first: RadixRep, second: RadixRep) -> tuple[RadixRep, int, int]:
+    w1, w2 = 2**first.depth, 2**second.depth
+    factor = 3**first.odds
+    matches = [t for t in range(w2) if (first.end + factor * t) % w2 == second.start]
+    require(len(matches) == 1, first, second, matches)
+    (t,) = matches
+    mid = first.end + factor * t
+    start, end = first.start + w1 * t, second.end + 3**second.odds * (mid // w2)
+    depth, odds = first.depth + second.depth, first.odds + second.odds
+    require(start < w1 * w2 and end < 3**odds, first, second)
+    return RadixRep(depth, odds, start, end), t, mid
+
+
 def check_radix_gluing() -> int:
-    cases = 0
-    for n1 in range(6):
-        for n2 in range(6):
-            w1, w2 = 2**n1, 2**n2
-            for a in range(w1):
-                b, o1 = follow(a, n1)
-                for c in range(w2):
-                    d, o2 = follow(c, n2)
-                    matches = [t for t in range(w2) if (b + 3**o1 * t) % w2 == c]
-                    require(len(matches) == 1, n1, n2, a, c, matches)
-                    (t,) = matches
-                    mid = b + 3**o1 * t
-                    start, end = a + w1 * t, d + 3**o2 * (mid // w2)
-                    require(start < w1 * w2 and end < 3 ** (o1 + o2), n1, n2, a, c)
-                    require(follow(start, n1) == (mid, o1), n1, n2, a, c)
-                    require(follow(start, n1 + n2) == (end, o1 + o2), n1, n2, a, c)
-                    cases += 1
-    return cases
+    reps = [radix_rep(x, n) for n in range(6) for x in range(2**n)]
+    for first in reps:
+        for second in reps:
+            result, _, mid = glue_reps(first, second)
+            require(follow(result.start, first.depth) == (mid, first.odds), first, second)
+            require(radix_rep(result.start, result.depth) == result, first, second)
+    return len(reps) ** 2
+
+
+def check_radix_grouping() -> int:
+    reps = [radix_rep(x, n) for n in range(5) for x in range(2**n)]
+    for a in reps:
+        for b in reps:
+            ab, t_ab, _ = glue_reps(a, b)
+            for c in reps:
+                bc, _, _ = glue_reps(b, c)
+                left, t_left, _ = glue_reps(ab, c)
+                right, t_right, _ = glue_reps(a, bc)
+                require(t_right == t_ab + 2**b.depth * t_left, a, b, c)
+                require(left == right == radix_rep(left.start, left.depth), a, b, c)
+    return len(reps) ** 3
 
 
 def main() -> None:
@@ -192,11 +221,13 @@ def main() -> None:
     odd_targets, odd_shifts = check_all_odd_periods()
     radix_cases = check_radix_decompositions()
     gluing_cases = check_radix_gluing()
+    grouping_cases = check_radix_grouping()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
         f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
-        f"{gluing_cases} glued representatives, 64 wrap states; all checks passed"
+        f"{gluing_cases} glued representatives, {grouping_cases} grouped triples, "
+        "64 wrap states; all checks passed"
     )
 
 
