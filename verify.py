@@ -571,6 +571,13 @@ REQUIRED = (
     'ChainReading.seatBlockLoopStart_rotate_exists',
     'ChainReading.seatBlockLoopStart_agrees_with_prefix',
     'ChainReading.seatBlockLoopStart_alternating_examples',
+    'ChainReading.seatBlockOddCount_rotate_one',
+    'ChainReading.seatBlock_rotate_defect_balance',
+    'ChainReading.seatBlock_gap_defect_gcd_rotate_one',
+    'ChainReading.seatBlockReducedDenominator_rotate_one',
+    'ChainReading.seatBlockReducedDenominator_rotate',
+    'ChainReading.seatBlock_alternating_five_denominator',
+    'ChainReading.seatBlockLoopStart_isSome_iff_reduced_denominator_one',
 )
 
 

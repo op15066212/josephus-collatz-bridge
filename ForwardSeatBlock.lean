@@ -249,4 +249,248 @@ theorem seatBlockLoopStart_agrees_with_prefix (x K : ℕ)
     | some y => have a := (same y).mp e; rw [h] at a; contradiction
   | some y => exact (same y).mpr h
 
+private theorem seatBlockOddCount_congr {u v : ℕ → Bool} {K : ℕ}
+    (h : ∀ i < K, u i = v i) : seatBlockOddCount u K = seatBlockOddCount v K := by
+  induction K with
+  | zero => rfl
+  | succ k ih =>
+    rw [seatBlockOddCount,seatBlockOddCount,h k (by omega),ih (fun i hi ↦ h i (by omega))]
+
+private theorem seatBlockOddCount_succ_shift (w : ℕ → Bool) (K : ℕ) :
+    seatBlockOddCount w (K+1) =
+      (if w 0 then 1 else 0) + seatBlockOddCount (fun i ↦ w (1+i)) K := by
+  induction K with
+  | zero => simp [seatBlockOddCount]
+  | succ k ih =>
+    rw [seatBlockOddCount,ih,seatBlockOddCount,Nat.add_assoc,Nat.add_comm 1 k]
+
+/-- Rotating once preserves the number of rises. -/
+theorem seatBlockOddCount_rotate_one (w : ℕ → Bool) {K : ℕ} (_hk : 0 < K) :
+    seatBlockOddCount (seatBlockRotate w K 1) K = seatBlockOddCount w K := by
+  let u (i : ℕ) := w (i%K)
+  have count : seatBlockOddCount u K = seatBlockOddCount w K :=
+    seatBlockOddCount_congr (fun i hi ↦ by dsimp [u]; rw [Nat.mod_eq_of_lt hi])
+  have eq : u K = u 0 := by simp [u]
+  have e := seatBlockOddCount_succ_shift u K
+  rw [seatBlockOddCount,eq,count] at e
+  change _ = (if u 0 then 1 else 0) + seatBlockOddCount (seatBlockRotate w K 1) K at e
+  omega
+
+/-- The affine defects at consecutive cyclic positions satisfy an exact
+signed identity, whether or not the block is realized by a return.
+Using integers here also covers blocks of net gain. -/
+theorem seatBlock_rotate_defect_balance (w : ℕ → Bool) {K : ℕ} (hk : 0 < K) :
+    let A : ℤ := 2^K
+    let M : ℤ := 3^seatBlockOddCount w K
+    let C : ℤ := seatBlockDefect w K
+    let R : ℤ := seatBlockDefect (seatBlockRotate w K 1) K
+    2*R = if w 0 then 3*C+(A-M) else C := by
+  dsimp only
+  let u (i : ℕ) := if w (i%K) then 1 else 0
+  obtain ⟨x,⟨_,word⟩,_⟩ := forward_parity_word_canonical (K+1) u (by
+    intro i _
+    dsimp [u]
+    split <;> decide)
+  have w₀ : ∀ i < K, TcIter i x%2 = (if w i then 1 else 0) := by
+    intro i hi
+    simpa [u,Nat.mod_eq_of_lt hi] using word i (by omega)
+  have w₁ : ∀ i < K, TcIter i (Tc x)%2 = (if seatBlockRotate w K 1 i then 1 else 0) := by
+    intro i hi
+    have e := word (1+i) (by omega)
+    rw [TcIter_add_bridge] at e
+    exact e
+  have first : x%2 = (if w 0 then 1 else 0) := by
+    have h := word 0 (by omega)
+    change x%2 = (if w (0%K) then 1 else 0) at h
+    rw [Nat.zero_mod] at h
+    exact h
+  have last : TcIter K x%2 = (if w 0 then 1 else 0) := by simpa [u] using word K (by omega)
+  have eq₀ := (seatBlock_affine_of_parity w₀).2
+  have eq₁ := (seatBlock_affine_of_parity w₁).2
+  rw [seatBlockOddCount_rotate_one w hk,← show TcIter 1 x = Tc x by rfl,
+    ← TcIter_add_bridge,Nat.add_comm 1 K,TcIter_succ] at eq₁
+  let A : ℤ := (2:ℤ)^K
+  let M : ℤ := (3:ℤ)^seatBlockOddCount w K
+  let C : ℤ := (seatBlockDefect w K : ℤ)
+  let R : ℤ := (seatBlockDefect (seatBlockRotate w K 1) K : ℤ)
+  have h₀ : A*(TcIter K x:ℤ) = M*x+C := by
+    dsimp [A,M,C]
+    exact_mod_cast eq₀
+  have h₁ : A*(Tc (TcIter K x):ℤ) = M*(Tc x:ℤ)+R := by
+    dsimp [A,M,R]
+    exact_mod_cast eq₁
+  change 2*R = if w 0 then 3*C+(A-M) else C
+  cases h : w 0
+  · have dbl {y : ℕ} (even : y%2=0) : 2*(Tc y:ℤ) = y := by
+      have e := Nat.mod_add_div y 2
+      unfold Tc
+      rw [ite_eq_left even]
+      exact_mod_cast (by omega : 2*(y/2)=y)
+    have start := dbl (by simpa [h] using first)
+    have finish := dbl (by simpa [h] using last)
+    simp only [Bool.false_eq_true,ite_false]
+    calc
+      2*R = A*(2*(Tc (TcIter K x):ℤ))-M*(2*(Tc x:ℤ)) := by linear_combination -2*h₁
+      _ = C := by rw [start,finish,h₀]; ring
+  · have dbl {y : ℕ} (odd : y%2=1) : 2*(Tc y:ℤ) = 3*y+1 := by
+      have e := Nat.mod_add_div (3*y+1) 2
+      unfold Tc
+      rw [ite_eq_right (by omega : ¬y%2=0)]
+      exact_mod_cast (by omega : 2*((3*y+1)/2)=3*y+1)
+    have start := dbl (by simpa [h] using first)
+    have finish := dbl (by simpa [h] using last)
+    simp only [ite_true]
+    calc
+      2*R = A*(2*(Tc (TcIter K x):ℤ))-M*(2*(Tc x:ℤ)) := by linear_combination -2*h₁
+      _ = 3*C+(A-M) := by rw [start,finish]; linear_combination 3*h₀
+
+/-- All common divisors of gap and defect are preserved by rotation.
+The positive gap is essential: this is a reduction of the candidate
+rational height, not a second test for net gain. -/
+theorem seatBlock_gap_defect_gcd_rotate_one (w : ℕ → Bool) {K : ℕ} (hk : 0 < K)
+    (gap : 3^seatBlockOddCount w K < 2^K) :
+    let D := 2^K-3^seatBlockOddCount w K
+    Nat.gcd D (seatBlockDefect (seatBlockRotate w K 1) K) =
+      Nat.gcd D (seatBlockDefect w K) := by
+  dsimp only
+  let A : ℕ := 2^K
+  let M : ℕ := 3^seatBlockOddCount w K
+  let D := A-M
+  let C := seatBlockDefect w K
+  let R := seatBlockDefect (seatBlockRotate w K 1) K
+  change Nat.gcd D R = Nat.gcd D C
+  have sum : D+M = A := Nat.sub_add_cancel (Nat.le_of_lt gap)
+  have c2 : Nat.Coprime 2 D := by
+    apply (Nat.prime_two.coprime_iff_not_dvd).mpr
+    intro dv
+    have dc := Nat.dvd_iff_mod_eq_zero.mp dv
+    have mc : M%2 = 1 := by dsimp [M]; rw [Nat.pow_mod]; simp
+    have ac : A%2 = 0 := by
+      have dd : 2 ∣ A := dvd_pow_self _ (by omega)
+      exact Nat.dvd_iff_mod_eq_zero.mp dd
+    omega
+  have c3 (h : w 0 = true) : Nat.Coprime 3 D := by
+    apply ((by decide : Nat.Prime 3).coprime_iff_not_dvd).mpr
+    intro dv
+    have dc := Nat.dvd_iff_mod_eq_zero.mp dv
+    have q : 0 < seatBlockOddCount w K := by
+      obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : K ≠ 0)
+      rw [seatBlockOddCount_succ_shift,h]
+      simp
+    have mc : M%3 = 0 := CollatzIterate.three_pow_mod_three q
+    have ac : A%3 = 1 ∨ A%3 = 2 := CollatzIterate.two_pow_mod_three K
+    omega
+  have balance := seatBlock_rotate_defect_balance w hk
+  change (2:ℤ)*R = if w 0 then 3*(C:ℤ)+((A:ℤ)-M) else C at balance
+  have delta : (A:ℤ)-M = (D:ℤ) := by
+    exact sub_eq_of_eq_add (by exact_mod_cast sum.symm)
+  rw [delta] at balance
+  have diviff {d : ℕ} (dvd : d ∣ D) : d ∣ R ↔ d ∣ C := by
+    have h2 := (c2.coprime_dvd_right dvd).symm
+    by_cases h : w 0 = true
+    · have h3 := ((c3 h).coprime_dvd_right dvd).symm
+      simp only [h,ite_true] at balance
+      have eq : 2*R = 3*C+D := by exact_mod_cast balance
+      constructor
+      · intro hr
+        have e : d ∣ 3*C+D := eq ▸ (dvd_mul_of_dvd_right hr 2)
+        exact h3.dvd_of_dvd_mul_left ((Nat.dvd_add_iff_left dvd).mpr e)
+      · intro hc
+        have e : d ∣ 2*R := eq.symm ▸ (dvd_add (dvd_mul_of_dvd_right hc 3) dvd)
+        exact h2.dvd_of_dvd_mul_left e
+    · simp only [h] at balance
+      have eq : 2*R = C := by exact_mod_cast balance
+      exact ⟨fun h ↦ eq ▸ dvd_mul_of_dvd_right h 2,
+        fun h ↦ h2.dvd_of_dvd_mul_left (eq.symm ▸ h)⟩
+  apply Nat.dvd_antisymm
+  · exact Nat.dvd_gcd (Nat.gcd_dvd_left ..) ((diviff (Nat.gcd_dvd_left D R)).mp (Nat.gcd_dvd_right ..))
+  · exact Nat.dvd_gcd (Nat.gcd_dvd_left ..) ((diviff (Nat.gcd_dvd_left D C)).mpr (Nat.gcd_dvd_right ..))
+
+/-- This denominator is meaningful for positive gap, even if it is not 1
+and thus the block is rejected by the integral checker. -/
+def seatBlockReducedDenominator (w : ℕ → Bool) (K : ℕ) : ℕ :=
+  let D := 2^K-3^seatBlockOddCount w K
+  D / Nat.gcd D (seatBlockDefect w K)
+
+theorem seatBlockReducedDenominator_rotate_one (w : ℕ → Bool) {K : ℕ} (hk : 0 < K)
+    (gap : 3^seatBlockOddCount w K < 2^K) :
+    seatBlockReducedDenominator (seatBlockRotate w K 1) K = seatBlockReducedDenominator w K := by
+  unfold seatBlockReducedDenominator
+  rw [seatBlockOddCount_rotate_one w hk]
+  dsimp only
+  rw [seatBlock_gap_defect_gcd_rotate_one w hk gap]
+
+private theorem seatBlockRotate_succ (w : ℕ → Bool) (K J : ℕ) :
+    seatBlockRotate w K (J+1) = seatBlockRotate (seatBlockRotate w K J) K 1 := by
+  funext i
+  simp only [seatBlockRotate,Nat.add_mod_mod,Nat.add_assoc]
+
+private theorem seatBlockOddCount_rotate_zero (w : ℕ → Bool) (K : ℕ) :
+    seatBlockOddCount (seatBlockRotate w K 0) K = seatBlockOddCount w K :=
+  seatBlockOddCount_congr (fun i hi ↦ by simp [seatBlockRotate,Nat.mod_eq_of_lt hi])
+
+private theorem seatBlockDefect_congr {u v : ℕ → Bool} {K : ℕ}
+    (h : ∀ i < K, u i = v i) : seatBlockDefect u K = seatBlockDefect v K := by
+  induction K with
+  | zero => rfl
+  | succ k ih =>
+    rw [seatBlockDefect,seatBlockDefect,h k (by omega),ih (fun i hi ↦ h i (by omega))]
+
+/-- Every cyclic rotation preserves the reduced denominator of the
+candidate rational return, including on rejected subcritical words. -/
+theorem seatBlockReducedDenominator_rotate (w : ℕ → Bool) {K : ℕ} (hk : 0 < K)
+    (gap : 3^seatBlockOddCount w K < 2^K) (J : ℕ) :
+    seatBlockReducedDenominator (seatBlockRotate w K J) K = seatBlockReducedDenominator w K := by
+  have count (j : ℕ) : seatBlockOddCount (seatBlockRotate w K j) K = seatBlockOddCount w K := by
+    induction j with
+    | zero => exact seatBlockOddCount_rotate_zero w K
+    | succ j ih => rw [seatBlockRotate_succ,seatBlockOddCount_rotate_one _ hk,ih]
+  induction J with
+  | zero =>
+    unfold seatBlockReducedDenominator
+    rw [count,seatBlockDefect_congr (u := seatBlockRotate w K 0) (v := w)
+      (fun i hi ↦ by simp [seatBlockRotate,Nat.mod_eq_of_lt hi])]
+  | succ j ih =>
+    rw [seatBlockRotate_succ,seatBlockReducedDenominator_rotate_one _ hk (by rw [count]; exact gap),ih]
+
+/-- The failed five-bit block has denominator 5 irrespective of which
+of its five rotations is read. -/
+theorem seatBlock_alternating_five_denominator (J : ℕ) :
+    seatBlockReducedDenominator (seatBlockRotate (fun i ↦ i%2 == 0) 5 J) 5 = 5 := by
+  rw [seatBlockReducedDenominator_rotate _ (by decide) (by decide)]
+  decide
+
+/-- With positive gap and defect, denominator 1 is exactly the missing
+integrality test for a real positive Collatz return. -/
+theorem seatBlockLoopStart_isSome_iff_reduced_denominator_one (w : ℕ → Bool) {K : ℕ}
+    (hk : 0 < K) (gap : 3^seatBlockOddCount w K < 2^K) (cp : 0 < seatBlockDefect w K) :
+    (seatBlockLoopStart w K).isSome = true ↔ seatBlockReducedDenominator w K = 1 := by
+  let D : ℕ := 2^K-3^seatBlockOddCount w K
+  let C := seatBlockDefect w K
+  let g := Nat.gcd D C
+  have grd : g ∣ D := Nat.gcd_dvd_left ..
+  have gc : g ∣ C := Nat.gcd_dvd_right ..
+  have eq : D/g * g = D := Nat.div_mul_cancel grd
+  have dp : 0 < D := by dsimp [D]; omega
+  have test : D ∣ C ↔ D/g = 1 := by
+    constructor
+    · intro yes
+      have ge : D ∣ g := Nat.dvd_gcd (dvd_refl _) yes
+      have same : g = D := Nat.dvd_antisymm grd ge
+      rw [same,Nat.div_self dp]
+    · intro yes
+      rw [yes,one_mul] at eq
+      rw [← eq]
+      exact gc
+  unfold seatBlockLoopStart seatBlockReducedDenominator
+  by_cases div : D ∣ C
+  · rw [ite_eq_left ⟨hk,gap,cp,div⟩]
+    exact ⟨fun _ ↦ test.mp div, fun _ ↦ rfl⟩
+  · rw [ite_eq_right (fun h ↦ div h.2.2.2)]
+    constructor
+    · intro h
+      cases h
+    · intro h
+      exact (div (test.mpr h)).elim
+
 end ChainReading
