@@ -620,6 +620,10 @@ REQUIRED = (
     'ChainReading.scaledThree_minBulk_five_three_example',
     'ChainReading.scaledThree_minBulk_parameter_pair',
     'ChainReading.scaledThree_minBulk_eventually_one',
+    'ChainReading.forward_small_starts_hit_one',
+    'ChainReading.forward_nonterminal_return_clock_bounds',
+    'ChainReading.forward_nonterminal_return_window_clock_bounds',
+    'ChainReading.forward_clock_bound_gain_boundary',
 )
 
 

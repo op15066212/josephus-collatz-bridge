@@ -14,6 +14,7 @@ import ForwardSeatWords
 import ForwardSeatBlock
 import ForwardSeatScaled
 import ScaledJosephusRead
+import ForwardSeatCycleBound
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1235,3 +1236,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.scaledThree_minBulk_parameter_pair
 #check ChainReading.scaledThree_minBulk_eventually_one
 #print axioms ChainReading.scaledThree_minBulk_eventually_one
+#check ChainReading.forward_small_starts_hit_one
+#print axioms ChainReading.forward_small_starts_hit_one
+#check ChainReading.forward_nonterminal_return_clock_bounds
+#print axioms ChainReading.forward_nonterminal_return_clock_bounds
+#check ChainReading.forward_nonterminal_return_window_clock_bounds
+#print axioms ChainReading.forward_nonterminal_return_window_clock_bounds
+#check ChainReading.forward_clock_bound_gain_boundary
+#print axioms ChainReading.forward_clock_bound_gain_boundary
