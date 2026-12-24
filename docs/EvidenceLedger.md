@@ -393,6 +393,10 @@
 
 **[91 的分离类别实例](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L336)**：51 个加速步的奇步数为 32，两个类别分别为 10 与 22，终点为 80。用总数平均的九次幂预算不通过，而保留两个类别的预算通过。另有 [座号序列恢复类别](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L395)；首个奇高度的类别不能由一个时钟读数单独确定，[5 与 7 的反例](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L407) 保留了这个边界。
 
+**[用每类最小允许高度求精确误差上界](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L424)**：对模 6 的一个奇高度类，若有 (n) 个互异输入、且类内下界为 (L_r)，则把每个输入按从小到大的秩换成 (L_r,L_r+6,…,L_r+6(n-1))，会把 `+1` 的乘积修正放大或保持不变。[极值集合](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L456)本身达到这个界；这是只知道类内下界和数量时的最坏情况，不主张极值集合按某个顺序构成考拉兹轨道。
+
+**[343 的第 43 步](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L585)**：实际共同下界 31，模 6 的 1 类与 5 类的最低允许值分别为 31 和 35，两类计数为 10 和 17。用总时钟 70 得到 27 个奇步；分组十八次幂预算在共同下界 31 不通过，但[精确乘积证书](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L556)通过，终点 319 小于 343。这不是首次下降。用 `lake build` 与 `python -B verify.py` 复核。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
