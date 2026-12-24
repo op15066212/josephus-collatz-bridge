@@ -489,6 +489,12 @@ REQUIRED = (
     'ChainReading.forward_repeated_iff_eventually_subcritical',
     'ChainReading.forward_repeated_iff_arbitrarily_late_seat_clock',
     'ChainReading.forward_escape_iff_all_subcritical_ratios',
+    'ChainReading.forward_log_growth_identity',
+    'ChainReading.forward_escape_log_growth_asymptotic',
+    'ChainReading.forward_escape_subexponential_iff_critical',
+    'ChainReading.forward_escape_subexponential_iff_seat_clock',
+    'ChainReading.forward_escape_of_critical_odd_density',
+    'ChainReading.forward_critical_seat_clock_iff_subexponential_escape',
 )
 
 

@@ -8,6 +8,7 @@ import MultiExit
 import PairedClassReach
 import ChainReadingSpec
 import ChainReadingCollatz
+import ForwardSeatGrowth
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -967,3 +968,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_repeated_iff_arbitrarily_late_seat_clock
 #check ChainReading.forward_escape_iff_all_subcritical_ratios
 #print axioms ChainReading.forward_escape_iff_all_subcritical_ratios
+#check ChainReading.forward_log_growth_identity
+#print axioms ChainReading.forward_log_growth_identity
+#check ChainReading.forward_escape_log_growth_asymptotic
+#print axioms ChainReading.forward_escape_log_growth_asymptotic
+#check ChainReading.forward_escape_subexponential_iff_critical
+#print axioms ChainReading.forward_escape_subexponential_iff_critical
+#check ChainReading.forward_escape_subexponential_iff_seat_clock
+#print axioms ChainReading.forward_escape_subexponential_iff_seat_clock
+#check ChainReading.forward_escape_of_critical_odd_density
+#print axioms ChainReading.forward_escape_of_critical_odd_density
+#check ChainReading.forward_critical_seat_clock_iff_subexponential_escape
+#print axioms ChainReading.forward_critical_seat_clock_iff_subexponential_escape
