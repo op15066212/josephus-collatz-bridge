@@ -2445,4 +2445,84 @@ theorem circleOddFirstExit_example :
   rw [cap,out]
   exact ⟨fun h ↦ h.2,fun h ↦ ⟨odd,h⟩⟩
 
+/-- Cutting the standard clock at a state splits the seat budget into
+ two independent budgets whose join is the maximum. -/
+theorem circleOddPrefixCapacity_add (r a b : ℕ) :
+    circleOddPrefixCapacity r (a+b)=
+      max (circleOddPrefixCapacity r a) (circleOddPrefixCapacity (citer a r) b) := by
+  have bounds (N : ℕ) : circleOddPrefixCapacity r (a+b)≤N ↔
+      max (circleOddPrefixCapacity r a) (circleOddPrefixCapacity (citer a r) b)≤N := by
+    simp only [max_le_iff,circleOddPrefixCapacity_le_iff]
+    constructor
+    · intro fit
+      refine ⟨fun i hi oi ↦ fit i (by omega) oi,?_⟩
+      intro i hi oi
+      rw [← CollatzLeastCounterexample.citer_add] at oi ⊢
+      exact fit (a+i) (by omega) oi
+    · rintro ⟨pre,tail⟩ i hi oi
+      by_cases before : i<a
+      · exact pre i before oi
+      · have split : a+(i-a)=i := by omega
+        rw [← split,CollatzLeastCounterexample.citer_add] at oi ⊢
+        exact tail (i-a) (by omega) oi
+  exact le_antisymm ((bounds _).mpr le_rfl) ((bounds _).mp le_rfl)
+
+/-- The suffix's first exit is an exit of the original orbit exactly
+when the original prefix fits; the clocks add without any correction. -/
+theorem circleOddFirstExit_add_iff {N r a b : ℕ} :
+    CircleOddFirstExit N r (a+b) ↔
+      circleOddPrefixCapacity r a≤N ∧ CircleOddFirstExit N (citer a r) b := by
+  simp only [circleOddFirstExit_iff_interval,circleOddPrefixCapacity_add,max_le_iff,
+    CollatzLeastCounterexample.citer_add]
+  tauto
+
+/-- At a genuine meeting, the complete first-exit spectrum on the shared
+suffix is identical after shifting the clock, above both prefix budgets. -/
+theorem circleOddFirstExit_meet_iff {N r s a b t : ℕ}
+    (meet : citer a r=citer b s)
+    (fit : max (circleOddPrefixCapacity r a) (circleOddPrefixCapacity s b)≤N) :
+    CircleOddFirstExit N r (a+t) ↔ CircleOddFirstExit N s (b+t) := by
+  obtain ⟨hr,hs⟩ := max_le_iff.mp fit
+  rw [circleOddFirstExit_add_iff,circleOddFirstExit_add_iff,meet,and_iff_right hr,
+    and_iff_right hs]
+
+/-- Fit the prefix once and reuse the exact all-future suffix condition.
+The cut state may be even; there is no oddness assumption here. -/
+theorem circleOddOrbitFit_add_iff {N r a : ℕ} :
+    (∀ i, citer i r%2=1 → firstSweepSeat 3 (citer i r)≤N) ↔
+      circleOddPrefixCapacity r a≤N ∧
+        ∀ i, citer i (citer a r)%2=1 → firstSweepSeat 3 (citer i (citer a r))≤N := by
+  constructor
+  · intro fit
+    refine ⟨circleOddPrefixCapacity_le_iff.mpr (fun i _ oi ↦ fit i oi),?_⟩
+    intro i oi
+    rw [← CollatzLeastCounterexample.citer_add] at oi ⊢
+    exact fit (a+i) oi
+  · rintro ⟨pre,tail⟩ i oi
+    by_cases before : i<a
+    · exact circleOddPrefixCapacity_le_iff.mp pre i before oi
+    · have split : a+(i-a)=i := by omega
+      rw [← split,CollatzLeastCounterexample.citer_add] at oi ⊢
+      exact tail (i-a) oi
+
+/-- Above the two prefix budgets the fixed-circle decisions agree.
+The tested seeds must be odd, but their meeting state need not be. -/
+theorem circleOddSeatStayCheck_meet {N r s a b : ℕ}
+    (oddR : r%2=1) (oddS : s%2=1) (meet : citer a r=citer b s)
+    (fit : max (circleOddPrefixCapacity r a) (circleOddPrefixCapacity s b)≤N) :
+    circleOddSeatStayCheck N r=circleOddSeatStayCheck N s := by
+  obtain ⟨hr,hs⟩ := max_le_iff.mp fit
+  have iffTrue : circleOddSeatStayCheck N r=true ↔ circleOddSeatStayCheck N s=true := by
+    rw [circleOddSeatStayCheck_iff oddR,circleOddSeatStayCheck_iff oddS,
+      circleOddOrbitFit_add_iff (r:=r) (a:=a),circleOddOrbitFit_add_iff (r:=s) (a:=b),meet,
+      and_iff_right hr,and_iff_right hs]
+  cases hR : circleOddSeatStayCheck N r <;> cases hS : circleOddSeatStayCheck N s <;>
+    simp_all
+
+/-- A common tail does not rescue a prefix that has already escaped. -/
+theorem circleOddMeeting_prefix_condition_example :
+    citer 7 3=citer 0 1 ∧ circleOddSeatStayCheck 6 3=false ∧
+      circleOddSeatStayCheck 6 1=true ∧ circleOddPrefixCapacity 3 7=7 := by
+  decide +kernel
+
 end JosephusCircleRecovery

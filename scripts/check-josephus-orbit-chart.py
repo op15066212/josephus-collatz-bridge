@@ -451,6 +451,51 @@ def check_circle_odd_cycles(rejected: set[int]) -> tuple[int, int, int]:
     return circles, candidates, skipped
 
 
+def check_circle_prefix_gluing() -> tuple[int, int]:
+    def run(seed: int, length: int) -> list[int]:
+        path = []
+        for _ in range(length):
+            path.append(seed)
+            seed = 3 * seed + 1 if seed % 2 else seed // 2
+        return path
+
+    def budget(path: list[int]) -> int:
+        return max((rank + (rank - 1) // 2 for rank in path if rank % 2), default=0)
+
+    def first_exit(path: list[int], limit: int) -> int | None:
+        return next((t for t, rank in enumerate(path) if rank % 2 and rank > limit), None)
+
+    splits = meetings = 0
+    indexed: dict[int, tuple[int, int, list[int]]] = {}
+    for seed in range(1, 52, 2):
+        trace = run(seed, 70)
+        for cut in range(24):
+            state = trace[cut]
+            prefix = budget(trace[:cut])
+            suffix = run(state, 20)
+            for length in (0, 1, 5, 19):
+                require(budget(trace[:cut + length]) == max(prefix, budget(suffix[:length])),
+                        seed, cut, length)
+                splits += 1
+            other = indexed.setdefault(state, (seed, cut, trace))
+            if seed == other[0]:
+                continue
+            _, clock, trajectory = other
+            threshold = max(prefix, budget(trajectory[:clock]))
+            for size in (threshold, threshold + 1, threshold + 31):
+                limit = size - size // 3
+                left = first_exit(trace[:cut + 20], limit)
+                right = first_exit(trajectory[:clock + 20], limit)
+                tail = first_exit(suffix, limit)
+                require(left == (None if tail is None else cut + tail) and
+                        right == (None if tail is None else clock + tail),
+                        seed, cut, other[0], clock, size, left, right, tail)
+                meetings += 1
+    require(first_exit(run(3, 10), 4) == 2 and first_exit(run(1, 10), 4) is None,
+            "meeting does not repair earlier escape")
+    return splits, meetings
+
+
 def check_circle_first_exit_intervals() -> tuple[int, int]:
     sizes = (*range(129), 4614, 4615)
     live_counts = {
@@ -658,6 +703,7 @@ def main() -> None:
     odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
     exit_pairs, record_bands = check_circle_first_exit_intervals()
+    capacity_cuts, exit_meetings = check_circle_prefix_gluing()
     peak_classes = check_circle_peak_residue_classes()
     cycle_circles, cycle_candidates, skipped_peaks = check_circle_odd_cycles(peak_classes)
     print(
@@ -675,6 +721,7 @@ def main() -> None:
         f"{exit_gates} exit gates, "
         f"{clock_states} exact envelope states, "
         f"{exit_pairs} first-exit probes, {record_bands} positive-time record bands, "
+        f"{capacity_cuts} capacity splits, {exit_meetings} shifted first-exit probes, "
         f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
         f"{len(peak_classes)} rejected residue classes, {skipped_peaks} skipped peak scans, "
         "64 wrap states; all checks passed"
