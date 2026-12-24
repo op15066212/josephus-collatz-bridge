@@ -20,6 +20,12 @@ private def seatPrefixMark (k q x : ℕ) : ℕ :=
 exactly q odd steps. -/
 def seatPrefixCount (k q : ℕ) : ℕ := ∑ x ∈ range (2^k), seatPrefixMark k q x
 
+private theorem seatPrefixCount_eq_card (k q : ℕ) :
+    seatPrefixCount k q =
+      ((range (2^k)).filter (fun x ↦ seatPrefixSafe k x ∧ oddCount k x = q)).card := by
+  rw [Finset.card_filter]
+  rfl
+
 private theorem seatPrefixSafe_succ (k x : ℕ) :
     seatPrefixSafe (k+1) x ↔ seatPrefixSafe k x ∧ 2^(k+1) ≤ 3^oddCount (k+1) x := by
   constructor
@@ -58,6 +64,15 @@ private theorem seatPrefixMark_extend (k q x y : ℕ)
       | succ q => simp [even]
   · simp [power]
 
+private theorem seat_lift_toggles_even (k x : ℕ) :
+    TcIter k (x+2^k)%2=0 ↔ TcIter k x%2≠0 := by
+  have finish := (forward_shift_word_affine x k 1).2.2
+  simp only [mul_one] at finish
+  have odd : 3^oddCount k x%2=1 := by rw [Nat.pow_mod]; simp
+  rw [finish,Nat.add_mod (TcIter k x),odd]
+  have z := Nat.mod_lt (TcIter k x) (by decide : 0 < 2)
+  omega
+
 /-- The two higher-bit extensions have the same previous word but
 opposite next parities. Their new clock labels therefore differ by one. -/
 private theorem seatPrefixMark_pair (k q x : ℕ) :
@@ -66,8 +81,8 @@ private theorem seatPrefixMark_pair (k q x : ℕ) :
         seatPrefixMark k q x + (if q=0 then 0 else seatPrefixMark k (q-1) x)
       else 0 := by
   let y := x+2^k
-  obtain ⟨_,count,finish⟩ := forward_shift_word_affine x k 1
-  simp only [mul_one] at count finish
+  have count : oddCount k y = oddCount k x := by
+    simpa only [y,mul_one] using (forward_shift_word_affine x k 1).2.1
   have same (j : ℕ) (hj : j ≤ k) : oddCount j y = oddCount j x := by
     simpa only [y,mul_one] using forward_shift_prefix_oddCount x k 1 j hj
   have h : seatPrefixSafe k y ↔ seatPrefixSafe k x :=
@@ -77,12 +92,7 @@ private theorem seatPrefixMark_pair (k q x : ℕ) :
     seatPrefixMark_extend k q x y h count]
   by_cases power : 2^(k+1) ≤ 3^q
   · simp only [power,ite_true]
-    have odd : 3^oddCount k x%2=1 := by rw [Nat.pow_mod]; simp
-    have opposite : TcIter k y%2=0 ↔ TcIter k x%2≠0 := by
-      change TcIter k (x+2^k)%2=0 ↔ _
-      rw [finish,Nat.add_mod (TcIter k x),odd]
-      have z := Nat.mod_lt (TcIter k x) (by decide : 0 < 2)
-      omega
+    have opposite : TcIter k y%2=0 ↔ TcIter k x%2≠0 := seat_lift_toggles_even k x
     by_cases even : TcIter k x%2=0 <;> simp [even,opposite,Nat.add_comm]
   · simp [power]
 
@@ -245,11 +255,7 @@ theorem seatPrefixCount_eq_progression_card (k q a d : ℕ) (odd : d%2=1)
     seatPrefixCount k q =
       ((range (2^k)).filter (fun i ↦
         seatProgressionNoDrop k a d i ∧ oddCount k (a+d*i) = q)).card := by
-  have base : seatPrefixCount k q =
-      ((range (2^k)).filter (fun x ↦ seatPrefixSafe k x ∧ oddCount k x = q)).card := by
-    rw [Finset.card_filter]
-    rfl
-  rw [base]
+  rw [seatPrefixCount_eq_card]
   symm
   apply seat_progression_card k a d odd
   intro i _
@@ -281,5 +287,155 @@ theorem seatPrefixCount_progression_boundary :
     (∑ q ∈ range 3, seatPrefixCount 2 q) = 1 := by
   simp_rw [← seatPrefixCountRow_spec]
   decide +kernel
+
+/-- First strict descent on step k+1 of the accelerated map. -/
+def seatProgressionFirstDrop (k a d i : ℕ) : Prop :=
+  seatProgressionNoDrop k a d i ∧ TcIter (k+1) (a+d*i) < a+d*i
+
+instance (k a d i : ℕ) : Decidable (seatProgressionFirstDrop k a d i) :=
+  inferInstanceAs (Decidable (seatProgressionNoDrop k a d i ∧ TcIter (k+1) (a+d*i) < a+d*i))
+
+private theorem seat_first_drop_band {k x : ℕ} (big : (k+1)*2^(k+1) ≤ 3*x) :
+    (seatPrefixSafe k x ∧ TcIter k x%2=0 ∧ 3^oddCount k x < 2^(k+1)) ↔
+      ((∀ j ≤ k, x ≤ TcIter j x) ∧ TcIter (k+1) x < x) := by
+  constructor
+  · rintro ⟨safe,even,gap⟩
+    have drop := seat_first_contraction_is_first_drop big
+      (by simpa only [oddCount_succ,ite_eq_left even,Nat.add_zero] using gap)
+      (fun j hj ↦ safe j (by omega))
+    exact ⟨fun j hj ↦ drop.2 j (by omega),drop.1⟩
+  · rintro ⟨early,drop⟩
+    have cutoff : k*2^k ≤ 3*x :=
+      (Nat.mul_le_mul (Nat.le_succ k) (Nat.pow_le_pow_right (by decide) (Nat.le_succ k))).trans big
+    have safe : seatPrefixSafe k x := (seat_window_no_drop_iff_no_contraction cutoff).mp early
+    have gap : 3^oddCount (k+1) x < 2^(k+1) := by
+      by_contra! good
+      have all : seatPrefixSafe (k+1) x := (seatPrefixSafe_succ k x).mpr ⟨safe,good⟩
+      exact (Nat.not_lt_of_ge ((seat_window_no_drop_iff_no_contraction big).mpr all (k+1) le_rfl)) drop
+    have even : TcIter k x%2=0 := by
+      by_contra odd
+      rw [oddCount_succ,ite_eq_right odd,pow_succ (3:ℕ),pow_succ (2:ℕ)] at gap
+      have low := Nat.mul_le_mul_right 2 (safe k le_rfl)
+      omega
+    exact ⟨safe,even,by simpa only [oddCount_succ,ite_eq_left even,Nat.add_zero] using gap⟩
+
+private def seatDropMark (k q x : ℕ) : ℕ :=
+  if (seatPrefixSafe k x ∧ oddCount k x = q) ∧
+    TcIter k x%2=0 ∧ 3^q < 2^(k+1) then 1 else 0
+
+private theorem seat_drop_mark_pair (k q x : ℕ) :
+    seatDropMark k q x + seatDropMark k q (2^k+x) =
+      if 3^q < 2^(k+1) then seatPrefixMark k q x else 0 := by
+  let y := x+2^k
+  have same (j : ℕ) (hj : j ≤ k) : oddCount j y = oddCount j x := by
+    simpa only [y,mul_one] using forward_shift_prefix_oddCount x k 1 j hj
+  have h : seatPrefixSafe k y ↔ seatPrefixSafe k x :=
+    ⟨fun f j hj ↦ by simpa only [same j hj] using f j hj,
+     fun f j hj ↦ by simpa only [same j hj] using f j hj⟩
+  have opposite : TcIter k y%2=0 ↔ TcIter k x%2≠0 := seat_lift_toggles_even k x
+  rw [Nat.add_comm (2^k) x]
+  change seatDropMark k q x + seatDropMark k q y = _
+  by_cases gap : 3^q < 2^(k+1) <;> by_cases even : TcIter k x%2=0 <;>
+    simp [seatDropMark,seatPrefixMark,h,same k le_rfl,opposite,gap,even]
+
+/-- Above the same height cutoff, the exact first-drop histogram selects
+a single even extension of each eligible surviving prefix. -/
+theorem seatPrefixCount_first_drop_progression (k q a d : ℕ) (odd : d%2=1)
+    (big : (k+1)*2^(k+1) ≤ 3*a) :
+    ((range (2^(k+1))).filter (fun i ↦
+      seatProgressionFirstDrop k a d i ∧ oddCount k (a+d*i)=q)).card =
+      if 3^q < 2^(k+1) then seatPrefixCount k q else 0 := by
+  have card := seat_progression_card (k+1) a d odd
+    (fun i ↦ seatProgressionFirstDrop k a d i ∧ oddCount k (a+d*i)=q)
+    (fun r ↦ (seatPrefixSafe k r ∧ oddCount k r=q) ∧ TcIter k r%2=0 ∧ 3^q < 2^(k+1))
+    (by
+      intro i _
+      let x := a+d*i
+      let r := x%2^(k+1)
+      let t := x/2^(k+1)
+      have eq : r+2^(k+1)*t=x := Nat.mod_add_div _ _
+      have same (l : ℕ) (hl : l ≤ k+1) : oddCount l x = oddCount l r := by
+        simpa only [eq] using forward_shift_prefix_oddCount r (k+1) t l hl
+      have parity : SameForwardParity r x (k+1) := by
+        simpa only [eq] using (forward_shift_word_affine r (k+1) t).1
+      have safe : seatPrefixSafe k x ↔ seatPrefixSafe k r :=
+        ⟨fun f l hl ↦ by simpa only [same l (by omega)] using f l hl,
+         fun f l hl ↦ by simpa only [same l (by omega)] using f l hl⟩
+      have large : (k+1)*2^(k+1) ≤ 3*x := big.trans (by dsimp [x]; omega)
+      change (((∀ j ≤ k, x ≤ TcIter j x) ∧ TcIter (k+1) x < x) ∧ oddCount k x=q) ↔
+        (seatPrefixSafe k r ∧ oddCount k r=q) ∧ TcIter k r%2=0 ∧ 3^q < 2^(k+1)
+      rw [← seat_first_drop_band large,safe,← parity k (Nat.lt_succ_self k),same k (Nat.le_succ k)]
+      constructor
+      · rintro ⟨⟨h,e,g⟩,n⟩
+        exact ⟨⟨h,n⟩,e,n ▸ g⟩
+      · rintro ⟨⟨h,n⟩,e,g⟩
+        exact ⟨⟨h,e,n.symm ▸ g⟩,n⟩)
+  rw [card,Finset.card_filter]
+  change (∑ x ∈ range (2^(k+1)), seatDropMark k q x) = _
+  conv_lhs => rw [pow_succ,mul_two,sum_range_add,← sum_add_distrib]
+  simp only [seat_drop_mark_pair]
+  by_cases gap : 3^q < 2^(k+1) <;> simp [gap,seatPrefixCount]
+
+private theorem seatPrefixCount_pos_iff (k q : ℕ) :
+    0 < seatPrefixCount k q ↔ q≤k ∧ 2^k ≤ 3^q := by
+  rw [seatPrefixCount_eq_card,Finset.card_pos]
+  constructor
+  · rintro ⟨x,hx⟩
+    obtain ⟨safe,count⟩ := (mem_filter.mp hx).2
+    exact ⟨count ▸ seatPrefixOdd_le k x,count ▸ safe k le_rfl⟩
+  · rintro ⟨qk,high⟩
+    let w (i : ℕ) : ℕ := if i<q then 1 else 0
+    obtain ⟨x,⟨hx,word⟩,_⟩ := forward_parity_word_canonical k w
+      (fun i _ ↦ by dsimp [w]; split <;> decide)
+    have count (j : ℕ) (jk : j ≤ k) : oddCount j x = min j q := by
+      induction j with
+      | zero => simp [oddCount]
+      | succ j ih =>
+        rw [oddCount_succ,ih (by omega),word j (by omega)]
+        by_cases jq : j<q
+        · simp [w,jq,min_eq_left (by omega : j≤q)]
+        · simp [w,jq,min_eq_right (by omega : q≤j),min_eq_right (by omega : q≤j+1)]
+    refine ⟨x,mem_filter.mpr ⟨mem_range.mpr hx,?_,by rw [count k le_rfl,min_eq_right qk]⟩⟩
+    · intro j jk
+      rw [count j jk]
+      by_cases jq : j≤q
+      · rw [min_eq_left jq]
+        exact Nat.pow_le_pow_left (by decide : 2≤3) _
+      · rw [min_eq_right (by omega : q≤j)]
+        exact (Nat.pow_le_pow_right (by decide : 0 < 2) jk).trans high
+
+/-- An eligible full progression contains a first drop at step k+1
+with q preceding odd steps exactly in the multiplicative band. -/
+theorem seatPrefixCount_first_drop_exists_iff (k q a d : ℕ) (odd : d%2=1)
+    (big : (k+1)*2^(k+1) ≤ 3*a) :
+    (∃ i < 2^(k+1), seatProgressionFirstDrop k a d i ∧ oddCount k (a+d*i)=q) ↔
+      2^k ≤ 3^q ∧ 3^q < 2^(k+1) := by
+  have has : (∃ i < 2^(k+1), seatProgressionFirstDrop k a d i ∧ oddCount k (a+d*i)=q) ↔
+      0 < ((range (2^(k+1))).filter (fun i ↦
+        seatProgressionFirstDrop k a d i ∧ oddCount k (a+d*i)=q)).card := by
+    rw [Finset.card_pos,Finset.Nonempty]
+    simp only [mem_filter,mem_range]
+  rw [has,seatPrefixCount_first_drop_progression k q a d odd big]
+  by_cases gap : 3^q < 2^(k+1)
+  · have qk : q≤k := by
+      by_contra! high
+      have le := (Nat.pow_le_pow_right (by decide : 0<2) (show k+1 ≤ q by omega)).trans
+        (Nat.pow_le_pow_left (by decide : 2≤3) q)
+      exact (Nat.not_lt_of_ge le) gap
+    simp [gap,seatPrefixCount_pos_iff,qk]
+  · simp [gap]
+
+/-- The band contains at most one power of three: a factor of three
+cannot fit between these consecutive powers of two. -/
+theorem seat_first_drop_band_unique {k p q : ℕ}
+    (hp : 2^k ≤ 3^p ∧ 3^p < 2^(k+1)) (hq : 2^k ≤ 3^q ∧ 3^q < 2^(k+1)) : p=q := by
+  have noLt {u v : ℕ} (low : 2^k ≤ 3^u) (high : 3^v < 2^(k+1)) : ¬ u<v := by
+    intro lt
+    have step := Nat.pow_le_pow_right (by decide : 0<3) (show u+1≤v by omega)
+    rw [pow_succ (3:ℕ)] at step
+    rw [pow_succ (2:ℕ)] at high
+    omega
+  exact Nat.le_antisymm (Nat.le_of_not_gt (noLt hq.1 hp.2))
+    (Nat.le_of_not_gt (noLt hp.1 hq.2))
 
 end ChainReading

@@ -1328,6 +1328,12 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatPrefixCount_total_progression
 #check ChainReading.seatPrefixCount_progression_boundary
 #print axioms ChainReading.seatPrefixCount_progression_boundary
+#check ChainReading.seatPrefixCount_first_drop_progression
+#print axioms ChainReading.seatPrefixCount_first_drop_progression
+#check ChainReading.seatPrefixCount_first_drop_exists_iff
+#print axioms ChainReading.seatPrefixCount_first_drop_exists_iff
+#check ChainReading.seat_first_drop_band_unique
+#print axioms ChainReading.seat_first_drop_band_unique
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

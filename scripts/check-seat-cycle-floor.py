@@ -220,7 +220,33 @@ def verify_prefix_count_rows():
         results.append((horizon, sum(words)))
     if sum(orbit_histogram(1, 2, 2)) != 0 or sum(orbit_histogram(2, 1, 1)) != 2:
         raise AssertionError("expected failure of exact count outside its hypotheses")
-    return results
+    first_drop_blocks = 0
+    for depth in range(12):
+        horizon = depth + 1
+        expected = [
+            count if 3**q < 2**horizon else 0
+            for q, count in enumerate(explicit_words(depth))
+        ]
+        minimum = (horizon * 2**horizon + 2) // 3
+        for start, stride in ((minimum, 1), (minimum + 1, 3), (minimum + 2, 17)):
+            got = [0] * (depth + 1)
+            for x in range(start, start + stride * 2**horizon, stride):
+                y = x
+                q = 0
+                for _ in range(depth):
+                    q += y % 2
+                    y = step(y)
+                    if y < x:
+                        break
+                else:
+                    if step(y) < x:
+                        if y % 2 != 0:
+                            raise AssertionError(("first drop must end even", horizon, x))
+                        got[q] += 1
+            if got != expected:
+                raise AssertionError(("first-drop histogram", horizon, start, stride, got, expected))
+            first_drop_blocks += 1
+    return results, first_drop_blocks
 
 
 def verify_compatible_odd_tails():
@@ -304,8 +330,10 @@ def main():
     checked = verify_lift_thresholds()
     print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
     print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
-    for horizon, count in verify_prefix_count_rows():
+    prefix_rows, first_drop_blocks = verify_prefix_count_rows()
+    for horizon, count in prefix_rows:
         print(f"K={horizon}: {count} surviving prefix classes independently counted")
+    print(f"{first_drop_blocks} exact first-drop histograms independently replayed")
     odd_stages, mixed_stages = verify_compatible_odd_tails()
     print(f"{odd_stages} compatible odd-tail stages independently replayed")
     print(f"{mixed_stages} compatible mixed-tail stages independently replayed")
