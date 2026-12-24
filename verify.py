@@ -613,6 +613,13 @@ REQUIRED = (
     'ChainReading.scaledThree_exists_first_odd',
     'ChainReading.scaledThreeOriginalSeat_stream_injective',
     'ChainReading.scaledThreeOriginalSeat_zero_parameter_blind',
+    'ChainReading.scaledThreePhysicalRead_eq',
+    'ChainReading.scaledThree_full_read_iff_minBulk',
+    'ChainReading.scaledThree_read_missing_below_minBulk',
+    'ChainReading.scaledThree_minBulk_eq_one_of_bound',
+    'ChainReading.scaledThree_minBulk_five_three_example',
+    'ChainReading.scaledThree_minBulk_parameter_pair',
+    'ChainReading.scaledThree_minBulk_eventually_one',
 )
 
 
