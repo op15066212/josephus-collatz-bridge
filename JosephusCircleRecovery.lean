@@ -760,4 +760,183 @@ theorem not_circleSweepRealizesOrbit_three_four (v : Option ℕ) :
   have small := ((circleSweepRealizesOrbit_iff 3 (4,v)).mp h).2 2 (by decide)
   exact (by decide : ¬ citer 2 3≤4) small
 
+/-- Edge between original seats of odd rank in a report-three circle.
+Its clock `e` counts the extra halvings after the first two standard steps. -/
+def CircleOddSeatEdge (N s t e : ℕ) : Prop :=
+  s≤N ∧ t≤N ∧ s%3=1 ∧ t%3=1 ∧
+    s+1=2^e*firstSweepCount 3 t
+
+/-- The first positive-time odd state after an odd source occurs at `e+2`. -/
+def CircleFirstOddReturn (r z e : ℕ) : Prop :=
+  z%2=1 ∧ citer (e+2) r=z ∧ ∀ k≤e, (citer (k+1) r)%2=0
+
+private theorem citer_even_prefix_factor {x a : ℕ}
+    (even : ∀ k<a, (citer k x)%2=0) :
+    x=2^a*citer a x := by
+  induction a with
+  | zero => simp [citer]
+  | succ a ih =>
+    have ea := even a (by omega)
+    have rel : citer a x=2*citer (a+1) x := by
+      change citer a x=2*collatz (citer a x)
+      rw [collatz_even ea]
+      omega
+    calc
+      x=2^a*citer a x := ih fun k hk ↦ even k (by omega)
+      _=2^(a+1)*citer (a+1) x := by rw [rel,pow_succ,Nat.mul_assoc]
+
+private theorem circleFirstOddReturn_iff_factor {r z e : ℕ} :
+    CircleFirstOddReturn r z e ↔
+      z%2=1 ∧ collatz r=2^(e+1)*z := by
+  have split (k : ℕ) : citer (k+1) r=citer k (collatz r) := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      change collatz (citer (k+1) r)=collatz (citer k (collatz r))
+      rw [ih]
+  constructor
+  · rintro ⟨odd,endpt,even⟩
+    refine ⟨odd,?_⟩
+    have f := citer_even_prefix_factor (x := collatz r) (a := e+1)
+      (fun k hk ↦ (split k) ▸ even k (by omega))
+    rwa [← split (e+1),endpt] at f
+  · rintro ⟨odd,f⟩
+    have start : citer 1 r=2^(e+1)*z := f
+    refine ⟨odd,?_,?_⟩
+    · rw [show e+2=1+(e+1) by omega]
+      exact citer_even_suffix r 1 (e+1) z start
+    · intro k hk
+      have eq : citer 1 r=2^k*(2^(e+1-k)*z) := by
+        rw [← Nat.mul_assoc,← pow_add,show k+(e+1-k)=e+1 by omega]
+        exact start
+      rw [Nat.add_comm k 1,citer_even_suffix _ _ _ _ eq]
+      rw [show e+1-k=(e-k)+1 by omega,pow_succ,Nat.mul_comm (2^(e-k)) 2,Nat.mul_assoc]
+      omega
+
+theorem circleOddSeatEdge_iff_clock {N r z e : ℕ} (odd : r%2=1) :
+    CircleOddSeatEdge N (firstSweepSeat 3 r) (firstSweepSeat 3 z) e ↔
+    firstSweepSeat 3 r≤N ∧ firstSweepSeat 3 z≤N ∧ CircleFirstOddReturn r z e := by
+  have rp : 0<r := by omega
+  have three : 2≤(3:ℕ) := by decide
+  have sr : firstSweepSeat 3 r%3=1 := by unfold firstSweepSeat; omega
+  have clk : collatz r=2*(firstSweepSeat 3 r+1) := by rw [collatz_odd odd]; unfold firstSweepSeat; omega
+  have zr : firstSweepSeat 3 z%3=1 ↔ z%2=1 := by unfold firstSweepSeat; omega
+  constructor
+  · rintro ⟨fit,fitz,_,sz,read⟩
+    have zo := zr.mp sz
+    have zp : 0<z := by omega
+    have rank := (firstSweepSeat_spec three zp).2.2
+    refine ⟨fit,fitz,circleFirstOddReturn_iff_factor.mpr ⟨zo,?_⟩⟩
+    rw [rank] at read
+    rw [clk,read,pow_succ,Nat.mul_comm (2^e) 2,Nat.mul_assoc]
+  · rintro ⟨fit,fitz,clock⟩
+    obtain ⟨zo,read⟩ := circleFirstOddReturn_iff_factor.mp clock
+    refine ⟨fit,fitz,sr,zr.mpr zo,?_⟩
+    rw [(firstSweepSeat_spec three (by omega : 0<z)).2.2]
+    rw [clk,pow_succ,Nat.mul_comm (2^e) 2,Nat.mul_assoc] at read
+    omega
+
+theorem circleOddSeatEdge_inverse_iff {N s t e : ℕ} (ht : t≤N) (oddSeat : t%3=1) :
+    CircleOddSeatEdge N s t e ↔
+      s=2^e*firstSweepCount 3 t-1 ∧
+      2^e*firstSweepCount 3 t≤N+1 ∧
+      (2^e*firstSweepCount 3 t)%3=2 := by
+  have pos : 0<firstSweepCount 3 t := by rw [firstSweepCount_eq]; omega
+  have power : 0<2^e := by positivity
+  have bp := Nat.mul_pos power pos
+  unfold CircleOddSeatEdge
+  omega
+
+private theorem two_pow_mod_three_seat (e : ℕ) :
+    2^e%3=(if e%2=0 then 1 else 2) := by
+  induction e with
+  | zero => decide
+  | succ e ih =>
+    rw [pow_succ,Nat.mul_mod,ih]
+    by_cases he : e%2=0
+    · rw [ite_eq_left he,ite_eq_right (by omega)]
+    · rw [ite_eq_right he,ite_eq_left (by omega)]
+
+/-- The inverse branch is unique at each clock, restricted by the
+circle boundary and a parity rule depending on the target rank. -/
+theorem circleOddSeatEdge_inverse_parity_iff {N s t e : ℕ}
+    (ht : t≤N) (oddSeat : t%3=1) :
+    CircleOddSeatEdge N s t e ↔
+      s=2^e*firstSweepCount 3 t-1 ∧
+      2^e*firstSweepCount 3 t≤N+1 ∧
+      (firstSweepCount 3 t%3=1 ∧ e%2=1 ∨
+        firstSweepCount 3 t%3=2 ∧ e%2=0) := by
+  rw [circleOddSeatEdge_inverse_iff ht oddSeat,Nat.mul_mod,two_pow_mod_three_seat]
+  by_cases he : e%2=0
+  · rw [ite_eq_left he]
+    omega
+  · rw [ite_eq_right he]
+    omega
+
+/-- Enlarging a circle changes only which vertices fit, not
+the clocks or edges between the old vertices. -/
+theorem circleOddSeatEdge_restrict {N M s t e : ℕ} (h : N≤M) :
+    CircleOddSeatEdge N s t e ↔
+      CircleOddSeatEdge M s t e ∧ s≤N ∧ t≤N := by
+  unfold CircleOddSeatEdge
+  constructor
+  · rintro ⟨hs,ht,rest⟩
+    exact ⟨⟨hs.trans h,ht.trans h,rest⟩,hs,ht⟩
+  · rintro ⟨⟨_,_,rest⟩,hs,ht⟩
+    exact ⟨hs,ht,rest⟩
+
+/-- A target whose rank is divisible by three has no incoming edge,
+regardless of the size of the circle. -/
+theorem circleOddSeatEdge_no_incoming_of_three_dvd {N s t e : ℕ}
+    (edge : CircleOddSeatEdge N s t e) :
+    firstSweepCount 3 t%3≠0 := by
+  obtain ⟨hs,ht,os,ot,read⟩ := edge
+  intro zero
+  have p : (2^e*firstSweepCount 3 t)%3=0 := by
+    rw [Nat.mul_mod,zero,Nat.mul_zero,Nat.zero_mod]
+  omega
+
+/-- The graph on odd-ranked seats has no spurious edges:
+reading the actual two ranks recovers the first odd return. -/
+theorem circleOddSeatEdge_iff_actual_ranks {N s t e : ℕ}
+    (os : s%3=1) (ot : t%3=1) :
+    CircleOddSeatEdge N s t e ↔
+      s≤N ∧ t≤N ∧ CircleFirstOddReturn (firstSweepCount 3 s) (firstSweepCount 3 t) e := by
+  have three : 2≤(3:ℕ) := by decide
+  have ro : firstSweepCount 3 s%2=1 := by rw [firstSweepCount_eq]; omega
+  have p := circleOddSeatEdge_iff_clock (N:=N) (z:=firstSweepCount 3 t) (e:=e) ro
+  rwa [firstSweepSeat_count three (by omega : s%3≠0),
+    firstSweepSeat_count three (by omega : t%3≠0)] at p
+
+private theorem circleFirstOddReturn_clock_unique {r z z' e f : ℕ}
+    (a : CircleFirstOddReturn r z e) (b : CircleFirstOddReturn r z' f) : e=f := by
+  have notLt {u v g h : ℕ} (p : CircleFirstOddReturn r u g)
+      (q : CircleFirstOddReturn r v h) : ¬ g<h := by
+    intro lt
+    have even := q.2.2 (g+1) (by omega)
+    rw [show g+1+1=g+2 by omega,p.2.1,p.1] at even
+    omega
+  have h₁ := notLt a b
+  have h₂ := notLt b a
+  omega
+
+/-- If the successor is inside, its seat and clock are uniquely
+determined; truncation may remove that successor. -/
+theorem circleOddSeatEdge_functional {N s t u e f : ℕ}
+    (a : CircleOddSeatEdge N s t e) (b : CircleOddSeatEdge N s u f) :
+    t=u ∧ e=f := by
+  have p := ((circleOddSeatEdge_iff_actual_ranks a.2.2.1 a.2.2.2.1).mp a).2.2
+  have q := ((circleOddSeatEdge_iff_actual_ranks b.2.2.1 b.2.2.2.1).mp b).2.2
+  have clocks := circleFirstOddReturn_clock_unique p q
+  have rank : firstSweepCount 3 t=firstSweepCount 3 u := by
+    rw [clocks] at p
+    exact p.2.1.symm.trans q.2.1
+  have three : 2≤(3:ℕ) := by decide
+  exact ⟨(firstSweepSeat_count three (by have := a.2.2.2.1; omega : t%3≠0)).symm.trans
+    (rank ▸ firstSweepSeat_count three (by have := b.2.2.2.1; omega : u%3≠0)),clocks⟩
+
+theorem circleOddSeatEdge_example :
+    CircleOddSeatEdge 7 4 7 0 ∧ CircleOddSeatEdge 7 7 1 3 ∧
+    ¬ CircleOddSeatEdge 6 4 7 0 := by unfold CircleOddSeatEdge; decide +kernel
+
 end JosephusCircleRecovery

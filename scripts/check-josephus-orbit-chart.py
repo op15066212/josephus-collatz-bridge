@@ -294,6 +294,39 @@ def check_orbit_sweep_capacity() -> int:
     return len(seeds)
 
 
+def check_circle_odd_seat_edges() -> int:
+    cases = 0
+    for size in range(97):
+        _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
+        seats = sorted(live)
+        observed: set[tuple[int, int, int]] = set()
+        for rank, source in enumerate(seats, 1):
+            if rank % 2 == 0:
+                continue
+            successor = 3 * rank + 1
+            time = 1
+            while successor % 2 == 0:
+                successor //= 2
+                time += 1
+            if successor <= len(seats):
+                observed.add((source, seats[successor - 1], time - 2))
+        predicted: set[tuple[int, int, int]] = set()
+        for rank, target in enumerate(seats, 1):
+            if target % 3 != 1:
+                require(rank % 2 == 0, size, rank, target)
+                continue
+            product = rank
+            e = 0
+            while product <= size + 1:
+                if (rank % 3, e % 2) in ((1, 1), (2, 0)):
+                    predicted.add((product - 1, target, e))
+                product *= 2
+                e += 1
+        require(observed == predicted, size, observed - predicted, predicted - observed)
+        cases += len(observed)
+    return cases
+
+
 def main() -> None:
     walls = [1]
 
@@ -379,6 +412,7 @@ def main() -> None:
     rewind_runs, rewind_traces = check_circle_recovery()
     sweep_fibres, sweep_probes = check_sweep_observation_fibres()
     orbit_capacity = check_orbit_sweep_capacity()
+    odd_seat_edges = check_circle_odd_seat_edges()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -388,6 +422,7 @@ def main() -> None:
         f"{rewind_traces} replayed transcripts, {sweep_fibres} sweep states, "
         f"{sweep_probes} observation probes, "
         f"{orbit_capacity} orbit capacity boundaries, "
+        f"{odd_seat_edges} odd-seat edges, "
         "64 wrap states; all checks passed"
     )
 
