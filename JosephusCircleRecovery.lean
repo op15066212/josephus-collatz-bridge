@@ -531,4 +531,112 @@ theorem circleSweepDecode_resume {q N : ℕ} (hq : 2≤q) :
   · next h => rw [h,sweepResumeRanks_boundary hq]
   · rfl
 
+private def resumeVictimRank (c r i : ℕ) : ℕ :=
+  if i<r then c+1+i else 1+(i-r)
+
+private theorem circleDelete_twoResumeRuns_read (f : ℕ → α) (q c r : ℕ) :
+    (circleDelete q (twoResumeRuns c r)).map (fun p ↦ f p.1) =
+      if r+c<2 then none else some (f (resumeVictimRank c r ((q-1)%(r+c)))) := by
+  have len : (twoResumeRuns c r).length=r+c := by simp [twoResumeRuns]
+  by_cases small : r+c<2
+  · rw [circleDelete,len,ite_eq_left small,ite_eq_left small]
+    rfl
+  · let i := (q-1)%(r+c)
+    have ilt : i<r+c := Nat.mod_lt _ (by omega)
+    rw [circleDelete,len,ite_eq_right small,ite_eq_right small]
+    dsimp only
+    rw [show (q-1)%(r+c)=i from rfl]
+    by_cases early : i<r
+    · have drop : (twoResumeRuns c r).drop i =
+          (c+1+i)::(List.range' (c+1+i+1) (r-i-1) ++ List.range' 1 c) := by
+        unfold twoResumeRuns
+        rw [List.drop_append_of_le_length (by simpa using early.le),List.drop_range']
+        have succ : r-i=(r-i-1)+1 := by omega
+        rw [succ,List.range'_succ]
+        simp only [Nat.mul_one,Nat.add_sub_cancel,List.cons_append]
+      rw [drop,resumeVictimRank,ite_eq_left early]
+      rfl
+    · have drop : (twoResumeRuns c r).drop i =
+          (1+(i-r))::List.range' (1+(i-r)+1) (c-(i-r)-1) := by
+        unfold twoResumeRuns
+        rw [List.drop_append,List.drop_range',List.length_range',List.drop_range']
+        have zero : r-i=0 := by omega
+        have succ : c-(i-r)=(c-(i-r)-1)+1 := by omega
+        rw [zero,succ,List.range'_succ]
+        simp only [List.range'_zero,List.nil_append,Nat.mul_one,Nat.add_sub_cancel]
+      rw [drop,resumeVictimRank,ite_eq_right early]
+      rfl
+
+/-- Compute the post-sweep observation without making the circle.
+The remainder can be smaller than one counting step; the modulus
+in the index handles a second wrap as well as the long case. -/
+def circleSweepEncode (q N : ℕ) : ℕ × Option ℕ :=
+  let r := N%q
+  let c := (q-1)*(N/q)
+  let L := r+c
+  (L, if L<2 then none else some (firstSweepSeat q (resumeVictimRank c r ((q-1)%L))))
+
+theorem circleSweepEncode_eq {q N : ℕ} (hq : 2≤q) :
+    circleSweepEncode q N = circleSweepVictimSummary q N := by
+  apply Prod.ext
+  · simp [circleSweepEncode,circleSweepVictimSummary,circleRun_firstSweep_by_rank _ _ hq,
+      sweepResumeRanks]
+  · simp only [circleSweepEncode,circleSweepVictimSummary,circleRun_firstSweep_by_rank _ _ hq,
+      circleDelete_map,Option.map_map,Function.comp_def]
+    exact (circleDelete_twoResumeRuns_read (firstSweepSeat q) q ((q-1)*(N/q)) (N%q)).symm
+
+/-- An arithmetic recognition test on arbitrary observations, using
+only decode followed by encode. No circular replay is needed. -/
+def circleSweepValidate (q : ℕ) (obs : ℕ × Option ℕ) : Bool :=
+  decide (circleSweepEncode q (circleSweepDecode q obs)=obs)
+
+theorem circleSweepValidate_iff {q : ℕ} (hq : 2≤q) (obs : ℕ × Option ℕ) :
+    circleSweepValidate q obs=true ↔ ∃ N, circleSweepVictimSummary q N=obs := by
+  simp only [circleSweepValidate,decide_eq_true_eq,circleSweepEncode_eq hq]
+  constructor
+  · intro h
+    exact ⟨_,h⟩
+  · rintro ⟨N,rfl⟩
+    rw [circleSweepDecode_correct hq,circle_after_sweep_victim_summary_iff hq]
+    split
+    · next eq => exact Or.inr (Or.inr ⟨rfl,eq⟩)
+    · exact Or.inl rfl
+
+/-- Recognize a compatible report-three circle and odd Collatz
+readout together. The largest compatible size is sufficient for
+the seat-fit test; no eliminations need be replayed. -/
+theorem circleSweepValidate_odd_readout_iff (obs : ℕ × Option ℕ) {r s z y : ℕ}
+    (odd : r%2=1) :
+    (∃ N, circleSweepVictimSummary 3 N=obs ∧ FirstSweepSurvivor 3 N r s ∧
+      CollatzIterate.collatz r=z ∧ CollatzIterate.collatz z=y) ↔
+    circleSweepValidate 3 obs=true ∧ s=firstSweepSeat 3 r ∧
+      s≤circleSweepDecode 3 obs ∧ z=2*(s+1) ∧ y=s+1 := by
+  have three : 2≤(3:ℕ) := by decide
+  have rp : 0<r := by omega
+  constructor
+  · rintro ⟨N,eq,surv,hz,hy⟩
+    have seat := (firstSweepSurvivor_iff three rp).mp surv
+    have clocks := firstSweep_three_odd_clocks odd surv
+    have upper : N≤circleSweepDecode 3 obs := by
+      rw [← eq,circleSweepDecode_correct three]
+      split <;> omega
+    have sz := hz.symm.trans clocks.1
+    have sy : y=s+1 := by rw [← hy,sz,clocks.2]
+    exact ⟨(circleSweepValidate_iff three obs).mpr ⟨N,eq⟩,seat.1,seat.2.trans upper,sz,sy⟩
+  · rintro ⟨valid,seat,fit,rfl,rfl⟩
+    have eq : circleSweepVictimSummary 3 (circleSweepDecode 3 obs)=obs := by
+      simpa only [circleSweepValidate,decide_eq_true_eq,circleSweepEncode_eq three] using valid
+    have surv := (firstSweepSurvivor_iff three rp).mpr ⟨seat,fit⟩
+    have clocks := firstSweep_three_odd_clocks odd surv
+    exact ⟨_,eq,surv,clocks.1,clocks.2⟩
+
+/-- A wrong label is rejected even at a possible survivor count;
+a short resumed circle can nevertheless wrap and emit a victim. -/
+theorem circleSweepValidate_examples :
+    circleSweepValidate 3 (4,some 1)=true ∧
+    circleSweepValidate 3 (4,some 4)=true ∧
+    circleSweepValidate 3 (4,some 2)=false ∧
+    circleSweepValidate 5 (3,some 2)=true := by
+  decide +kernel
+
 end JosephusCircleRecovery

@@ -206,8 +206,20 @@ def decode_sweep_size(q: int, count: int, victim: int | None) -> int:
     return count + count // (q - 1) - int(q <= count and victim == 1)
 
 
-def check_sweep_observation_fibres() -> int:
+def encode_sweep_observation(q: int, size: int) -> tuple[int, int | None]:
+    full, r = divmod(size, q)
+    c = (q - 1) * full
+    count = c + r
+    if count < 2:
+        return count, None
+    i = (q - 1) % count
+    rank = c + 1 + i if i < r else 1 + i - r
+    return count, rank + (rank - 1) // (q - 1)
+
+
+def check_sweep_observation_fibres() -> tuple[int, int]:
     cases = 0
+    probes = 0
     for q in range(2, 33):
         by_summary: dict[tuple[int, int], list[int]] = defaultdict(list)
         by_next_victim: dict[tuple[int, int | None], list[int]] = defaultdict(list)
@@ -219,6 +231,7 @@ def check_sweep_observation_fibres() -> int:
             by_summary[len(live), live[0] if live else 0].append(count)
             first, _ = replay_circle(q, 1, live)
             summary = len(live), first[0] if first else None
+            require(encode_sweep_observation(q, count) == summary, q, count, live)
             by_next_victim[summary].append(count)
             decoded = decode_sweep_size(q, *summary)
             require(decoded == (q if count == q - 1 else count), q, count, summary, decoded)
@@ -238,7 +251,16 @@ def check_sweep_observation_fibres() -> int:
         expected = [[q - 1, q]]
         for table in (by_summary, by_next_victim, *by_replay):
             require([bag for bag in table.values() if len(bag) > 1] == expected, q, table)
-    return cases
+        # For count <= 70, any actual size is <= 2 * count <= 140,
+        # already covered by the independent replay table above.
+        for count in range(71):
+            for victim in (None, *range(81)):
+                summary = (count, victim)
+                decoded = decode_sweep_size(q, *summary)
+                require((encode_sweep_observation(q, decoded) == summary) ==
+                        (summary in by_next_victim), q, summary, decoded)
+                probes += 1
+    return cases, probes
 
 
 def main() -> None:
@@ -324,7 +346,7 @@ def main() -> None:
     grouping_cases = check_radix_grouping()
     return_cases = check_radix_returns()
     rewind_runs, rewind_traces = check_circle_recovery()
-    sweep_fibres = check_sweep_observation_fibres()
+    sweep_fibres, sweep_probes = check_sweep_observation_fibres()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -332,6 +354,7 @@ def main() -> None:
         f"{gluing_cases} glued representatives, {grouping_cases} grouped triples, "
         f"{return_cases} return representatives, {rewind_runs} rewound runs, "
         f"{rewind_traces} replayed transcripts, {sweep_fibres} sweep states, "
+        f"{sweep_probes} observation probes, "
         "64 wrap states; all checks passed"
     )
 

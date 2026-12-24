@@ -1524,6 +1524,14 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.circleSweepDecodeSizes_spec
 #check JosephusCircleRecovery.circleSweepDecode_resume
 #print axioms JosephusCircleRecovery.circleSweepDecode_resume
+#check JosephusCircleRecovery.circleSweepEncode_eq
+#print axioms JosephusCircleRecovery.circleSweepEncode_eq
+#check JosephusCircleRecovery.circleSweepValidate_iff
+#print axioms JosephusCircleRecovery.circleSweepValidate_iff
+#check JosephusCircleRecovery.circleSweepValidate_odd_readout_iff
+#print axioms JosephusCircleRecovery.circleSweepValidate_odd_readout_iff
+#check JosephusCircleRecovery.circleSweepValidate_examples
+#print axioms JosephusCircleRecovery.circleSweepValidate_examples
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
