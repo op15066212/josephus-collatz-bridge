@@ -1027,3 +1027,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_odd_class_of_seat_run
 #check ChainReading.forward_clock_does_not_determine_first_class
 #print axioms ChainReading.forward_clock_does_not_determine_first_class
+#check ChainReading.odd_lattice_correction_bound
+#print axioms ChainReading.odd_lattice_correction_bound
+#check ChainReading.odd_lattice_extremizer
+#print axioms ChainReading.odd_lattice_extremizer
+#check ChainReading.forward_lattice_class_budget
+#print axioms ChainReading.forward_lattice_class_budget
+#check ChainReading.forward_lattice_class_clock_descent
+#print axioms ChainReading.forward_lattice_class_clock_descent
+#check ChainReading.forward_lattice_clock_example_343
+#print axioms ChainReading.forward_lattice_clock_example_343

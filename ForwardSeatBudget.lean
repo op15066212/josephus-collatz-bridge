@@ -412,4 +412,196 @@ theorem forward_clock_does_not_determine_first_class :
     decide
   · decide
 
+
+/-- Consecutive lattice points starting at a class floor. -/
+def oddLatticeProduct (f : ℕ → ℕ) (L : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | n+1 => f L * oddLatticeProduct f (L+6) n
+
+/-- Distinct heights in one residue class, above a floor belonging to that
+class, have no larger product of corrections than the lowest allowed heights.
+The inequality is cross-multiplied to use exact integers. -/
+theorem odd_lattice_correction_bound (S : Finset ℕ) (L r : ℕ)
+    (res : L%6 = r) (good : ∀ y ∈ S, L ≤ y ∧ y%6 = r) :
+    (∏ y ∈ S, (3*y+1))*oddLatticeProduct (fun y ↦ 3*y) L S.card ≤
+      oddLatticeProduct (fun y ↦ 3*y+1) L S.card*(∏ y ∈ S, (3*y)) := by
+  induction S using Finset.induction_on_min generalizing L with
+  | empty => simp [oddLatticeProduct]
+  | insert a S lower ih =>
+    have ha := good a (Finset.mem_insert_self _ _)
+    have out : a ∉ S := fun m ↦ (lower _ m).false
+    have follow := ih (L+6) (by omega) (fun y hy ↦ by
+      have ⟨h,q⟩ := good y (Finset.mem_insert_of_mem hy)
+      have z := lower y hy
+      exact ⟨by omega,q⟩)
+    have first : (3*a+1)*(3*L) ≤ (3*L+1)*(3*a) := by nlinarith [ha.1]
+    rw [Finset.prod_insert out,Finset.prod_insert out,Finset.card_insert_of_notMem out,
+      oddLatticeProduct,oddLatticeProduct]
+    simpa only [mul_assoc,mul_left_comm,mul_comm] using Nat.mul_le_mul first follow
+
+theorem odd_lattice_den_pos {L : ℕ} (pos : 0 < L) (n : ℕ) :
+    0 < oddLatticeProduct (fun y ↦ 3*y) L n := by
+  induction n generalizing L with
+  | zero => simp [oddLatticeProduct]
+  | succ n ih =>
+    rw [oddLatticeProduct]
+    exact Nat.mul_pos (Nat.mul_pos (by decide) pos) (ih (by omega))
+
+private def oddLattice (L : ℕ) : ℕ → Finset ℕ
+  | 0 => ∅
+  | n+1 => insert L (oddLattice (L+6) n)
+
+/-- The lower lattice attains the product bound. Thus no tighter bound
+based only on a class floor and cardinality can apply to every such set. -/
+theorem odd_lattice_extremizer (L n : ℕ) :
+    ∃ S : Finset ℕ, S.card = n ∧
+      (∀ y ∈ S, L ≤ y ∧ y%6 = L%6) ∧
+      (∀ f : ℕ → ℕ, ∏ y ∈ S, f y = oddLatticeProduct f L n) := by
+  have H (L n : ℕ) :
+      (oddLattice L n).card = n ∧
+      (∀ y ∈ oddLattice L n, L ≤ y ∧ y%6 = L%6) ∧
+      (∀ f : ℕ → ℕ, ∏ y ∈ oddLattice L n, f y = oddLatticeProduct f L n) := by
+    induction n generalizing L with
+    | zero => simp [oddLattice,oddLatticeProduct]
+    | succ n ih =>
+      obtain ⟨hc,mem,hf⟩ := ih (L+6)
+      have no : L ∉ oddLattice (L+6) n := fun h ↦ by have z := (mem L h).1; omega
+      rw [oddLattice]
+      refine ⟨by rw [Finset.card_insert_of_notMem no,hc],?_,?_⟩
+      · intro y h
+        rcases Finset.mem_insert.mp h with rfl | m
+        · exact ⟨Nat.le_refl _,rfl⟩
+        · have ⟨a,b⟩ := mem y m
+          exact ⟨by omega,by omega⟩
+      · intro f
+        rw [Finset.prod_insert no,hf,oddLatticeProduct]
+  exact ⟨oddLattice L n,H L n⟩
+
+/-- Separate lattice floors replace the power approximation by exact
+products. The inputs need not be increasing in time. -/
+theorem forward_lattice_class_budget {x K L₁ L₅ : ℕ}
+    (r₁ : L₁%6 = 1) (r₅ : L₅%6 = 5) (h3 : x%3 ≠ 0)
+    (floor : ∀ i < K, (TcIter i x%6 = 1 → L₁ ≤ TcIter i x) ∧
+                      (TcIter i x%6 = 5 → L₅ ≤ TcIter i x))
+    (unique : ForwardOddInjective x K) :
+    let u := forwardOddClassCount x K 1
+    let v := forwardOddClassCount x K 5
+    (2^K*TcIter K x) * (oddLatticeProduct (fun y ↦ 3*y) L₁ u *
+        oddLatticeProduct (fun y ↦ 3*y) L₅ v) ≤
+      (3^(oddCount K x)*x) * (oddLatticeProduct (fun y ↦ 3*y+1) L₁ u *
+        oddLatticeProduct (fun y ↦ 3*y+1) L₅ v) := by
+  dsimp only
+  let S := forwardOddHeights x K
+  let U := S.filter (· % 6 = 1)
+  let V := S.filter (· % 6 = 5)
+  have H : ∀ y ∈ S, (y%6=1 → L₁ ≤ y) ∧ (y%6=5 → L₅ ≤ y) ∧
+      (y%6=1 ∨ y%6=5) := by
+    intro y mem
+    obtain ⟨i,hi,eq,odd⟩ := mem_forwardOddHeights.mp mem
+    have mod3 : y%3 ≠ 0 := eq ▸ forward_avoids_three_of_start h3 i
+    exact ⟨eq ▸ (floor i hi).1,eq ▸ (floor i hi).2,by omega⟩
+  have ofU : ∀ y ∈ U, L₁ ≤ y ∧ y%6=1 := by
+    intro y hy
+    obtain ⟨m,r⟩ := Finset.mem_filter.mp hy
+    exact ⟨(H y m).1 r,r⟩
+  have ofV : ∀ y ∈ V, L₅ ≤ y ∧ y%6=5 := by
+    intro y hy
+    obtain ⟨m,r⟩ := Finset.mem_filter.mp hy
+    exact ⟨(H y m).2.1 r,r⟩
+  have part : S.filter (· % 6 ≠ 1) = V := by
+    apply Finset.filter_congr
+    intro y hy
+    have h := (H y hy).2.2
+    omega
+  have prod (f : ℕ → ℕ) : (∏ a ∈ U, f a)*(∏ a ∈ V, f a) = ∏ a ∈ S, f a := by
+    rw [← part]
+    exact Finset.prod_filter_mul_prod_filter_not S (· % 6 = 1) f
+  have packing := Nat.mul_le_mul (odd_lattice_correction_bound U L₁ 1 r₁ ofU)
+    (odd_lattice_correction_bound V L₅ 5 r₅ ofV)
+  have packed : (∏ a ∈ S, (3*a+1))*
+      (oddLatticeProduct (fun y ↦ 3*y) L₁ U.card * oddLatticeProduct (fun y ↦ 3*y) L₅ V.card) ≤
+      (oddLatticeProduct (fun y ↦ 3*y+1) L₁ U.card * oddLatticeProduct (fun y ↦ 3*y+1) L₅ V.card)*
+      (∏ a ∈ S, (3*a)) := by
+    rw [← prod (fun y ↦ 3*y+1),← prod (fun y ↦ 3*y)]
+    let A := ∏ a ∈ U, (3*a+1)
+    let B := ∏ a ∈ V, (3*a+1)
+    let C := ∏ a ∈ U, (3*a)
+    let E := ∏ a ∈ V, (3*a)
+    let a := oddLatticeProduct (fun y ↦ 3*y) L₁ U.card
+    let b := oddLatticeProduct (fun y ↦ 3*y) L₅ V.card
+    let c := oddLatticeProduct (fun y ↦ 3*y+1) L₁ U.card
+    let d := oddLatticeProduct (fun y ↦ 3*y+1) L₅ V.card
+    change (A*a)*(B*b) ≤ (c*C)*(d*E) at packing
+    change (A*B)*(a*b) ≤ (c*d)*(C*E)
+    calc
+      _ = (A*a)*(B*b) := by ring
+      _ ≤ (c*C)*(d*E) := packing
+      _ = _ := by ring
+  have nz : 0 < ∏ a ∈ S, (3*a) := by
+    apply Finset.prod_pos
+    intro a m
+    have h := (H a m).2.2
+    exact Nat.mul_pos (by decide) (by omega)
+  obtain ⟨_,eq⟩ := forward_odd_product x K 1 unique
+  simp only [pow_one] at eq
+  apply Nat.le_of_mul_le_mul_right _ nz
+  change (2^K*TcIter K x)*(oddLatticeProduct (fun y ↦ 3*y) L₁ U.card *
+      oddLatticeProduct (fun y ↦ 3*y) L₅ V.card)*(∏ a ∈ S, (3*a)) ≤ _
+  rw [mul_right_comm (2^K*TcIter K x),eq]
+  simpa only [forwardOddClassCount,mul_assoc,mul_left_comm,mul_comm] using
+    Nat.mul_le_mul_left (3^oddCount K x*x) packed
+
+/-- The exact worst-case correction over the two classes gives an endpoint
+certificate using the class floors and the original-seat clock. -/
+theorem forward_lattice_class_clock_descent {x K L₁ L₅ : ℕ}
+    (r₁ : L₁%6 = 1) (r₅ : L₅%6 = 5) (hx : 0 < x) (h3 : x%3 ≠ 0)
+    (floor : ∀ i < K, (TcIter i x%6 = 1 → L₁ ≤ TcIter i x) ∧
+                      (TcIter i x%6 = 5 → L₅ ≤ TcIter i x))
+    (unique : ForwardOddInjective x K)
+    (margin : 3^(adaptiveRawOrderClock x K-K) *
+      (oddLatticeProduct (fun y ↦ 3*y+1) L₁ (forwardOddClassCount x K 1) *
+       oddLatticeProduct (fun y ↦ 3*y+1) L₅ (forwardOddClassCount x K 5)) <
+       2^K * (oddLatticeProduct (fun y ↦ 3*y) L₁ (forwardOddClassCount x K 1) *
+        oddLatticeProduct (fun y ↦ 3*y) L₅ (forwardOddClassCount x K 5))) :
+    TcIter K x < x := by
+  rw [adaptiveRawOrderClock_eq,Nat.add_sub_cancel_left] at margin
+  have h := forward_lattice_class_budget r₁ r₅ h3 floor unique
+  by_contra! ge
+  let D := oddLatticeProduct (fun y ↦ 3*y) L₁ (forwardOddClassCount x K 1) *
+        oddLatticeProduct (fun y ↦ 3*y) L₅ (forwardOddClassCount x K 5)
+  let U := oddLatticeProduct (fun y ↦ 3*y+1) L₁ (forwardOddClassCount x K 1) *
+        oddLatticeProduct (fun y ↦ 3*y+1) L₅ (forwardOddClassCount x K 5)
+  change 3^(oddCount K x)*U < 2^K*D at margin
+  change (2^K*TcIter K x)*D ≤ (3^(oddCount K x)*x)*U at h
+  have le : (2^K*x)*D ≤ (2^K*TcIter K x)*D :=
+    Nat.mul_le_mul_right D (Nat.mul_le_mul_left (2^K) ge)
+  have lt := Nat.mul_lt_mul_of_pos_right margin hx
+  rw [mul_right_comm _ U x,mul_right_comm _ D x] at lt
+  exact (Nat.not_lt_of_ge (le.trans h)) lt
+
+/-- At round 43 the exact lattice certificate sees a drop that the
+separate eighteenth-power margin misses at the common floor 31. This
+round is not the first drop. -/
+theorem forward_lattice_clock_example_343 :
+    adaptiveRawOrderClock 343 43 = 70 ∧
+    forwardOddClassCount 343 43 1 = 10 ∧ forwardOddClassCount 343 43 5 = 17 ∧
+    28^2*2^(18*43) ≤ ((28+6*10)*(28+6*17))*3^(18*27) ∧
+    TcIter 43 343 = 319 ∧ TcIter 43 343 < 343 := by
+  have clock : adaptiveRawOrderClock 343 43 = 70 := by
+    rw [adaptiveRawOrderClock_eq]
+    decide
+  have u : forwardOddClassCount 343 43 1 = 10 := by decide
+  have v : forwardOddClassCount 343 43 5 = 17 := by decide
+  refine ⟨clock,u,v,?_,by decide,?_⟩
+  · set_option exponentiation.threshold 1000 in decide
+  have floors : ∀ i : Fin 43, (TcIter i 343%6 = 1 → 31 ≤ TcIter i 343) ∧
+      (TcIter i 343%6 = 5 → 35 ≤ TcIter i 343) := by decide
+  have nodup : ∀ i j : Fin 43, TcIter i 343 = TcIter j 343 → i = j := by decide
+  apply forward_lattice_class_clock_descent (L₁ := 31) (L₅ := 35)
+    (by decide) (by decide) (by decide) (by decide)
+  · exact fun i hi ↦ floors ⟨i,hi⟩
+  · exact fun i hi j hj _ eq ↦ congrArg Fin.val (nodup ⟨i,hi⟩ ⟨j,hj⟩ eq)
+  · rw [clock,u,v]
+    decide
+
 end ChainReading

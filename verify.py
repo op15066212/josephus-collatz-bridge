@@ -518,6 +518,11 @@ REQUIRED = (
     'ChainReading.forward_odd_class_of_even_run',
     'ChainReading.forward_odd_class_of_seat_run',
     'ChainReading.forward_clock_does_not_determine_first_class',
+    'ChainReading.odd_lattice_correction_bound',
+    'ChainReading.odd_lattice_extremizer',
+    'ChainReading.forward_lattice_class_budget',
+    'ChainReading.forward_lattice_class_clock_descent',
+    'ChainReading.forward_lattice_clock_example_343',
 )
 
 
