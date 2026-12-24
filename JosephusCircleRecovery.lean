@@ -312,4 +312,122 @@ theorem circle_after_sweep_summary_iff {q N M : ℕ} (hq : 2≤q) :
     (firstSweepSeat_injective q).eq_iff]
   exact sweep_resume_summary_iff hq
 
+/-- When the resumed circle has at least one full counting step
+left, its next actual victim is the survivor of rank `q - N % q`.
+This links the arithmetic wrap readout to the concrete replay. -/
+theorem circle_next_victim_after_sweep_of_long {q N : ℕ} (hq : 2≤q)
+    (long : q≤(sweepResumeRanks q N).length) :
+    let live := (circleRun q (N/q) (List.range' 1 N)).2
+    (circleDelete q live).map Prod.fst = some (firstSweepSeat q (q-N%q)) := by
+  dsimp only
+  rw [circleRun_firstSweep_by_rank q N hq,circleDelete_map]
+  let r := N%q
+  let c := (q-1)*(N/q)
+  have lt : r<q := Nat.mod_lt _ (by omega)
+  have enough : q≤r+c := by
+    simpa only [sweepResumeRanks,List.length_append,List.length_range'] using long
+  have index : (q-1)%(sweepResumeRanks q N).length=q-1 :=
+    Nat.mod_eq_of_lt (by omega)
+  have big : ¬(sweepResumeRanks q N).length<2 := by omega
+  have drop : (sweepResumeRanks q N).drop (q-1) =
+      (q-r) :: List.range' (q-r+1) (c-(q-1-r)-1) := by
+    change ((List.range' (c+1) r) ++ List.range' 1 c).drop (q-1) = _
+    rw [List.drop_append,List.drop_range',List.length_range',List.drop_range']
+    have empty : r-(q-1)=0 := by omega
+    have succ : c-(q-1-r)=(c-(q-1-r)-1)+1 := by omega
+    rw [empty,succ,List.range'_succ]
+    simp only [List.range'_zero,List.nil_append,Nat.mul_one]
+    have rank : 1+(q-1-r)=q-r := by omega
+    rw [rank]
+    simp only [Nat.add_sub_cancel]
+  unfold circleDelete
+  rw [ite_eq_right big,index]
+  dsimp only
+  rw [drop]
+  rfl
+
+private theorem sweep_tied_lengths_of_order {q N M : ℕ} (hq : 2≤q)
+    (ord : N/q≤M/q) (len : (sweepResumeRanks q N).length=(sweepResumeRanks q M).length) :
+    N=M ∨ (N%q=q-1 ∧ M%q=0 ∧ 0<M/q) := by
+  let d := M/q-N/q
+  have div : M/q=N/q+d := by dsimp only [d]; omega
+  have len' : N%q+(q-1)*(N/q)=M%q+(q-1)*(M/q) := by
+    simpa only [sweepResumeRanks,List.length_append,List.length_range'] using len
+  rw [div,Nat.mul_add] at len'
+  have diff : N%q=(q-1)*d+M%q := by omega
+  have lt := Nat.mod_lt N (by omega : 0<q)
+  by_cases zero : d=0
+  · rw [zero,Nat.add_zero] at div
+    have rem : N%q=M%q := by simpa [zero] using diff
+    left
+    calc
+      N = N%q+q*(N/q) := (Nat.mod_add_div N q).symm
+      _ = M := by rw [rem,← div,Nat.mod_add_div]
+  · have dlo : 1≤d := Nat.one_le_iff_ne_zero.mpr zero
+    have lo : q-1≤(q-1)*d := by simpa using Nat.mul_le_mul_left (q-1) dlo
+    have mp : 0<M/q := by
+      rw [div]
+      exact lt_of_lt_of_le (Nat.pos_of_ne_zero zero) (Nat.le_add_left d (N/q))
+    exact Or.inr ⟨by omega,by omega,mp⟩
+
+/-- The first newly observed victim is optional: empty and
+singleton circles have no such victim. -/
+def circleSweepVictimSummary (q N : ℕ) : ℕ × Option ℕ :=
+  let live := (circleRun q (N/q) (List.range' 1 N)).2
+  (live.length,(circleDelete q live).map Prod.fst)
+
+private theorem circleSweepVictimSummary_ordered {q N M : ℕ} (hq : 2≤q)
+    (ord : N/q≤M/q) (eq : circleSweepVictimSummary q N=circleSweepVictimSummary q M) :
+    N=M ∨ (N=q-1 ∧ M=q) := by
+  have obs := eq
+  simp only [circleSweepVictimSummary,circleRun_firstSweep_by_rank _ _ hq,List.length_map,
+    Prod.mk.injEq] at obs
+  rcases sweep_tied_lengths_of_order hq ord obs.1 with same | ⟨nr,mr,mp⟩
+  · exact Or.inl same
+  · by_cases long : q≤(sweepResumeRanks q N).length
+    · have hN := circle_next_victim_after_sweep_of_long hq long
+      have hM := circle_next_victim_after_sweep_of_long hq (obs.1 ▸ long)
+      dsimp only at hN hM
+      rw [circleRun_firstSweep_by_rank _ _ hq] at hN hM
+      rw [hN,hM,nr,mr,Nat.sub_zero,show q-(q-1)=1 by omega] at obs
+      have c := (firstSweepSeat_injective q) (Option.some.inj obs.2)
+      omega
+    · have base : (sweepResumeRanks q M).length=(q-1)*(M/q) := by
+        simp [sweepResumeRanks,mr]
+      have md : M/q=1 := by
+        by_contra diff
+        have ge : 2≤M/q := by omega
+        have lower := Nat.mul_le_mul_left (q-1) ge
+        rw [Nat.mul_two] at lower
+        omega
+      have md' := Nat.mod_add_div M q
+      rw [mr,md,Nat.mul_one,Nat.zero_add] at md'
+      have bound : (q-1)*(N/q)=0 := by
+        have len : q-1+(q-1)*(N/q)=q-1 := by
+          simpa [sweepResumeRanks,nr,mr,md] using obs.1
+        omega
+      exact Or.inr ⟨by
+        have ndiv := (Nat.mul_eq_zero.mp bound).resolve_left (by omega : q-1≠0)
+        simpa [nr,ndiv] using (Nat.mod_add_div N q).symm,md'.symm⟩
+
+/-- A smaller observation works as well: the survivor count and
+the original label of just the next victim distinguish every
+circle size except the same `q-1` / `q` boundary pair. -/
+theorem circle_after_sweep_victim_summary_iff {q N M : ℕ} (hq : 2≤q) :
+    circleSweepVictimSummary q N=circleSweepVictimSummary q M ↔
+      N=M ∨ (N=q-1 ∧ M=q) ∨ (N=q ∧ M=q-1) := by
+  constructor
+  · intro eq
+    rcases le_total (N/q) (M/q) with h | h
+    · rcases circleSweepVictimSummary_ordered hq h eq with same | bound
+      · exact Or.inl same
+      · exact Or.inr (Or.inl bound)
+    · rcases circleSweepVictimSummary_ordered hq h eq.symm with same | bound
+      · exact Or.inl same.symm
+      · exact Or.inr (Or.inr ⟨bound.2,bound.1⟩)
+  · intro h
+    rw [circleSweepVictimSummary,circleSweepVictimSummary,
+      circleRun_firstSweep_by_rank _ _ hq,circleRun_firstSweep_by_rank _ _ hq,
+      (sweepResumeRanks_eq_iff hq).mpr h]
+
 end JosephusCircleRecovery

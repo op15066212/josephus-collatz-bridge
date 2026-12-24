@@ -206,18 +206,25 @@ def check_sweep_observation_fibres() -> int:
     cases = 0
     for q in range(2, 33):
         by_summary: dict[tuple[int, int], list[int]] = defaultdict(list)
+        by_next_victim: dict[tuple[int, int | None], list[int]] = defaultdict(list)
         by_replay: list[dict[tuple[tuple[int, ...], tuple[int, ...]], list[int]]] = [
             defaultdict(list) for _ in range(3)
         ]
         for count in range(161):
             _, live = replay_circle(q, count // q, tuple(range(1, count + 1)))
             by_summary[len(live), live[0] if live else 0].append(count)
+            first, _ = replay_circle(q, 1, live)
+            by_next_victim[len(live), first[0] if first else None].append(count)
+            if q <= len(live):
+                rank = q - count % q
+                seat = rank + (rank - 1) // (q - 1)
+                require(first == (seat,), q, count, live)
             for table, fuel in zip(by_replay, (0, 1, 6)):
                 table[replay_circle(q, fuel, live)].append(count)
             cases += 1
 
         expected = [[q - 1, q]]
-        for table in (by_summary, *by_replay):
+        for table in (by_summary, by_next_victim, *by_replay):
             require([bag for bag in table.values() if len(bag) > 1] == expected, q, table)
     return cases
 
