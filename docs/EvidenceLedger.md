@@ -381,6 +381,12 @@
 
 [有限对数账](https://github.com/op15066212/josephus-collatz-bridge/blob/d4894576a42e07f90ce470d39fbb0dafaa4a6b1f/ForwardSeatGrowth.lean#L39)精确记录 `log(x_K/x_0) = q(K)·log(3) − K·log(2) + E(K)`，其中 `E(K)` 是各奇步的 `log(1+1/(3x_i))` 之和。逃逸时这些单步修正趋零，因而 [`E(K)/K → 0`](https://github.com/op15066212/josephus-collatz-bridge/blob/d4894576a42e07f90ce470d39fbb0dafaa4a6b1f/ForwardSeatGrowth.lean#L83)（式中固定起点的对数除以 `K` 也趋零）。不能对周期轨道照搬：终端周期 `1→2→1` 每两步的对数修正是 `log(4/3)`，均值严格为正。独立用有理数验证了起点 1 至 400、长度 1、2、5、17、64 的 2,000 个有限前缀的乘积公式；这不验证无穷轨道。 复现形式证明：`lake build`、`python -B verify.py`。
 
+**[不同奇高度的六次幂预算可认证终点下降](https://github.com/op15066212/josephus-collatz-bridge/blob/4a6473b2ae7976510eb68d260c7a6b4e67782d27/ForwardSeatBudget.lean#L121)。** 设前 `K` 步的原座号时钟为 `C(K)`，因此奇步数是 `q=C(K)−K`。若前 `K` 个高度都不低于 `L≥2`，且其中的奇高度互不相同，当 `(L−1+2q)·3^(6q) < (L−1)·2^(6K)` 时，第 `K` 步的高度严格小于起点。若不预先核对奇高度互异，则同一个整数不等式只保证“[终点下降，或窗口内已有奇高度重复](https://github.com/op15066212/josephus-collatz-bridge/blob/4a6473b2ae7976510eb68d260c7a6b4e67782d27/ForwardSeatBudget.lean#L139)”。时钟提供奇步数，不单独提供高度下界；不能把它当作无条件下降定理。
+
+**[实例 3431](https://github.com/op15066212/josephus-collatz-bridge/blob/4a6473b2ae7976510eb68d260c7a6b4e67782d27/ForwardSeatBudget.lean#L158)。** 取 `L=3431`、`K=46`：前 46 个高度都不低于 3431 且互不相同，时钟为 75（即 29 次奇步）；上述整数不等式成立，终点是 3349。所有长度 1–46 的前缀都严格高于 `17/27` 门槛。独立用标准考拉兹步重放并核对了这 75 步；原座号时钟是由形式对应换算，不是对该规模圆环逐席枚举。复现：`lake build` 和 `python -B verify.py`。
+
+[反例：起点不能代替全程下界](https://github.com/op15066212/josephus-collatz-bridge/blob/4a6473b2ae7976510eb68d260c7a6b4e67782d27/ForwardSeatBudget.lean#L179)。 `2→1→2` 的窗口若把起点 2 错当下界，就会通过不等式（`2187 < 4096`），却没有终点下降。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
