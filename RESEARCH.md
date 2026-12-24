@@ -182,6 +182,8 @@
 
 **[首圈后恢复原圈长的唯一歧义](https://github.com/op15066212/josephus-collatz-bridge/blob/d911ff5fc08de650d8bba0e2fde0953467c2f802/JosephusCircleRecovery.lean#L306)。** 固定报数步长 `q≥2`，完成 `⌊N/q⌋` 次首圈淘汰后，只看幸存人数和下一位开始报数的原座号（空圈记 0）。两种原圈长给出相同观测，当且仅当圈长相同，或恰是 `q−1` 与 `q`。前者首圈无人出局，后者首圈删去 `q` 号，剩余状态完全相同。[即使观察任意多步的后续淘汰和有序剩余状态](https://github.com/op15066212/josephus-collatz-bridge/blob/d911ff5fc08de650d8bba0e2fde0953467c2f802/JosephusCircleRecovery.lean#L285)，也不会消除这对歧义，且没有别的碰撞。若已知首圈至少淘汰一人，原圈长便唯一。脚本从实际淘汰规则独立核对了 4,991 个状态（`2≤q≤32`、`0≤N≤160`），比较短摘要和三种长度的后续观测。
 
+**[幸存人数与下一位出局者也能恢复原圈长](https://github.com/op15066212/josephus-collatz-bridge/blob/96bced9e85c1e68a5ae629dfb61a6bd4844a43ee/JosephusCircleRecovery.lean#L416)。** 上一条用计数游标的原座号；这一条不看游标，只看首圈后幸存多少人、下一次实际淘汰哪一个原座号（若已停止则记为无）。这两个观测的唯一圈长碰撞仍是 `q−1` 与 `q`。若幸存人数至少为 `q`，[实际淘汰的幸存者排名](https://github.com/op15066212/josephus-collatz-bridge/blob/96bced9e85c1e68a5ae629dfb61a6bd4844a43ee/JosephusCircleRecovery.lean#L318)就是 `q−N%q`，其原座号由 `firstSweepSeat` 读出。例：报三时，5 人和 6 人首圈后都剩 4 人，但下一位分别是 1 号、4 号；人数相同也可区分。脚本对 `2≤q≤32`、`0≤N≤160` 的 4,991 个状态逐一从实际淘汰验证摘要和适用时的排名公式。
+
 **无限分支何时有自然数起点。** [充要条件](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L181)：存在同一个有限高度界 `B`，使得在任意大的深度都能找到一个不超过 `B` 的正整数，实现该分支的对应前缀。起点可以随深度变化，也不必逐层提交证书；但高度界必须统一。它等价于最小剩余类代表有界并且字中出现过奇步，已有[有界等价于最终稳定的定理](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ForwardSeatWords.lean#L205)。奇段有界的反例仍只排除「逐层相容即实现」，不是考拉兹反例。以上定理不假设考拉兹猜想，也不声称任意正整数最终到 1。
 
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
