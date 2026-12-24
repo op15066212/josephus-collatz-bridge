@@ -430,4 +430,105 @@ theorem circle_after_sweep_victim_summary_iff {q N M : ℕ} (hq : 2≤q) :
       circleRun_firstSweep_by_rank _ _ hq,circleRun_firstSweep_by_rank _ _ hq,
       (sweepResumeRanks_eq_iff hq).mpr h]
 
+/-- Arithmetic decoder for a genuine post-sweep observation.
+It uses only the observed survivor count, the next victim, and the
+known counting step. On the exceptional pair it chooses size `q`. -/
+def circleSweepDecode (q : ℕ) (obs : ℕ × Option ℕ) : ℕ :=
+  let L := obs.1
+  let upper := L+L/(q-1)
+  if q≤L ∧ obs.2=some 1 then upper-1 else upper
+
+/-- The decoder recovers the true size except at the one
+indistinguishable boundary, where both inputs decode to `q`. -/
+theorem circleSweepDecode_correct {q N : ℕ} (hq : 2≤q) :
+    circleSweepDecode q (circleSweepVictimSummary q N)=
+      if N=q-1 then q else N := by
+  let L := (circleSweepVictimSummary q N).1
+  let m := N/q
+  let r := N%q
+  have qp : 0<q := by omega
+  have pos : 0<q-1 := by omega
+  have rlt : r<q := Nat.mod_lt _ qp
+  have count : L=r+(q-1)*m := by
+    simp [L,circleSweepVictimSummary,circleRun_firstSweep_by_rank _ _ hq,sweepResumeRanks,r,m]
+  have factor : (q-1)*m+m=q*m := by
+    calc
+      _ = (q-1)*m+1*m := by rw [Nat.one_mul]
+      _ = _ := by rw [← Nat.add_mul,Nat.sub_add_cancel (by omega : 1≤q)]
+  have total : N=L+m := by
+    rw [count,Nat.add_assoc,factor]
+    exact (Nat.mod_add_div N q).symm
+  have victim (h : q≤L) :
+      (circleSweepVictimSummary q N).2=some (firstSweepSeat q (q-r)) := by
+    have long : q≤(sweepResumeRanks q N).length := by
+      simpa only [L,circleSweepVictimSummary,circleRun_firstSweep_by_rank _ _ hq,
+        List.length_map] using h
+    exact circle_next_victim_after_sweep_of_long hq long
+  have one : firstSweepSeat q 1=1 := by simp [firstSweepSeat]
+  change (if q≤L ∧ (circleSweepVictimSummary q N).2=some 1
+      then L+L/(q-1)-1 else L+L/(q-1)) = _
+  by_cases last : r=q-1
+  · have quotient : L/(q-1)=m+1 := by
+      rw [count,last,Nat.add_comm,← Nat.mul_succ,Nat.mul_div_cancel_left _ pos]
+    by_cases long : q≤L
+    · have first := victim long
+      rw [last,show q-(q-1)=1 by omega,one] at first
+      have nlo : L≤N := total.symm ▸ Nat.le_add_right L m
+      rw [ite_eq_left ⟨long,first⟩,quotient,ite_eq_right (by omega : N≠q-1),
+        ← Nat.add_assoc,Nat.add_sub_cancel,← total]
+    · have prod : (q-1)*m=0 := by omega
+      have zero := (Nat.mul_eq_zero.mp prod).resolve_left (Nat.ne_of_gt pos)
+      have eqN : N=q-1 := by
+        simp only [total,count,last,zero,Nat.mul_zero,Nat.add_zero]
+      rw [ite_eq_right (fun h ↦ long h.1),quotient,ite_eq_left eqN,
+        count,last,zero,Nat.mul_zero,Nat.add_zero]
+      exact Nat.sub_add_cancel (by omega)
+  · have smaller : r<q-1 := by omega
+    have quotient : L/(q-1)=m := by
+      rw [count,Nat.add_mul_div_left _ _ pos,Nat.div_eq_of_lt smaller,Nat.zero_add]
+    have other : N≠q-1 := by
+      intro eq
+      apply last
+      dsimp only [r]
+      rw [eq,Nat.mod_eq_of_lt (by omega : q-1<q)]
+    have no : ¬(q≤L ∧ (circleSweepVictimSummary q N).2=some 1) := by
+      rintro ⟨long,label⟩
+      have eq := Option.some.inj ((victim long).symm.trans label)
+      rw [← one] at eq
+      have same := firstSweepSeat_injective q eq
+      omega
+    rw [ite_eq_right no,quotient,ite_eq_right other,← total]
+
+/-- Recover both compatible sizes at the indistinguishable boundary
+and the single compatible size everywhere else. -/
+def circleSweepDecodeSizes (q : ℕ) (obs : ℕ × Option ℕ) : List ℕ :=
+  let size := circleSweepDecode q obs
+  if size=q then [q-1,q] else [size]
+
+theorem circleSweepDecodeSizes_spec {q N M : ℕ} (hq : 2≤q) :
+    M ∈ circleSweepDecodeSizes q (circleSweepVictimSummary q N) ↔
+      circleSweepVictimSummary q M=circleSweepVictimSummary q N := by
+  unfold circleSweepDecodeSizes
+  dsimp only
+  rw [circleSweepDecode_correct hq,circle_after_sweep_victim_summary_iff hq]
+  have apart : q≠q-1 := by omega
+  by_cases low : N=q-1
+  · subst N
+    simp [apart.symm,or_comm]
+  · by_cases high : N=q
+    · subst N
+      simp [low,or_comm]
+    · simp [low,high]
+
+/-- Keeping just the compact observation and decoding its
+representative suffices to recover the entire resumed rank list.
+Even at the size ambiguity no post-sweep state is lost. -/
+theorem circleSweepDecode_resume {q N : ℕ} (hq : 2≤q) :
+    sweepResumeRanks q (circleSweepDecode q (circleSweepVictimSummary q N))=
+      sweepResumeRanks q N := by
+  rw [circleSweepDecode_correct hq]
+  split
+  · next h => rw [h,sweepResumeRanks_boundary hq]
+  · rfl
+
 end JosephusCircleRecovery

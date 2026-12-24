@@ -202,6 +202,10 @@ def check_circle_recovery() -> tuple[int, int]:
     return runs, traces
 
 
+def decode_sweep_size(q: int, count: int, victim: int | None) -> int:
+    return count + count // (q - 1) - int(q <= count and victim == 1)
+
+
 def check_sweep_observation_fibres() -> int:
     cases = 0
     for q in range(2, 33):
@@ -214,7 +218,12 @@ def check_sweep_observation_fibres() -> int:
             _, live = replay_circle(q, count // q, tuple(range(1, count + 1)))
             by_summary[len(live), live[0] if live else 0].append(count)
             first, _ = replay_circle(q, 1, live)
-            by_next_victim[len(live), first[0] if first else None].append(count)
+            summary = len(live), first[0] if first else None
+            by_next_victim[summary].append(count)
+            decoded = decode_sweep_size(q, *summary)
+            require(decoded == (q if count == q - 1 else count), q, count, summary, decoded)
+            _, decoded_live = replay_circle(q, decoded // q, tuple(range(1, decoded + 1)))
+            require(decoded_live == live, q, count, decoded, live)
             if q <= len(live):
                 rank = q - count % q
                 seat = rank + (rank - 1) // (q - 1)
@@ -223,6 +232,9 @@ def check_sweep_observation_fibres() -> int:
                 table[replay_circle(q, fuel, live)].append(count)
             cases += 1
 
+        for summary, sizes in by_next_victim.items():
+            decoded = decode_sweep_size(q, *summary)
+            require(sizes == ([q - 1, q] if decoded == q else [decoded]), q, summary, sizes)
         expected = [[q - 1, q]]
         for table in (by_summary, by_next_victim, *by_replay):
             require([bag for bag in table.values() if len(bag) > 1] == expected, q, table)
