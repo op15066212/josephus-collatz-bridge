@@ -2899,6 +2899,48 @@ theorem circleOddSeat_least_uncovered_orbit_ge {r : ℕ} (odd : r%2=1)
     ((circleOddOrbitFit_add_iff (a:=t)).mpr ⟨le_max_right _ _,?_⟩)⟩
   exact fun k ok ↦ (fit k ok).trans (le_max_left _ _)
 
+/-- Existence of a covering circle depends only on the common tail:
+both finite prefixes fit after enlarging the circle. -/
+theorem circleOddSeat_has_cover_iff_of_meet {r s a b : ℕ}
+    (oddR : r%2=1) (oddS : s%2=1) (meet : citer a r=citer b s) :
+    (∃ N, circleOddSeatStayCheck N r=true) ↔
+      ∃ N, circleOddSeatStayCheck N s=true := by
+  have transfer (x y i k : ℕ) (ox : x%2=1) (oy : y%2=1)
+      (eq : citer i x=citer k y) (cov : ∃ N, circleOddSeatStayCheck N x=true) :
+      ∃ N, circleOddSeatStayCheck N y=true := by
+    obtain ⟨N,yes⟩ := cov
+    let M := max N (max (circleOddPrefixCapacity x i) (circleOddPrefixCapacity y k))
+    have grow : circleOddSeatStayCheck M x=true :=
+      (circleOddSeatStayCheck_iff ox).mpr
+        (fun t ot ↦ ((circleOddSeatStayCheck_iff ox).mp yes t ot).trans (le_max_left _ _))
+    have same := circleOddSeatStayCheck_meet ox oy eq (le_max_right N _)
+    exact ⟨M,same.symm.trans grow⟩
+  exact ⟨transfer r s a b oddR oddS meet,transfer s r b a oddS oddR meet.symm⟩
+
+/-- No smaller odd seed can share any standard state with the least
+uncovered odd seed, even at different clocks or at an even state. -/
+theorem circleOddSeat_least_uncovered_no_smaller_meeting {r s a b : ℕ}
+    (oddR : r%2=1) (oddS : s%2=1) (small : s<r)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ u<r, u%2=1 → ∃ N, circleOddSeatStayCheck N u=true) :
+    citer a r≠citer b s := by
+  intro meet
+  exact none ((circleOddSeat_has_cover_iff_of_meet oddR oddS meet).mpr
+    (lower s small oddS))
+
+/-- A published five-step predecessor family also excludes whole
+classes for finite-circle coverage, without assuming convergence. -/
+theorem circleOddSeat_least_uncovered_not_four_mod_nine {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%9≠4 := by
+  intro hr
+  obtain ⟨s,hs,small,enter⟩ := CollatzBridgeNoMeet.smaller_predecessor_mod_nine r hr
+  obtain ⟨N,fit⟩ := circleOddOrbitFit_of_smaller_odd lower s hs small
+  apply none
+  refine ⟨N,(circleOddSeatStayCheck_iff odd).mpr ?_⟩
+  simpa only [enter] using ((circleOddOrbitFit_add_iff (a:=5)).mp fit).2
+
 /-- Combining the inverse predecessor test with two exact forward
 descents restricts the least uncovered seed to six classes mod 48. -/
 theorem circleOddSeat_least_uncovered_mod48 {r : ℕ} (odd : r%2=1)
@@ -2945,6 +2987,18 @@ private theorem least_uncovered_no_residue_96 (s : ℕ)
     exact affineDescentCheck_sound 96 75 8 0 96 75 8 check (by intro t; rfl) u
   · have check : affineDescentCheck 96 87 8 0 96 87=some 8 := by decide +kernel
     exact affineDescentCheck_sound 96 87 8 0 96 87 8 check (by intro t; rfl) u
+
+/-- Refining the six mod-48 candidates with the five-step
+mod-9 predecessor leaves fifteen candidate residues modulo 144. -/
+theorem circleOddSeat_least_uncovered_mod144 {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%144=7 ∨ r%144=15 ∨ r%144=27 ∨ r%144=39 ∨ r%144=43 ∨
+    r%144=55 ∨ r%144=63 ∨ r%144=75 ∨ r%144=79 ∨ r%144=87 ∨
+    r%144=91 ∨ r%144=111 ∨ r%144=123 ∨ r%144=127 ∨ r%144=135 := by
+  have h48 := circleOddSeat_least_uncovered_mod48 odd none lower
+  have h9 := circleOddSeat_least_uncovered_not_four_mod_nine odd none lower
+  omega
 
 /-- The least-uncovered starting value has eight possible residue
 classes modulo 96, refining the six candidates modulo 48. -/
