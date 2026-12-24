@@ -148,6 +148,8 @@
 
 [摘要真实性的充要条件](https://github.com/op15066212/josephus-collatz-bridge/blob/3162d59110a5b39bb39a94d87476e36983845ed4/JosephusCircleRecovery.lean#L593)与[奇数相位读出的联合判据](https://github.com/op15066212/josephus-collatz-bridge/blob/3162d59110a5b39bb39a94d87476e36983845ed4/JosephusCircleRecovery.lean#L608)。复现：`lake build JosephusCircleRecovery`、`python -B scripts/check-josephus-orbit-chart.py`。
 
+[复用首圈排名表的逐轨道容量条件](https://github.com/op15066212/josephus-collatz-bridge/blob/593db6c51aec73d576e6a9a4a9657e44a7c630b9/JosephusCircleRecovery.lean#L657)、[最终周期等价](https://github.com/op15066212/josephus-collatz-bridge/blob/593db6c51aec73d576e6a9a4a9657e44a7c630b9/JosephusCircleRecovery.lean#L719)及[最小圈长](https://github.com/op15066212/josephus-collatz-bridge/blob/593db6c51aec73d576e6a9a4a9657e44a7c630b9/JosephusCircleRecovery.lean#L743)。复现：`lake build JosephusCircleRecovery`、`python -B scripts/check-josephus-orbit-chart.py`。
+
 **[逆层的前两大起点可以直接读出](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L376)。** 固定正整数终点 `y` 和加速深度 `n`，考察恰走 `n` 步到 `y` 的所有起点（不要求首次到达）。最大值是 `M=2^n·y`，由全折半路径实现；[其余起点都严格小于 `M/3`](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L252)。[若 `3 | y`，每一层只有最大项](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L302)；若 `3 ∤ y` 且 `n ≥ 2`，第二大值恰为 `⌊M/3⌋`。证明把末端的 `n−2` 步选为折半，再依剩余类构造前两步，达到上界。例如终点 5 的第二逆层是 `{6,20}`。
 
 [逆层可在任意指定深度处分成互不重叠的部分](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L405)：每个起点的中间状态唯一。不同历史后来相遇，不会让同一起点在同一分层中被重复计数。以上结果均不假设考拉兹猜想；独立脚本逐轨道核对了 864 个逆层。
