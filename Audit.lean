@@ -10,6 +10,7 @@ import ChainReadingSpec
 import ChainReadingCollatz
 import ForwardSeatGrowth
 import ForwardSeatBudget
+import ForwardSeatWords
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1059,3 +1060,23 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_seat_balance_iff_charge_return
 #check ChainReading.forward_seat_balance_not_sufficient
 #print axioms ChainReading.forward_seat_balance_not_sufficient
+#check ChainReading.forward_shift_word_affine
+#print axioms ChainReading.forward_shift_word_affine
+#check ChainReading.forward_same_parity_iff_exact_affine
+#print axioms ChainReading.forward_same_parity_iff_exact_affine
+#check ChainReading.sameSeatOrderWord_iff_forwardParity
+#print axioms ChainReading.sameSeatOrderWord_iff_forwardParity
+#check ChainReading.forward_seat_word_endpoint_progression
+#print axioms ChainReading.forward_seat_word_endpoint_progression
+#check ChainReading.forward_word_ternary_precision
+#print axioms ChainReading.forward_word_ternary_precision
+#check ChainReading.forward_seat_word_ternary_sharp
+#print axioms ChainReading.forward_seat_word_ternary_sharp
+#check ChainReading.forward_seat_word_example_3_11
+#print axioms ChainReading.forward_seat_word_example_3_11
+#check ChainReading.forward_parity_word_canonical
+#print axioms ChainReading.forward_parity_word_canonical
+#check ChainReading.forward_every_finite_seat_order_word
+#print axioms ChainReading.forward_every_finite_seat_order_word
+#check ChainReading.no_positive_all_rising_seat_word
+#print axioms ChainReading.no_positive_all_rising_seat_word

@@ -534,6 +534,16 @@ REQUIRED = (
     'ChainReading.forward_equal_clock_different_return_1_5',
     'ChainReading.forward_seat_balance_iff_charge_return',
     'ChainReading.forward_seat_balance_not_sufficient',
+    'ChainReading.forward_shift_word_affine',
+    'ChainReading.forward_same_parity_iff_exact_affine',
+    'ChainReading.sameSeatOrderWord_iff_forwardParity',
+    'ChainReading.forward_seat_word_endpoint_progression',
+    'ChainReading.forward_word_ternary_precision',
+    'ChainReading.forward_seat_word_ternary_sharp',
+    'ChainReading.forward_seat_word_example_3_11',
+    'ChainReading.forward_parity_word_canonical',
+    'ChainReading.forward_every_finite_seat_order_word',
+    'ChainReading.no_positive_all_rising_seat_word',
 )
 
 
