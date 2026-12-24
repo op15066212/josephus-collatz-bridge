@@ -1,5 +1,6 @@
 import LeastCounterexample
 import AcceleratedIter
+import AcceleratedWordAffine
 import PeriodBridge
 import TailBridge
 import CollatzBoundedOrbit
@@ -21,20 +22,8 @@ open Accelerated CollatzIterate Finset
 
 private theorem shift (k x u : ℕ) :
     oddCount k (x+2^k*u) = oddCount k x ∧
-    TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u := by
-  induction k generalizing u with
-  | zero => simp [oddCount,TcIter]
-  | succ k ih =>
-    rw [pow_succ,mul_assoc]
-    obtain ⟨a,b⟩ := ih (2*u)
-    rw [oddCount_succ,oddCount_succ,TcIter_succ,TcIter_succ,a,b]
-    have e : 3^oddCount k x * (2*u) = 2*(3^oddCount k x*u) := by ring
-    rw [e,show (TcIter k x+2*(3^oddCount k x*u))%2=TcIter k x%2 by omega]
-    refine ⟨rfl,?_⟩
-    unfold Tc
-    split <;> split <;> simp only [pow_add,pow_one,pow_zero,mul_one] <;>
-      try omega
-    all_goals rw [mul_comm _ 3,mul_assoc]; omega
+    TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u :=
+  (ChainReading.forward_shift_word_affine x k u).2
 
 /-- 任意偏移与奇步长的等差数列上，奇数轮计数矩不变。 -/
 theorem progression_moment (k a d : ℕ) (od : d%2=1) :

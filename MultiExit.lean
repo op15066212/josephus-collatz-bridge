@@ -359,20 +359,8 @@ theorem descent_unscaled {y a : ℕ → ℕ} {n : ℕ} (hn : 6 ≤ n) (w : Trace
 open Accelerated
 private theorem shift (k x u : ℕ) :
     oddCount k (x+2^k*u) = oddCount k x ∧
-    TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u := by
-  induction k generalizing u with
-  | zero => simp [oddCount,TcIter]
-  | succ k ih =>
-    rw [pow_succ,mul_assoc]
-    obtain ⟨a,b⟩ := ih (2*u)
-    rw [oddCount_succ,oddCount_succ,TcIter_succ,TcIter_succ,a,b]
-    have e : 3^oddCount k x * (2*u) = 2*(3^oddCount k x*u) := by ring
-    rw [e,show (TcIter k x+2*(3^oddCount k x*u))%2=TcIter k x%2 by omega]
-    refine ⟨rfl,?_⟩
-    unfold Tc
-    split <;> split <;> simp only [pow_add,pow_one,pow_zero,mul_one] <;>
-      try omega
-    all_goals rw [mul_comm _ 3,mul_assoc]; omega
+    TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u :=
+  (ChainReading.forward_shift_word_affine x k u).2
 private theorem pair (k x d t : ℕ) (hd : d%2=1) :
     (if k+1 < oddCount (k+1) x + (t+1) then 1 else 0) +
     (if k+1 < oddCount (k+1) (x+2^k*d) + (t+1) then 1 else 0) =

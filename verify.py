@@ -544,6 +544,14 @@ REQUIRED = (
     'ChainReading.forward_parity_word_canonical',
     'ChainReading.forward_every_finite_seat_order_word',
     'ChainReading.no_positive_all_rising_seat_word',
+    'ChainReading.seatWordRepresentative_spec',
+    'ChainReading.seatWordRepresentative_mod_of_prefix',
+    'ChainReading.seatWordRepresentative_succ',
+    'ChainReading.seatWordRepresentative_monotone',
+    'ChainReading.seatWordRepresentative_bounded_iff_stationary',
+    'ChainReading.forward_infinite_seat_word_iff_bounded',
+    'ChainReading.forward_positive_infinite_seat_word_iff',
+    'ChainReading.forward_positive_seat_rises_cofinally',
 )
 
 
