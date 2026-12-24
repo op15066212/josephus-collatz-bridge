@@ -2240,4 +2240,209 @@ theorem circleOddCyclePeakResidueReject_examples :
     circleOddCyclePeakResidueReject 3=true := by
   decide +kernel
 
+/-- Smallest circle accommodating the odd states observed strictly
+before standard time t. Even states impose no original seat requirement. -/
+def circleOddPrefixCapacity (r t : ℕ) : ℕ :=
+  ((Finset.range t).filter (fun i ↦ citer i r%2=1)).sup
+    (fun i ↦ firstSweepSeat 3 (citer i r))
+
+theorem circleOddPrefixCapacity_le_iff {r t N : ℕ} :
+    circleOddPrefixCapacity r t≤N ↔
+    ∀ i<t, citer i r%2=1 → firstSweepSeat 3 (citer i r)≤N := by
+  simp only [circleOddPrefixCapacity,Finset.sup_le_iff,Finset.mem_filter,Finset.mem_range]
+  constructor
+  · intro h i hi oi
+    exact h i ⟨hi,oi⟩
+  · intro h i hi
+    exact h i hi.1 hi.2
+
+/-- An orbit escapes at t, with all earlier odd states in the circle. -/
+def CircleOddFirstExit (N r t : ℕ) : Prop :=
+  (∀ i<t, citer i r%2=1 → firstSweepSeat 3 (citer i r)≤N) ∧
+  citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r)
+
+/-- Each standard instant labels exactly one half-open interval of
+circle sizes (possibly empty), not a different time for each size. -/
+theorem circleOddFirstExit_iff_interval {N r t : ℕ} :
+    CircleOddFirstExit N r t ↔ citer t r%2=1 ∧
+      circleOddPrefixCapacity r t≤N ∧ N<firstSweepSeat 3 (citer t r) := by
+  unfold CircleOddFirstExit
+  rw [← circleOddPrefixCapacity_le_iff]
+  tauto
+
+theorem circleOddFirstExit_unique {N r t u : ℕ}
+    (ht : CircleOddFirstExit N r t) (hu : CircleOddFirstExit N r u) : t=u := by
+  rcases lt_trichotomy t u with h | h | h
+  · exact (Nat.not_lt_of_ge (hu.1 t h ht.2.1) ht.2.2).elim
+  · exact h
+  · exact (Nat.not_lt_of_ge (ht.1 u h hu.2.1) hu.2.2).elim
+
+theorem circleOddFirstExit_time_mono {M N r t u : ℕ}
+    (le : M≤N) (ht : CircleOddFirstExit M r t) (hu : CircleOddFirstExit N r u) : t≤u := by
+  by_contra later
+  exact Nat.not_lt_of_ge ((ht.1 u (by omega) hu.2.1).trans le) hu.2.2
+
+theorem circleOddFirstExit_exists_iff_check_false {r N : ℕ} (odd : r%2=1) :
+    (∃ t, CircleOddFirstExit N r t) ↔ circleOddSeatStayCheck N r=false := by
+  constructor
+  · rintro ⟨t,earliest⟩
+    cases eq : circleOddSeatStayCheck N r with
+    | false => rfl
+    | true => exact (Nat.not_lt_of_ge
+        ((circleOddSeatStayCheck_iff odd).mp eq t earliest.2.1) earliest.2.2).elim
+  · intro eq
+    have ex : ∃ t, citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r) := by
+      by_contra no
+      have yes := (circleOddSeatStayCheck_iff (N:=N) odd).mpr (fun t ot ↦ by
+        by_contra lt
+        exact no ⟨t,ot,by omega⟩)
+      simp [eq] at yes
+    refine ⟨Nat.find ex,?_,Nat.find_spec ex⟩
+    intro i hi oi
+    by_contra gt
+    have bad : N<firstSweepSeat 3 (citer i r) := by omega
+    exact Nat.find_min ex hi ⟨oi,bad⟩
+
+/-- For every positive-time record, the same penultimate odd seat
+is the boundary gate for every circumference in its interval. The
+record's landing seat is 7 modulo 9. -/
+theorem circleOddFirstExit_gate_band {N r t : ℕ} (odd : r%2=1) (pos : 0<t)
+    (exit : CircleOddFirstExit N r t) :
+    2≤t ∧ CircleOddSeatExitGate N (firstSweepSeat 3 (citer (t-2) r)) ∧
+      firstSweepSeat 3 (citer t r)%9=7 := by
+  have fit : firstSweepSeat 3 r≤N := exit.1 0 pos odd
+  obtain ⟨ht,gate⟩ := circleOddSeat_first_exit_gate odd fit exit.1 exit.2
+  refine ⟨ht,gate,?_⟩
+  let a := citer (t-2) r
+  have aSeat : firstSweepSeat 3 a%6=4 := gate.2.2
+  have ao : a%2=1 := by unfold firstSweepSeat at aSeat; omega
+  have twice : citer t r=firstSweepSeat 3 a+1 := by
+    rw [← show t-2+2=t by omega,CollatzLeastCounterexample.citer_add]
+    change collatz (collatz a)=_
+    rw [collatz_odd ao,collatz_even (by omega)]
+    unfold firstSweepSeat
+    omega
+  rw [twice]
+  unfold firstSweepSeat at aSeat ⊢
+  omega
+
+private theorem repeated_state_gives_circle {r i j : ℕ} (odd : r%2=1)
+    (ij : i<j) (same : citer i r=citer j r) :
+    ∃ N, circleOddSeatStayCheck N r=true := by
+  have tail (m : ℕ) : citer (j+m) r=citer (i+m) r := by
+    rw [CollatzLeastCounterexample.citer_add j,CollatzLeastCounterexample.citer_add i,same]
+  obtain ⟨obs,h⟩ := (exists_circleSweepRealizesOrbit_iff_eventually_periodic r).mpr ⟨i,j,ij,same,tail⟩
+  exact ⟨_,((circleSweepRealizesOrbit_iff_check odd).mp h).2⟩
+
+/-- Failure of global coverage for a given odd seed is exactly
+escape to infinity in standard states, not just unbounded limsup. -/
+theorem circleOdd_no_coverage_iff_eventually_above {r : ℕ} (odd : r%2=1) :
+    (∀ N, circleOddSeatStayCheck N r=false) ↔
+      ∀ B, ∃ T, ∀ t≥T, B<citer t r := by
+  constructor
+  · intro none B
+    classical
+    let S := Finset.range (B+1)
+    let first (b : ℕ) : ℕ :=
+      if h : ∃ t, citer t r=b then Nat.find h else 0
+    let T := S.sup first+1
+    refine ⟨T,?_⟩
+    intro t ht
+    by_contra notAbove
+    let b := citer t r
+    have seen : ∃ t, citer t r=b := ⟨t,rfl⟩
+    have hb : b∈S := Finset.mem_range.mpr (by dsimp only [b]; omega)
+    have early : first b≤S.sup first := Finset.le_sup hb
+    have atFirst : citer (first b) r=b := by
+      simp only [first,dite_eq_left seen]
+      exact Nat.find_spec seen
+    obtain ⟨N,yes⟩ := repeated_state_gives_circle odd
+      (show first b<t by dsimp [T] at ht; omega) atFirst
+    simp [none N] at yes
+  · intro escape N
+    cases verdict : circleOddSeatStayCheck N r with
+    | false => rfl
+    | true =>
+      have fit := (circleOddSeatStayCheck_iff odd).mp verdict
+      have pre : ∀ t≤circleOddSeatEnvelopeHorizon N,
+          citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := fun t _ ↦ fit t
+      obtain ⟨i,j,lt,_,same⟩ := circleOddSeatPrefix_envelope_repeat odd pre
+      have per : citer (j-i) (citer i r)=citer i r := by
+        rw [← CollatzLeastCounterexample.citer_add,show i+(j-i)=j by omega,← same]
+      obtain ⟨T,above⟩ := escape (citer i r)
+      have mult (k : ℕ) : citer ((j-i)*k) (citer i r)=citer i r := by
+        induction k with
+        | zero => rfl
+        | succ k ih => rw [Nat.mul_succ,CollatzLeastCounterexample.citer_add,ih,per]
+      have bound := Nat.mul_le_mul_right T (show 1≤j-i by omega)
+      simp only [Nat.one_mul] at bound
+      have impossible := above (i+(j-i)*T) (by omega)
+      rw [CollatzLeastCounterexample.citer_add,mult] at impossible
+      omega
+
+/-- If no circle fits, its size can force the first escape to occur
+after any chosen finite time. This gives arbitrarily late record gates. -/
+theorem circleOddFirstExit_cofinal {r : ℕ} (odd : r%2=1)
+    (none : ∀ N, circleOddSeatStayCheck N r=false) (M T : ℕ) :
+    ∃ N≥M, ∃ t>T, CircleOddFirstExit N r t := by
+  let N := max M (circleOddPrefixCapacity r (T+1))
+  obtain ⟨t,exit⟩ := (circleOddFirstExit_exists_iff_check_false odd).mpr (none N)
+  have cap : circleOddPrefixCapacity r (T+1)≤N := Nat.le_max_right _ _
+  refine ⟨N,Nat.le_max_left _ _,t,?_,exit⟩
+  by_contra early
+  exact (Nat.not_lt_of_ge (circleOddPrefixCapacity_le_iff.mp cap t (by omega) exit.2.1)) exit.2.2
+
+/-- Above the initial seat, the first exit intervals partition exactly
+the circles that fail the stay test. No exit is counted twice. -/
+theorem circleOddFirstExit_partition {N r : ℕ} (odd : r%2=1)
+    (inside : firstSweepSeat 3 r≤N) :
+    circleOddSeatStayCheck N r=false ↔
+    ∃! t, 0<t ∧ citer t r%2=1 ∧ circleOddPrefixCapacity r t≤N ∧
+      N<firstSweepSeat 3 (citer t r) := by
+  constructor
+  · intro no
+    obtain ⟨t,exit⟩ := (circleOddFirstExit_exists_iff_check_false odd).mpr no
+    have pos : 0<t := by
+      by_contra ht
+      have tz : t=0 := by omega
+      subst t
+      exact Nat.not_lt_of_ge inside exit.2.2
+    refine ⟨t,⟨pos,circleOddFirstExit_iff_interval.mp exit⟩,?_⟩
+    intro u hu
+    exact circleOddFirstExit_unique (circleOddFirstExit_iff_interval.mpr hu.2) exit
+  · rintro ⟨t,ht,_⟩
+    exact (circleOddFirstExit_exists_iff_check_false odd).mp
+      ⟨t,circleOddFirstExit_iff_interval.mpr ht.2⟩
+
+/-- If the smallest circle containing the whole orbit is larger than
+the seed's own seat, its size is a record landing seat. -/
+theorem circleOddSeat_minimal_cover_residue {r N : ℕ} (odd : r%2=1)
+    (stay : circleOddSeatStayCheck N r=true)
+    (minimal : ∀ M<N, circleOddSeatStayCheck M r=false)
+    (grow : firstSweepSeat 3 r<N) : N%9=7 := by
+  have pred : N-1<N := by omega
+  obtain ⟨t,exit⟩ := (circleOddFirstExit_exists_iff_check_false odd).mpr (minimal _ pred)
+  have tpos : 0<t := by
+    by_contra ht
+    have tz : t=0 := by omega
+    subst t
+    have gt : N-1<firstSweepSeat 3 r := exit.2.2
+    omega
+  have hit : firstSweepSeat 3 (citer t r)=N := by
+    have low := exit.2.2
+    have high := (circleOddSeatStayCheck_iff odd).mp stay t exit.2.1
+    omega
+  have res := (circleOddFirstExit_gate_band odd tpos exit).2.2
+  rwa [hit] at res
+
+theorem circleOddFirstExit_example :
+    ∀ N, CircleOddFirstExit N 3 2 ↔ 4≤N ∧ N<7 := by
+  intro N
+  rw [circleOddFirstExit_iff_interval]
+  have cap : circleOddPrefixCapacity 3 2=4 := by decide +kernel
+  have out : firstSweepSeat 3 (citer 2 3)=7 := by decide +kernel
+  have odd : citer 2 3%2=1 := by decide +kernel
+  rw [cap,out]
+  exact ⟨fun h ↦ h.2,fun h ↦ ⟨odd,h⟩⟩
+
 end JosephusCircleRecovery

@@ -451,6 +451,50 @@ def check_circle_odd_cycles(rejected: set[int]) -> tuple[int, int, int]:
     return circles, candidates, skipped
 
 
+def check_circle_first_exit_intervals() -> tuple[int, int]:
+    sizes = (*range(129), 4614, 4615)
+    live_counts = {
+        size: len(replay_circle(3, size // 3, tuple(range(1, size + 1)))[1])
+        for size in sizes
+    }
+    pairs = bands = 0
+    for seed in range(1, 130, 2):
+        trace: list[int] = []
+        seen: set[int] = set()
+        state = seed
+        for _ in range(20_000):
+            if state in seen:
+                break
+            seen.add(state)
+            trace.append(state)
+            state = 3 * state + 1 if state % 2 else state // 2
+        else:
+            raise AssertionError(f"oracle did not repeat for seed {seed}")
+        records: list[tuple[int, int, int]] = []
+        capacity = 0
+        for time, rank in enumerate(trace):
+            if rank % 2 == 0:
+                continue
+            seat = rank + (rank - 1) // 2
+            if capacity < seat:
+                if time:
+                    require(time >= 2 and seat % 9 == 7, seed, time, rank, seat)
+                    prior = trace[time - 2]
+                    source = prior + (prior - 1) // 2
+                    require(prior % 2 and rank == source + 1 and source % 6 == 4,
+                            seed, time, prior, rank)
+                    require(seat - 1 - (seat - 1) // 3 == source, seed, time, source, seat)
+                records.append((capacity, seat, time))
+                capacity = seat
+        for size, limit in live_counts.items():
+            actual = next((t for t, rank in enumerate(trace) if rank % 2 and rank > limit), None)
+            matches = [t for low, high, t in records if low <= size < high]
+            require(matches == ([] if actual is None else [actual]), seed, size, matches, actual)
+            pairs += 1
+        bands += len(records) - 1
+    return pairs, bands
+
+
 def check_circle_odd_exit_window() -> tuple[int, int, int, int]:
     escapes = 0
     repeats = 0
@@ -613,6 +657,7 @@ def main() -> None:
     orbit_capacity = check_orbit_sweep_capacity()
     odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
+    exit_pairs, record_bands = check_circle_first_exit_intervals()
     peak_classes = check_circle_peak_residue_classes()
     cycle_circles, cycle_candidates, skipped_peaks = check_circle_odd_cycles(peak_classes)
     print(
@@ -629,6 +674,7 @@ def main() -> None:
         f"{window_escapes} finite-window escapes, {window_repeats} finite-window repeats, "
         f"{exit_gates} exit gates, "
         f"{clock_states} exact envelope states, "
+        f"{exit_pairs} first-exit probes, {record_bands} positive-time record bands, "
         f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
         f"{len(peak_classes)} rejected residue classes, {skipped_peaks} skipped peak scans, "
         "64 wrap states; all checks passed"
