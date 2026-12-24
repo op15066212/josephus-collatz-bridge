@@ -96,6 +96,20 @@ private theorem seatPrefixMark_pair (k q x : ℕ) :
     by_cases even : TcIter k x%2=0 <;> simp [even,opposite,Nat.add_comm]
   · simp [power]
 
+private theorem seat_prefix_mark_split (k q n : ℕ) (f : ℕ → ℕ)
+    (lift : ∀ i, f (2^n+i) = 2^k+f i) :
+    (∑ i ∈ range (2^(n+1)), seatPrefixMark (k+1) q (f i)) =
+      if 2^(k+1) ≤ 3^q then
+        (∑ i ∈ range (2^n), seatPrefixMark k q (f i)) +
+          (if q=0 then 0 else ∑ i ∈ range (2^n), seatPrefixMark k (q-1) (f i))
+      else 0 := by
+  conv_lhs => rw [pow_succ,mul_two,sum_range_add,← sum_add_distrib]
+  simp_rw [lift,seatPrefixMark_pair]
+  by_cases power : 2^(k+1) ≤ 3^q
+  · simp only [power,ite_true,sum_add_distrib]
+    by_cases zero : q=0 <;> simp [zero]
+  · simp [power]
+
 /-- A two-source recurrence for the exact number of surviving prefix
 classes. The final inequality is the filter at the new seat-clock step. -/
 theorem seatPrefixCount_succ (k q : ℕ) :
@@ -104,12 +118,7 @@ theorem seatPrefixCount_succ (k q : ℕ) :
         seatPrefixCount k q + (if q=0 then 0 else seatPrefixCount k (q-1))
       else 0 := by
   unfold seatPrefixCount
-  conv_lhs => rw [pow_succ,mul_two,sum_range_add,← sum_add_distrib]
-  simp_rw [seatPrefixMark_pair]
-  by_cases power : 2^(k+1) ≤ 3^q
-  · simp only [power,ite_true,sum_add_distrib]
-    by_cases zero : q=0 <;> simp [zero]
-  · simp [power]
+  exact seat_prefix_mark_split k q k id (fun _ ↦ rfl)
 
 theorem seatPrefixCount_zero (q : ℕ) : seatPrefixCount 0 q = if q=0 then 1 else 0 := by
   simp [seatPrefixCount,seatPrefixMark,seatPrefixSafe,oddCount,eq_comm]
@@ -135,16 +144,17 @@ theorem seatPrefixCount_eq_zero_of_lt {k q : ℕ} (high : k < q) : seatPrefixCou
   unfold seatPrefixMark
   exact ite_eq_right (fun ⟨_,e⟩ ↦ (Nat.not_lt_of_ge (e ▸ seat_oddCount_le k x)) high)
 
+private def seatCountStep (k : ℕ) (prev : Array ℕ) : Array ℕ :=
+  Array.ofFn fun q : Fin (k+2) ↦
+    if 2^(k+1) ≤ 3^q.val then
+      prev[q.val]?.getD 0 + (if q.val=0 then 0 else prev[q.val-1]?.getD 0)
+    else 0
+
 /-- Compute one array of counts per depth. Every cell uses only two
 entries from the previous row, not any enumeration of start values. -/
 def seatPrefixCountRow : (k : ℕ) → Array ℕ
   | 0 => #[1]
-  | k+1 =>
-    let prev := seatPrefixCountRow k
-    Array.ofFn fun q : Fin (k+2) ↦
-      if 2^(k+1) ≤ 3^q.val then
-        prev[q.val]?.getD 0 + (if q.val=0 then 0 else prev[q.val-1]?.getD 0)
-      else 0
+  | k+1 => seatCountStep k (seatPrefixCountRow k)
 
 theorem seatPrefixCountRow_spec (k q : ℕ) :
     (seatPrefixCountRow k)[q]?.getD 0 = seatPrefixCount k q := by
@@ -153,7 +163,7 @@ theorem seatPrefixCountRow_spec (k q : ℕ) :
     rw [seatPrefixCount_zero]
     cases q <;> simp [seatPrefixCountRow]
   | succ k ih =>
-    rw [seatPrefixCountRow,Array.getElem?_ofFn]
+    rw [seatPrefixCountRow,seatCountStep,Array.getElem?_ofFn]
     by_cases h : q < k+2
     · simp only [h,dite_true,Option.getD_some,ih,seatPrefixCount_succ]
     · simp [h,seatPrefixCount_eq_zero_of_lt (by omega : k+1 < q)]
@@ -672,5 +682,114 @@ theorem seatTerminalExcess_card (k a d : ℕ) (hd : 0<d) :
     · split <;> simp
     · simp
   rw [ha,hb]
+
+/-- Count surviving extensions of the depth-s prefix at a, grouped by
+the total odd count after n additional rounds. -/
+def seatSeededCount (s a n q : ℕ) : ℕ :=
+  ∑ i ∈ range (2^n), seatPrefixMark (s+n) q (a+2^s*i)
+
+theorem seatSeededCount_zero (s a q : ℕ) :
+    seatSeededCount s a 0 q = if seatPrefixSafe s a ∧ oddCount s a=q then 1 else 0 := by
+  change (∑ i ∈ range 1, seatPrefixMark s q (a+2^s*i)) = _
+  rw [sum_range_one,Nat.mul_zero,Nat.add_zero]
+  rfl
+
+/-- The same update as the unconditioned count, initialized at
+the fixed initial word instead of the empty word. -/
+theorem seatSeededCount_succ (s a n q : ℕ) :
+    seatSeededCount s a (n+1) q =
+      if 2^(s+n+1) ≤ 3^q then
+        seatSeededCount s a n q + (if q=0 then 0 else seatSeededCount s a n (q-1))
+      else 0 := by
+  unfold seatSeededCount
+  rw [Nat.add_assoc s n 1 |>.symm]
+  apply seat_prefix_mark_split
+  intro i
+  rw [pow_add]
+  ring
+
+/-- The conditional count transfers to any full block whose stride
+is 2^s times an odd number. It uses only the prefix of the seed and
+does not require the block or its first element to be aligned. -/
+theorem seatSeededCount_eq_coefficient_card (s a n q d : ℕ) (odd : d%2=1) :
+    seatSeededCount s a n q =
+      ((range (2^n)).filter (fun i ↦
+        seatPrefixSafe (s+n) (a+(2^s*d)*i) ∧ oddCount (s+n) (a+(2^s*d)*i)=q)).card := by
+  unfold seatSeededCount seatPrefixMark
+  have base : ((range (2^n)).filter (fun i ↦
+      seatPrefixSafe (s+n) (a+2^s*i) ∧ oddCount (s+n) (a+2^s*i)=q)).card =
+      ∑ i ∈ range (2^n),
+        if seatPrefixSafe (s+n) (a+2^s*i) ∧ oddCount (s+n) (a+2^s*i)=q then 1 else 0 := by
+    rw [Finset.card_filter]
+  rw [← base]
+  symm
+  apply seat_progression_card n 0 d odd
+  intro i _
+  let x := a+(2^s*d)*i
+  let y := a+2^s*((d*i)%2^n)
+  let t := (d*i)/2^n
+  have split : y+2^(s+n)*t=x := calc
+    _ = a+2^s*((d*i)%2^n+2^n*t) := by dsimp [y]; rw [pow_add]; ring
+    _ = _ := by dsimp [t,x]; rw [Nat.mod_add_div]; ring
+  have same (l : ℕ) (hl : l≤s+n) : oddCount l x = oddCount l y := by
+    simpa only [split] using forward_shift_prefix_oddCount y (s+n) t l hl
+  have safe : seatPrefixSafe (s+n) x ↔ seatPrefixSafe (s+n) y :=
+    ⟨fun f l hl ↦ by simpa only [same l hl] using f l hl,
+     fun f l hl ↦ by simpa only [same l hl] using f l hl⟩
+  simp only [Nat.zero_add]
+  change (seatPrefixSafe (s+n) x ∧ oddCount (s+n) x=q) ↔
+    seatPrefixSafe (s+n) y ∧ oddCount (s+n) y=q
+  rw [safe,same (s+n) le_rfl]
+
+/-- With s+n at most 256 and a at least 2, the conditional histogram
+counts actual no-drop starts, not merely safe coefficient words. -/
+theorem seatSeededCount_eq_nodrop_card (s a n q d : ℕ) (odd : d%2=1)
+    (ha : 2≤a) (depth : s+n≤256) :
+    ((range (2^n)).filter (fun i ↦
+      seatProgressionNoDrop (s+n) a (2^s*d) i ∧ oddCount (s+n) (a+(2^s*d)*i)=q)).card =
+      seatSeededCount s a n q := by
+  rw [seatSeededCount_eq_coefficient_card s a n q d odd]
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro i
+  rw [mem_filter,mem_filter]
+  have h : 2≤a+(2^s*d)*i := by omega
+  simp only [seatProgressionNoDrop,seatPrefixSafe,seat_window_no_drop_iff_no_contraction_256 h depth]
+
+/-- The existing executable row update also handles a fixed prefix.
+The starting row has at most one nonzero cell. -/
+def seatSeededCountRow (s a : ℕ) : ℕ → Array ℕ
+  | 0 => Array.ofFn fun q : Fin (s+1) ↦ seatPrefixMark s q.val a
+  | n+1 => seatCountStep (s+n) (seatSeededCountRow s a n)
+
+private theorem seatSeededCount_zero_of_lt {s a n q : ℕ} (high : s+n<q) :
+    seatSeededCount s a n q = 0 := by
+  unfold seatSeededCount
+  apply sum_eq_zero
+  intro i _
+  unfold seatPrefixMark
+  exact ite_eq_right (fun ⟨_,eq⟩ ↦ (Nat.not_lt_of_ge (eq ▸ seat_oddCount_le (s+n) _)) high)
+
+theorem seatSeededCountRow_spec (s a n q : ℕ) :
+    (seatSeededCountRow s a n)[q]?.getD 0 = seatSeededCount s a n q := by
+  induction n generalizing q with
+  | zero =>
+    rw [seatSeededCountRow,Array.getElem?_ofFn]
+    by_cases h : q<s+1
+    · simp only [h,dite_true,Option.getD_some,seatPrefixMark,seatSeededCount_zero]
+    · simp [h,seatSeededCount_zero_of_lt (by omega : s+0<q)]
+  | succ n ih =>
+    rw [seatSeededCountRow,seatCountStep,Array.getElem?_ofFn]
+    by_cases h : q<s+n+2
+    · simp only [h,dite_true,Option.getD_some,ih,seatSeededCount_succ]
+    · simp [h,seatSeededCount_zero_of_lt (by omega : s+(n+1)<q)]
+
+/-- Two different admissible prefixes at depth 3 have different
+eight-round histograms. The lists give bins q=6,7,8. -/
+theorem seatSeededCount_examples :
+    (seatSeededCount 3 3 5 6 = 3 ∧ seatSeededCount 3 3 5 7 = 1 ∧ seatSeededCount 3 3 5 8 = 0) ∧
+    (seatSeededCount 3 7 5 6 = 9 ∧ seatSeededCount 3 7 5 7 = 5 ∧ seatSeededCount 3 7 5 8 = 1) := by
+  simp_rw [← seatSeededCountRow_spec]
+  decide +kernel
 
 end ChainReading

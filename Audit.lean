@@ -1369,6 +1369,18 @@ import SelectedResidueDescent
 #print axioms ChainReading.seat_window_eight_zero_block_count
 #check ChainReading.seatTerminalExcess_card
 #print axioms ChainReading.seatTerminalExcess_card
+#check ChainReading.seatSeededCount_zero
+#print axioms ChainReading.seatSeededCount_zero
+#check ChainReading.seatSeededCount_succ
+#print axioms ChainReading.seatSeededCount_succ
+#check ChainReading.seatSeededCount_eq_coefficient_card
+#print axioms ChainReading.seatSeededCount_eq_coefficient_card
+#check ChainReading.seatSeededCount_eq_nodrop_card
+#print axioms ChainReading.seatSeededCount_eq_nodrop_card
+#check ChainReading.seatSeededCountRow_spec
+#print axioms ChainReading.seatSeededCountRow_spec
+#check ChainReading.seatSeededCount_examples
+#print axioms ChainReading.seatSeededCount_examples
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

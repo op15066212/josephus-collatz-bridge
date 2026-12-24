@@ -260,7 +260,41 @@ def verify_prefix_count_rows():
             if got != expected:
                 raise AssertionError(("first-drop histogram", horizon, start, stride, got, expected))
             first_drop_blocks += 1
-    return results, first_drop_blocks, low_blocks
+    seeded_blocks = 0
+    for stem in range(1, 5):
+        for start in range(2, 18):
+            y, count, safe = start, 0, True
+            for depth in range(1, stem + 1):
+                count += y % 2
+                y = step(y)
+                safe = safe and 2**depth <= 3**count
+            row = [0] * (stem + 1)
+            if safe:
+                row[count] = 1
+            for extra in range(7):
+                depth = stem + extra
+                for odd_stride in (1, 3, 17):
+                    stride = 2**stem * odd_stride
+                    got = [0] * (depth + 1)
+                    for i in range(2**extra):
+                        x = y = start + stride * i
+                        q = 0
+                        for _ in range(depth):
+                            q += y % 2
+                            y = step(y)
+                            if y < x:
+                                break
+                        else:
+                            got[q] += 1
+                    if got != row:
+                        raise AssertionError(("seeded histogram", stem, start, extra, stride, got, row))
+                    seeded_blocks += 1
+                row = [
+                    ((row[q] if q < len(row) else 0) + (row[q - 1] if q else 0))
+                    if 2**(depth + 1) <= 3**q else 0
+                    for q in range(depth + 2)
+                ]
+    return results, first_drop_blocks, low_blocks, seeded_blocks
 
 
 def verify_compatible_odd_tails():
@@ -413,11 +447,12 @@ def main():
     checked = verify_lift_thresholds()
     print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
     print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
-    prefix_rows, first_drop_blocks, low_blocks = verify_prefix_count_rows()
+    prefix_rows, first_drop_blocks, low_blocks, seeded_blocks = verify_prefix_count_rows()
     for horizon, count in prefix_rows:
         print(f"K={horizon}: {count} surviving prefix classes independently counted")
     print(f"{first_drop_blocks} exact first-drop histograms independently replayed")
     print(f"{low_blocks} low-start histograms independently checked with terminal corrections")
+    print(f"{seeded_blocks} even-stride histograms independently checked with a fixed prefix")
     print(f"{verify_offset_bound()} first-contracting words independently checked against the offset bound")
     print(f"{verify_offset_256()} small starts independently replayed for the 256-step offset certificate")
     odd_stages, mixed_stages = verify_compatible_odd_tails()
