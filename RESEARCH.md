@@ -186,6 +186,8 @@
 
 [逆层可在任意指定深度处分成互不重叠的部分](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L405)：每个起点的中间状态唯一。不同历史后来相遇，不会让同一起点在同一分层中被重复计数。以上结果均不假设考拉兹猜想；独立脚本逐轨道核对了 864 个逆层。
 
+**[固定奇偶步数的逆层按剩余类平移](https://github.com/op15066212/josephus-collatz-bridge/blob/b6c5f0c0a5fd15f22c59e1b5c507e84a443aef2a/JosephusOrbitChart.lean#L470)。** 固定奇步数 `o` 与偶步数 `s`。将正整数终点从 `y` 换成 `y + 3^o·k`，整个逆层的起点恰好各加 `2^(o+s)·k`；反向减去同一个量，不会漏掉额外的小起点。因此，给定步型计数，逆层可由终点模 `3^o` 的正代表生成，起点个数和相对次序不变。不过只看模 3 不够：5 与 8 同余模 3，5 没有两步均奇的前驱，8 有 `3→5→8`。这对固定 `o,s` 有效，不把任意步数的覆盖化成有限检验。独立脚本交叉检查 3,456 次平移。 [座号坐标中的双射](https://github.com/op15066212/josephus-collatz-bridge/blob/b6c5f0c0a5fd15f22c59e1b5c507e84a443aef2a/JosephusOrbitChart.lean#L490) · [模 3 不足的反例](https://github.com/op15066212/josephus-collatz-bridge/blob/b6c5f0c0a5fd15f22c59e1b5c507e84a443aef2a/JosephusOrbitChart.lean#L511)。
+
 **完整圆环现已可重放。** [Lean 模型](ChainReadingCollatz.lean#L2919)以表头记录续报位置，逐次删除并旋转余表，直到只剩赢家。首圈公式给出一般报数下的淘汰序列和续报位置；报三四人圈与五人圈的赢家分别是 1 和 4。全程淘汰模型不等于全程考拉兹对应。
 
 **后来各圈也能用排名表表示。** 首圈后将原座号压缩到幸存排名，先把未报的尾段移到表头，才保留续报位置。在这个缩小的圆环上算任意步，把排名映回原座号，整份后续淘汰史和剩余顺序都不变。报三时圈长 4 和 7 回绕余数相同，也同先淘汰 2 号，但下一步分别淘汰 4 和 7；只记余数不能替代这张排名表。

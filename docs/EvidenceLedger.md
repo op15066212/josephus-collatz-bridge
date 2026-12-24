@@ -142,6 +142,8 @@
 
 [逆层可在任意指定深度处分成互不重叠的部分](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L405)：每个起点的中间状态唯一。不同历史后来相遇，不会让同一起点在同一分层中被重复计数。以上结果均不假设考拉兹猜想；独立脚本逐轨道核对了 864 个逆层。
 
+[固定步数逆层的精确平移](https://github.com/op15066212/josephus-collatz-bridge/blob/b6c5f0c0a5fd15f22c59e1b5c507e84a443aef2a/JosephusOrbitChart.lean#L470)与[模 3 不足的反例](https://github.com/op15066212/josephus-collatz-bridge/blob/b6c5f0c0a5fd15f22c59e1b5c507e84a443aef2a/JosephusOrbitChart.lean#L511)均经 Lean 核验。复现：`lake build JosephusOrbitChart`、`python -B scripts/check-josephus-orbit-chart.py`。
+
 [完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
 
 [首圈以后的有序排名压缩](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_after_firstSweep` 证明缩圈后按旋转排名继续计算，再映回原座号，保留任意长淘汰记录及剩余顺序。`equal_wrap_remainders_different_later_victims` 证明只记首圈奇相位和回绕余数不够，即使回绕后第一淘汰相同也不够。
