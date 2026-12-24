@@ -3189,28 +3189,67 @@ def leastUncoveredBadResidues98304 : List ℕ :=
     92827,93295,93375,93391,93511,94239,95847,96127,96223,96283,96303,96423,
     97435,98139]
 
-theorem leastUncoveredBadResidues98304_certified :
-    leastUncoveredBadResidues98304.all
-      (fun s => (affineDescentCheck 98304 s 25 0 98304 s).isSome) = true := by
+/-- Base residues modulo 2^15 whose 24-step affine branch descends;
+their lifts share the same parity prefix. -/
+def leastUncoveredBadResidues32768 : List ℕ :=
+  [127,411,415,831,839,1095,1151,1275,1775,1903,2119,2279,2299,2303,
+    2719,2727,2767,2799,2847,2983,3163,3303,3611,3743,4007,4031,4187,
+    4287,4655,5231,5311,5599,5631,6175,6255,6503,6759,6783,6907,7163,
+    7199,7487,7783,8063,8187,8347,8431,8795,9051,9087,9371,9375,9679,
+    9711,9959,10055,10075,10655,10735,10863,11079,11119,11567,11679,
+    11807,11943,11967,12063,12143,12511,12543,12571,12827,12967,13007,
+    13087,13567,13695,13851,14031,14271,14399,14439,14895,15295,15343,
+    15839,15919,16027,16123,16287,16743,16863,16871,17147,17727,17735,
+    17767,18011,18639,18751,18895,19035,19199,19623,19919,20079,20199,
+    20507,20527,20783,20927,21023,21103,21223,21471,21727,21807,22047,
+    22207,22655,22751,22811,22911,22939,23231,23359,23399,23615,23803,
+    23835,23935,24303,24559,24639,24647,24679,25247,25503,25583,25691,
+    25703,25831,26087,26267,26527,26535,27111,27291,27759,27839,27855,
+    27975,28703,28879,28999,29467,29743,29863,30311,30591,30687,30715,
+    30747,30767,30887,31711,31771,31899,32155,32239,32575,32603]
+
+theorem leastUncoveredBadResidues32768_certified :
+    leastUncoveredBadResidues32768.all
+      (fun s => (affineDescentCheck 32768 s 25 0 32768 s).isSome) = true := by
   decide +kernel
 
-/-- Listed mod-98304 classes cannot contain the least odd seed with no
-finite covering circle. -/
+/-- A minimum odd seed without a covering circle cannot lie in any
+of these base residue classes modulo 2^15. -/
+theorem circleOddSeat_least_uncovered_mod32768_avoids {r : ℕ}
+    (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%32768 ∉ leastUncoveredBadResidues32768 := by
+  intro member
+  have check := List.all_eq_true.mp leastUncoveredBadResidues32768_certified
+    (r%32768) member
+  cases hval : affineDescentCheck 32768 (r%32768) 25 0 32768 (r%32768) with
+  | none => simp [hval] at check
+  | some t =>
+      have desc := affineDescentCheck_sound 32768 (r%32768) 25 0 32768 (r%32768) t hval
+        (by intro u; rfl) (r/32768)
+      have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+      have seedEq : 32768*(r/32768)+r%32768=r := by omega
+      exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+
+/-- The previous 346 classes modulo 98304 are lifts of the certified
+base classes; projection makes the stronger base-modulus exclusion apply. -/
+theorem leastUncoveredBadResidues98304_projected :
+    leastUncoveredBadResidues98304.all
+      (fun s => s%32768 ∈ leastUncoveredBadResidues32768) = true := by
+  decide +kernel
+
 theorem circleOddSeat_least_uncovered_mod98304_avoids {r : ℕ}
     (odd : r%2=1)
     (none : ¬∃ N, circleOddSeatStayCheck N r=true)
     (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
     r%98304 ∉ leastUncoveredBadResidues98304 := by
   intro member
-  have check := List.all_eq_true.mp leastUncoveredBadResidues98304_certified
+  have baseMember := List.all_eq_true.mp leastUncoveredBadResidues98304_projected
     (r%98304) member
-  cases hval : affineDescentCheck 98304 (r%98304) 25 0 98304 (r%98304) with
-  | none => simp [hval] at check
-  | some t =>
-      have desc := affineDescentCheck_sound 98304 (r%98304) 25 0 98304 (r%98304) t hval
-        (by intro u; rfl) (r/98304)
-      have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
-      have seedEq : 98304*(r/98304)+r%98304=r := by omega
-      exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+  have modEq : (r%98304)%32768=r%32768 := Nat.mod_mod_of_dvd r (by norm_num)
+  exact circleOddSeat_least_uncovered_mod32768_avoids odd none lower
+    (of_decide_eq_true (by simpa only [modEq] using baseMember))
+
 
 end JosephusCircleRecovery
