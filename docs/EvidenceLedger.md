@@ -387,6 +387,10 @@
 
 [反例：起点不能代替全程下界](https://github.com/op15066212/josephus-collatz-bridge/blob/4a6473b2ae7976510eb68d260c7a6b4e67782d27/ForwardSeatBudget.lean#L179)。 `2→1→2` 的窗口若把起点 2 错当下界，就会通过不等式（`2187 < 4096`），却没有终点下降。
 
+**模 6 的分组给出九次幂预算。** 起点不是 3 的倍数时，后续都不是 3 的倍数；任一正轨道从[首次奇步之后](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L209)也落入这一区域。奇高度只能是模 6 的 1 或 5，同组间距至少为 6；两组套用同一个[间距预算引理](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/PeriodBridge.lean#L156)，旧的六次幂预算也改为复用此引理。对于输入高度下界 `L≥4`、奇高度互异、起点不被 3 整除的窗口，记 `q=C(K)−K`；若 `(L−3+3q)·3^(9q) < (L−3)·2^(9K)`，则[终点严格低于起点](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L247)。两种预算适用条件不同，不能无条件用九次幂版替换六次幂版。
+
+[实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
+
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
 
 **自适应名次的轨道语义。** [实际单圈读出](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3229)把前述同圈边表强化为状态读数：固定期限 K 的 `3^K(x+2)` 人圆环，对每个 j<K 都实际含有名次 `TcIter j x+1` 的幸存座位；从其座位反解后，得到加速轨道下一状态，时钟 `1+TcIter j x%2` 记录其标准迭代耗步数。底层单步恒等式 `threeSweepDecode (JosephusW.jnext n)=Tc n` 见[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/20845af2d42911aca17b41e7c95b088f437fc633/ChainReadingCollatz.lean#L3184)。这是有限期限上的真实动态对应；名次需自适应且圆环随 K 扩大，所以没有推出无限循环或全局下降。
