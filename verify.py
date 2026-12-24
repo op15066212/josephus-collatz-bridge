@@ -670,6 +670,15 @@ REQUIRED = (
     'ChainReading.seatOddTailResidue_safe',
     'ChainReading.seatOddTailResidue_excludes',
     'ChainReading.seatOddTailResidue_large_lifts',
+    'ChainReading.seat_height_plus_one_le',
+    'ChainReading.seat_odd_run_length_le',
+    'ChainReading.seatMixedResidue_stage',
+    'ChainReading.seatMixedResidue_step',
+    'ChainReading.seatMixedResidue_compatible',
+    'ChainReading.seatMixedResidue_excludes',
+    'ChainReading.seatMixedResidue_no_eventual_period',
+    'ChainReading.seatMixedResidue_word',
+    'ChainReading.seatMixedResidue_large_lifts',
 )
 
 

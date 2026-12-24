@@ -266,7 +266,30 @@ def verify_compatible_odd_tails():
                     raise AssertionError(("odd-tail occurrence", depth, residue, extra, actual))
                 prior = y
                 count += 1
-    return count
+    mixed = 0
+    for depth in range(5):
+        for residue in range(2**depth):
+            if not safe(residue, depth):
+                continue
+            p, y = depth, residue
+            for stage in range(6):
+                before_p, before_y = p, y
+                word = [1] * (p + stage + 2) + [0]
+                for bit in word:
+                    if endpoint(y, p) % 2 != bit:
+                        y += 2**p
+                    p += 1
+                observed = [x % 2 for x in path(endpoint(y, before_p), len(word))]
+                if observed != word or y % 2**before_p != before_y or not safe(y, p):
+                    raise AssertionError(("mixed continuation", depth, residue, stage))
+                high = y + 2**p * ((p + 2) // 3)
+                if any(x < high for x in path(high, p + 1)):
+                    raise AssertionError(("mixed continuation actual descent", depth, residue, stage))
+                candidate = stage - 1
+                if candidate >= 0 and candidate % 2**p == y:
+                    raise AssertionError(("unexpected natural realization", candidate, stage))
+                mixed += 1
+    return count, mixed
 
 
 def main():
@@ -283,7 +306,9 @@ def main():
     print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
     for horizon, count in verify_prefix_count_rows():
         print(f"K={horizon}: {count} surviving prefix classes independently counted")
-    print(f"{verify_compatible_odd_tails()} compatible odd-tail stages independently replayed")
+    odd_stages, mixed_stages = verify_compatible_odd_tails()
+    print(f"{odd_stages} compatible odd-tail stages independently replayed")
+    print(f"{mixed_stages} compatible mixed-tail stages independently replayed")
     for start, stride, horizon, count in verify_odd_progression_counts():
         print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]

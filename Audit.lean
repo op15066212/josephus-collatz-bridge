@@ -20,6 +20,7 @@ import ForwardSeatWindowDensity
 import ForwardSeatFirstContraction
 import ForwardSeatPrefixCount
 import ForwardSeatOddTail
+import ForwardSeatMixedTail
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1341,3 +1342,21 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatOddTailResidue_excludes
 #check ChainReading.seatOddTailResidue_large_lifts
 #print axioms ChainReading.seatOddTailResidue_large_lifts
+#check ChainReading.seat_height_plus_one_le
+#print axioms ChainReading.seat_height_plus_one_le
+#check ChainReading.seat_odd_run_length_le
+#print axioms ChainReading.seat_odd_run_length_le
+#check ChainReading.seatMixedResidue_stage
+#print axioms ChainReading.seatMixedResidue_stage
+#check ChainReading.seatMixedResidue_step
+#print axioms ChainReading.seatMixedResidue_step
+#check ChainReading.seatMixedResidue_compatible
+#print axioms ChainReading.seatMixedResidue_compatible
+#check ChainReading.seatMixedResidue_excludes
+#print axioms ChainReading.seatMixedResidue_excludes
+#check ChainReading.seatMixedResidue_no_eventual_period
+#print axioms ChainReading.seatMixedResidue_no_eventual_period
+#check ChainReading.seatMixedResidue_word
+#print axioms ChainReading.seatMixedResidue_word
+#check ChainReading.seatMixedResidue_large_lifts
+#print axioms ChainReading.seatMixedResidue_large_lifts
