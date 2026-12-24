@@ -3082,4 +3082,78 @@ theorem circleOddSeat_least_uncovered_mod3072_avoids {r : ℕ}
       have seedEq : 3072*(r/3072)+r%3072=r := by omega
       exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
 
+/-- Sixty mod-12288 refinements of the surviving mod-3072 classes
+share the exact affine endpoint 6561*u+s' after nineteen steps. -/
+def leastUncoveredBadResidues12288 : List ℕ :=
+  [231,463,615,879,1087,1231,1435,1647,1855,2031,2203,2239,2587,2907,
+    3295,3559,3675,4063,4327,4479,4711,4975,5031,5115,5743,5799,5883,
+    5919,6127,6447,6687,7003,7071,7215,7239,7771,8007,8575,8655,9127,
+    9211,9279,9423,9627,9895,9979,10015,10047,10395,10431,10543,10779,
+    10783,11167,11311,11335,11487,11751,12103,12255]
+
+theorem leastUncoveredBadResidues12288_certified :
+    leastUncoveredBadResidues12288.all
+      (fun s => (affineDescentCheck 12288 s 20 0 12288 s).isSome) = true := by
+  decide +kernel
+
+/-- Each listed residue is incompatible with being the least odd seed
+without any finite covering circle. -/
+theorem circleOddSeat_least_uncovered_mod12288_avoids {r : ℕ}
+    (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%12288 ∉ leastUncoveredBadResidues12288 := by
+  intro member
+  have check := List.all_eq_true.mp leastUncoveredBadResidues12288_certified
+    (r%12288) member
+  cases hval : affineDescentCheck 12288 (r%12288) 20 0 12288 (r%12288) with
+  | none => simp [hval] at check
+  | some t =>
+      have desc := affineDescentCheck_sound 12288 (r%12288) 20 0 12288 (r%12288) t hval
+        (by intro u; rfl) (r/12288)
+      have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+      have seedEq : 12288*(r/12288)+r%12288=r := by omega
+      exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+
+/-- Uniformly descending mod-24576 refinements of the preceding
+survivor classes; every listed branch exits at exactly step 21. -/
+def leastUncoveredBadResidues24576 : List ℕ :=
+  [207,255,303,543,679,799,1071,1135,1191,1215,1327,1563,1567,1983,2079,2095,
+    2271,2331,2431,2607,3039,3067,3135,3483,3687,3835,3903,3967,4159,4251,4455,
+    4507,4927,5023,5103,5191,5275,5371,5439,5607,5787,5871,5959,5979,6375,6559,
+    6607,6631,6747,7023,7375,7399,7495,7791,7911,8047,8103,8383,8731,8815,8871,
+    8911,8991,9327,9439,9519,9759,9919,10207,10267,10287,10623,10855,11259,11647,
+    11743,12027,12159,12271,12283,12351,12391,12415,12699,13051,13119,13147,13215,
+    13383,13467,13563,13807,13915,14151,14239,14407,14751,14799,14823,15007,15175,
+    15271,15451,15567,15591,15687,15823,16039,16159,16239,16575,16591,16639,16687,
+    16923,16927,17007,17103,17455,17575,17599,17631,17947,18111,18367,18399,18459,
+    18463,18655,18715,18991,19047,19423,19519,19839,19867,19935,20071,20287,20463,
+    20475,20583,20607,20635,20839,21243,21339,21487,21823,21991,21999,22107,22171,
+    22255,22363,22431,22599,22759,23131,23199,23367,23407,23463,23643,24015,24175,
+    24231,24295,24351,24487]
+
+theorem leastUncoveredBadResidues24576_certified :
+    leastUncoveredBadResidues24576.all
+      (fun s => (affineDescentCheck 24576 s 22 0 24576 s).isSome) = true := by
+  decide +kernel
+
+/-- Listed mod-24576 residue classes cannot contain a least odd seed
+without a finite covering circle. -/
+theorem circleOddSeat_least_uncovered_mod24576_avoids {r : ℕ}
+    (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%24576 ∉ leastUncoveredBadResidues24576 := by
+  intro member
+  have check := List.all_eq_true.mp leastUncoveredBadResidues24576_certified
+    (r%24576) member
+  cases hval : affineDescentCheck 24576 (r%24576) 22 0 24576 (r%24576) with
+  | none => simp [hval] at check
+  | some t =>
+      have desc := affineDescentCheck_sound 24576 (r%24576) 22 0 24576 (r%24576) t hval
+        (by intro u; rfl) (r/24576)
+      have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+      have seedEq : 24576*(r/24576)+r%24576=r := by omega
+      exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+
 end JosephusCircleRecovery
