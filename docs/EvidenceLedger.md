@@ -451,6 +451,10 @@
 
 **[排除法的边界](https://github.com/op15066212/josephus-collatz-bridge/blob/61672a5820c39ae77f511ed387379e0f06bd464a/ForwardSeatCycleBound.lean#L118)：** 两个整数不等式都允许 `(K,q)=(233,147)`，这不是发现周期。独立脚本按 K 反向检查最大 q，并逐步重放 4,095 个起点：[复算入口](https://github.com/op15066212/josephus-collatz-bridge/blob/61672a5820c39ae77f511ed387379e0f06bd464a/scripts/check-seat-cycle-floor.py) `python -B scripts/check-seat-cycle-floor.py`。形式核验运行 `lake build` 和 `python -B verify.py`。本结果是仓内可复验的下界，不是文献最强下界；例如 [Hercher](https://arxiv.org/abs/2201.00406) 已排除局部最小点数至多 90 的非平凡循环。
 
+**[八轮筛分把候选周期最小点压到模 256 的 19 类](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L144)。** 对代表 r 的某个前缀，若终点不大于 r，且前缀的奇步数 q 满足 `3^q<2^j`，则这个代表的每个正提升都严格下降。留在区间 [4096,32768) 的 2,128 个候选起点全部到达 1，故[任何未经过 1 的正回返的最小高度至少为 32768](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L199)。
+
+**[改进后的仓内回返下界](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L227)：** 至少 306 个奇步、485 个加速步，对应座号时钟至少 791。两个整数增长不等式仍允许 [(485,306)](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L256)，不是周期实例；文献已有更强结论。脚本 `python -B scripts/check-seat-cycle-floor.py` 独立复算筛分、候选轨道与算术边界。两版下界现在共用同一条 Lean 转移证明；复现 `lake build` 和 `python -B verify.py`。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
