@@ -3052,3 +3052,34 @@ theorem circleOddSeat_least_uncovered_mod768_avoids {r : ℕ}
       have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
       have seedEq : 768*(r/768)+r%768=r := by omega
       exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+/-- A second sparse batch of uniformly descending refinements, now
+modulo 3072. -/
+def leastUncoveredBadResidues3072 : List ℕ :=
+  [367,423,507,583,735,975,999,1311,1371,1447,1531,1599,
+    1759,1839,1947,1999,2023,2335,2395,2415,2623,2631,2863,2971]
+
+theorem leastUncoveredBadResidues3072_certified :
+    leastUncoveredBadResidues3072.all
+      (fun s => (affineDescentCheck 3072 s 20 0 3072 s).isSome) = true := by
+  decide +kernel
+
+/-- Twenty-four mod-3072 residue classes are incompatible with a
+least-uncovered odd start: each has a certified uniform descent. -/
+theorem circleOddSeat_least_uncovered_mod3072_avoids {r : ℕ}
+    (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%3072 ∉ leastUncoveredBadResidues3072 := by
+  intro member
+  have check := List.all_eq_true.mp leastUncoveredBadResidues3072_certified
+    (r%3072) member
+  cases hval : affineDescentCheck 3072 (r%3072) 20 0 3072 (r%3072) with
+  | none => simp [hval] at check
+  | some t =>
+      have desc := affineDescentCheck_sound 3072 (r%3072) 20 0 3072 (r%3072) t hval
+        (by intro u; rfl) (r/3072)
+      have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+      have seedEq : 3072*(r/3072)+r%3072=r := by omega
+      exact (Nat.not_lt_of_ge (all t)) (by simpa only [seedEq] using desc)
+
+end JosephusCircleRecovery
