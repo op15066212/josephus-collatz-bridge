@@ -473,6 +473,10 @@
 
 [Lean 核验了逐行算法](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L145)：截至第 `K` 行只有二次量级的表项，无须遍历 `2^K` 个起点。对齐块 `[2^K t, 2^K(t+1))` 在 `K ≤ 3t` 时，[行和恰好等于实际不降起点数](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L173)。[三个经内核核算的行和](https://github.com/op15066212/josephus-collatz-bridge/blob/26b8afbd5986341a4699851184d81dd7bc10d797/ForwardSeatPrefixCount.lean#L183)是 `19, 2114, 286581`（分别对应 `K=8,16,24`）。`python -B scripts/check-seat-cycle-floor.py` 用显式分支独立复算三行，并对前两行逐起点比对了完整的奇步数直方图。这是有限块计数，不排除单个起点永远不降。
 
+**[精确直方图不依赖对齐](https://github.com/op15066212/josephus-collatz-bridge/blob/42a60f6420a3eaf5807e66d284fde30bedf284f8/ForwardSeatPrefixCount.lean#L243)。** 取完整的 `2^K` 项等差块 `a+d·i`。如果 `d` 为奇数且 `3a ≥ K·2^K`，则实际不降起点按奇步数分组后，恰好是同一递推的整行 `C(K,q)`；[总数](https://github.com/op15066212/josephus-collatz-bridge/blob/42a60f6420a3eaf5807e66d284fde30bedf284f8/ForwardSeatPrefixCount.lean#L266)与首项和奇步长无关。原因是乘以奇步长再平移会置换模 `2^K` 的剩余类，降低到代表元时保留每个前缀的奇步数。两处前缀平移证明已合用同一个引理。
+
+[两个条件各有反例](https://github.com/op15066212/josephus-collatz-bridge/blob/42a60f6420a3eaf5807e66d284fde30bedf284f8/ForwardSeatPrefixCount.lean#L277)：`K=1` 的块 `{2,4}` 高度足够，却因步长为偶数而没有不降起点，递推给 1；`K=2` 的块 `{1,2,3,4}` 步长为奇数，却因首项过低而有 2 个不降起点，递推也给 1。复算命令 `python -B scripts/check-seat-cycle-floor.py` 对 `K=8,16` 各比对三个块的完整直方图，包含达到高度下界的非对齐块。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
