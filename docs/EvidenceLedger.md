@@ -397,6 +397,12 @@
 
 **[343 的第 43 步](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L585)**：实际共同下界 31，模 6 的 1 类与 5 类的最低允许值分别为 31 和 35，两类计数为 10 和 17。用总时钟 70 得到 27 个奇步；分组十八次幂预算在共同下界 31 不通过，但[精确乘积证书](https://github.com/op15066212/josephus-collatz-bridge/blob/daffac386ca6ced300c1fecd04de4751daa73c29/ForwardSeatBudget.lean#L556)通过，终点 319 小于 343。这不是首次下降。用 `lake build` 与 `python -B verify.py` 复核。
 
+**[闭合轨道的模 3 计数守恒](https://github.com/op15066212/josephus-collatz-bridge/blob/240f22cfdef5a52ee4b2507bdf5afdae0c9c964c/ForwardSeatBudget.lean#L645)**：设窗口长为 K，原座号时钟读数为 C，模 6 的 1 类、4 类输入分别有 u、v 次（含重复）。每个正整数非空回返都避开 3 的倍数，且满足 `C + u + 2v = 2K`。因此 u 不超过 `2K−C`，且 u 与 C 同奇偶。[奇高度互异时](https://github.com/op15066212/josephus-collatz-bridge/blob/240f22cfdef5a52ee4b2507bdf5afdae0c9c964c/ForwardSeatBudget.lean#L754)，这里的 u 正是精确乘积预算使用的 1 类计数。开放窗口还必须保留[首尾模 3 的差项](https://github.com/op15066212/josephus-collatz-bridge/blob/240f22cfdef5a52ee4b2507bdf5afdae0c9c964c/ForwardSeatBudget.lean#L632)。
+
+**[同一时钟，不同回返](https://github.com/op15066212/josephus-collatz-bridge/blob/240f22cfdef5a52ee4b2507bdf5afdae0c9c964c/ForwardSeatBudget.lean#L764)**：1 → 2 → 1 与 5 → 8 → 4 的两轮时钟都为 3，模 6 的 1 类输入却分别有 1 次与 0 次。第二条轨道违反回返所需的同奇偶条件，第一条满足且确实回返。独立逐位报三复核：81 人圈读取 4、7、7；189 人圈读取 10、20、16。另以标准考拉兹步复核 50,000 个窗口前缀的守恒式；普遍结论由 Lean 证明，守恒条件本身不是回返充分条件。复现：`lake build` 与 `python -B verify.py`。
+
+[守恒恰好等价于首尾模 3 指示量相同](https://github.com/op15066212/josephus-collatz-bridge/blob/267c4f6e77285facc115c57e61a2e8f0230c2ad3/ForwardSeatBudget.lean#L776)，不等价于高度回返。[5 → 8 的一轮反例](https://github.com/op15066212/josephus-collatz-bridge/blob/267c4f6e77285facc115c57e61a2e8f0230c2ad3/ForwardSeatBudget.lean#L786)通过完整守恒测试，但没有闭合。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
