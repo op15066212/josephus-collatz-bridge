@@ -407,6 +407,10 @@
 
 **[有限可实现，无限不保证](https://github.com/op15066212/josephus-collatz-bridge/blob/ef3918a62dc25e7cfde23631e5914b860e050ebb/ForwardSeatWords.lean#L181)**：每条有限升降串都有正整数起点；但[全上升的无限串没有正整数起点](https://github.com/op15066212/josephus-collatz-bridge/blob/ef3918a62dc25e7cfde23631e5914b860e050ebb/ForwardSeatWords.lean#L196)。实例 [3 与 11](https://github.com/op15066212/josephus-collatz-bridge/blob/ef3918a62dc25e7cfde23631e5914b860e050ebb/ForwardSeatWords.lean#L129)：405 人圈逐位读出 7、14、29、23；1,053 人圈读出 19、41、91、70。两条序列都是升、升、不升，对应终点 4 与 13，模 9 同余而模 27 不同余。独立计算另核对了 5,115 对有限起点与提升；普遍结论由 Lean 证明。复现：`lake build` 与 `python -B verify.py`。
 
+**[无限升降串的正整数实现判据](https://github.com/op15066212/josephus-collatz-bridge/blob/15ed6b4291ea01fd1918c0a2b8c585bfcb8d4370/ForwardSeatWords.lean#L275)**：取每个长度 K 前缀唯一落在 `[0, 2^K)` 内的代表 `r_K`。向后加一轮，代表只能保持不变或加上 `2^K`。因此[有界恰好等价于最终恒定](https://github.com/op15066212/josephus-collatz-bridge/blob/15ed6b4291ea01fd1918c0a2b8c585bfcb8d4370/ForwardSeatWords.lean#L205)，恒定值就是整个串唯一的非负整数起点。若要求正整数，还须至少出现一次上升；全不升只对应 0。这是对整个无限串的等价判据，不是给任意无限输入一个有限时间判定算法。
+
+**[正整数路径不会从某一轮起永远不升](https://github.com/op15066212/josephus-collatz-bridge/blob/15ed6b4291ea01fd1918c0a2b8c585bfcb8d4370/ForwardSeatWords.lean#L308)**。例如，只有首轮上升而之后全不升的串，每个有限前缀都可实现，整串却没有正整数起点。独立复算了长度 0 至 7 的全部 255 条有限串；在实例中，`1↔2` 的升降串代表稳定于 1，从起点 3 的串稳定于 3。另把已有仿射提升归入[共同底层定理](https://github.com/op15066212/josephus-collatz-bridge/blob/15ed6b4291ea01fd1918c0a2b8c585bfcb8d4370/AcceleratedWordAffine.lean#L23)，三个模块共用证明。复现：`lake build` 与 `python -B verify.py`。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
