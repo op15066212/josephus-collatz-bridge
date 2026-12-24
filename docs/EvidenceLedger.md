@@ -505,6 +505,10 @@
 
 [自然数轨道还有额外的长度限制](https://github.com/op15066212/josephus-collatz-bridge/blob/0008ad0745e9a7a30324ab78dc0d5790409885c8/ForwardSeatMixedTail.lean#L23)：若 `x+1 ≤ 2^c`，那么深度 `p` 之后连续奇步至多 `p+c` 个，因为 `2^m ∣ (T^p(x)+1)` 而 `T^p(x)+1 ≤ 2^p(x+1)`。因此[任何固定起点都无法实现这条分支](https://github.com/op15066212/josephus-collatz-bridge/blob/0008ad0745e9a7a30324ab78dc0d5790409885c8/ForwardSeatMixedTail.lean#L179)。换言之，“两个奇偶符号都反复出现”和“非最终周期”合起来也不能补上自然数可实现性。用 `python -B scripts/check-seat-cycle-floor.py` 逐位独立复算了 48 个拼接阶段及高提升的实际不降。
 
+**[即使连续奇步最多只有四个，也可能没有自然数起点](https://github.com/op15066212/josephus-collatz-bridge/blob/79835ae8df89d4ff45c0653d86dcf13d0b9acb0a/ForwardSeatBoundedBranch.lean#L153)。** 在任一不收缩前缀后，每六步从 `111100` 和 `111010` 中独立选一个块（1 表示奇步）。两块的每个前缀都不收缩；[每个整块恰有四个奇步](https://github.com/op15066212/josephus-collatz-bridge/blob/79835ae8df89d4ff45c0653d86dcf13d0b9acb0a/ForwardSeatBoundedBranch.lean#L98)，使系数乘以 `81/64`。两种块都以偶步结束，且[尾部任意连续五步必含偶步](https://github.com/op15066212/josephus-collatz-bridge/blob/79835ae8df89d4ff45c0653d86dcf13d0b9acb0a/ForwardSeatBoundedBranch.lean#L128)。
+
+第 `n` 个块选成在第 4 个位置恰好与自然数起点 `n` 的轨道相反。这样排除所有固定起点，但[有限代表元仍逐层相容](https://github.com/op15066212/josephus-collatz-bridge/blob/79835ae8df89d4ff45c0653d86dcf13d0b9acb0a/ForwardSeatBoundedBranch.lean#L120)，并且[每个有限窗口都有任意高的实际不降代表](https://github.com/op15066212/josephus-collatz-bridge/blob/79835ae8df89d4ff45c0653d86dcf13d0b9acb0a/ForwardSeatBoundedBranch.lean#L165)。这说明给奇段长度加统一上限，甚至再要求系数在块边界严格增长，也不能确保自然数可实现。复现：`python -B scripts/check-seat-cycle-floor.py` 逐位核对了 144 个对角拼接阶段。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
