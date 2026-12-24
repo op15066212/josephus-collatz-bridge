@@ -2931,4 +2931,49 @@ theorem circleOddSeat_least_uncovered_mod48 {r : ℕ} (odd : r%2=1)
   have inv := circleOddSeat_least_uncovered_not_eleven odd none lower
   omega
 
+/-- Four refined mod-96 classes among the least-uncovered candidates
+have a uniform eight-step affine descent. -/
+private theorem least_uncovered_no_residue_96 (s : ℕ)
+    (hs : s=43 ∨ s=55 ∨ s=75 ∨ s=87) (u : ℕ) :
+    citer 8 (96*u+s)<96*u+s := by
+  rcases hs with rfl | rfl | rfl | rfl
+  · have check : affineDescentCheck 96 43 8 0 96 43=some 8 := by decide +kernel
+    exact affineDescentCheck_sound 96 43 8 0 96 43 8 check (by intro t; rfl) u
+  · have check : affineDescentCheck 96 55 8 0 96 55=some 8 := by decide +kernel
+    exact affineDescentCheck_sound 96 55 8 0 96 55 8 check (by intro t; rfl) u
+  · have check : affineDescentCheck 96 75 8 0 96 75=some 8 := by decide +kernel
+    exact affineDescentCheck_sound 96 75 8 0 96 75 8 check (by intro t; rfl) u
+  · have check : affineDescentCheck 96 87 8 0 96 87=some 8 := by decide +kernel
+    exact affineDescentCheck_sound 96 87 8 0 96 87 8 check (by intro t; rfl) u
+
+/-- The least-uncovered starting value has eight possible residue
+classes modulo 96, refining the six candidates modulo 48. -/
+theorem circleOddSeat_least_uncovered_mod96 {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%96=7 ∨ r%96=15 ∨ r%96=27 ∨ r%96=31 ∨
+      r%96=39 ∨ r%96=63 ∨ r%96=79 ∨ r%96=91 := by
+  have mod48 := circleOddSeat_least_uncovered_mod48 odd none lower
+  have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+  have excluded (s : ℕ) (hs : s=43 ∨ s=55 ∨ s=75 ∨ s=87)
+      (eq : r%96=s) : False := by
+    have desc := least_uncovered_no_residue_96 s hs (r/96)
+    have split : 96*(r/96)+r%96=r := by omega
+    have seedEq : 96*(r/96)+s=r := by omega
+    exact (Nat.not_lt_of_ge (all 8)) (by simpa only [seedEq] using desc)
+  have reduced : r%96%48=r%48 := Nat.mod_mod_of_dvd r (by norm_num)
+  have ne43 : r%96≠43 := by
+    intro eq
+    exact excluded 43 (by omega) eq
+  have ne55 : r%96≠55 := by
+    intro eq
+    exact excluded 55 (by omega) eq
+  have ne75 : r%96≠75 := by
+    intro eq
+    exact excluded 75 (by omega) eq
+  have ne87 : r%96≠87 := by
+    intro eq
+    exact excluded 87 (by omega) eq
+  omega
+
 end JosephusCircleRecovery
