@@ -477,6 +477,10 @@
 
 [两个条件各有反例](https://github.com/op15066212/josephus-collatz-bridge/blob/42a60f6420a3eaf5807e66d284fde30bedf284f8/ForwardSeatPrefixCount.lean#L277)：`K=1` 的块 `{2,4}` 高度足够，却因步长为偶数而没有不降起点，递推给 1；`K=2` 的块 `{1,2,3,4}` 步长为奇数，却因首项过低而有 2 个不降起点，递推也给 1。复算命令 `python -B scripts/check-seat-cycle-floor.py` 对 `K=8,16` 各比对三个块的完整直方图，包含达到高度下界的非对齐块。
 
+**[任一不收缩前缀都能延伸成一条相容、却没有自然数起点的分支](https://github.com/op15066212/josephus-collatz-bridge/blob/b74b96d631eddd0255ca9829a9827036de0a90d7/ForwardSeatOddTail.lean#L130)。** 固定深度 `K`、代表元 `r < 2^K`，并要求前 `K` 轮没有收缩前缀。在其后接 `m` 个奇步，[模 `2^(K+m)` 恰有一个延伸剩余类](https://github.com/op15066212/josephus-collatz-bridge/blob/b74b96d631eddd0255ca9829a9827036de0a90d7/ForwardSeatOddTail.lean#L99)：前缀后的高度必须加一后被 `2^m` 整除；将起点提高 `2^K·t` 会把该高度提高 `3^q·t`，而奇数 `3^q` 在模 `2^m` 下可逆。
+
+[各层剩余类逐层相容](https://github.com/op15066212/josephus-collatz-bridge/blob/b74b96d631eddd0255ca9829a9827036de0a90d7/ForwardSeatOddTail.lean#L119)，且[每个有限层都有任意高的实际不降起点](https://github.com/op15066212/josephus-collatz-bridge/blob/b74b96d631eddd0255ca9829a9827036de0a90d7/ForwardSeatOddTail.lean#L167)。然而[任何固定自然数都在某个有限深度被排除](https://github.com/op15066212/josephus-collatz-bridge/blob/b74b96d631eddd0255ca9829a9827036de0a90d7/ForwardSeatOddTail.lean#L156)：取 `m=T^K(x)+1`，便会要求 `2^m` 整除正数 `m`。因此相容路径存在、各层有任意高的代表，都不能推出存在一个固定的不降起点。独立脚本 `python -B scripts/check-seat-cycle-floor.py` 对深度 0–8 的全部合格前缀复算了 312 个延伸阶段，并逐类核对了唯一性与相容性。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
