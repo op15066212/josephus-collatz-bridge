@@ -174,6 +174,48 @@ def verify_first_contraction_windows():
     return checks
 
 
+def verify_prefix_count_rows():
+    def explicit_words(horizon):
+        counts = [0] * (horizon + 1)
+
+        def visit(depth, q, gain):
+            if depth == horizon:
+                counts[q] += 1
+                return
+            modulus = 2 ** (depth + 1)
+            if gain >= modulus:
+                visit(depth + 1, q, gain)
+            if 3 * gain >= modulus:
+                visit(depth + 1, q + 1, 3 * gain)
+
+        visit(0, 0, 1)
+        return counts
+
+    def orbit_histogram(horizon):
+        size = 2**horizon
+        start = size * ((horizon + 2) // 3)
+        counts = [0] * (horizon + 1)
+        for x in range(start, start + size):
+            y = x
+            q = 0
+            for _ in range(horizon):
+                q += y % 2
+                y = step(y)
+                if y < x:
+                    break
+            else:
+                counts[q] += 1
+        return counts
+
+    results = []
+    for horizon, expected in ((8, 19), (16, 2114), (24, 286581)):
+        words = explicit_words(horizon)
+        if sum(words) != expected or (horizon <= 16 and words != orbit_histogram(horizon)):
+            raise AssertionError(("prefix word count", horizon, words))
+        results.append((horizon, sum(words)))
+    return results
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
@@ -186,6 +228,8 @@ def main():
     checked = verify_lift_thresholds()
     print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
     print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
+    for horizon, count in verify_prefix_count_rows():
+        print(f"K={horizon}: {count} surviving prefix classes independently counted")
     for start, stride, horizon, count in verify_odd_progression_counts():
         print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]

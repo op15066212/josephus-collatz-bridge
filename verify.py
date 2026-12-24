@@ -650,6 +650,14 @@ REQUIRED = (
     'ChainReading.seat_window_stable_lifts',
     'ChainReading.seat_window_threshold_classification',
     'ChainReading.seat_contraction_without_drop_at_one',
+    'ChainReading.seatPrefixCount_succ',
+    'ChainReading.seatPrefixCount_zero',
+    'ChainReading.seatPrefixCount_eq_lift_card',
+    'ChainReading.seatPrefixCount_eq_zero_of_lt',
+    'ChainReading.seatPrefixCountRow_spec',
+    'ChainReading.seatPrefixCount_total',
+    'ChainReading.seatPrefixCount_total_lift',
+    'ChainReading.seatPrefixCount_totals_examples',
 )
 
 
