@@ -461,6 +461,12 @@ REQUIRED = (
     'ChainReading.reverseHistory_oneOdd_above_many',
     'ChainReading.reverseHistory_oneOdd_iff',
     'ChainReading.reverseHistory_oneOdd_seat_above_many',
+    'ChainReading.reverseHistory_oddCount_envelope',
+    'ChainReading.reverseHistory_oddLayers_order',
+    'ChainReading.reverseHistory_oddLayers_reverse_example',
+    'ChainReading.reverseHistory_oddCount_envelope_sharp',
+    'ChainReading.reverseHistory_oddLayers_seat_order',
+    'ChainReading.reverseHistory_oddLayers_circle_reverse',
 )
 
 

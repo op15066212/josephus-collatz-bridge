@@ -911,3 +911,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.reverseHistory_oneOdd_iff
 #check ChainReading.reverseHistory_oneOdd_seat_above_many
 #print axioms ChainReading.reverseHistory_oneOdd_seat_above_many
+#check ChainReading.reverseHistory_oddCount_envelope
+#print axioms ChainReading.reverseHistory_oddCount_envelope
+#check ChainReading.reverseHistory_oddLayers_order
+#print axioms ChainReading.reverseHistory_oddLayers_order
+#check ChainReading.reverseHistory_oddLayers_reverse_example
+#print axioms ChainReading.reverseHistory_oddLayers_reverse_example
+#check ChainReading.reverseHistory_oddCount_envelope_sharp
+#print axioms ChainReading.reverseHistory_oddCount_envelope_sharp
+#check ChainReading.reverseHistory_oddLayers_seat_order
+#print axioms ChainReading.reverseHistory_oddLayers_seat_order
+#check ChainReading.reverseHistory_oddLayers_circle_reverse
+#print axioms ChainReading.reverseHistory_oddLayers_circle_reverse

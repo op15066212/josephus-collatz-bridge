@@ -6610,4 +6610,160 @@ theorem reverseHistory_oneOdd_seat_above_many {x z K y a bulk : ℕ}
   have lt := jiter_strictMono_for_cutoff 1 (reverseHistory_oneOdd_above_many one many hx hz pos)
   omega
 
+/-- An upper bound on the affine correction at fixed odd count, without
+truncated subtraction. The rightmost power of two is the full depth. -/
+theorem reverseHistory_oddCount_envelope (k x : ℕ) :
+    2^(oddCount k x)*2^k*(TcIter k x+1) ≤
+      3^(oddCount k x)*(2^(oddCount k x)*x+2^k) := by
+  induction k with
+  | zero => simp [TcIter, oddCount]
+  | succ k ih =>
+    rw [TcIter_succ,oddCount_succ,pow_succ (2 : ℕ) k]
+    generalize hr : TcIter k x = r at ih ⊢
+    let A := (2:ℕ)^oddCount k x
+    let B := (3:ℕ)^oddCount k x
+    let D := (2:ℕ)^k
+    change A*D*(r+1) ≤ B*(A*x+D) at ih
+    by_cases he : r%2=0
+    · simp only [ite_eq_left he,Nat.add_zero]
+      change A*(D*2)*(Tc r+1) ≤ B*(A*x+D*2)
+      have ev : 2*Tc r = r := by unfold Tc; rw [ite_eq_left he]; omega
+      have AB : A ≤ B := Nat.pow_le_pow_left (by decide) _
+      calc
+        _ = A*D*(r+1)+A*D := by
+          calc
+            _ = A*D*(2*Tc r+2) := by ring
+            _ = _ := by rw [ev]; ring
+        _ ≤ B*(A*x+D)+B*D := Nat.add_le_add ih (Nat.mul_le_mul_right D AB)
+        _ = _ := by ring
+    · simp only [ite_eq_right he,pow_succ]
+      change (A*2)*(D*2)*(Tc r+1) ≤ (B*3)*((A*2)*x+D*2)
+      have od : 2*(Tc r+1) = 3*(r+1) := by unfold Tc; rw [ite_eq_right he]; omega
+      calc
+        _ = 6*(A*D*(r+1)) := by
+          calc
+            _ = (2*A*D)*(2*(Tc r+1)) := by ring
+            _ = _ := by rw [od]; ring
+        _ ≤ 6*(B*(A*x+D)) := Nat.mul_le_mul_left _ ih
+        _ = _ := by ring
+
+/-- A target-size condition separates the q-odd layer from all higher odd
+counts. The threshold compares numbers, not sample frequencies. -/
+theorem reverseHistory_oddLayers_order {x z K y q : ℕ}
+    (few : oddCount K x = q) (many : q < oddCount K z)
+    (hx : TcIter K x = y) (hz : TcIter K z = y)
+    (large : 3*3^q ≤ 2^q*(2*y+3)) : z < x := by
+  let A := (2:ℕ)^q
+  let B := (3:ℕ)^q
+  let D := (2:ℕ)^K
+  have low := reverseHistory_oddCount_envelope K x
+  rw [few,hx] at low
+  change A*D*(y+1) ≤ B*(A*x+D) at low
+  have bound : D*y ≤ 3*B*x := by
+    have t : A*(D*y)+3*B*D ≤ A*(3*B*x)+3*B*D := by
+      calc
+        _ = D*(A*y+3*B) := by ring
+        _ ≤ D*(A*y+A*(2*y+3)) := Nat.mul_le_mul_left D (Nat.add_le_add_left large _)
+        _ = 3*(A*D*(y+1)) := by ring
+        _ ≤ 3*(B*(A*x+D)) := Nat.mul_le_mul_left 3 low
+        _ = _ := by ring
+    have np : 0 < A := by dsimp [A]; positivity
+    have cancel : D*y*A ≤ (3*B*x)*A := by
+      have e : A*(D*y) ≤ A*(3*B*x) := by omega
+      simpa only [Nat.mul_comm A] using e
+    exact Nat.le_of_mul_le_mul_right cancel np
+  have more := (reverseHistory_oddCount_bound K z).2.1 (by omega)
+  rw [hz] at more
+  have pow : 3*B ≤ 3^(oddCount K z) := by
+    dsimp [B]
+    rw [Nat.mul_comm 3,← pow_succ]
+    exact Nat.pow_le_pow_right (by decide) many
+  have strict := ((Nat.mul_le_mul_right z pow).trans_lt more).trans_le bound
+  exact Nat.lt_of_mul_lt_mul_left strict
+
+/-- The target-size assumption cannot simply be discarded. -/
+theorem reverseHistory_oddLayers_reverse_example :
+    TcIter 12 8 = 2 ∧ TcIter 12 9 = 2 ∧ oddCount 12 8 = 5 ∧ oddCount 12 9 = 6 := by
+  decide
+
+private theorem reverseHistory_allOdd_tail (q v : ℕ) (hv : 0 < v) :
+    TcIter q (2^q*v-1) = 3^q*v-1 ∧ oddCount q (2^q*v-1) = q := by
+  induction q generalizing v with
+  | zero => simp [TcIter,oddCount]
+  | succ k ih =>
+    let x := 2^(k+1)*v-1
+    have eq : 2^(k+1)*v = 2*(2^k*v) := by rw [pow_succ]; ring
+    have step : TcIter 1 x = 2^k*(3*v)-1 := by
+      change Tc (2^(k+1)*v-1) = _
+      rw [eq,tc_twice_sub_one _ (by positivity)]
+      congr 1
+      ring
+    have odd : x%2=1 := by
+      have hp : 0 < (2:ℕ)^k*v := by positivity
+      dsimp [x]
+      rw [eq]
+      omega
+    have o : oddCount 1 x = 1 := by
+      rw [oddCount_succ]
+      simp [oddCount,TcIter,odd]
+    obtain ⟨end_,ct⟩ := ih (3*v) (Nat.mul_pos (by decide) hv)
+    change TcIter (k+1) x = 3^(k+1)*v-1 ∧ oddCount (k+1) x = k+1
+    rw [show k+1 = 1+k by omega,TcIter_add_bridge,reverseHistory_oddCount_add,step,end_,ct,o]
+    constructor
+    · rw [Nat.add_comm 1 k,pow_succ]
+      congr 1
+      ring
+    · rfl
+
+/-- The affine envelope is attained: take e initial even moves followed by
+q odd moves. It is not just an estimate of the observed finite examples. -/
+theorem reverseHistory_oddCount_envelope_sharp (e q v : ℕ) (hv : 0 < v) :
+    let K := e+q
+    let x := 2^e*(2^q*v-1)
+    oddCount K x = q ∧
+      2^q*2^K*(TcIter K x+1) = 3^q*(2^q*x+2^K) := by
+  obtain ⟨hit,count⟩ := reverseHistory_allOdd_tail q v hv
+  dsimp only
+  rw [reverseHistory_oddCount_add,TcIter_add_bridge,tcIter_halving_prefix,
+    reverseHistory_halving_oddCount,count,hit,zero_add]
+  have p : 0 < (2:ℕ)^q*v := by positivity
+  have p' : 0 < (3:ℕ)^q*v := by positivity
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ (3:ℕ)^q*v),pow_add]
+  have c : 2^q*(2^e*(2^q*v-1))+2^e*2^q = (2^q*2^e)*(2^q*v) := by
+    calc
+      _ = (2^q*2^e)*(2^q*v-1)+(2^q*2^e) := by ring
+      _ = (2^q*2^e)*(2^q*v-1+1) := by ring
+      _ = _ := by rw [Nat.sub_add_cancel (by omega : 1 ≤ (2:ℕ)^q*v)]
+  refine ⟨rfl,?_⟩
+  rw [c]
+  ring
+
+theorem reverseHistory_oddLayers_seat_order {x z K y q a bulk : ℕ}
+    {s t : ℕ → ℕ} (few : oddCount K x = q) (many : q < oddCount K z)
+    (hx : TcIter K x = y) (hz : TcIter K z = y) (large : 3*3^q ≤ 2^q*(2*y+3))
+    (readx : residualRawSeatTrace x a K bulk s) (readz : residualRawSeatTrace z a K bulk t) :
+    t 0 < s 0 := by
+  rw [((residualRawSeatTrace_capacity_iff ..).mp readx).2 0 (Nat.zero_le _),
+    ((residualRawSeatTrace_capacity_iff ..).mp readz).2 0 (Nat.zero_le _)]
+  change JnextC.jiter 1 z+3*a+2 < JnextC.jiter 1 x+3*a+2
+  have lt := jiter_strictMono_for_cutoff 1 (reverseHistory_oddLayers_order few many hx hz large)
+  omega
+
+/-- Even an actual finite Josephus circle can reverse the two adjacent
+odd-count layers when the size hypothesis fails. -/
+theorem reverseHistory_oddLayers_circle_reverse :
+    ∃ s t : ℕ → ℕ,
+      residualRawSeatTrace 8 0 12 1 s ∧ residualRawSeatTrace 9 0 12 1 t ∧
+      s 0 = 14 ∧ t 0 = 16 := by
+  have cap : residualOrbitBulkNeed (2^12*2) 0 (12+1) ≤ 1 :=
+    (residualReverseBulk_eq_one 2 0 12 (by decide)).le
+  have cone := (residualRawSeatAllHistories_capacity_iff 2 0 12 1).mpr cap
+  obtain ⟨s,hs⟩ := cone 8 reverseHistory_oddLayers_reverse_example.1
+  obtain ⟨t,ht⟩ := cone 9 reverseHistory_oddLayers_reverse_example.2.1
+  refine ⟨s,t,hs,ht,?_,?_⟩
+  · rw [((residualRawSeatTrace_capacity_iff ..).mp hs).2 0 (by decide)]
+    decide
+  · rw [((residualRawSeatTrace_capacity_iff ..).mp ht).2 0 (by decide)]
+    decide
+
 end ChainReading
