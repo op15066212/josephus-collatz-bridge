@@ -17,6 +17,7 @@ import ScaledJosephusRead
 import ForwardSeatCycleBound
 import ForwardSeatDescentThreshold
 import ForwardSeatWindowDensity
+import ForwardSeatFirstContraction
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1284,3 +1285,17 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatWindow_weighted_no_drop_count
 #check ChainReading.seatWindow_weighted_fraction_bound
 #print axioms ChainReading.seatWindow_weighted_fraction_bound
+#check ChainReading.seat_prefix_correction_bound
+#print axioms ChainReading.seat_prefix_correction_bound
+#check ChainReading.seat_first_contraction_drop
+#print axioms ChainReading.seat_first_contraction_drop
+#check ChainReading.seat_window_no_drop_iff_no_contraction
+#print axioms ChainReading.seat_window_no_drop_iff_no_contraction
+#check ChainReading.seat_first_contraction_is_first_drop
+#print axioms ChainReading.seat_first_contraction_is_first_drop
+#check ChainReading.seat_window_stable_lifts
+#print axioms ChainReading.seat_window_stable_lifts
+#check ChainReading.seat_window_threshold_classification
+#print axioms ChainReading.seat_window_threshold_classification
+#check ChainReading.seat_contraction_without_drop_at_one
+#print axioms ChainReading.seat_contraction_without_drop_at_one

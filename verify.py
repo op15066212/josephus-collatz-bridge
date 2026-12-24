@@ -643,6 +643,13 @@ REQUIRED = (
     'OrbitMass.progression_weighted_tail',
     'ChainReading.seatWindow_weighted_no_drop_count',
     'ChainReading.seatWindow_weighted_fraction_bound',
+    'ChainReading.seat_prefix_correction_bound',
+    'ChainReading.seat_first_contraction_drop',
+    'ChainReading.seat_window_no_drop_iff_no_contraction',
+    'ChainReading.seat_first_contraction_is_first_drop',
+    'ChainReading.seat_window_stable_lifts',
+    'ChainReading.seat_window_threshold_classification',
+    'ChainReading.seat_contraction_without_drop_at_one',
 )
 
 

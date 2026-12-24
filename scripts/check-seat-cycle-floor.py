@@ -137,6 +137,43 @@ def verify_weighted_windows():
     return checks
 
 
+def verify_first_contraction_windows():
+    def first_contraction(x, horizon):
+        gain = 1
+        for k in range(1, horizon + 1):
+            if x % 2:
+                gain *= 3
+            x = step(x)
+            if gain < 2**k:
+                return k
+        return None
+
+    def first_drop(start, horizon):
+        x = start
+        for k in range(1, horizon + 1):
+            x = step(x)
+            if x < start:
+                return k
+        return None
+
+    checks = 0
+    for horizon in range(11):
+        cutoff = (horizon + 2) // 3
+        for r in range(2**horizon):
+            contraction = first_contraction(r, horizon)
+            threshold = lift_descent_threshold(r, horizon)
+            if (threshold is None) != (contraction is None) or (threshold is not None and threshold > cutoff):
+                raise AssertionError(("threshold classifier", horizon, r, threshold, contraction))
+            for t in (cutoff, cutoff + 1, cutoff + 73):
+                x = r + 2**horizon * t
+                if first_drop(x, horizon) != contraction:
+                    raise AssertionError(("first contraction versus first drop", x, horizon, contraction))
+                checks += 1
+    if first_contraction(1, 2) != 2 or first_drop(1, 2) is not None:
+        raise AssertionError("missing small-height boundary case")
+    return checks
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
@@ -148,6 +185,7 @@ def main():
         raise AssertionError(("exact mask or threshold", mask, exact_mask))
     checked = verify_lift_thresholds()
     print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
+    print(f"{verify_first_contraction_windows()} first-contraction windows independently replayed")
     for start, stride, horizon, count in verify_odd_progression_counts():
         print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]
