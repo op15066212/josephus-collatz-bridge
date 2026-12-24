@@ -602,6 +602,17 @@ REQUIRED = (
     'ChainReading.scaledThreeOriginalSeat_realized',
     'ChainReading.scaledSeatBlockCycle_josephus_read',
     'ChainReading.scaledThree_read_five_cycle',
+    'ChainReading.scaledThreeSeatHeight_recovers',
+    'ChainReading.scaledThreeOriginalSeat_realized_of_bulk',
+    'ChainReading.scaledThreeSeatHeight_recovers_start',
+    'ChainReading.scaledThreeOriginalSeat_eq_iff_cursor_eq',
+    'ChainReading.scaledThreeSeatParameter_recovers',
+    'ChainReading.scaledThreeOriginalSeat_agree_before_first_odd',
+    'ChainReading.scaledThreeOriginalSeat_first_difference',
+    'ChainReading.scaledThree_parameter_recovery_eight',
+    'ChainReading.scaledThree_exists_first_odd',
+    'ChainReading.scaledThreeOriginalSeat_stream_injective',
+    'ChainReading.scaledThreeOriginalSeat_zero_parameter_blind',
 )
 
 

@@ -6,13 +6,18 @@ This is finite evidence; the uniform horizon bound is proved in Lean.
 from report_three import report_three_sweeps
 
 
-def replay(parameter: int, initial: int, horizon: int) -> tuple[list[int], list[int]]:
+def replay(
+    parameter: int, initial: int, horizon: int, *, bulk: int | None = None
+) -> tuple[list[int], list[int]]:
     if parameter <= 0 or parameter % 2 == 0 or initial < 0 or horizon < 1:
         raise ValueError("parameter must be positive and odd; initial and horizon must be valid")
     cursor = initial
     heights: list[int] = []
     seats: list[int] = []
-    size = 3**horizon * (initial + parameter + 2)
+    minimum_bulk = initial + parameter + 2
+    if bulk is not None and bulk < minimum_bulk:
+        raise ValueError("bulk is below the certified sufficient bound")
+    size = 3**horizon * (minimum_bulk if bulk is None else bulk)
     for j, living in enumerate(report_three_sweeps(size, horizon)):
         heights.append(cursor)
         seats.append(living[cursor + 1])
@@ -50,6 +55,20 @@ def main() -> None:
     if (h, s) != expected:
         raise AssertionError((h, s, expected))
     print(f"{cases} physical circle cases; d=5, size=32076, heights={h}, seats={s}")
+    pair = [replay(d, 8, 5, bulk=15)[1] for d in (1, 5)]
+    if pair != [[14, 11, 10, 10, 20], [14, 11, 10, 10, 34]]:
+        raise AssertionError(("same circle, first differing read", pair))
+    recovered = []
+    for trace in pair:
+        a, b = trace[3] - 2, trace[4] - 2
+        for _ in range(4):
+            a = 2 * a // 3
+            b = 2 * b // 3
+        b = 2 * b // 3
+        recovered.append(2 * b - 3 * a)
+    if recovered != [1, 5]:
+        raise AssertionError(("recovered parameters", recovered))
+    print(f"same 3645-seat circle: labels={pair}, recovered parameters={recovered}")
 
 
 if __name__ == "__main__":
