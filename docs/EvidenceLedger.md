@@ -455,6 +455,10 @@
 
 **[改进后的仓内回返下界](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L227)：** 至少 306 个奇步、485 个加速步，对应座号时钟至少 791。两个整数增长不等式仍允许 [(485,306)](https://github.com/op15066212/josephus-collatz-bridge/blob/ddfe584b4246034ae7ec21c9b150472b19d5a3c1/ForwardSeatCycleBound.lean#L256)，不是周期实例；文献已有更强结论。脚本 `python -B scripts/check-seat-cycle-floor.py` 独立复算筛分、候选轨道与算术边界。两版下界现在共用同一条 Lean 转移证明；复现 `lake build` 和 `python -B verify.py`。
 
+**[给定升降前缀，下降门槛可以精确算出](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L26)。** 固定长度 K 的串，取同类起点 `r+2^K·t`，记 `b=T^K(r)`、`D=2^K−3^q`，其中 q 是该串的奇步数。若 D≤0，同类起点在该终点都不下降；若 D>0，下降恰好当 t 达到整数门槛：b<r 时为 0，否则为 `⌊(b−r)/D⌋+1`。[整个有限窗口的门槛](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L156)是把各前缀的门槛换算到同一提升单位后取最小；若所有前缀都不能下降，则没有门槛。
+
+**[原来的八轮筛分恰好划出了下降边界](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L173)。** 对模 256 的 19 个保留类，任意正提升的前八轮都不下降；其余 237 类在前八轮必降。保留并不表示后面也不下降。另一个边界：[起点 1 的五轮终点是 2，而同串的第一个提升 33 到 29](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L82)；这个类恰在 t=1 跨过终点下降门槛。独立脚本 `python -B scripts/check-seat-cycle-floor.py` 逐步复算了 8,188 组提升窗口；普遍结论由 Lean 验证。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
