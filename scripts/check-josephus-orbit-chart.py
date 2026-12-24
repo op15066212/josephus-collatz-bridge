@@ -51,6 +51,24 @@ def check_layer_translations() -> int:
     return cases
 
 
+def check_all_odd_periods() -> tuple[int, int]:
+    targets = rejected = 0
+    for q in range(1, 9):
+        period = 3**q
+        for y in range(1, 2 * period + 1):
+            layer = inverse_odd_slice(y, q, 0)
+            v, r = divmod(y + 1, period)
+            require(layer == ([] if r else [2**q * v - 1]), q, y, layer)
+            targets += 1
+
+        witness = period - 1
+        require(inverse_odd_slice(witness, q, 0) == [2**q - 1], q)
+        for smaller in range(1, period):
+            require(not inverse_odd_slice(witness + smaller, q, 0), q, smaller)
+            rejected += 1
+    return targets, rejected
+
+
 def main() -> None:
     walls = [1]
 
@@ -128,9 +146,11 @@ def main() -> None:
         sweep_and_resume(n)
 
     translations = check_layer_translations()
+    odd_targets, odd_shifts = check_all_odd_periods()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
-        f"{translations} translated layers, 64 wrap states; all checks passed"
+        f"{translations} translated layers, {odd_targets} all-odd targets, "
+        f"{odd_shifts} rejected shifts, 64 wrap states; all checks passed"
     )
 
 

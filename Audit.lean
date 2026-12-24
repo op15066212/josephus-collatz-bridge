@@ -1441,6 +1441,14 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.chart_inverse_layer_translation
 #check JosephusOrbitChart.inverse_layer_mod_three_insufficient
 #print axioms JosephusOrbitChart.inverse_layer_mod_three_insufficient
+#check JosephusOrbitChart.all_odd_inverse_layer_iff
+#print axioms JosephusOrbitChart.all_odd_inverse_layer_iff
+#check JosephusOrbitChart.all_odd_inverse_layer_exists_iff
+#print axioms JosephusOrbitChart.all_odd_inverse_layer_exists_iff
+#check JosephusOrbitChart.all_odd_inverse_layer_period_iff
+#print axioms JosephusOrbitChart.all_odd_inverse_layer_period_iff
+#check JosephusOrbitChart.chart_all_odd_inverse_layer_iff
+#print axioms JosephusOrbitChart.chart_all_odd_inverse_layer_iff
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

@@ -519,4 +519,103 @@ theorem inverse_layer_mod_three_insufficient :
       have finish := walk_zero_eq p
       omega
 
+private theorem walk_all_odd_balance {x q s y : ℕ} (path : Walk x q s y) (zero : s=0) :
+    3^q*(x+1)=2^q*(y+1) := by
+  induction path with
+  | done x => simp
+  | @even _ _ s _ _ _ _ => omega
+  | @odd x q s y odd tail ih =>
+    have step : 3*(x+1)=2*(((3*x+1)/2)+1) := by omega
+    calc
+      3^(q+1)*(x+1) = 3^q*(3*(x+1)) := by rw [pow_succ,Nat.mul_assoc]
+      _ = 2*(3^q*(((3*x+1)/2)+1)) := by rw [step]; ac_rfl
+      _ = 2^(q+1)*(y+1) := by rw [ih zero,pow_succ',Nat.mul_assoc]
+
+private theorem walk_all_odd_construct (q v : ℕ) (hv : 0<v) :
+    Walk (2^q*v-1) q 0 (3^q*v-1) := by
+  induction q generalizing v with
+  | zero => simpa using Walk.done (v-1)
+  | succ q ih =>
+    have vx : 2^(q+1)*v = 2*(2^q*v) := by rw [pow_succ',Nat.mul_assoc]
+    have vy : 3^(q+1)*v = 3^q*(3*v) := by rw [pow_succ,Nat.mul_assoc]
+    have shift : 2^q*(3*v) = 3*(2^q*v) := by ac_rfl
+    have p : 0 < (2:ℕ)^q*v := by positivity
+    rw [vx,vy]
+    apply Walk.odd (by omega)
+    rw [show (3*(2*(2^q*v)-1)+1)/2 = 2^q*(3*v)-1 by rw [shift]; omega]
+    exact ih (3*v) (by omega)
+
+private theorem walk_all_odd_target_dvd {x q y : ℕ} (h : Walk x q 0 y) : 3^q ∣ y+1 := by
+  have c : Nat.Coprime (3^q) (2^q) :=
+    ((show Nat.Coprime 3 2 by decide).pow_left q).pow_right q
+  exact c.dvd_of_dvd_mul_left ⟨x+1,(walk_all_odd_balance h rfl).symm⟩
+
+/-- A consecutive-odd inverse layer is empty unless the target is
+-1 modulo `3^q`. It is a singleton on that residue class. -/
+theorem all_odd_inverse_layer_iff (q y : ℕ) :
+    (∃! x, Walk x q 0 y) ↔ 3^q ∣ y+1 := by
+  constructor
+  · rintro ⟨x,h,_⟩
+    exact walk_all_odd_target_dvd h
+  · rintro ⟨v,eq⟩
+    have hv : 0<v := by
+      by_contra h
+      have : v=0 := by omega
+      simp [this] at eq
+    have end_ : 3^q*v-1=y := by omega
+    have p := walk_all_odd_construct q v hv
+    rw [end_] at p
+    refine ⟨_,p,fun x h ↦ ?_⟩
+    have same := (walk_all_odd_balance h rfl).trans (walk_all_odd_balance p rfl).symm
+    have cancel := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < (3:ℕ)^q) same
+    omega
+
+/-- Existence and unique existence coincide in a consecutive-odd inverse layer. -/
+theorem all_odd_inverse_layer_exists_iff (q y : ℕ) :
+    (∃ x, Walk x q 0 y) ↔ 3^q ∣ y+1 := by
+  constructor
+  · rintro ⟨x,h⟩
+    exact walk_all_odd_target_dvd h
+  · intro h
+    obtain ⟨x,path,_⟩ := (all_odd_inverse_layer_iff q y).mpr h
+    exact ⟨x,path⟩
+
+/-- A shift preserves nonemptiness of every positive target's
+consecutive-odd inverse layer exactly when it is a multiple of
+`3^q`. In particular, no smaller positive uniform period works
+for the fixed-`q` inverse layer family allowing zero even steps. -/
+theorem all_odd_inverse_layer_period_iff (q p : ℕ) :
+    (∀ y > 0, (∃ x, Walk x q 0 y) ↔ ∃ x, Walk x q 0 (y+p)) ↔ 3^q ∣ p := by
+  simp only [all_odd_inverse_layer_exists_iff]
+  constructor
+  · intro period
+    let y := 3^q*2-1
+    have hpow : 0 < (3:ℕ)^q := by positivity
+    have hy : 0 < y := by dsimp [y]; omega
+    have eq : y+1=3^q*2 := by dsimp [y]; omega
+    have base : 3^q ∣ y+1 := ⟨2,eq⟩
+    have hit := (period y hy).mp base
+    rw [show y+p+1=y+1+p by omega] at hit
+    exact (Nat.dvd_add_iff_right base).mpr hit
+  · intro h y _
+    rw [show y+p+1=y+1+p by omega]
+    exact Nat.dvd_add_iff_left h
+
+/-- The same sharp terminal residue selects a unique starting
+Josephus chart state for an all-odd path. -/
+theorem chart_all_odd_inverse_layer_iff (q : ℕ) (d : State) :
+    (∃! c : State, Walk (height c) q 0 (height d)) ↔ 3^q ∣ height d+1 := by
+  constructor
+  · rintro ⟨c,h,_⟩
+    exact walk_all_odd_target_dvd h
+  · intro h
+    obtain ⟨x,path,unique⟩ := (all_odd_inverse_layer_iff q (height d)).mpr h
+    let c := chart x (walk_start_pos path (height_pos d))
+    have hc : height c=x := height_chart x _
+    refine ⟨c, ?_, fun u p ↦ ?_⟩
+    · show Walk (height c) q 0 (height d)
+      rwa [hc]
+    · apply doubled_injective
+      rw [← twice_height u,← twice_height c,hc,unique _ p]
+
 end JosephusOrbitChart
