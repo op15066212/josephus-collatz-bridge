@@ -170,4 +170,146 @@ theorem circle_restore_after_first_sweep (q N fuel : ℕ) (hq : 2 ≤ q) :
   have h := circleRestoreRun_run q fuel ((sweepResumeRanks q N).map (firstSweepSeat q))
   simpa only [circleRun_map] using h
 
+private def twoResumeRuns (c r : ℕ) : List ℕ :=
+  List.range' (c+1) r ++ List.range' 1 c
+
+private theorem resume_head_cases {c r d s : ℕ} (len : c+r=d+s)
+    (head : (twoResumeRuns c r).headD 0=(twoResumeRuns d s).headD 0) :
+    (c=d ∧ r=s) ∨ (c=0 ∧ s=0 ∧ r=d) ∨ (d=0 ∧ r=0 ∧ s=c) := by
+  cases r with
+  | zero =>
+    cases s with
+    | zero => exact Or.inl ⟨by omega,rfl⟩
+    | succ s =>
+      cases c with
+      | zero => omega
+      | succ c =>
+        have h : 1=d+1 := by simpa [twoResumeRuns,List.range'] using head
+        exact Or.inr (Or.inr ⟨by omega,rfl,by omega⟩)
+  | succ r =>
+    cases s with
+    | zero =>
+      cases d with
+      | zero => omega
+      | succ d =>
+        have h : c+1=1 := by simpa [twoResumeRuns,List.range'] using head
+        exact Or.inr (Or.inl ⟨by omega,rfl,by omega⟩)
+    | succ s =>
+      have h : c+1=d+1 := by simpa [twoResumeRuns,List.range'] using head
+      exact Or.inl ⟨by omega,by omega⟩
+
+private theorem sweep_cross {q N M : ℕ} (hq : 2≤q)
+    (leftZero : (q-1)*(N/q)=0) (rightRem : M%q=0)
+    (match_ : N%q=(q-1)*(M/q)) :
+    N=M ∨ (N=q-1 ∧ M=q) := by
+  have factor : 0<q-1 := by omega
+  have leftDiv := (Nat.mul_eq_zero.mp leftZero).resolve_left (Nat.ne_of_gt factor)
+  have ne := Nat.mod_add_div N q
+  have me := Nat.mod_add_div M q
+  have rlt := Nat.mod_lt N (by omega : 0<q)
+  by_cases md : M/q=0
+  · simp only [md,Nat.mul_zero,Nat.add_zero,rightRem,leftDiv] at ne me match_
+    exact Or.inl (by omega)
+  · have low : q-1≤(q-1)*(M/q) := by
+      simpa using Nat.mul_le_mul_left (q-1) (Nat.one_le_iff_ne_zero.mpr md)
+    have mul : (q-1)*(M/q)=(q-1)*1 := by rw [Nat.mul_one]; omega
+    have md' := Nat.eq_of_mul_eq_mul_left factor mul
+    simp only [leftDiv,Nat.mul_zero,Nat.add_zero,md',Nat.mul_one,rightRem,Nat.zero_add]
+      at ne me match_
+    exact Or.inr ⟨by omega,by omega⟩
+
+/-- The only blind spot of the cursor-aligned remainder is the pair
+`q-1` versus `q`: no first-sweep deletion versus one deletion of seat
+`q`. The resumed rank lists agree for that pair. -/
+theorem sweepResumeRanks_boundary {q : ℕ} (hq : 2≤q) :
+    sweepResumeRanks q (q-1)=sweepResumeRanks q q := by
+  have pos : 0<q := by omega
+  have lt : q-1<q := by omega
+  simp [sweepResumeRanks,Nat.div_eq_of_lt lt,Nat.mod_eq_of_lt lt,Nat.div_self pos]
+
+/-- For fixed counting step, the number of survivors and the
+current head rank determine the original circle size, with exactly
+one exceptional neighbouring pair. -/
+theorem sweep_resume_summary_iff {q N M : ℕ} (hq : 2≤q) :
+    ((sweepResumeRanks q N).length=(sweepResumeRanks q M).length ∧
+      (sweepResumeRanks q N).headD 0=(sweepResumeRanks q M).headD 0) ↔
+      N=M ∨ (N=q-1 ∧ M=q) ∨ (N=q ∧ M=q-1) := by
+  constructor
+  · rintro ⟨len,head⟩
+    have len' : (q-1)*(N/q)+N%q=(q-1)*(M/q)+M%q := by
+      simpa only [sweepResumeRanks,List.length_append,List.length_range',Nat.add_comm] using len
+    change (twoResumeRuns ((q-1)*(N/q)) (N%q)).headD 0 =
+      (twoResumeRuns ((q-1)*(M/q)) (M%q)).headD 0 at head
+    rcases resume_head_cases len' head with ⟨mul,rem⟩ | ⟨z,r,m⟩ | ⟨z,r,m⟩
+    · have div := Nat.eq_of_mul_eq_mul_left (by omega : 0<q-1) mul
+      exact Or.inl (by
+        calc N = N%q+q*(N/q) := (Nat.mod_add_div N q).symm
+             _ = M := by rw [rem,div,Nat.mod_add_div])
+    · rcases sweep_cross hq z r m with eq|exception
+      · exact Or.inl eq
+      · exact Or.inr (Or.inl exception)
+    · rcases sweep_cross hq z r m with eq|exception
+      · exact Or.inl eq.symm
+      · exact Or.inr (Or.inr ⟨exception.2,exception.1⟩)
+  · intro obs
+    have eq : sweepResumeRanks q N=sweepResumeRanks q M := by
+      rcases obs with rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · rfl
+      · exact sweepResumeRanks_boundary hq
+      · exact (sweepResumeRanks_boundary hq).symm
+    exact ⟨congrArg List.length eq,congrArg (fun xs ↦ xs.headD 0) eq⟩
+
+theorem sweepResumeRanks_eq_iff {q N M : ℕ} (hq : 2≤q) :
+    sweepResumeRanks q N=sweepResumeRanks q M ↔
+      N=M ∨ (N=q-1 ∧ M=q) ∨ (N=q ∧ M=q-1) := by
+  constructor
+  · intro eq
+    exact (sweep_resume_summary_iff hq).mp ⟨congrArg List.length eq,
+      congrArg (fun xs ↦ xs.headD 0) eq⟩
+  · rintro (rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩)
+    · rfl
+    · exact sweepResumeRanks_boundary hq
+    · exact (sweepResumeRanks_boundary hq).symm
+
+private theorem firstSweepSeat_injective (q : ℕ) : Function.Injective (firstSweepSeat q) :=
+  (show StrictMono (firstSweepSeat q) from by
+    intro a b less
+    have div : (a-1)/(q-1)≤(b-1)/(q-1) :=
+      Nat.div_le_div_right (by omega)
+    unfold firstSweepSeat
+    omega).injective
+
+/-- Keeping the entire later observation, rather than just ranks,
+does not introduce further ambiguity in the original circle size.
+The boundary ambiguity cannot be removed even by a full replay. -/
+theorem circle_after_sweep_observation_iff {q N M : ℕ} (hq : 2≤q) (fuel : ℕ) :
+    circleRun q fuel ((sweepResumeRanks q N).map (firstSweepSeat q)) =
+      circleRun q fuel ((sweepResumeRanks q M).map (firstSweepSeat q)) ↔
+      N=M ∨ (N=q-1 ∧ M=q) ∨ (N=q ∧ M=q-1) := by
+  constructor
+  · intro eq
+    have ranks := (List.map_injective_iff.mpr (firstSweepSeat_injective q))
+      (circleRun_injective q fuel eq)
+    exact (sweepResumeRanks_eq_iff hq).mp ranks
+  · intro h
+    rw [(sweepResumeRanks_eq_iff hq).mpr h]
+
+private theorem firstSweepSeat_headD (q : ℕ) (ranks : List ℕ) :
+    (ranks.map (firstSweepSeat q)).headD 0=firstSweepSeat q (ranks.headD 0) := by
+  cases ranks with
+  | nil => simp [firstSweepSeat]
+  | cons a tail => rfl
+
+/-- The compact test needs no rank remapping in the observation:
+the number of survivors and the head's original seat label
+give precisely the same ambiguity as the whole future. -/
+theorem circle_after_sweep_summary_iff {q N M : ℕ} (hq : 2≤q) :
+    let u := (circleRun q (N/q) (List.range' 1 N)).2
+    let v := (circleRun q (M/q) (List.range' 1 M)).2
+    (u.length=v.length ∧ u.headD 0=v.headD 0) ↔
+      N=M ∨ (N=q-1 ∧ M=q) ∨ (N=q ∧ M=q-1) := by
+  simp only [circleRun_firstSweep_by_rank _ _ hq,List.length_map,firstSweepSeat_headD,
+    (firstSweepSeat_injective q).eq_iff]
+  exact sweep_resume_summary_iff hq
+
 end JosephusCircleRecovery

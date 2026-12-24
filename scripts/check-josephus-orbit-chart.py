@@ -202,6 +202,26 @@ def check_circle_recovery() -> tuple[int, int]:
     return runs, traces
 
 
+def check_sweep_observation_fibres() -> int:
+    cases = 0
+    for q in range(2, 33):
+        by_summary: dict[tuple[int, int], list[int]] = defaultdict(list)
+        by_replay: list[dict[tuple[tuple[int, ...], tuple[int, ...]], list[int]]] = [
+            defaultdict(list) for _ in range(3)
+        ]
+        for count in range(161):
+            _, live = replay_circle(q, count // q, tuple(range(1, count + 1)))
+            by_summary[len(live), live[0] if live else 0].append(count)
+            for table, fuel in zip(by_replay, (0, 1, 6)):
+                table[replay_circle(q, fuel, live)].append(count)
+            cases += 1
+
+        expected = [[q - 1, q]]
+        for table in (by_summary, *by_replay):
+            require([bag for bag in table.values() if len(bag) > 1] == expected, q, table)
+    return cases
+
+
 def main() -> None:
     walls = [1]
 
@@ -285,13 +305,15 @@ def main() -> None:
     grouping_cases = check_radix_grouping()
     return_cases = check_radix_returns()
     rewind_runs, rewind_traces = check_circle_recovery()
+    sweep_fibres = check_sweep_observation_fibres()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
         f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
         f"{gluing_cases} glued representatives, {grouping_cases} grouped triples, "
         f"{return_cases} return representatives, {rewind_runs} rewound runs, "
-        f"{rewind_traces} replayed transcripts, 64 wrap states; all checks passed"
+        f"{rewind_traces} replayed transcripts, {sweep_fibres} sweep states, "
+        "64 wrap states; all checks passed"
     )
 
 
