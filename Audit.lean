@@ -1055,3 +1055,7 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_return_lattice_class_one_parity
 #check ChainReading.forward_equal_clock_different_return_1_5
 #print axioms ChainReading.forward_equal_clock_different_return_1_5
+#check ChainReading.forward_seat_balance_iff_charge_return
+#print axioms ChainReading.forward_seat_balance_iff_charge_return
+#check ChainReading.forward_seat_balance_not_sufficient
+#print axioms ChainReading.forward_seat_balance_not_sufficient

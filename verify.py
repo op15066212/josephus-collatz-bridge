@@ -532,6 +532,8 @@ REQUIRED = (
     'ChainReading.forwardOddClassCount_eq_visits',
     'ChainReading.forward_return_lattice_class_one_parity',
     'ChainReading.forward_equal_clock_different_return_1_5',
+    'ChainReading.forward_seat_balance_iff_charge_return',
+    'ChainReading.forward_seat_balance_not_sufficient',
 )
 
 

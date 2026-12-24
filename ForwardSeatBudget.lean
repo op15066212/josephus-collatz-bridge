@@ -771,4 +771,23 @@ theorem forward_equal_clock_different_return_1_5 :
     have good := forward_positive_return_seat_class_one_parity (by decide) (by decide) h
     exact forward_open_seat_charge_counterexample.2.2.2 good.2
 
+/-- Passing the closed-window balance test is precisely the return of
+the charge, not necessarily the return of the height. -/
+theorem forward_seat_balance_iff_charge_return {x : ℕ} (h3 : x%3 ≠ 0) (K : ℕ) :
+    adaptiveRawOrderClock x K +
+      (forwardResidueVisits x 1 K + 2*forwardResidueVisits x 4 K) = 2*K ↔
+    modThreeCharge (TcIter K x) = modThreeCharge x := by
+  have bal := forward_mod_three_visit_balance h3 K
+  rw [adaptiveRawOrderClock_eq]
+  omega
+
+/-- The one-round window from 5 to 8 passes the full balance test but is
+not closed. -/
+theorem forward_seat_balance_not_sufficient :
+    adaptiveRawOrderClock 5 1 +
+      (forwardResidueVisits 5 1 1 + 2*forwardResidueVisits 5 4 1) = 2*1 ∧
+    TcIter 1 5 = 8 ∧ TcIter 1 5 ≠ 5 := by
+  rw [adaptiveRawOrderClock_eq]
+  decide
+
 end ChainReading
