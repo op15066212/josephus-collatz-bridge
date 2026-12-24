@@ -6766,4 +6766,186 @@ theorem reverseHistory_oddLayers_circle_reverse :
   · rw [((residualRawSeatTrace_capacity_iff ..).mp ht).2 0 (by decide)]
     decide
 
+/-- A forward estimate conditional on staying above the fixed cutoff six.
+The odd multiplier 19/6 bounds (3r+1)/r for every r at or above that cutoff. -/
+theorem forward_oddCount_upper_of_six {x K : ℕ} (high : ∀ j < K, 6 ≤ TcIter j x) :
+    2^K*6^(oddCount K x)*TcIter K x ≤ 19^(oddCount K x)*x := by
+  induction K with
+  | zero => simp [TcIter,oddCount]
+  | succ k ih =>
+    specialize ih (fun j hj ↦ high j (by omega))
+    have b := high k (by omega)
+    rw [TcIter_succ,oddCount_succ,pow_succ (2:ℕ) k]
+    generalize hr : TcIter k x = r at ih b ⊢
+    by_cases he : r%2=0
+    · simp only [ite_eq_left he,Nat.add_zero]
+      have even : 2*Tc r = r := by unfold Tc; rw [ite_eq_left he]; omega
+      calc
+        _ = 2^k*6^(oddCount k x)*(2*Tc r) := by ring
+        _ ≤ _ := by rw [even]; exact ih
+    · simp only [ite_eq_right he,pow_succ]
+      have odd : 2*Tc r = 3*r+1 := by unfold Tc; rw [ite_eq_right he]; omega
+      have h : 6*(2*Tc r) ≤ 19*r := by rw [odd]; omega
+      calc
+        _ = (2^k*6^(oddCount k x))*(6*(2*Tc r)) := by ring
+        _ ≤ (2^k*6^(oddCount k x))*(19*r) := Nat.mul_le_mul_left _ h
+        _ = 19*(2^k*6^(oddCount k x)*r) := by ring
+        _ ≤ 19*(19^(oddCount k x)*x) := Nat.mul_le_mul_left _ ih
+        _ = _ := by ring
+
+private theorem forward_three_fifths_power {q K : ℕ} (pos : 0 < K) (few : 5*q ≤ 3*K) :
+    (19:ℕ)^q < 2^K*6^q := by
+  let d := 3*K-5*q
+  have eq : 5*q+d = 3*K := by dsimp [d]; omega
+  have p : 19^(5*q)*6^d ≤ 19^(3*K) := by
+    rw [← eq,pow_add]
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide) _)
+  have b : (19^3:ℕ)^K < (2^5*6^3)^K := Nat.pow_lt_pow_left (by decide) (by omega)
+  have less : ((19:ℕ)^q)^5 < (2^K*6^q)^5 := by
+    have e : (19^(5*q):ℕ)*6^d < (2^K*6^q)^5*6^d := by
+      calc
+        _ ≤ 19^(3*K) := p
+        _ = (19^3)^K := by rw [← pow_mul]
+        _ < (2^5*6^3)^K := b
+        _ = (2^K*6^q)^5*6^d := by
+          rw [mul_pow,mul_pow,← pow_mul,← pow_mul,← pow_mul,← pow_mul, mul_assoc,← pow_add]
+          rw [Nat.mul_comm K 5,Nat.mul_comm q 5,eq]
+    apply Nat.lt_of_mul_lt_mul_right (a := 6^d)
+    rw [← pow_mul,Nat.mul_comm q 5]
+    exact e
+  by_contra h
+  exact (not_le_of_gt less) (Nat.pow_le_pow_left (Nat.le_of_not_gt h) _)
+
+/-- At most three fifths odd steps in a positive accelerated prefix
+forces descent at some time in that prefix, for any starting value ≥ 6. -/
+private theorem forward_descent_of_three_fifths_large {x K : ℕ} (big : 6 ≤ x)
+    (pos : 0 < K) (few : 5*oddCount K x ≤ 3*K) :
+    ∃ j, 0 < j ∧ j ≤ K ∧ TcIter j x < x := by
+  by_contra no
+  have lower (j : ℕ) (h : j ≤ K) : x ≤ TcIter j x := by
+    cases j with
+    | zero => rfl
+    | succ j =>
+      apply Nat.le_of_not_gt
+      intro drop
+      exact no ⟨j+1,by omega,h,drop⟩
+  have upper := forward_oddCount_upper_of_six (x := x) (K := K)
+    (fun j hj ↦ big.trans (lower j (Nat.le_of_lt hj)))
+  have lim := Nat.mul_lt_mul_of_pos_right (forward_three_fifths_power pos few)
+    (show 0 < x by omega)
+  exact (not_le_of_gt lim) ((Nat.mul_le_mul_left _ (lower K le_rfl)).trans upper)
+
+/-- The small starts can be checked at their first strict descent.
+Thus the density certificate works for all starts above one. -/
+theorem forward_descent_of_three_fifths {x K : ℕ} (big : 1 < x)
+    (pos : 0 < K) (few : 5*oddCount K x ≤ 3*K) :
+    ∃ j, 0 < j ∧ j ≤ K ∧ TcIter j x < x := by
+  by_cases h : 6 ≤ x
+  · exact forward_descent_of_three_fifths_large h pos few
+  have small : x=2 ∨ x=3 ∨ x=4 ∨ x=5 := by omega
+  rcases small with rfl | rfl | rfl | rfl
+  · exact ⟨1,by decide,by omega,by decide⟩
+  · by_cases t : 4 ≤ K
+    · exact ⟨4,by decide,t,by decide⟩
+    interval_cases K <;> simp_all [oddCount,TcIter,Tc]
+  · exact ⟨1,by decide,by omega,by decide⟩
+  · by_cases t : 2 ≤ K
+    · exact ⟨2,by decide,t,by decide⟩
+    interval_cases K
+    simp_all [oddCount,TcIter]
+
+/-- A hypothetical least counterexample exceeds the three-fifths ratio
+at every positive accelerated prefix. -/
+theorem least_counterexample_odd_three_fifths {m K : ℕ}
+    (hm : LeastCounterexample.IsLeast m) (pos : 0 < K) :
+    3*K < 5*oddCount K m := by
+  by_contra! few
+  have big := LeastCounterexample.least_gt_four m hm
+  obtain ⟨j,_,_,drop⟩ := forward_descent_of_three_fifths (by omega) pos few
+  rw [TcIter_eq_citer] at drop
+  exact LeastCounterexample.least_not_descend m hm _ drop
+
+/-- The finite density certificate gives an actual seat below the raw
+parity-dependent threshold in a single physical circle. -/
+theorem forward_seat_descent_of_three_fifths {x K : ℕ} (big : 1 < x)
+    (pos : 0 < K) (few : 5*oddCount K x ≤ 3*K) :
+    ∃ j < K, (let b := 3^(K-(j+1))*(x+2)
+      (circleRun 3 (alignedThreeFuel (j+1) b)
+        (List.range' 1 (3^K*(x+2)))).2[stableThreeCursor x j+1]? =
+        some (adaptiveOriginalSeat x j)) ∧
+      adaptiveOriginalSeat x j < stableThreeDropCutoff j x (stableThreeCursor x j) := by
+  obtain ⟨j,hj,hK,drop⟩ := forward_descent_of_three_fifths big pos few
+  obtain ⟨i,rfl⟩ : ∃ i, j = i+1 := ⟨j-1,by omega⟩
+  refine ⟨i,by omega,adaptiveOriginalSeat_realized K x i (by omega),?_⟩
+  unfold adaptiveOriginalSeat
+  rw [stableThreeSeat_below_cutoff_iff,stableThreeCursor_eq,← TcIter_succ]
+  exact drop
+
+private theorem accelerated_hits_one_of_standard {x : ℕ} (big : 1 < x)
+    (hit : ∃ t, CollatzIterate.citer t x = 1) : ∃ j, TcIter j x = 1 := by
+  classical
+  have someLow : ∃ t, CollatzIterate.citer t x < 2 := by
+    obtain ⟨t,e⟩ := hit
+    exact ⟨t,by rw [e]; decide⟩
+  let t := Nat.find someLow
+  have ht : CollatzIterate.citer t x < 2 := Nat.find_spec someLow
+  have first : ∀ u < t, 2 ≤ CollatzIterate.citer u x := by
+    intro u hu
+    exact Nat.le_of_not_gt (Nat.find_min someLow hu)
+  have tp : 0 < t := by
+    by_contra! z
+    have e : t = 0 := by omega
+    rw [e] at ht
+    change x < 2 at ht
+    omega
+  obtain ⟨j,_,read⟩ := first_standard_crossing_at_block_end (bound := 2) tp ht first
+  rw [stableThreeSeat_below_cutoff_iff,stableThreeCursor_eq,← TcIter_succ] at read
+  have positive : 0 < TcIter (j+1) x := by
+    rw [TcIter_eq_citer]
+    exact CycleMinimal.citer_pos x (by omega) _
+  exact ⟨j+1,by omega⟩
+
+private theorem terminal_two_step_odd_balance (d : ℕ) :
+    TcIter (2*d) 1 = 1 ∧ oddCount (2*d) 1 = d := by
+  induction d with
+  | zero => decide
+  | succ d ih =>
+    rw [show 2*(d+1) = 2*d+2 by omega,TcIter_add_bridge,reverseHistory_oddCount_add,ih.1,ih.2]
+    have a : TcIter 2 1 = 1 := by decide
+    have b : oddCount 2 1 = 1 := by decide
+    rw [a,b]
+    exact ⟨rfl,rfl⟩
+
+/-- A necessary and sufficient global formulation. The open part is that
+every start has a finite prefix satisfying the three-fifths certificate. -/
+theorem collatz_iff_eventual_three_fifths :
+    (∀ x : ℕ, 0 < x → ∃ t, CollatzIterate.citer t x = 1) ↔
+    (∀ x : ℕ, 1 < x → ∃ K, 0 < K ∧ 5*oddCount K x ≤ 3*K) := by
+  constructor
+  · intro h x hx
+    obtain ⟨j,hit⟩ := accelerated_hits_one_of_standard hx (h x (by omega))
+    let d := 5*oddCount j x+1
+    refine ⟨j+2*d,by dsimp [d]; omega,?_⟩
+    rw [reverseHistory_oddCount_add,hit,(terminal_two_step_odd_balance d).2]
+    dsimp [d]
+    omega
+  · intro h x hx
+    by_contra! never
+    obtain ⟨m,hm⟩ := LeastCounterexample.exists_least ⟨x,hx,never⟩
+    have big := LeastCounterexample.least_gt_four m hm
+    obtain ⟨K,pos,few⟩ := h m (by omega)
+    exact (not_le_of_gt (least_counterexample_odd_three_fifths hm pos)) few
+
+/-- A seven-sweep certificate backed by checked, exact original-seat values. -/
+theorem forward_three_fifths_fifteen_example :
+    oddCount 7 15 = 4 ∧ TcIter 7 15 = 10 ∧
+      adaptiveOriginalSeat 15 6 = 347 ∧
+      stableThreeDropCutoff 6 15 (stableThreeCursor 15 6) = 520 ∧
+      (circleRun 3 (alignedThreeFuel 7 17)
+        (List.range' 1 (3^7*17))).2[stableThreeCursor 15 6+1]? = some 347 := by
+  have a : adaptiveOriginalSeat 15 6 = 347 := by rw [adaptiveOriginalSeat_eq]; decide
+  have b := adaptiveOriginalSeat_realized 7 15 6 (by decide)
+  rw [a] at b
+  exact ⟨by decide,by decide,a,by rw [stableThreeCursor_eq]; decide,b⟩
+
 end ChainReading

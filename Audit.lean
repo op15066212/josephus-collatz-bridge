@@ -923,3 +923,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.reverseHistory_oddLayers_seat_order
 #check ChainReading.reverseHistory_oddLayers_circle_reverse
 #print axioms ChainReading.reverseHistory_oddLayers_circle_reverse
+#check ChainReading.forward_oddCount_upper_of_six
+#print axioms ChainReading.forward_oddCount_upper_of_six
+#check ChainReading.forward_descent_of_three_fifths
+#print axioms ChainReading.forward_descent_of_three_fifths
+#check ChainReading.least_counterexample_odd_three_fifths
+#print axioms ChainReading.least_counterexample_odd_three_fifths
+#check ChainReading.forward_seat_descent_of_three_fifths
+#print axioms ChainReading.forward_seat_descent_of_three_fifths
+#check ChainReading.collatz_iff_eventual_three_fifths
+#print axioms ChainReading.collatz_iff_eventual_three_fifths
+#check ChainReading.forward_three_fifths_fifteen_example
+#print axioms ChainReading.forward_three_fifths_fifteen_example

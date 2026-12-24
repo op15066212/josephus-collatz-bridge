@@ -467,6 +467,12 @@ REQUIRED = (
     'ChainReading.reverseHistory_oddCount_envelope_sharp',
     'ChainReading.reverseHistory_oddLayers_seat_order',
     'ChainReading.reverseHistory_oddLayers_circle_reverse',
+    'ChainReading.forward_oddCount_upper_of_six',
+    'ChainReading.forward_descent_of_three_fifths',
+    'ChainReading.least_counterexample_odd_three_fifths',
+    'ChainReading.forward_seat_descent_of_three_fifths',
+    'ChainReading.collatz_iff_eventual_three_fifths',
+    'ChainReading.forward_three_fifths_fifteen_example',
 )
 
 
