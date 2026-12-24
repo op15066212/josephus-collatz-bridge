@@ -220,6 +220,11 @@
 
 **无限分支何时有自然数起点。** [充要条件](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L181)：存在同一个有限高度界 `B`，使得在任意大的深度都能找到一个不超过 `B` 的正整数，实现该分支的对应前缀。起点可以随深度变化，也不必逐层提交证书；但高度界必须统一。它等价于最小剩余类代表有界并且字中出现过奇步，已有[有界等价于最终稳定的定理](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ForwardSeatWords.lean#L205)。奇段有界的反例仍只排除「逐层相容即实现」，不是考拉兹反例。以上定理不假设考拉兹猜想，也不声称任意正整数最终到 1。
 
+**最小无覆盖起点的余类必要条件。** 假设存在奇数起点没有有限覆盖圈，且它是最小这样的起点。Lean 以仿射提升证书排除 173 个模 32768 基类；每类第 24 步下降、系数 19683，结论对其全部整数提升成立。[模 32768 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/51f1f59c4d7d207ab9c238621a5f0a730fc2248f/JosephusCircleRecovery.lean#L3218)。
+
+再有 476 个模 65536 基类在第 26 步以系数 59049 下降；这批由前层筛出的 5180 个模 196608 细类中 952 个下降分支投影而来。[模 65536 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/51f1f59c4d7d207ab9c238621a5f0a730fc2248f/JosephusCircleRecovery.lean#L3306)。这是候选类排除，不是对剩余起点的结论，也不证明所有奇数有有限覆盖圈或考拉兹猜想。
+
+复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（869 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`。
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
 
 **[逆层的前两大起点可以直接读出](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L376)。** 固定正整数终点 `y` 和加速深度 `n`，考察恰走 `n` 步到 `y` 的所有起点（不要求首次到达）。最大值是 `M=2^n·y`，由全折半路径实现；[其余起点都严格小于 `M/3`](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L252)。[若 `3 | y`，每一层只有最大项](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L302)；若 `3 ∤ y` 且 `n ≥ 2`，第二大值恰为 `⌊M/3⌋`。证明把末端的 `n−2` 步选为折半，再依剩余类构造前两步，达到上界。例如终点 5 的第二逆层是 `{6,20}`。
