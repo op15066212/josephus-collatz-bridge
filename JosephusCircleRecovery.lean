@@ -2976,4 +2976,51 @@ theorem circleOddSeat_least_uncovered_mod96 {r : ℕ} (odd : r%2=1)
     exact excluded 87 (by omega) eq
   omega
 
+/-- Six refinements of the mod-96 survivors uniformly descend after
+eleven steps on their entire mod-384 residue classes. -/
+private theorem least_uncovered_no_residue_384 (s : ℕ)
+    (hs : s=7 ∨ s=15 ∨ s=135 ∨ s=187 ∨ s=271 ∨ s=315) (u : ℕ) :
+    citer 11 (384*u+s)<384*u+s := by
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
+  · have h : affineDescentCheck 384 7 11 0 384 7=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 7 11 0 384 7 11 h (by intro t; rfl) u
+  · have h : affineDescentCheck 384 15 11 0 384 15=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 15 11 0 384 15 11 h (by intro t; rfl) u
+  · have h : affineDescentCheck 384 135 11 0 384 135=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 135 11 0 384 135 11 h (by intro t; rfl) u
+  · have h : affineDescentCheck 384 187 11 0 384 187=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 187 11 0 384 187 11 h (by intro t; rfl) u
+  · have h : affineDescentCheck 384 271 11 0 384 271=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 271 11 0 384 271 11 h (by intro t; rfl) u
+  · have h : affineDescentCheck 384 315 11 0 384 315=some 11 := by decide +kernel
+    exact affineDescentCheck_sound 384 315 11 0 384 315 11 h (by intro t; rfl) u
+
+/-- Refining the eight possible residues modulo 96 excludes six more
+whole residue classes modulo 384. -/
+theorem circleOddSeat_least_uncovered_mod384_exclusions {r : ℕ}
+    (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%384≠7 ∧ r%384≠15 ∧ r%384≠135 ∧
+      r%384≠187 ∧ r%384≠271 ∧ r%384≠315 := by
+  have mod96 := circleOddSeat_least_uncovered_mod96 odd none lower
+  have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+  have excluded (s : ℕ) (hs : s=7 ∨ s=15 ∨ s=135 ∨ s=187 ∨ s=271 ∨ s=315)
+      (eq : r%384=s) : False := by
+    have desc := least_uncovered_no_residue_384 s hs (r/384)
+    have seedEq : 384*(r/384)+s=r := by omega
+    exact (Nat.not_lt_of_ge (all 11)) (by simpa only [seedEq] using desc)
+  have reduced : r%384%96=r%96 := Nat.mod_mod_of_dvd r (by norm_num)
+  constructor
+  · intro h; exact excluded 7 (by omega) h
+  constructor
+  · intro h; exact excluded 15 (by omega) h
+  constructor
+  · intro h; exact excluded 135 (by omega) h
+  constructor
+  · intro h; exact excluded 187 (by omega) h
+  constructor
+  · intro h; exact excluded 271 (by omega) h
+  · intro h; exact excluded 315 (by omega) h
+
 end JosephusCircleRecovery

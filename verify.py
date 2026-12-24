@@ -856,6 +856,7 @@ REQUIRED = (
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_orbit_ge',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod96',
+    'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod384_exclusions',
     'ChainReading.seat_all_odd_iff_dvd',
     'ChainReading.seatOddTailResidue_spec',
     'ChainReading.seatOddTailResidue_unique',

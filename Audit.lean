@@ -1718,6 +1718,8 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod96
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod96
+#check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod384_exclusions
+#print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod384_exclusions
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
