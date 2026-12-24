@@ -1,12 +1,12 @@
 """Regression tests for the paged inventory CLI."""
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 SCRIPT = Path(__file__).parent / 'scripts/workspace-inventory.py'
 
@@ -50,7 +50,7 @@ class WorkspaceInventoryTests(unittest.TestCase):
         link = self.root / 'link'
         if sys.platform == 'win32':
             result = subprocess.run(['cmd.exe', '/d', '/c', 'mklink', '/J',
-                                     str(link), str(target)], capture_output=True, timeout=5)
+                                     str(link), str(target)], capture_output=True, timeout=5, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.addCleanup(link.rmdir)
         else:
@@ -104,6 +104,47 @@ class WorkspaceInventoryTests(unittest.TestCase):
         rows = self.page(self.root, '--git', '--after', '.git')['entries']
         self.assertEqual([row['name'] for row in rows], names)
         self.assertEqual([row['name'] for row in rows if row['git'] == 'tracked'], selected)
+
+    @unittest.skipUnless(shutil.which('git'), 'Git not available')
+    def test_git_owner_and_changes_for_literal_existing_files(self):
+        def git(*args, cwd=self.root):
+            subprocess.run(['git', *args], cwd=cwd, capture_output=True, check=True, timeout=5)
+
+        git('init', '-q')
+        directory = self.root / '子目录'
+        directory.mkdir()
+        files = ('原稿.txt', '[草稿].txt', 'restored.txt', 'untouched.txt')
+        for name in files:
+            (directory / name).write_text('old\n', encoding='utf-8')
+        git('add', '-A')
+        git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base')
+        (directory / files[0]).write_text('staged\n', encoding='utf-8')
+        git('add', '--', files[0], cwd=directory)
+        (directory / files[0]).write_text('now different\n', encoding='utf-8')
+        (directory / files[1]).write_text('unstaged\n', encoding='utf-8')
+        git('rm', '-f', '--', files[2], cwd=directory)
+        (directory / files[2]).write_text('new research\n', encoding='utf-8')
+
+        page = self.page(directory, '--git')
+        self.assertEqual(Path(page['git_root']), self.root)
+        states = {row['name']: (row['git'], row['git_xy']) for row in page['entries']}
+        self.assertEqual(states, {
+            files[0]: ('tracked', 'MM'),
+            files[1]: ('tracked', ' M'),
+            files[2]: ('untracked', 'D '),
+            files[3]: ('tracked', '  '),
+        })
+
+    @unittest.skipUnless(shutil.which('git'), 'Git not available')
+    def test_nested_repo_root_is_reported_even_on_a_directory_only_page(self):
+        nested = self.root / 'nested'
+        nested.mkdir()
+        for directory in (self.root, nested):
+            subprocess.run(['git', 'init', '-q'], cwd=directory, check=True, timeout=5)
+        (nested / 'empty').mkdir()
+        page = self.page(nested, '--git', '--after', '.git')
+        self.assertEqual(Path(page['git_root']), nested)
+        self.assertEqual(page['entries'], [{'name': 'empty', 'kind': 'directory'}])
 
     def test_rejects_larger_page(self):
         result = self.cli(self.root, '--limit', '201')

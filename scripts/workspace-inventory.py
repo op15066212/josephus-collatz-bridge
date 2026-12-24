@@ -5,12 +5,12 @@ import argparse
 import heapq
 import json
 import os
-from pathlib import Path
 import stat
 import subprocess
 import sys
 import time
-from typing import Iterator
+from collections.abc import Iterator
+from pathlib import Path
 
 PAGE_LIMIT = 200
 SECONDS = 25
@@ -48,7 +48,7 @@ def names_after(directory: Path, after: str | None, deadline: float) -> Iterator
                 yield entry.name
 
 
-def git_status(directory: Path, names: list[str], deadline: float) -> dict[str, str]:
+def git_status(directory: Path, names: list[str], deadline: float) -> tuple[Path, dict[str, tuple[str, str]]]:
     # Compare NUL-delimited paths, not quoted human-facing Git output.
     def run(*args: str, data: bytes = b'') -> subprocess.CompletedProcess[bytes]:
         return subprocess.run(
@@ -62,19 +62,41 @@ def git_status(directory: Path, names: list[str], deadline: float) -> dict[str, 
                              f'Git returned {result.returncode}')
         return {os.fsdecode(name) for name in result.stdout.split(b'\0') if name}
 
+    root = run('rev-parse', '--show-toplevel')
+    if root.returncode != 0:
+        raise ValueError(root.stderr.decode('utf-8', 'replace').strip() or 'Git root unavailable')
+    git_root = Path(os.fsdecode(root.stdout.removesuffix(b'\n')))
+    relative = directory.relative_to(git_root)
+    prefix = relative.as_posix() + '/' if relative.parts else ''
+
     # Keep each Git invocation under Windows' command-line length limit.
     indexed: set[str] = set()
+    changed: dict[str, str] = {}
     for start in range(0, len(names), 32):
         batch = names[start:start + 32]
-        indexed.update(paths(run('--literal-pathspecs', 'ls-files', '-z', '--cached', '--',
-                                 *('./' + name for name in batch)), (0,)))
+        specs = ['./' + name for name in batch]
+        indexed.update(paths(run('--literal-pathspecs', 'ls-files', '-z', '--cached', '--', *specs), (0,)))
+        result = run('-c', 'core.fsmonitor=false', '--literal-pathspecs', 'status',
+                     '--porcelain=v1', '-z', '--no-renames', '--untracked-files=no',
+                     '--ignore-submodules=all', '--', *specs)
+        matches = {prefix + name: name for name in batch}
+        for record in paths(result, (0,)):
+            # A leading status space is significant: the first two characters are XY.
+            xy, separator, name = record[:2], record[2:3], record[3:]
+            if len(xy) != 2 or separator != ' ' or name not in matches:
+                raise ValueError(f'unexpected porcelain entry: {record!r}')
+            changed[matches[name]] = xy
+
     others = ['./' + name for name in names if name not in indexed]
     ignored_paths = paths(run('check-ignore', '--no-index', '-z', '--stdin',
                               data=b''.join(os.fsencode(name) + b'\0' for name in others)),
                           (0, 1)) if others else set()
     ignored = {name.removeprefix('./') for name in ignored_paths}
-    return {name: ('tracked' if name in indexed else 'ignored' if name in ignored else 'untracked')
-            for name in names}
+    return git_root, {
+        name: ('tracked' if name in indexed else 'ignored' if name in ignored else 'untracked',
+               changed.get(name, '  '))
+        for name in names
+    }
 
 
 def inventory(directory: Path, limit: int, after: str | None, with_git: bool) -> dict:
@@ -97,16 +119,18 @@ def inventory(directory: Path, limit: int, after: str | None, with_git: bool) ->
             ordinary_files.append(name)
         else:
             entries.append({'name': name, 'kind': 'other'})
-    if with_git and ordinary_files:
-        states = git_status(directory, ordinary_files, deadline)
-        for row in entries:
-            if row['kind'] == 'file':
-                row['git'] = states[row['name']]
-    return {
+    page = {
         'entries': entries,
         'next_after': selected[limit - 1] if len(selected) > limit else None,
         'page_logical_bytes': sum(row.get('logical_bytes', 0) for row in entries),
     }
+    if with_git:
+        git_root, states = git_status(directory, ordinary_files, deadline)
+        page['git_root'] = str(git_root)
+        for row in entries:
+            if row['kind'] == 'file':
+                row['git'], row['git_xy'] = states[row['name']]
+    return page
 
 
 def main() -> int:
