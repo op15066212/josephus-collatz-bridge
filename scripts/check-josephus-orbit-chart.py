@@ -451,8 +451,8 @@ def check_circle_odd_cycles(rejected: set[int]) -> tuple[int, int, int]:
     return circles, candidates, skipped
 
 
-def check_circle_repeat_certificates() -> tuple[int, int]:
-    certificates = probes = 0
+def check_circle_repeat_certificates() -> tuple[int, int, int]:
+    certificates = probes = rounds = 0
     for seed in range(1, 258, 2):
         trace: list[int] = []
         seen: dict[int, int] = {}
@@ -485,8 +485,17 @@ def check_circle_repeat_certificates() -> tuple[int, int]:
             _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
             require(all(rank <= len(live) for rank in ranks) == (minimum <= size), seed, size)
             probes += 1
+        initial = seed + (seed - 1) // 2
+        require(minimum == initial or minimum % 18 == 7, seed, minimum)
+        for size in range(max(initial, minimum - 18), minimum + 19):
+            rounded = max(initial, 18 * ((size - 7) // 18) + 7 if size >= 7 else 0)
+            require(0 <= size - rounded <= 17, seed, size, rounded)
+            odd_max = max(ranks)
+            require((odd_max <= size - size // 3) == (odd_max <= rounded - rounded // 3),
+                    seed, size, rounded, odd_max)
+            rounds += 1
         certificates += 1
-    return certificates, probes
+    return certificates, probes, rounds
 
 
 def check_circle_prefix_gluing() -> tuple[int, int]:
@@ -742,7 +751,7 @@ def main() -> None:
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
     exit_pairs, record_bands = check_circle_first_exit_intervals()
     capacity_cuts, exit_meetings = check_circle_prefix_gluing()
-    repeat_certs, repeat_size_checks = check_circle_repeat_certificates()
+    repeat_certs, repeat_size_checks, rounded_size_checks = check_circle_repeat_certificates()
     peak_classes = check_circle_peak_residue_classes()
     cycle_circles, cycle_candidates, skipped_peaks = check_circle_odd_cycles(peak_classes)
     print(
@@ -762,6 +771,7 @@ def main() -> None:
         f"{exit_pairs} first-exit probes, {record_bands} positive-time record bands, "
         f"{capacity_cuts} capacity splits, {exit_meetings} shifted first-exit probes, "
         f"{repeat_certs} first collision certificates, {repeat_size_checks} minimum size probes, "
+        f"{rounded_size_checks} rounded size probes, "
         f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
         f"{len(peak_classes)} rejected residue classes, {skipped_peaks} skipped peak scans, "
         "64 wrap states; all checks passed"

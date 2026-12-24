@@ -2712,4 +2712,92 @@ theorem circleOddSeatRepeatCertificate_examples :
       circleOddSeatRepeatCertificate 7 3=some (5,8) ∧
       circleOddSeatRepeatCertificate 6 3=none := by decide +kernel
 
+/-- A minimal covering circle wider than the seed's own seat ends at
+an odd rank congruent to 5 modulo 12, hence at a seat congruent to 7 modulo 18. -/
+theorem circleOddSeat_minimal_cover_residue_mod18 {r N : ℕ} (odd : r%2=1)
+    (stay : circleOddSeatStayCheck N r=true)
+    (minimal : ∀ M<N, circleOddSeatStayCheck M r=false)
+    (grow : firstSweepSeat 3 r<N) : N%18=7 := by
+  have mod9 := circleOddSeat_minimal_cover_residue odd stay minimal grow
+  have pred : N-1<N := by omega
+  obtain ⟨t,escape⟩ := (circleOddFirstExit_exists_iff_check_false odd).mpr (minimal _ pred)
+  have fit := (circleOddSeatStayCheck_iff odd).mp stay
+  let v := citer t r
+  have ov : v%2=1 := escape.2.1
+  have atN : firstSweepSeat 3 v=N := by
+    have low : N-1<firstSweepSeat 3 v := escape.2.2
+    have high := fit t escape.2.1
+    change firstSweepSeat 3 v≤N at high
+    omega
+  have two : citer (t+2) r=firstSweepSeat 3 v+1 := by
+    rw [CollatzLeastCounterexample.citer_add]
+    exact odd_citer_two_eq_seat ov
+  have desc : v%4=1 := by
+    by_contra notOne
+    have oddNext : citer (t+2) r%2=1 := by
+      rw [two]
+      unfold firstSweepSeat
+      omega
+    have capped : firstSweepSeat 3 (citer (t+2) r)≤N := fit (t+2) oddNext
+    rw [two,← atN] at capped
+    unfold firstSweepSeat at capped
+    omega
+  rw [← atN] at mod9 ⊢
+  unfold firstSweepSeat at mod9 ⊢
+  omega
+
+/-- Round down to the largest eligible covering size, keeping the seed's
+own seat as a candidate. The rule is meant for circles containing the seed. -/
+def circleOddSeatRoundBudget (N r : ℕ) : ℕ :=
+  max (firstSweepSeat 3 r) (if 7≤N then 18*((N-7)/18)+7 else 0)
+
+/-- The rounded size gives exactly the same all-future coverage verdict. -/
+theorem circleOddSeatStayCheck_round {N r : ℕ} (odd : r%2=1)
+    (inside : firstSweepSeat 3 r≤N) :
+    circleOddSeatStayCheck (circleOddSeatRoundBudget N r) r=circleOddSeatStayCheck N r := by
+  have smaller : circleOddSeatRoundBudget N r≤N := by
+    unfold circleOddSeatRoundBudget
+    apply max_le_iff.mpr
+    exact ⟨inside, by split <;> omega⟩
+  have mono {A B : ℕ} (le : A≤B) (yes : circleOddSeatStayCheck A r=true) :
+      circleOddSeatStayCheck B r=true :=
+    (circleOddSeatStayCheck_iff odd).mpr (fun t ot ↦
+      ((circleOddSeatStayCheck_iff odd).mp yes t ot).trans le)
+  have preserve (yes : circleOddSeatStayCheck N r=true) :
+      circleOddSeatStayCheck (circleOddSeatRoundBudget N r) r=true := by
+    have ex : ∃ M, circleOddSeatStayCheck M r=true := ⟨N,yes⟩
+    let M := Nat.find ex
+    have pass : circleOddSeatStayCheck M r=true := Nat.find_spec ex
+    have le : M≤N := Nat.find_min' ex yes
+    have minimum : ∀ K<M, circleOddSeatStayCheck K r=false := by
+      intro K hk
+      cases h : circleOddSeatStayCheck K r with
+      | false => rfl
+      | true => exact (Nat.find_min ex hk h).elim
+    apply mono _ pass
+    by_cases h : M≤firstSweepSeat 3 r
+    · exact h.trans (le_max_left _ _)
+    · have res := circleOddSeat_minimal_cover_residue_mod18 odd pass minimum (by omega)
+      unfold circleOddSeatRoundBudget
+      have enough : 7≤N := by omega
+      exact (show M≤(if 7≤N then 18*((N-7)/18)+7 else 0) by rw [ite_eq_left enough]; omega).trans
+        (le_max_right _ _)
+  cases a : circleOddSeatStayCheck (circleOddSeatRoundBudget N r) r <;>
+    cases b : circleOddSeatStayCheck N r
+  · rfl
+  · exact (Bool.noConfusion (a.symm.trans (preserve b)))
+  · exact (Bool.noConfusion (b.symm.trans (mono smaller a)))
+  · rfl
+
+/-- Rounding never drops more than seventeen original seats. -/
+theorem circleOddSeatRoundBudget_bounds {N r : ℕ} (inside : firstSweepSeat 3 r≤N) :
+    circleOddSeatRoundBudget N r≤N ∧ N≤circleOddSeatRoundBudget N r+17 := by
+  unfold circleOddSeatRoundBudget
+  split <;> omega
+
+theorem circleOddSeatRoundBudget_examples :
+    circleOddSeatRoundBudget 24 3=7 ∧ circleOddSeatStayCheck 7 3=true ∧
+      circleOddSeatRoundBudget 6 3=4 ∧ circleOddSeatStayCheck 4 3=false ∧
+      circleOddSeatRoundBudget 22 15=22 := by decide +kernel
+
 end JosephusCircleRecovery
