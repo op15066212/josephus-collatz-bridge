@@ -353,6 +353,40 @@ def verify_offset_bound():
     return contracting_words
 
 
+def verify_offset_256():
+    max_threshold = 0
+    worst_depth = 0
+    for depth in range(256):
+        power = 2**depth
+        q = next(q for q in range(depth + 1) if 3**q >= power)
+        gain = 3**q
+        if gain >= 2 * power:
+            continue
+        threshold = q * gain // (3 * (2 * power - gain)) + 1
+        if threshold > max_threshold:
+            max_threshold, worst_depth = threshold, depth + 1
+    if (max_threshold, worst_depth) != (6701, 233):
+        raise AssertionError(("offset upper check through 256", max_threshold, worst_depth))
+
+    longest = 0
+    for x in range(2, max_threshold):
+        y, gain = x, 1
+        for k in range(1, 82):
+            if y % 2:
+                gain *= 3
+            y = step(y)
+            if (y < x) != (gain < 2**k):
+                raise AssertionError(("small-start mismatch through 256", x, k))
+            if y < x:
+                longest = max(longest, k)
+                break
+        else:
+            raise AssertionError(("small-start replay exhausted", x))
+    if longest != 81:
+        raise AssertionError(("unexpected small-start stopping maximum", longest))
+    return max_threshold - 2
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
@@ -370,6 +404,7 @@ def main():
         print(f"K={horizon}: {count} surviving prefix classes independently counted")
     print(f"{first_drop_blocks} exact first-drop histograms independently replayed")
     print(f"{verify_offset_bound()} first-contracting words independently checked against the offset bound")
+    print(f"{verify_offset_256()} small starts independently replayed for the 256-step offset certificate")
     odd_stages, mixed_stages = verify_compatible_odd_tails()
     print(f"{odd_stages} compatible odd-tail stages independently replayed")
     print(f"{mixed_stages} compatible mixed-tail stages independently replayed")

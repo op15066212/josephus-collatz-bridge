@@ -1347,6 +1347,16 @@ import SelectedResidueDescent
 #print axioms ChainReading.seat_first_contraction_is_first_drop_24
 #check ChainReading.seat_window_no_drop_iff_no_contraction_24
 #print axioms ChainReading.seat_window_no_drop_iff_no_contraction_24
+#check ChainReading.seat_first_contraction_first_drop_of_checks
+#print axioms ChainReading.seat_first_contraction_first_drop_of_checks
+#check ChainReading.seat_window_no_drop_of_checks_iff
+#print axioms ChainReading.seat_window_no_drop_of_checks_iff
+#check ChainReading.seatMassCheck_256
+#print axioms ChainReading.seatMassCheck_256
+#check ChainReading.seatSmallRangeCheck_6701
+#print axioms ChainReading.seatSmallRangeCheck_6701
+#check ChainReading.seat_window_no_drop_iff_no_contraction_256
+#print axioms ChainReading.seat_window_no_drop_iff_no_contraction_256
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
