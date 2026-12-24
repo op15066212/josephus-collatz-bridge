@@ -1313,4 +1313,180 @@ theorem circleOddSeatStayCheck_examples :
     circleOddSeatStayCheck 6 3=false ∧ circleOddSeatStayCheck 7 3=true := by
   decide +kernel
 
+/-- A boundary gate is an odd-ranked original seat whose next odd
+return will be outside the current report-three circle. -/
+def CircleOddSeatExitGate (N s : ℕ) : Prop :=
+  firstSweepCount 3 N≤s ∧ s≤N ∧ s%6=4
+
+private theorem odd_citer_two_eq_seat {r : ℕ} (odd : r%2=1) :
+    citer 2 r=firstSweepSeat 3 r+1 := by
+  change collatz (collatz r)=_
+  rw [collatz_odd odd,collatz_even (by omega)]
+  unfold firstSweepSeat
+  omega
+
+theorem circleOddSeatExitGate_iff_two_clock {N r : ℕ} (odd : r%2=1)
+    (fit : firstSweepSeat 3 r≤N) :
+    CircleOddSeatExitGate N (firstSweepSeat 3 r) ↔
+      citer 2 r%2=1 ∧ N<firstSweepSeat 3 (citer 2 r) := by
+  rw [odd_citer_two_eq_seat odd]
+  unfold CircleOddSeatExitGate
+  rw [firstSweepCount_eq]
+  unfold firstSweepSeat at fit ⊢
+  omega
+
+/-- For a start inside the circle, the first outside odd instant is
+exactly two standard steps after an inside gate. -/
+theorem circleOddSeat_first_exit_gate {N r t : ℕ} (odd : r%2=1)
+    (fit : firstSweepSeat 3 r≤N)
+    (before : ∀ i<t, citer i r%2=1 → firstSweepSeat 3 (citer i r)≤N)
+    (outside : citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r)) :
+    2≤t ∧ CircleOddSeatExitGate N (firstSweepSeat 3 (citer (t-2) r)) := by
+  have tz : t≠0 := by
+    rintro rfl
+    exact (Nat.not_lt_of_ge fit) outside.2
+  have tone : t≠1 := by
+    rintro rfl
+    have parity := outside.1
+    change collatz r%2=1 at parity
+    rw [collatz_odd odd] at parity
+    omega
+  have ht : 2≤t := by omega
+  let i := t-2
+  have clock : citer 2 (citer i r)=citer t r := by
+    rw [← CollatzLeastCounterexample.citer_add,show i+2=t by dsimp [i]; omega]
+  have oi : citer i r%2=1 := by
+    by_contra notOdd
+    have even : citer i r%2=0 := by omega
+    have halfEven : (citer i r/2)%2=0 := by
+      by_contra notEven
+      have halfOdd : (citer i r/2)%2=1 := by omega
+      have eq : citer t r=3*(citer i r/2)+1 := by
+        rw [← clock]
+        change collatz (collatz (citer i r))=_
+        rw [collatz_even even,collatz_odd halfOdd]
+      rw [eq] at outside
+      omega
+    have eq : citer t r=citer i r/2/2 := by
+      rw [← clock]
+      change collatz (collatz (citer i r))=_
+      rw [collatz_even even,collatz_even halfEven]
+    have bounds := circleOddSeat_clock_bounds (N:=N) (T:=i) odd
+      (fun k hk ok ↦ before k (by dsimp [i] at hk; omega) ok)
+    have upper := (bounds i le_rfl).2
+    rw [eq] at outside
+    unfold firstSweepSeat at outside
+    omega
+  have inside := before i (by dsimp [i]; omega) oi
+  exact ⟨ht,(circleOddSeatExitGate_iff_two_clock oi inside).mpr (clock.symm ▸ outside)⟩
+
+/-- The set of gates can be computed from N alone, before an orbit
+is chosen: just one residue class in a final interval of seats. -/
+def circleOddSeatExitGates (N : ℕ) : Finset ℕ :=
+  (Finset.Icc (firstSweepCount 3 N) N).filter (fun s ↦ s%6=4)
+
+theorem circleOddSeatExitGates_spec {N s : ℕ} :
+    s∈circleOddSeatExitGates N ↔ CircleOddSeatExitGate N s := by
+  simp only [circleOddSeatExitGates,Finset.mem_filter,Finset.mem_Icc,CircleOddSeatExitGate,and_assoc]
+
+theorem circleOddSeatExitGates_card (N : ℕ) :
+    (circleOddSeatExitGates N).card=(N+2)/6-(firstSweepCount 3 N+1)/6 := by
+  have rep : circleOddSeatExitGates N =
+      (Finset.Ico ((firstSweepCount 3 N+1)/6) ((N+2)/6)).image (fun i ↦ 6*i+4) := by
+    ext s
+    rw [circleOddSeatExitGates_spec,Finset.mem_image]
+    unfold CircleOddSeatExitGate
+    simp only [Finset.mem_Ico]
+    constructor
+    · rintro ⟨low,hi,mod⟩
+      exact ⟨s/6,⟨by omega,by omega⟩,by omega⟩
+    · rintro ⟨i,⟨lo,hi⟩,rfl⟩
+      omega
+  rw [rep,Finset.card_image_of_injective _ (fun a b eq ↦ by omega),Nat.card_Ico]
+
+/-- The gate density approaches one eighteenth of the original seats;
+the two integer bounds expose the effect of circle endpoints. -/
+theorem circleOddSeatExitGates_card_error (N : ℕ) :
+    18*(circleOddSeatExitGates N).card≤N+14 ∧
+      N≤18*(circleOddSeatExitGates N).card+9 := by
+  rw [circleOddSeatExitGates_card,firstSweepCount_eq]
+  omega
+
+theorem circleOddSeatExitGates_empty_iff (N : ℕ) :
+    circleOddSeatExitGates N=∅ ↔ N≤3 ∨ 7≤N ∧ N≤9 := by
+  rw [← Finset.card_eq_zero,circleOddSeatExitGates_card,firstSweepCount_eq]
+  omega
+
+/-- If the circle has no gates, no odd orbit starting inside can
+escape. This uses the gate description, not an orbit simulation. -/
+theorem circleOddSeat_no_exit_of_no_gates {N r : ℕ}
+    (odd : r%2=1) (fit : firstSweepSeat 3 r≤N)
+    (closed : circleOddSeatExitGates N=∅) :
+    ∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
+  intro t ot
+  by_contra exit
+  have found : ∃ i, citer i r%2=1 ∧ N<firstSweepSeat 3 (citer i r) := ⟨t,ot,by omega⟩
+  have g := (circleOddSeat_first_exit_gate odd fit
+    (t:=Nat.find found) (fun i hi oi ↦ by
+      have no := Nat.find_min found hi
+      by_contra far
+      exact no ⟨oi,by omega⟩)
+    (Nat.find_spec found)).2
+  have mem := circleOddSeatExitGates_spec.mpr g
+  rw [closed] at mem
+  exact (Finset.notMem_empty _) mem
+
+/-- Finding any escape is equivalent to hitting a boundary gate
+early enough for its two-step exit to occur within the finite window. -/
+theorem circleOddSeat_escapes_iff_hits_gate {N r : ℕ}
+    (odd : r%2=1) (fit : firstSweepSeat 3 r≤N) :
+    (∃ t, citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r)) ↔
+    ∃ i, i+2≤circleOddSeatHorizon N ∧
+      CircleOddSeatExitGate N (firstSweepSeat 3 (citer i r)) := by
+  constructor
+  · intro found
+    obtain ⟨upper,hH,hodd,far⟩ := (circleOddSeat_escapes_iff_prefix odd).mp found
+    have earliest : Nat.find found≤upper := Nat.find_min' found ⟨hodd,far⟩
+    have gate := circleOddSeat_first_exit_gate odd fit
+      (t:=Nat.find found) (fun t ht ot ↦ by
+        by_contra outside
+        exact Nat.find_min found ht ⟨ot,by omega⟩)
+      (Nat.find_spec found)
+    exact ⟨Nat.find found-2,by have := gate.1; omega,gate.2⟩
+  · rintro ⟨i,_,gate⟩
+    have oi : citer i r%2=1 := by
+      have mod := gate.2.2
+      unfold firstSweepSeat at mod
+      omega
+    have ret := (circleOddSeatExitGate_iff_two_clock oi gate.2.1).mp gate
+    refine ⟨i+2,?_⟩
+    rw [CollatzLeastCounterexample.citer_add]
+    exact ret
+
+/-- Exactly the gate-free circles support every odd seed whose
+initial seat is inside. This does not ask whether every seed fits. -/
+theorem circleOddSeatExitGates_empty_iff_all_stay (N : ℕ) :
+    circleOddSeatExitGates N=∅ ↔
+    ∀ r, r%2=1 → firstSweepSeat 3 r≤N → circleOddSeatStayCheck N r=true := by
+  constructor
+  · intro closed r odd fit
+    exact (circleOddSeatStayCheck_iff odd).mpr (circleOddSeat_no_exit_of_no_gates odd fit closed)
+  · intro stays
+    by_contra nonempty
+    obtain ⟨s,mem⟩ := Finset.nonempty_iff_ne_empty.mpr nonempty
+    have gate := circleOddSeatExitGates_spec.mp mem
+    have pos : s%3=1 := by have := gate.2.2; omega
+    let r := firstSweepCount 3 s
+    have odd : r%2=1 := by dsimp [r]; rw [firstSweepCount_eq]; omega
+    have seat : firstSweepSeat 3 r=s := firstSweepSeat_count (by decide) (by omega)
+    have fit : firstSweepSeat 3 r≤N := by rw [seat]; exact gate.2.1
+    have inside := (circleOddSeatStayCheck_iff odd).mp (stays r odd fit)
+    have exits := (circleOddSeatExitGate_iff_two_clock odd fit).mp (seat.symm ▸ gate)
+    exact (Nat.not_lt_of_ge (inside 2 exits.1)) exits.2
+
+theorem circleOddSeatExitGates_examples :
+    circleOddSeatExitGates 6={4} ∧ circleOddSeatExitGates 7=∅ ∧
+    circleOddSeatExitGates 4={4} ∧ circleOddSeatExitGates 9=∅ := by
+  decide +kernel
+
 end JosephusCircleRecovery

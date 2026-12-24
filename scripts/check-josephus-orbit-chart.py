@@ -355,25 +355,47 @@ def check_circle_odd_seat_edges() -> tuple[int, int]:
     return cases, walk_probes
 
 
-def check_circle_odd_exit_window() -> tuple[int, int]:
+def check_circle_odd_exit_window() -> tuple[int, int, int]:
     escapes = 0
     repeats = 0
+    gates = 0
     for size in (*range(97), 4614, 4615):
         _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
+        seats = sorted(live)
+        observed_gates: set[int] = set()
+        for rank in range(1, len(seats) + 1, 2):
+            successor = 3 * rank + 1
+            time = 1
+            while successor % 2 == 0:
+                successor //= 2
+                time += 1
+            if successor > len(seats):
+                require(time == 2, size, rank, successor, time)
+                observed_gates.add(seats[rank - 1])
+        predicted_gates = {seat for seat in range(len(seats), size + 1) if seat % 6 == 4}
+        require(observed_gates == predicted_gates, size, observed_gates, predicted_gates)
+        require(len(predicted_gates) == (size + 2) // 6 - (len(seats) + 1) // 6,
+                size, predicted_gates)
+        gates += len(observed_gates)
         horizon = (size + 2) // 3 + size + 1
         starts = range(1, 99, 2) if size < 97 else (27,)
         for seed in starts:
             seen: set[int] = set()
+            trace: list[int] = []
             state = seed
             for time in range(20_000):
                 escaped = state % 2 == 1 and state > len(live)
                 if escaped or state in seen:
                     break
                 seen.add(state)
+                trace.append(state)
                 state = 3 * state + 1 if state % 2 else state // 2
             else:
                 raise AssertionError(f"oracle did not classify size {size}, seed {seed}")
             require(time <= horizon, size, seed, time, horizon)
+            if escaped and seed <= len(seats):
+                require(time >= 2 and trace[-2] % 2 == 1 and
+                        seats[trace[-2] - 1] in predicted_gates, size, seed, time)
             if escaped:
                 escapes += 1
             else:
@@ -388,7 +410,7 @@ def check_circle_odd_exit_window() -> tuple[int, int]:
             else:
                 finite_escape = False
             require(finite_escape == escaped, size, seed, escaped, finite_escape)
-    return escapes, repeats
+    return escapes, repeats, gates
 
 
 def main() -> None:
@@ -477,7 +499,7 @@ def main() -> None:
     sweep_fibres, sweep_probes = check_sweep_observation_fibres()
     orbit_capacity = check_orbit_sweep_capacity()
     odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
-    window_escapes, window_repeats = check_circle_odd_exit_window()
+    window_escapes, window_repeats, exit_gates = check_circle_odd_exit_window()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -490,6 +512,7 @@ def main() -> None:
         f"{odd_seat_edges} odd-seat edges, "
         f"{odd_walk_probes} clocked walk probes, "
         f"{window_escapes} finite-window escapes, {window_repeats} finite-window repeats, "
+        f"{exit_gates} exit gates, "
         "64 wrap states; all checks passed"
     )
 
