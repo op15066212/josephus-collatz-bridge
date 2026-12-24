@@ -451,6 +451,11 @@ REQUIRED = (
     'ChainReading.reverseHistory_three_gap',
     'ChainReading.reverseHistory_three_gap_sharp',
     'ChainReading.reverseHistory_rawSeat_three_gap',
+    'ChainReading.reverseHistory_unique_of_mod_three',
+    'ChainReading.reverseHistory_second_one',
+    'ChainReading.reverseHistory_second_deep',
+    'ChainReading.reverseHistory_exists_nonmax_iff',
+    'ChainReading.reverseHistory_rawSeat_second_deep',
 )
 
 

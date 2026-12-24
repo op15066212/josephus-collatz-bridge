@@ -79,22 +79,34 @@ def main() -> None:
                 small = lanes(tail, depth, bulk - 1)
                 if len(read(2**depth * target, small)) == depth + 1:
                     raise AssertionError(("ceiling not minimal", target, tail, depth, bulk))
+                maximum = 2**depth * target
+                starts = histories(target, depth)
+                alternatives = starts - {maximum}
+                branch = (depth == 1 and target % 3 == 2) or (
+                    depth >= 2 and target % 3 != 0
+                )
+                if bool(alternatives) != branch or maximum not in starts:
+                    raise AssertionError(("branch criterion differs", target, tail, depth, starts))
+                cutoff = (maximum - 1) // 3
+                if branch and max(alternatives) != cutoff:
+                    raise AssertionError(("second start differs", target, tail, depth))
+                seat_cutoff = (3 * cutoff + 1) // 2 + 3 * tail + 2
                 end_seats = set()
-                for start in histories(target, depth):
+                other_first_seats = []
+                for start in starts:
                     route = read(start, enough)
                     if len(route) != depth + 1:
                         raise AssertionError(("missing history", target, tail, depth, bulk, start))
-                    maximum = 2**depth * target
-                    is_halving = start == maximum
-                    if not is_halving and 3 * start >= maximum:
-                        raise AssertionError(("unexpected ancestor in gap", target, depth, start))
-                    if target > 0:
-                        cutoff = (maximum - 1) // 3
-                        seat_cutoff = (3 * cutoff + 1) // 2 + 3 * tail + 2
-                        if (route[0] > seat_cutoff) != is_halving:
-                            raise AssertionError(("raw seat gap differs", target, tail, depth, start))
+                    if start != maximum:
+                        if 3 * start >= maximum:
+                            raise AssertionError(("unexpected ancestor in gap", target, depth, start))
+                        other_first_seats.append(route[0])
+                    if target > 0 and (route[0] > seat_cutoff) != (start == maximum):
+                        raise AssertionError(("raw seat gap differs", target, tail, depth, start))
                     end_seats.add(route[-1])
                     paths += 1
+                if branch and max(other_first_seats) != seat_cutoff:
+                    raise AssertionError(("second seat differs", target, tail, depth))
                 if len(end_seats) != 1:
                     raise AssertionError(("histories did not meet", target, tail, depth, bulk))
                 groups += 1

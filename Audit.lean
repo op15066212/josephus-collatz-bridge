@@ -891,3 +891,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.reverseHistory_three_gap_sharp
 #check ChainReading.reverseHistory_rawSeat_three_gap
 #print axioms ChainReading.reverseHistory_rawSeat_three_gap
+#check ChainReading.reverseHistory_unique_of_mod_three
+#print axioms ChainReading.reverseHistory_unique_of_mod_three
+#check ChainReading.reverseHistory_second_one
+#print axioms ChainReading.reverseHistory_second_one
+#check ChainReading.reverseHistory_second_deep
+#print axioms ChainReading.reverseHistory_second_deep
+#check ChainReading.reverseHistory_exists_nonmax_iff
+#print axioms ChainReading.reverseHistory_exists_nonmax_iff
+#check ChainReading.reverseHistory_rawSeat_second_deep
+#print axioms ChainReading.reverseHistory_rawSeat_second_deep

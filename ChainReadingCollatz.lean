@@ -6348,4 +6348,126 @@ theorem reverseHistory_rawSeat_three_gap {x y a K bulk : ℕ}
     have h : 0 < 2^K*y := by positivity
     omega
 
+/-- A target divisible by three has no branching at any finite reverse depth. -/
+theorem reverseHistory_unique_of_mod_three {x y K : ℕ} (h : y%3=0)
+    (finish : TcIter K x = y) : x = 2^K*y := by
+  induction K generalizing x with
+  | zero => simpa [TcIter] using finish
+  | succ k ih =>
+    have path : TcIter k (Tc x) = y := by
+      rw [← show TcIter 1 x = Tc x by rfl, ← TcIter_add_bridge,
+        show 1+k = k+1 by omega, finish]
+    have step := ih path
+    have mod : Tc x % 3 = 0 := by
+      rw [step, Nat.mul_mod, h]
+      simp
+    rcases (Tc_predecessor_iff x (Tc x)).mp rfl with even | ⟨hm,_⟩
+    · rw [even,step,pow_succ]
+      ring
+    · omega
+
+/-- When a nonmaximal one-step ancestor exists, this is the exact maximum. -/
+theorem reverseHistory_second_one {y : ℕ} (h : y%3=2) :
+    IsGreatest {x : ℕ | TcIter 1 x = y ∧ x ≠ 2*y} ((2*y-1)/3) := by
+  constructor
+  · change Tc ((2*y-1)/3) = y ∧ (2*y-1)/3 ≠ 2*y
+    exact ⟨(Tc_predecessor_iff _ _).mpr (Or.inr ⟨h,rfl⟩),by omega⟩
+  · intro x hx
+    change Tc x = y ∧ x ≠ 2*y at hx
+    rcases (Tc_predecessor_iff x y).mp hx.1 with even | ⟨_,odd⟩
+    · exact (hx.2 even).elim
+    · rw [odd]
+
+/-- At depth at least two, the sharp one-third ceiling is always attained
+when the target is not divisible by three. -/
+theorem reverseHistory_second_deep {y : ℕ} (h : y%3 ≠ 0) (k : ℕ) :
+    IsGreatest {x : ℕ | TcIter (k+2) x = y ∧ x ≠ 2^(k+2)*y} ((2^(k+2)*y-1)/3) := by
+  let z := 2^k*y
+  have mz : z%3 ≠ 0 := by
+    intro zero
+    dsimp [z] at zero
+    rw [Nat.mul_mod] at zero
+    rcases CollatzIterate.two_pow_mod_three k with a | a <;> rw [a] at zero <;> omega
+  have maxEq : 2^(k+2)*y = 4*z := by
+    rw [pow_add]
+    dsimp [z]
+    ring
+  have rem : z%3=1 ∨ z%3=2 := by omega
+  constructor
+  · change TcIter (k+2) ((2^(k+2)*y-1)/3) = y ∧ ((2^(k+2)*y-1)/3) ≠ 2^(k+2)*y
+    rw [maxEq]
+    constructor
+    · rcases rem with r | r
+      · have step : Tc ((4*z-1)/3) = 2*z :=
+          (Tc_predecessor_iff _ _).mpr (Or.inr ⟨by omega, by congr 1; omega⟩)
+        calc
+          TcIter (k+2) ((4*z-1)/3) = TcIter (k+1) (Tc ((4*z-1)/3)) := by
+            rw [show k+2 = 1+(k+1) by omega,TcIter_add_bridge]
+            rfl
+          _ = y := by rw [step,show 2*z = 2^(k+1)*y by dsimp [z]; rw [pow_succ]; ring,
+                          tcIter_halving_prefix]
+      · let u := (2*z-1)/3
+        have eq : (4*z-1)/3 = 2*u := by dsimp [u]; omega
+        rw [eq,show k+2 = 2+k by omega,TcIter_add_bridge,TcIter_succ]
+        have e : TcIter 1 (2*u) = u :=
+          (Tc_predecessor_iff _ _).mpr (Or.inl rfl)
+        have f : Tc u = z := (Tc_predecessor_iff _ _).mpr (Or.inr ⟨r,rfl⟩)
+        rw [e,f,tcIter_halving_prefix]
+    · omega
+  · intro x hx
+    change TcIter (k+2) x = y ∧ x ≠ 2^(k+2)*y at hx
+    have bound := reverseHistory_three_gap hx.1 hx.2
+    omega
+
+/-- The reverse cone branches iff the target admits an odd backward step
+within the available depth. -/
+theorem reverseHistory_exists_nonmax_iff (y K : ℕ) :
+    (∃ x, TcIter K x = y ∧ x ≠ 2^K*y) ↔
+      (K = 1 ∧ y%3=2) ∨ (2 ≤ K ∧ y%3 ≠ 0) := by
+  cases K with
+  | zero => simp [TcIter]
+  | succ K =>
+    cases K with
+    | zero =>
+      constructor
+      · rintro ⟨x,h,hne⟩
+        have ne : x ≠ 2*y := by simpa using hne
+        rcases (Tc_predecessor_iff x y).mp h with e | ⟨mod,_⟩
+        · exact (ne e).elim
+        · exact Or.inl ⟨rfl,mod⟩
+      · rintro (⟨_,mod⟩ | ⟨impossible,_⟩)
+        · exact ⟨_,by simpa using (reverseHistory_second_one mod).1⟩
+        · omega
+    | succ k =>
+      constructor
+      · rintro ⟨x,finish,ne⟩
+        right
+        exact ⟨by omega,fun h ↦ ne (reverseHistory_unique_of_mod_three h finish)⟩
+      · rintro (⟨impossible,_⟩ | ⟨_,h⟩)
+        · omega
+        · exact ⟨_,(reverseHistory_second_deep h k).1⟩
+
+/-- The second-largest ancestor is also the largest first original seat
+among complete histories other than the all-halving one. -/
+theorem reverseHistory_rawSeat_second_deep {y a k bulk : ℕ} (h : y%3≠0)
+    (fit : residualOrbitBulkNeed (2^(k+2)*y) a (k+3) ≤ bulk) :
+    IsGreatest
+      {s : ℕ | ∃ x route, TcIter (k+2) x = y ∧ x ≠ 2^(k+2)*y ∧
+        residualRawSeatTrace x a (k+2) bulk route ∧ s = route 0}
+      (JnextC.jiter 1 ((2^(k+2)*y-1)/3)+3*a+2) := by
+  let v := (2^(k+2)*y-1)/3
+  have top := reverseHistory_second_deep h k
+  constructor
+  · have hv : TcIter (k+2) v = y ∧ v ≠ 2^(k+2)*y := top.1
+    obtain ⟨s,route⟩ := (residualRawSeatAllHistories_capacity_iff y a (k+2) bulk).mpr
+      fit v hv.1
+    have label := ((residualRawSeatTrace_capacity_iff ..).mp route).2 0 (Nat.zero_le _)
+    exact ⟨v,s,hv.1,hv.2,route,label.symm⟩
+  · rintro s ⟨x,route,finish,ne,read,rfl⟩
+    have label := ((residualRawSeatTrace_capacity_iff ..).mp read).2 0 (Nat.zero_le _)
+    rw [label]
+    change JnextC.jiter 1 x+3*a+2 ≤ JnextC.jiter 1 v+3*a+2
+    exact Nat.add_le_add_right (Nat.add_le_add_right
+      ((jiter_strictMono_for_cutoff 1).monotone (top.2 ⟨finish,ne⟩)) _) _
+
 end ChainReading
