@@ -136,6 +136,8 @@
 
 [完整两步轨迹仍不能恢复回绕淘汰](ResetRotation.md#用三个相邻根检查轨道拼接)：圈长 4 与 5 都给出奇排名 3、原座 4，因而读到同一段 `3→10→5`，但报三绕回后的下一淘汰分别是原座 2 和 1。`no_next_deletion_from_odd_phase_alone` 严格排除了只用这段轨迹恢复淘汰的办法。若尚有至少两名幸存者且未再次绕回，`firstDeletionAfterWrap_iff` 证明余数 `N%q` 和存活范围精确决定这一次淘汰。
 
+**座号桥的三条验收线。** [主线总览](../RESEARCH.md#有限粘合回绕与无限实现)：[层号加余量](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L96)才能双向恢复考拉兹高度，[合流](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L131)与[逆层](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L236)使用该坐标；圆环回绕则保留旋转后的幸存排名列。对无限符号分支，[任意深度存在统一有界的正整数前缀实现](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L181)是有固定正整数起点的充要条件。
+
 [完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
 
 [首圈以后的有序排名压缩](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_after_firstSweep` 证明缩圈后按旋转排名继续计算，再映回原座号，保留任意长淘汰记录及剩余顺序。`equal_wrap_remainders_different_later_victims` 证明只记首圈奇相位和回绕余数不够，即使回绕后第一淘汰相同也不够。

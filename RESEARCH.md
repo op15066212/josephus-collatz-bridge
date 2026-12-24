@@ -172,6 +172,16 @@
 
 报三首圈的第 r 名幸存者，若 r 为奇数、圆环够长，其原座号 s 能读出标准轨道 `r→2(s+1)→s+1`。四人圈和五人圈都能读出 `3→10→5`，绕回后下一淘汰却分别是 2 号和 1 号。因此，保留了考拉兹相位，并不等于保留了圆环计数器或完整淘汰史。[首圈](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654) · [回绕反例](https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720)
 
+### 有限粘合、回绕与无限实现
+
+**有限路径保留什么。** 正整数 `x` 的两项坐标是 (b=I`x`-1)、`e=2x-D_b`，其中 `D_b ≤ 2x < D_{b+1}`。[取坐标和读回高度互逆](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L96)；[一步直接更新](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L111) 先把 `n=D_b+e` 变成 `n/2`（`4 | n`）或 `(3n+2)/2`（其余偶数），再找所属层。有限路径可截断和拼接，[不同步合流亦可双向识别](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L131)。沿混合步账本仍有 (I(y)+2s=I`x`+o+R)；[这不是额外假设](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L142)。例如 `I(4)=I(5)`，但下一步的层不同，所以单独的 `I` 甚至不能推进一步。
+
+**回绕和逆层区分两套数据。** [逆层从同一个终点坐标递推](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L236)：双倍高度为 `v` 时一定有前驱 `2v`，且恰在 `v ≡ 4 (mod 6)` 时另有奇数高度前驱，其双倍高度为 `(2v-2)/3`。这恢复的是考拉兹前驱，不是圆环淘汰史。[首圈后原圈长的商和余数](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L223) 恢复圈长，进而恢复带计数游标的[旋转幸存排名列](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ChainReadingCollatz.lean#L3024)。只给余数也不够：四人圈与七人圈同余、首个后续淘汰相同，第二个却不同。
+
+**无限分支何时有自然数起点。** [充要条件](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L181)：存在同一个有限高度界 `B`，使得在任意大的深度都能找到一个不超过 `B` 的正整数，实现该分支的对应前缀。起点可以随深度变化，也不必逐层提交证书；但高度界必须统一。它等价于最小剩余类代表有界并且字中出现过奇步，已有[有界等价于最终稳定的定理](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ForwardSeatWords.lean#L205)。奇段有界的反例仍只排除「逐层相容即实现」，不是考拉兹反例。以上定理不假设考拉兹猜想，也不声称任意正整数最终到 1。
+
+复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
+
 **完整圆环现已可重放。** [Lean 模型](ChainReadingCollatz.lean#L2919)以表头记录续报位置，逐次删除并旋转余表，直到只剩赢家。首圈公式给出一般报数下的淘汰序列和续报位置；报三四人圈与五人圈的赢家分别是 1 和 4。全程淘汰模型不等于全程考拉兹对应。
 
 **后来各圈也能用排名表表示。** 首圈后将原座号压缩到幸存排名，先把未报的尾段移到表头，才保留续报位置。在这个缩小的圆环上算任意步，把排名映回原座号，整份后续淘汰史和剩余顺序都不变。报三时圈长 4 和 7 回绕余数相同，也同先淘汰 2 号，但下一步分别淘汰 4 和 7；只记余数不能替代这张排名表。
