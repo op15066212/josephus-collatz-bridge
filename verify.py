@@ -552,6 +552,15 @@ REQUIRED = (
     'ChainReading.forward_infinite_seat_word_iff_bounded',
     'ChainReading.forward_positive_infinite_seat_word_iff',
     'ChainReading.forward_positive_seat_rises_cofinally',
+    'ChainReading.forward_infinite_seat_order_start_unique',
+    'ChainReading.forward_seat_rise_restart',
+    'ChainReading.forward_seat_order_period_iff_return',
+    'ChainReading.repeatsSeatPrefix_iff_return_and_word',
+    'ChainReading.forward_seat_prefix_repetition_test',
+    'ChainReading.forward_seat_prefix_global_repetition_test',
+    'ChainReading.forward_repeated_five_seat_prefix_impossible',
+    'ChainReading.forward_eventually_periodic_seat_order_iff_orbit_repeats',
+    'ChainReading.forward_terminal_seat_order_tail_iff_hits_one',
 )
 
 

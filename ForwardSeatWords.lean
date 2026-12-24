@@ -334,4 +334,192 @@ theorem forward_positive_seat_rises_cofinally {x : ℕ} (pos : 0 < x) (N : ℕ) 
   have h : y < 2^K := lt_trans (Nat.lt_succ_self y) (Nat.lt_two_pow_self (n := K))
   exact (Nat.not_lt_of_ge ly) h
 
+/-- One lifetime order word determines at most one natural start. -/
+theorem forward_infinite_seat_order_start_unique {x y : ℕ}
+    (same : ∀ K, SameSeatOrderWord x y K) : x = y := by
+  have small {a b : ℕ} (le : a ≤ b) (high : b < 2^(b+1))
+      (word : SameSeatOrderWord a b (b+1)) : a = b := by
+    obtain ⟨t,eq,_⟩ := (forward_same_parity_iff_exact_affine le (b+1)).mp
+      ((sameSeatOrderWord_iff_forwardParity ..).mp word)
+    by_cases hz : t = 0
+    · simpa [hz] using eq.symm
+    · have p : 2^(b+1) ≤ 2^(b+1)*t := by
+        simpa only [mul_one] using Nat.mul_le_mul_left (2^(b+1)) (by omega : 1 ≤ t)
+      omega
+  rcases le_total x y with le|le
+  · exact small le ((Nat.lt_succ_self _).trans Nat.lt_two_pow_self) (same _)
+  · exact (small le ((Nat.lt_succ_self _).trans Nat.lt_two_pow_self)
+      (fun i hi ↦ (same _ i hi).symm)).symm
+
+/-- Only consecutive seat comparisons, not the numeric seats themselves,
+commute with restarting the orbit at a later height. -/
+theorem forward_seat_rise_restart (x N j : ℕ) :
+    (adaptiveOriginalSeat x (N+j) < adaptiveOriginalSeat x (N+j+1)) ↔
+    (adaptiveOriginalSeat (TcIter N x) j < adaptiveOriginalSeat (TcIter N x) (j+1)) := by
+  rw [adaptiveOriginalSeat_rises_iff,adaptiveOriginalSeat_rises_iff,TcIter_add_bridge]
+
+/-- The lifetime seat word is invariant under a shift by K exactly when
+the actual height returns after K accelerated steps. -/
+theorem forward_seat_order_period_iff_return (x K : ℕ) :
+    (∀ i, (adaptiveOriginalSeat x (K+i) < adaptiveOriginalSeat x (K+i+1)) ↔
+      (adaptiveOriginalSeat x i < adaptiveOriginalSeat x (i+1))) ↔ TcIter K x = x := by
+  constructor
+  · intro invariant
+    exact forward_infinite_seat_order_start_unique
+      (fun _ i _ ↦ (forward_seat_rise_restart x K i).symm.trans (invariant i))
+  · intro back i
+    simpa only [back] using forward_seat_rise_restart x K i
+
+/-- The infinite word starting at y repeats the first K order bits at x. -/
+def RepeatsSeatPrefix (x K y : ℕ) : Prop :=
+  ∀ i, (adaptiveOriginalSeat y i < adaptiveOriginalSeat y (i+1)) ↔
+    (adaptiveOriginalSeat x (i%K) < adaptiveOriginalSeat x (i%K+1))
+
+theorem repeatsSeatPrefix_iff_return_and_word {x K y : ℕ} (pos : 0 < K) :
+    RepeatsSeatPrefix x K y ↔ SameSeatOrderWord x y K ∧ TcIter K y = y := by
+  constructor
+  · intro rep
+    refine ⟨fun i hi ↦ ?_,(forward_seat_order_period_iff_return y K).mp ?_⟩
+    · simpa only [Nat.mod_eq_of_lt hi] using (rep i).symm
+    · intro i
+      have h := rep (K+i)
+      rw [Nat.add_mod,Nat.mod_self,zero_add,Nat.mod_mod] at h
+      exact h.trans (rep i).symm
+  · rintro ⟨word,back⟩
+    have period := (forward_seat_order_period_iff_return y K).mpr back
+    intro i
+    induction i using Nat.strong_induction_on with
+    | h i ih =>
+      by_cases h : i < K
+      · simpa only [Nat.mod_eq_of_lt h] using (word i h).symm
+      · let j := i-K
+        have eq : i = K+j := by dsimp [j]; omega
+        have step := ih j (by dsimp [j]; omega)
+        have modEq : i%K = j%K := by
+          rw [eq,Nat.add_mod,Nat.mod_self,zero_add,Nat.mod_mod]
+        rw [modEq,eq]
+        exact (period j).trans step
+
+/-- Exact integer test for repeating a finite seat word at a start
+at least as large as its positive reference start. -/
+theorem forward_seat_prefix_repetition_test {x K : ℕ} (hx : 0 < x) (hk : 0 < K) :
+    (∃ y ≥ x, RepeatsSeatPrefix x K y) ↔
+      3^oddCount K x < 2^K ∧ x ≤ TcIter K x ∧
+      (2^K-3^oddCount K x) ∣ (TcIter K x-x) := by
+  let A := 2^K
+  let B := 3^oddCount K x
+  let b := TcIter K x
+  change (∃ y ≥ x, RepeatsSeatPrefix x K y) ↔ B < A ∧ x ≤ b ∧ (A-B) ∣ (b-x)
+  constructor
+  · rintro ⟨y,le,rep⟩
+    obtain ⟨word,back⟩ := (repeatsSeatPrefix_iff_return_and_word hk).mp rep
+    have count : oddCount K y = oddCount K x := by
+      obtain ⟨t,eq,_⟩ := (forward_same_parity_iff_exact_affine le K).mp
+        ((sameSeatOrderWord_iff_forwardParity ..).mp word)
+      rw [eq]
+      exact (forward_shift_word_affine x K t).2.1
+    have gap := forward_return_odd_ratio_subcritical (hx.trans_le le) hk back
+    rw [count] at gap
+    change B < A at gap
+    obtain ⟨t,hy,endEq⟩ := (forward_same_parity_iff_exact_affine le K).mp
+      ((sameSeatOrderWord_iff_forwardParity ..).mp word)
+    rw [back] at endEq
+    have eq : x+A*t = b+B*t := hy.symm.trans endEq
+    have hd : A*t = (A-B)*t+B*t := by rw [← Nat.add_mul,Nat.sub_add_cancel gap.le]
+    rw [hd] at eq
+    exact ⟨gap,by omega,t,by omega⟩
+  · rintro ⟨gap,high,t,ht⟩
+    let y := x+A*t
+    have w := forward_shift_word_affine x K t
+    refine ⟨y,by dsimp [y]; omega,(repeatsSeatPrefix_iff_return_and_word hk).mpr
+      ⟨(sameSeatOrderWord_iff_forwardParity ..).mpr w.1,?_⟩⟩
+    change TcIter K (x+2^K*t) = y
+    rw [w.2.2]
+    change b+B*t = x+A*t
+    have eq : A*t = (A-B)*t+B*t := by rw [← Nat.add_mul,Nat.sub_add_cancel gap.le]
+    rw [eq,← ht]
+    omega
+
+/-- A minimal positive reference suffices to decide every realization,
+not just those above the given start. -/
+theorem forward_seat_prefix_global_repetition_test {x K : ℕ} (hx : 0 < x)
+    (small : x ≤ 2^K) (hk : 0 < K) :
+    (∃ y > 0, RepeatsSeatPrefix x K y) ↔
+      3^oddCount K x < 2^K ∧ x ≤ TcIter K x ∧
+      (2^K-3^oddCount K x) ∣ (TcIter K x-x) := by
+  rw [← forward_seat_prefix_repetition_test hx hk]
+  constructor
+  · rintro ⟨y,hy,rep⟩
+    refine ⟨y,?_,rep⟩
+    by_contra! lt
+    have w := ((repeatsSeatPrefix_iff_return_and_word hk).mp rep).1
+    have eq : SameSeatOrderWord y x K := fun i hi ↦ (w i hi).symm
+    obtain ⟨t,h,_⟩ := (forward_same_parity_iff_exact_affine lt.le K).mp
+      ((sameSeatOrderWord_iff_forwardParity ..).mp eq)
+    have p : 2^K ≤ 2^K*t := by
+      simpa only [mul_one] using Nat.mul_le_mul_left (2^K) (by
+        by_contra! h0
+        have e : t = 0 := by omega
+        simp [e] at h
+        omega : 1 ≤ t)
+    omega
+  · rintro ⟨y,le,h⟩
+    exact ⟨y,hx.trans_le le,h⟩
+
+/-- Five bits of the ordinary 1-cycle are realizable as a prefix. Looping
+that five-bit block passes the gain and sign tests, but divisibility fails. -/
+theorem forward_repeated_five_seat_prefix_impossible :
+    TcIter 5 1 = 2 ∧ oddCount 5 1 = 3 ∧
+    ¬ ∃ y > 0, RepeatsSeatPrefix 1 5 y := by
+  refine ⟨by decide,by decide,?_⟩
+  rw [forward_seat_prefix_global_repetition_test (by decide) (by decide) (by decide)]
+  decide
+
+/-- Eventual periodicity of seat comparisons is equivalent to actual
+periodicity after some initial segment, not merely to recurrence of counts. -/
+theorem forward_eventually_periodic_seat_order_iff_orbit_repeats (x : ℕ) :
+    (∃ N K, 0 < K ∧ ∀ i,
+      (adaptiveOriginalSeat x (N+(K+i)) < adaptiveOriginalSeat x (N+(K+i)+1)) ↔
+      (adaptiveOriginalSeat x (N+i) < adaptiveOriginalSeat x (N+i+1))) ↔
+    ∃ N K, 0 < K ∧ TcIter (N+K) x = TcIter N x := by
+  constructor
+  · rintro ⟨N,K,hk,h⟩
+    refine ⟨N,K,hk,?_⟩
+    rw [TcIter_add_bridge,← forward_seat_order_period_iff_return]
+    exact fun i ↦ (forward_seat_rise_restart x N (K+i)).symm.trans ((h i).trans (forward_seat_rise_restart x N i))
+  · rintro ⟨N,K,hk,h⟩
+    rw [TcIter_add_bridge] at h
+    have period := (forward_seat_order_period_iff_return (TcIter N x) K).mpr h
+    exact ⟨N,K,hk,fun i ↦ (forward_seat_rise_restart x N (K+i)).trans ((period i).trans (forward_seat_rise_restart x N i).symm)⟩
+
+/-- The terminal alternating word, with its rise first, occurs as a tail
+exactly when the accelerated orbit hits 1. -/
+theorem forward_terminal_seat_order_tail_iff_hits_one (x : ℕ) :
+    (∃ N, ∀ i, (adaptiveOriginalSeat x (N+i) < adaptiveOriginalSeat x (N+i+1)) ↔
+      i%2 = 0) ↔ ∃ N, TcIter N x = 1 := by
+  have terminal (i : ℕ) : TcIter i 1 = if i%2=0 then 1 else 2 := by
+    induction i with
+    | zero => rfl
+    | succ k ih =>
+      rw [TcIter_succ,ih]
+      have half := Nat.mod_two_eq_zero_or_one k
+      rcases half with h | h
+      · have next : (k+1)%2 ≠ 0 := by omega
+        simp only [h,next,ite_true,ite_false]
+        decide
+      · have next : (k+1)%2 = 0 := by omega
+        have no : k%2 ≠ 0 := by omega
+        simp only [no,next,ite_true,ite_false]
+        decide
+  have alternating (i : ℕ) :
+      (adaptiveOriginalSeat 1 i < adaptiveOriginalSeat 1 (i+1)) ↔ i%2=0 := by
+    rw [adaptiveOriginalSeat_rises_iff,terminal]
+    by_cases h : i%2=0 <;> simp [h]
+  constructor
+  · rintro ⟨N,word⟩
+    exact ⟨N,forward_infinite_seat_order_start_unique (fun _ i _ ↦
+      (forward_seat_rise_restart x N i).symm.trans ((word i).trans (alternating i).symm))⟩
+  · rintro ⟨N,endEq⟩
+    exact ⟨N,fun i ↦ (forward_seat_rise_restart x N i).trans (by rw [endEq]; exact alternating i)⟩
+
 end ChainReading
