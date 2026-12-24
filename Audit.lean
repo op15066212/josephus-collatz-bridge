@@ -23,6 +23,7 @@ import ForwardSeatOddTail
 import ForwardSeatMixedTail
 import ForwardSeatOffsetBound
 import ForwardSeatBoundedBranch
+import JosephusOrbitChart
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1396,6 +1397,28 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatBalancedWord_diagonal_excludes
 #check ChainReading.seatBalancedWord_large_lifts
 #print axioms ChainReading.seatBalancedWord_large_lifts
+#check JosephusOrbitChart.equivalence
+#print axioms JosephusOrbitChart.equivalence
+#check JosephusOrbitChart.step_doubled
+#print axioms JosephusOrbitChart.step_doubled
+#check JosephusOrbitChart.iterate_height
+#print axioms JosephusOrbitChart.iterate_height
+#check JosephusOrbitChart.meeting_iff
+#print axioms JosephusOrbitChart.meeting_iff
+#check JosephusOrbitChart.ledger
+#print axioms JosephusOrbitChart.ledger
+#check JosephusOrbitChart.path_glue
+#print axioms JosephusOrbitChart.path_glue
+#check JosephusOrbitChart.step_preimage_iff
+#print axioms JosephusOrbitChart.step_preimage_iff
+#check JosephusOrbitChart.index_only_loses_successor
+#print axioms JosephusOrbitChart.index_only_loses_successor
+#check JosephusOrbitChart.cofinal_bounded_seat_realizations
+#print axioms JosephusOrbitChart.cofinal_bounded_seat_realizations
+#check JosephusOrbitChart.sweep_coordinates_injective
+#print axioms JosephusOrbitChart.sweep_coordinates_injective
+#check JosephusOrbitChart.inverse_layer_succ_iff
+#print axioms JosephusOrbitChart.inverse_layer_succ_iff
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
