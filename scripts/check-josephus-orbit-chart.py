@@ -355,6 +355,58 @@ def check_circle_odd_seat_edges() -> tuple[int, int]:
     return cases, walk_probes
 
 
+def check_circle_odd_cycles() -> tuple[int, int]:
+    circles = 0
+    candidates = 0
+    for size in (*range(257), 4614, 4615):
+        _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
+        seats = sorted(live)
+        limit = len(seats)
+        edges: dict[int, int] = {}
+        for rank in range(1, limit + 1, 2):
+            out = 3 * rank + 1
+            while not out % 2:
+                out //= 2
+            edges[rank] = out
+        observed_peaks: set[int] = set()
+        seen: set[int] = set()
+        for rank in edges:
+            order: list[int] = []
+            active: dict[int, int] = {}
+            out = rank
+            while out in edges and out not in seen and out not in active:
+                active[out] = len(order)
+                order.append(out)
+                out = edges[out]
+            if out in active:
+                cycle = order[active[out]:]
+                peak = max(cycle)
+                if peak > 1:
+                    observed_peaks.add(peak)
+                    prior = cycle[cycle.index(peak) - 1]
+                    require(3 * prior + 1 == 2 * peak, size, cycle, peak, prior)
+            seen.update(order)
+        predicted_peaks: set[int] = set()
+        for k in range((size + 11) // 18):
+            rank = 12 * k + 5
+            seat = 18 * k + 7
+            require(seats[rank - 1] == seat, size, rank, seat)
+            local_limit = seat - seat // 3
+            fuel = 2 * ((local_limit + 1) // 2) + (local_limit + 3) // 4
+            state = 3 * rank + 1
+            for _ in range(fuel):
+                if state % 2 and state > rank:
+                    break
+                if state == rank:
+                    predicted_peaks.add(rank)
+                    break
+                state = 3 * state + 1 if state % 2 else state // 2
+            candidates += 1
+        require(observed_peaks == predicted_peaks, size, observed_peaks, predicted_peaks)
+        circles += 1
+    return circles, candidates
+
+
 def check_circle_odd_exit_window() -> tuple[int, int, int, int]:
     escapes = 0
     repeats = 0
@@ -517,6 +569,7 @@ def main() -> None:
     orbit_capacity = check_orbit_sweep_capacity()
     odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
+    cycle_circles, cycle_candidates = check_circle_odd_cycles()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -531,6 +584,7 @@ def main() -> None:
         f"{window_escapes} finite-window escapes, {window_repeats} finite-window repeats, "
         f"{exit_gates} exit gates, "
         f"{clock_states} exact envelope states, "
+        f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
         "64 wrap states; all checks passed"
     )
 

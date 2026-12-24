@@ -1750,4 +1750,363 @@ theorem circleOddSeatExitGates_examples :
     circleOddSeatExitGates 4={4} ∧ circleOddSeatExitGates 9=∅ := by
   decide +kernel
 
+/-- A nontrivial cycle read starting from its largest odd state. The
+clock here is the ordinary Collatz clock, not the number of odd returns. -/
+def CircleOddCyclePeak (r p : ℕ) : Prop :=
+  r%2=1 ∧ 1<r ∧ 0<p ∧ citer p r=r ∧
+  ∀ t≤p, citer t r%2=1 → citer t r≤r
+
+private theorem cyclePeak_envelope {r p : ℕ} (h : CircleOddCyclePeak r p) :
+    ∀ t≤p, CircleOddClockEnvelope (firstSweepSeat 3 r) (citer t r) := by
+  apply circleOddSeat_clockEnvelope_prefix h.1
+  intro t ht ot
+  have le := h.2.2.2.2 t ht ot
+  unfold firstSweepSeat
+  omega
+
+private theorem cyclePeak_count {r : ℕ} (odd : r%2=1) :
+    firstSweepCount 3 (firstSweepSeat 3 r)=r := by
+  rw [firstSweepCount_eq]
+  unfold firstSweepSeat
+  omega
+
+private theorem cyclePeak_citer_succ (t r : ℕ) :
+    citer (t+1) r=collatz (citer t r) := by
+  rw [CollatzLeastCounterexample.citer_add]
+  rfl
+
+/-- A nontrivial cycle can enter its largest odd state only by the
+two-clock rising branch. Its rank is 5 modulo 12, its seat 7 modulo 18. -/
+theorem circleOddCyclePeak_structure {r p : ℕ} (h : CircleOddCyclePeak r p) :
+    2≤p ∧ r%12=5 ∧ firstSweepSeat 3 r%18=7 ∧
+      citer (p-2) r=(2*r-1)/3 ∧ citer (p-1) r=2*r := by
+  rcases h with ⟨odd,big,pos,ret,peak⟩
+  have one : citer 1 r=3*r+1 := collatz_odd odd
+  have two : citer 2 r=(3*r+1)/2 := by
+    change collatz (citer 1 r)=_
+    rw [one,collatz_even (by omega)]
+  have hp : 2≤p := by
+    by_contra short
+    have p1 : p=1 := by omega
+    rw [p1,one] at ret
+    omega
+  have down : r%4=1 := by
+    have : citer 2 r%2≠1 := fun ot ↦ by have := peak 2 hp ot; omega
+    omega
+  have env := cyclePeak_envelope ⟨odd,big,pos,ret,peak⟩
+  let a := citer (p-2) r
+  let b := citer (p-1) r
+  have toPeak : collatz b=r := by
+    change collatz (citer (p-1) r)=r
+    rw [← cyclePeak_citer_succ,show p-1+1=p by omega,ret]
+  have bEven : b%2=0 := by
+    by_contra notEven
+    rw [collatz_odd (by omega)] at toPeak
+    omega
+  have bVal : b=2*r := by
+    rw [collatz_even bEven] at toPeak
+    omega
+  have bEnv : CircleOddClockEnvelope (firstSweepSeat 3 r) b :=
+    env (p-1) (by omega)
+  unfold CircleOddClockEnvelope at bEnv
+  rw [cyclePeak_count odd] at bEnv
+  dsimp only at bEnv
+  have rMod : r%6=5 := by omega
+  have rTwelve : r%12=5 := by omega
+  have sMod : firstSweepSeat 3 r%18=7 := by unfold firstSweepSeat; omega
+  have toB : collatz a=b := by
+    change collatz (citer (p-2) r)=citer (p-1) r
+    rw [← cyclePeak_citer_succ,show p-2+1=p-1 by omega]
+  have aEnv : CircleOddClockEnvelope (firstSweepSeat 3 r) a :=
+    env (p-2) (by omega)
+  unfold CircleOddClockEnvelope at aEnv
+  rw [cyclePeak_count odd] at aEnv
+  dsimp only at aEnv
+  have aOdd : a%2=1 := by
+    by_contra notOdd
+    rw [collatz_even (by omega)] at toB
+    omega
+  rw [collatz_odd aOdd] at toB
+  exact ⟨hp,rTwelve,sMod,by change a=(2*r-1)/3; omega,bVal⟩
+
+/-- Refocus a positive odd periodic seed above one at the cycle's
+largest odd state. This selection fixes the same ordinary return time. -/
+theorem circleOddCyclePeak_exists {x p : ℕ} (odd : x%2=1) (big : 1<x)
+    (pos : 0<p) (ret : citer p x=x) :
+    ∃ i<p, x≤citer i x ∧ CircleOddCyclePeak (citer i x) p := by
+  let S := (Finset.range p).filter (fun j ↦ citer j x%2=1)
+  have mem {j : ℕ} : j∈S ↔ j<p ∧ citer j x%2=1 := by
+    simp only [S,Finset.mem_filter,Finset.mem_range]
+  have zero : 0∈S := mem.mpr ⟨pos,odd⟩
+  obtain ⟨i,hi,maxi⟩ := Finset.exists_max_image S (fun j ↦ citer j x) ⟨0,zero⟩
+  have hiP := mem.mp hi
+  have xle : x≤citer i x := maxi 0 zero
+  refine ⟨i,hiP.1,xle,hiP.2,by omega,pos,?_,?_⟩
+  · rw [← CollatzLeastCounterexample.citer_add,Nat.add_comm i p,
+      CollatzLeastCounterexample.citer_add,ret]
+  · intro t ht ot
+    rw [← CollatzLeastCounterexample.citer_add] at ot ⊢
+    by_cases small : i+t<p
+    · exact maxi (i+t) (mem.mpr ⟨small,ot⟩)
+    · have split : i+t=p+(i+t-p) := by omega
+      rw [split,CollatzLeastCounterexample.citer_add,ret] at ot ⊢
+      exact maxi (i+t-p) (mem.mpr ⟨by omega,ot⟩)
+
+/-- At a cycle peak a first genuine return is already found by the
+finite standard-clock envelope of its own smallest circle. -/
+theorem circleOddCyclePeak_short_return {r p : ℕ} (h : CircleOddCyclePeak r p) :
+    ∃ q≤circleOddSeatEnvelopeHorizon (firstSweepSeat 3 r), CircleOddCyclePeak r q := by
+  have h0 : ∃ q, 0<q ∧ citer q r=r := ⟨p,h.2.2.1,h.2.2.2.1⟩
+  let q := Nat.find h0
+  have qSpec : 0<q ∧ citer q r=r := Nat.find_spec h0
+  have qp : q≤p := Nat.find_min' h0 ⟨h.2.2.1,h.2.2.2.1⟩
+  have qPeak : CircleOddCyclePeak r q :=
+    ⟨h.1,h.2.1,qSpec.1,qSpec.2,fun t ht ot ↦ h.2.2.2.2 t (by omega) ot⟩
+  refine ⟨q,?_,qPeak⟩
+  by_contra tooLong
+  obtain ⟨i,j,ij,jH,eq⟩ := circleOddSeatPrefix_envelope_repeat (N:=firstSweepSeat 3 r) h.1
+    (fun t ht ot ↦ by
+      have le := qPeak.2.2.2.2 t (by omega) ot
+      unfold firstSweepSeat
+      omega)
+  have split : j+(q-j)=q := by omega
+  have smaller : i+(q-j)<q := by omega
+  have ret : citer (i+(q-j)) r=r := by
+    rw [CollatzLeastCounterexample.citer_add,eq,
+      ← CollatzLeastCounterexample.citer_add,split,qSpec.2]
+  exact Nat.find_min h0 smaller ⟨by omega,ret⟩
+
+/-- Scan positive times only. Abort on a larger odd rank, rather than
+mistaking a return below some loose circle bound for a return at the peak. -/
+private def circleOddCyclePeakScan (r : ℕ) : ℕ → ℕ → Bool
+  | 0,_ => false
+  | h+1,x =>
+      if x%2=1 ∧ r<x then false
+      else if x=r then true
+      else circleOddCyclePeakScan r h (collatz x)
+
+private theorem circleOddCyclePeakScan_iff (r h x : ℕ) :
+    circleOddCyclePeakScan r h x=true ↔
+      ∃ i<h, citer i x=r ∧ ∀ t ≤ i, citer t x%2=1 → citer t x≤r := by
+  induction h generalizing x with
+  | zero => simp [circleOddCyclePeakScan]
+  | succ h ih =>
+    have tail (i : ℕ) : citer (i+1) x=citer i (collatz x) := by
+      rw [Nat.add_comm i 1,CollatzLeastCounterexample.citer_add]
+      rfl
+    simp only [circleOddCyclePeakScan]
+    split
+    · rename_i bad
+      constructor
+      · simp
+      · rintro ⟨i,_,_,fit⟩
+        have hx := fit 0 (Nat.zero_le _) bad.1
+        change x≤r at hx
+        exact (Nat.not_lt_of_ge hx bad.2).elim
+    · rename_i ok
+      have fit0 (odd : x%2=1) : x≤r := by
+        by_contra gt
+        exact ok ⟨odd,by omega⟩
+      split
+      · rename_i eq
+        constructor
+        · intro _
+          refine ⟨0,by omega,eq,?_⟩
+          intro t ht ot
+          have tz : t=0 := by omega
+          subst t
+          exact fit0 ot
+        · simp
+      · rename_i ne
+        rw [ih]
+        constructor
+        · rintro ⟨i,hi,eq,fit⟩
+          refine ⟨i+1,by omega,by rwa [tail],?_⟩
+          intro t ht ot
+          cases t with
+          | zero => exact fit0 ot
+          | succ t =>
+            rw [tail] at ot ⊢
+            exact fit t (by omega) ot
+        · rintro ⟨i,hi,eq,fit⟩
+          cases i with
+          | zero => exact (ne eq).elim
+          | succ i =>
+            refine ⟨i,by omega,by rwa [tail] at eq,?_⟩
+            intro t ht ot
+            rw [← tail] at ot ⊢
+            exact fit (t+1) (by omega) ot
+
+/-- An executable test for one proposed cycle peak. The congruence
+restriction is necessary; return and all intervening odd states are checked. -/
+def circleOddCyclePeakCheck (r : ℕ) : Bool :=
+  if r%12=5 then circleOddCyclePeakScan r (circleOddSeatEnvelopeHorizon (firstSweepSeat 3 r))
+    (collatz r)
+  else false
+
+theorem circleOddCyclePeakCheck_iff (r : ℕ) :
+    circleOddCyclePeakCheck r=true ↔ ∃ p, CircleOddCyclePeak r p := by
+  have tail (i : ℕ) : citer (i+1) r=citer i (collatz r) := by
+    rw [Nat.add_comm i 1,CollatzLeastCounterexample.citer_add]
+    rfl
+  unfold circleOddCyclePeakCheck
+  split
+  · rename_i residue
+    rw [circleOddCyclePeakScan_iff]
+    constructor
+    · rintro ⟨i,hi,eq,fit⟩
+      refine ⟨i+1,by omega,by omega,by omega,by rwa [tail],?_⟩
+      intro t ht ot
+      cases t with
+      | zero => exact le_rfl
+      | succ t =>
+        rw [tail] at ot ⊢
+        exact fit t (by omega) ot
+    · rintro ⟨p,peak⟩
+      obtain ⟨q,hq,_,_,pos,eq,fit⟩ := circleOddCyclePeak_short_return peak
+      refine ⟨q-1,by omega,?_,?_⟩
+      · rw [← tail,show q-1+1=q by omega,eq]
+      · intro t ht ot
+        rw [← tail] at ot ⊢
+        exact fit (t+1) (by omega) ot
+  · rename_i ne
+    constructor
+    · simp
+    · rintro ⟨p,peak⟩
+      exact (ne (circleOddCyclePeak_structure peak).2.1).elim
+
+/-- Testing one candidate per 18 original seats decides whether any
+nontrivial odd cycle is supported by the circle of size N. -/
+def circleOddCycleCheck (N : ℕ) : Bool :=
+  (List.range ((N+11)/18)).any (fun k ↦ circleOddCyclePeakCheck (12*k+5))
+
+theorem circleOddCycleCheck_iff (N : ℕ) :
+    circleOddCycleCheck N=true ↔
+    ∃ r p, r%2=1 ∧ 1<r ∧ 0<p ∧ citer p r=r ∧
+      ∀ t≤p, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
+  rw [circleOddCycleCheck,List.any_eq_true]
+  constructor
+  · rintro ⟨k,hk,found⟩
+    simp only [List.mem_range] at hk
+    obtain ⟨p,odd,big,pos,ret,peak⟩ := (circleOddCyclePeakCheck_iff _).mp found
+    refine ⟨_,p,odd,big,pos,ret,?_⟩
+    intro t ht ot
+    have le := peak t ht ot
+    unfold firstSweepSeat
+    omega
+  · rintro ⟨r,p,odd,big,pos,ret,fits⟩
+    obtain ⟨i,ip,_,peak⟩ := circleOddCyclePeak_exists odd big pos ret
+    let R := citer i r
+    have res : R%12=5 := (circleOddCyclePeak_structure peak).2.1
+    have bound : firstSweepSeat 3 R≤N := fits i (by omega) peak.1
+    have seat : firstSweepSeat 3 R=18*(R/12)+7 := by
+      unfold firstSweepSeat
+      omega
+    have eq : 12*(R/12)+5=R := by omega
+    refine ⟨R/12,List.mem_range.mpr (by omega),?_⟩
+    rw [eq]
+    exact (circleOddCyclePeakCheck_iff _).mpr ⟨p,peak⟩
+
+theorem circleOddCycleCheck_examples :
+    circleOddCyclePeakCheck 1=false ∧ circleOddCyclePeakCheck 5=false ∧
+    circleOddCycleCheck 96=false := by
+  decide +kernel
+
+private theorem circleCycle_hits_odd (y : ℕ) (pos : 0<y) :
+    ∃ t, citer t y%2=1 := by
+  induction y using Nat.strong_induction_on with
+  | h y ih =>
+    by_cases odd : y%2=1
+    · exact ⟨0,odd⟩
+    · have step : collatz y=y/2 := collatz_even (by omega)
+      obtain ⟨t,ht⟩ := ih (y/2) (by omega) (by omega)
+      refine ⟨1+t,?_⟩
+      rw [CollatzLeastCounterexample.citer_add]
+      change citer t (collatz y)%2=1
+      rwa [step]
+
+private theorem circleCycle_never_one {r p : ℕ} (odd : r%2=1) (big : 1<r)
+    (pos : 0<p) (ret : citer p r=r) : ∀ t, citer t r≠1 := by
+  have mult (k : ℕ) : citer (p*k) r=r := by
+    induction k with
+    | zero => simp [citer]
+    | succ k ih => rw [Nat.mul_succ,CollatzLeastCounterexample.citer_add,ih,ret]
+  have one (n : ℕ) : citer n 1=1 ∨ citer n 1=2 ∨ citer n 1=4 := by
+    induction n with
+    | zero => exact Or.inl rfl
+    | succ n ih =>
+      rw [cyclePeak_citer_succ]
+      rcases ih with h | h | h <;> rw [h] <;> decide
+  intro t hits
+  have bound : t≤p*(t+1) := by
+    have := Nat.mul_le_mul_right (t+1) (show 1≤p by omega)
+    omega
+  let d := p*(t+1)-t
+  have same : citer d 1=r := by
+    have eq : t+d=p*(t+1) := by dsimp [d]; omega
+    rw [← hits,← CollatzLeastCounterexample.citer_add,eq,mult]
+  have := one d
+  omega
+
+/-- If the finite circle contains no nontrivial cycle, every odd
+trajectory that stays inside it hits 1. The converse is exact. -/
+theorem circleOddCycleCheck_clear_iff_staying_hits_one (N : ℕ) :
+    circleOddCycleCheck N=false ↔
+    ∀ r, r%2=1 → circleOddSeatStayCheck N r=true → ∃ t, citer t r=1 := by
+  constructor
+  · intro clear r odd stay
+    have fits := (circleOddSeatStayCheck_iff odd).mp stay
+    have fitsH : ∀ t≤circleOddSeatEnvelopeHorizon N, citer t r%2=1 →
+        firstSweepSeat 3 (citer t r)≤N := fun t _ ↦ fits t
+    obtain ⟨i,j,ij,_,eq⟩ := circleOddSeatPrefix_envelope_repeat odd fitsH
+    have pos : 0<citer i r := by
+      have all (t : ℕ) : 0<citer t r := by
+        induction t with
+        | zero => change 0<r; omega
+        | succ t ih =>
+          rw [cyclePeak_citer_succ]
+          by_cases e : citer t r%2=0
+          · rw [collatz_even e]; omega
+          · rw [collatz_odd (by omega)]; omega
+      exact all i
+    obtain ⟨k,ok⟩ := circleCycle_hits_odd _ pos
+    let x := citer (i+k) r
+    have ox : x%2=1 := by
+      unfold x
+      rwa [CollatzLeastCounterexample.citer_add]
+    by_cases one : x=1
+    · exact ⟨i+k,one⟩
+    · have ret : citer (j-i) x=x := by
+        have shift : citer (j-i) (citer i r)=citer i r := by
+          rw [← CollatzLeastCounterexample.citer_add,show i+(j-i)=j by omega,eq]
+        unfold x
+        rw [CollatzLeastCounterexample.citer_add i k,
+          ← CollatzLeastCounterexample.citer_add,Nat.add_comm k (j-i),
+          CollatzLeastCounterexample.citer_add,shift]
+      have found := (circleOddCycleCheck_iff N).mpr ⟨x,j-i,ox,by omega,by omega,ret,
+        fun t _ ot ↦ by
+          change citer t (citer (i+k) r)%2=1 at ot
+          change firstSweepSeat 3 (citer t (citer (i+k) r))≤N
+          rw [← CollatzLeastCounterexample.citer_add] at ot ⊢
+          exact fits _ ot⟩
+      simp [clear] at found
+  · intro all
+    cases h : circleOddCycleCheck N with
+    | false => rfl
+    | true =>
+      obtain ⟨r,p,odd,big,pos,ret,fit⟩ := (circleOddCycleCheck_iff N).mp h
+      have jp : 0<p := pos
+      have fits : ∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
+        intro t
+        induction t using Nat.strong_induction_on with
+        | h t ih =>
+          intro ot
+          by_cases early : t<p
+          · exact fit t (by omega) ot
+          · have split : t=p+(t-p) := by omega
+            rw [split,CollatzLeastCounterexample.citer_add,ret] at ot ⊢
+            exact ih (t-p) (by omega) ot
+      obtain ⟨t,ht⟩ := all r odd ((circleOddSeatStayCheck_iff odd).mpr fits)
+      exact (circleCycle_never_one odd big jp ret t ht).elim
+
 end JosephusCircleRecovery
