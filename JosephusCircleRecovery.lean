@@ -2800,4 +2800,135 @@ theorem circleOddSeatRoundBudget_examples :
       circleOddSeatRoundBudget 6 3=4 ∧ circleOddSeatStayCheck 4 3=false ∧
       circleOddSeatRoundBudget 22 15=22 := by decide +kernel
 
+/-- Along an exact odd-to-odd segment, coverage pulls back along the
+orbit precisely when the original seats before the meeting also fit. -/
+theorem circleOddSeatStayCheck_pullback {N r t : ℕ} (odd : r%2=1)
+    (target : citer t r%2=1) :
+    circleOddSeatStayCheck N r=true ↔
+      circleOddPrefixCapacity r t≤N ∧ circleOddSeatStayCheck N (citer t r)=true := by
+  rw [circleOddSeatStayCheck_iff odd,circleOddSeatStayCheck_iff target]
+  exact circleOddOrbitFit_add_iff
+
+/-- For an odd first return the entire prefix budget is just the source seat. -/
+theorem circleOddSeatStayCheck_first_return {N r z e : ℕ} (odd : r%2=1)
+    (ret : CircleFirstOddReturn r z e) :
+    circleOddSeatStayCheck N r=true ↔
+      firstSweepSeat 3 r≤N ∧ circleOddSeatStayCheck N z=true := by
+  rcases ret with ⟨oz,eq,even⟩
+  have cap : circleOddPrefixCapacity r (e+2)≤N ↔ firstSweepSeat 3 r≤N := by
+    rw [circleOddPrefixCapacity_le_iff]
+    constructor
+    · intro fit
+      exact fit 0 (by omega) odd
+    · intro fit i hi oi
+      cases i with
+      | zero => exact fit
+      | succ k => have ne := even k (by omega); omega
+  have ot : citer (e+2) r%2=1 := eq.symm ▸ oz
+  rw [circleOddSeatStayCheck_pullback odd ot,cap,eq]
+
+/-- Existence of a finite covering circle is constant along any finite
+odd-to-odd segment. This includes inverse branches, not just descent. -/
+theorem circleOddSeat_has_cover_iff_at_odd {r t : ℕ} (odd : r%2=1)
+    (target : citer t r%2=1) :
+    (∃ N, circleOddSeatStayCheck N r=true) ↔
+      ∃ N, circleOddSeatStayCheck N (citer t r)=true := by
+  constructor
+  · rintro ⟨N,yes⟩
+    exact ⟨N,((circleOddSeatStayCheck_pullback odd target).mp yes).2⟩
+  · rintro ⟨N,yes⟩
+    let M := max N (circleOddPrefixCapacity r t)
+    refine ⟨M,(circleOddSeatStayCheck_pullback odd target).mpr ⟨le_max_right _ _,?_⟩⟩
+    apply (circleOddSeatStayCheck_iff target).mpr
+    intro k ok
+    exact ((circleOddSeatStayCheck_iff target).mp yes k ok).trans (le_max_left _ _)
+
+/-- A smallest odd seed without a cover cannot be entered from a smaller
+odd source: one more predecessor excludes the entire class 11 mod 12. -/
+theorem circleOddSeat_least_uncovered_not_eleven {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) : r%12≠11 := by
+  intro res
+  let s := (2*r-1)/3
+  have hs : s<r := by dsimp [s]; omega
+  have os : s%2=1 := by dsimp [s]; omega
+  have eq : citer 2 s=r := by
+    change collatz (collatz s)=r
+    have affine : 3*s+1=2*r := by dsimp [s]; omega
+    rw [collatz_odd os,affine,collatz_even (by omega)]
+    omega
+  have ot : citer 2 s%2=1 := eq.symm ▸ odd
+  have cover := (circleOddSeat_has_cover_iff_at_odd os ot).mp (lower s hs os)
+  rw [eq] at cover
+  exact none cover
+
+/-- If all odd seeds smaller than r have a cover, so do all positive
+states smaller than r, since an even initial step contributes no odd seat. -/
+private theorem circleOddOrbitFit_of_smaller_odd {r : ℕ}
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true)
+    (y : ℕ) (pos : 0<y) (lt : y<r) :
+    ∃ N, ∀ i, citer i y%2=1 → firstSweepSeat 3 (citer i y)≤N := by
+  induction y using Nat.strong_induction_on with
+  | h y ih =>
+    by_cases oy : y%2=1
+    · obtain ⟨N,yes⟩ := lower y lt oy
+      exact ⟨N,(circleOddSeatStayCheck_iff oy).mp yes⟩
+    · have ey : y%2=0 := by omega
+      have step : citer 1 y=y/2 := collatz_even ey
+      obtain ⟨N,fit⟩ := ih (y/2) (by omega) (by omega) (by omega)
+      refine ⟨N,(circleOddOrbitFit_add_iff (a:=1)).mpr ⟨?_,by rwa [step]⟩⟩
+      apply circleOddPrefixCapacity_le_iff.mpr
+      intro i hi oi
+      have zero : i=0 := by omega
+      subst i
+      exact (oy oi).elim
+
+/-- The least seed that escapes every fixed circle has no smaller
+standard state along its orbit, including at the even clocks. -/
+theorem circleOddSeat_least_uncovered_orbit_ge {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    ∀ t, r≤citer t r := by
+  intro t
+  by_contra h
+  have pos := CycleMinimal.citer_pos r (by omega) t
+  obtain ⟨N,fit⟩ := circleOddOrbitFit_of_smaller_odd lower (citer t r) pos (by omega)
+  let M := max N (circleOddPrefixCapacity r t)
+  apply none
+  refine ⟨M,(circleOddSeatStayCheck_iff odd).mpr
+    ((circleOddOrbitFit_add_iff (a:=t)).mpr ⟨le_max_right _ _,?_⟩)⟩
+  exact fun k ok ↦ (fit k ok).trans (le_max_left _ _)
+
+/-- Combining the inverse predecessor test with two exact forward
+descents restricts the least uncovered seed to six classes mod 48. -/
+theorem circleOddSeat_least_uncovered_mod48 {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%48=7 ∨ r%48=15 ∨ r%48=27 ∨ r%48=31 ∨ r%48=39 ∨ r%48=43 := by
+  have all := circleOddSeat_least_uncovered_orbit_ge odd none lower
+  have big : 1<r := by
+    by_contra h
+    have one : r=1 := by omega
+    subst r
+    exact none ⟨1,by decide +kernel⟩
+  have modFour : r%4=3 := by
+    by_contra h
+    have even : ((3*r+1)/2)%2=0 := by omega
+    have two : citer 2 r=(3*r+1)/2 := by
+      change collatz (collatz r)=_
+      rw [collatz_odd odd,collatz_even (by omega)]
+    have ge := all 3
+    rw [show 3=2+1 by rfl,CollatzLeastCounterexample.citer_add,two] at ge
+    change r≤collatz ((3*r+1)/2) at ge
+    rw [collatz_even even] at ge
+    omega
+  have modSixteen : r%16≠3 := by
+    intro eq
+    have split : 16*(r/16)+3=r := by omega
+    have lt := citer_six_sixteen_mul_add_three_lt (r/16)
+    rw [split] at lt
+    exact (Nat.not_lt_of_ge (all 6)) lt
+  have inv := circleOddSeat_least_uncovered_not_eleven odd none lower
+  omega
+
 end JosephusCircleRecovery
