@@ -48,12 +48,53 @@ def lowest_mask8():
     return kept
 
 
+def lift_descent_threshold(r, horizon):
+    """Return the least lift with a drop anywhere in the finite horizon."""
+    y = r
+    q = 0
+    eligible = []
+    for k in range(1, horizon + 1):
+        q += y % 2
+        y = step(y)
+        gap = 2**k - 3**q
+        if gap > 0:
+            rate = gap * 2 ** (horizon - k)
+            eligible.append(max(0, (y - r) // rate + 1))
+    return min(eligible, default=None)
+
+
+def has_drop(start, horizon):
+    x = start
+    for _ in range(horizon):
+        x = step(x)
+        if x < start:
+            return True
+    return False
+
+
+def verify_lift_thresholds():
+    count = 0
+    for horizon in range(11):
+        for r in range(2**horizon):
+            cut = lift_descent_threshold(r, horizon)
+            for lift in (0, 1, 2, 17):
+                assert has_drop(r + 2**horizon * lift, horizon) == (cut is not None and cut <= lift), (
+                    horizon, r, lift, cut
+                )
+                count += 1
+    return count
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
     if first != (233, 147) or slowest != (150, 3711):
         raise AssertionError((first, slowest))
     mask = lowest_mask8()
+    exact_mask = [r for r in range(256) if lift_descent_threshold(r, 8) is None]
+    if mask != exact_mask or lift_descent_threshold(1, 5) != 1:
+        raise AssertionError(("exact mask or threshold", mask, exact_mask))
+    checked = verify_lift_thresholds()
     candidates = [256 * t + r for t in range(16, 128) for r in mask]
     slowest2 = slowest_to_one(candidates, 200)
     first2 = first_not_excluded(32768, 485)
@@ -73,6 +114,7 @@ def main():
     print(f"4095 starts hit 1; longest prefix {slowest[0]} at start {slowest[1]}")
     print(f"first depth not excluded by the two inequalities at floor 4096: K={first[0]}, q={first[1]}")
     print(f"8-step mask keeps {len(mask)}/256 residues; {len(candidates)} starts replayed to 1")
+    print(f"{checked} lifted finite windows independently replayed")
     print(f"first depth not excluded by the two inequalities at floor 32768: K={first2[0]}, q={first2[1]}")
 
 

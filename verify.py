@@ -629,6 +629,12 @@ REQUIRED = (
     'ChainReading.forward_minimum_avoiding_one_floor32768',
     'ChainReading.forward_nonterminal_return_screened_clock_bounds',
     'ChainReading.forward_screened_gain_boundary',
+    'ChainReading.seatEndpointDescentThreshold_spec',
+    'ChainReading.seatPrefixLift_descent_iff',
+    'ChainReading.seatPrefixLift_descent_monotone',
+    'ChainReading.seatEndpointDescentThreshold_example',
+    'ChainReading.seatWindowDescentThreshold_spec',
+    'ChainReading.seatMinimumResidues8_iff_no_lift_descent',
 )
 
 

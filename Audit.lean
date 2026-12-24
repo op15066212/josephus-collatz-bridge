@@ -15,6 +15,7 @@ import ForwardSeatBlock
 import ForwardSeatScaled
 import ScaledJosephusRead
 import ForwardSeatCycleBound
+import ForwardSeatDescentThreshold
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1254,3 +1255,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_nonterminal_return_screened_clock_bounds
 #check ChainReading.forward_screened_gain_boundary
 #print axioms ChainReading.forward_screened_gain_boundary
+#check ChainReading.seatEndpointDescentThreshold_spec
+#print axioms ChainReading.seatEndpointDescentThreshold_spec
+#check ChainReading.seatPrefixLift_descent_iff
+#print axioms ChainReading.seatPrefixLift_descent_iff
+#check ChainReading.seatPrefixLift_descent_monotone
+#print axioms ChainReading.seatPrefixLift_descent_monotone
+#check ChainReading.seatEndpointDescentThreshold_example
+#print axioms ChainReading.seatEndpointDescentThreshold_example
+#check ChainReading.seatWindowDescentThreshold_spec
+#print axioms ChainReading.seatWindowDescentThreshold_spec
+#check ChainReading.seatMinimumResidues8_iff_no_lift_descent
+#print axioms ChainReading.seatMinimumResidues8_iff_no_lift_descent
