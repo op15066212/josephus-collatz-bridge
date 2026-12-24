@@ -389,6 +389,10 @@
 
 **模 6 的分组给出九次幂预算。** 起点不是 3 的倍数时，后续都不是 3 的倍数；任一正轨道从[首次奇步之后](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L209)也落入这一区域。奇高度只能是模 6 的 1 或 5，同组间距至少为 6；两组套用同一个[间距预算引理](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/PeriodBridge.lean#L156)，旧的六次幂预算也改为复用此引理。对于输入高度下界 `L≥4`、奇高度互异、起点不被 3 整除的窗口，记 `q=C(K)−K`；若 `(L−3+3q)·3^(9q) < (L−3)·2^(9K)`，则[终点严格低于起点](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L247)。两种预算适用条件不同，不能无条件用九次幂版替换六次幂版。
 
+**[保留两个模 6 奇高度类别的下降证书](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L287)**：在不含 3 因子的窗口里，分别记奇高度 `1 mod 6` 和 `5 mod 6` 的数量；不把两类过早平均，就得到保持乘积的下降预算。原座号时钟只提供总奇步数，不能单独确定类别分布。[类别版时钟下降](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L318)。
+
+**[91 的分离类别实例](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L336)**：51 个加速步的奇步数为 32，两个类别分别为 10 与 22，终点为 80。用总数平均的九次幂预算不通过，而保留两个类别的预算通过。另有 [座号序列恢复类别](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L395)；首个奇高度的类别不能由一个时钟读数单独确定，[5 与 7 的反例](https://github.com/op15066212/josephus-collatz-bridge/blob/de55da540acbf1cb7879c644779fd6cd43347538/ForwardSeatBudget.lean#L407) 保留了这个边界。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
