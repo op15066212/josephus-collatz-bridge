@@ -363,7 +363,35 @@ def verify_compatible_odd_tails():
                 if candidate >= 0 and candidate % 2**p == y:
                     raise AssertionError(("unexpected natural realization", candidate, stage))
                 mixed += 1
-    return count, mixed
+    balanced = 0
+    for depth in range(6):
+        for residue in range(2**depth):
+            if not safe(residue, depth):
+                continue
+            x = residue
+            bits = [y % 2 for y in path(x, depth)]
+            start_odds = sum(bits)
+            for n in range(12):
+                p = len(bits)
+                diagonal = endpoint(n, p + 3) % 2
+                block = (1, 1, 1, 0, 1, 0) if diagonal else (1, 1, 1, 1, 0, 0)
+                prev = x
+                for i, bit in enumerate(block, p):
+                    if endpoint(x, i) % 2 != bit:
+                        x += 2**i
+                    bits.append(bit)
+                horizon = len(bits)
+                if x % 2**p != prev or [y % 2 for y in path(x, horizon)] != bits:
+                    raise AssertionError(("balanced word was not realized", depth, residue, n))
+                if bits[p + 3] == diagonal or sum(bits) != start_odds + 4 * (n + 1):
+                    raise AssertionError(("balanced diagonal or gain mismatch", depth, residue, n))
+                if any(all(bits[j:j + 5]) for j in range(depth, horizon - 4)):
+                    raise AssertionError(("balanced word has a long odd run", depth, residue, n))
+                lifted = x + 2**horizon * ((horizon + 2) // 3)
+                if not safe(x, horizon) or any(y < lifted for y in path(lifted, horizon + 1)):
+                    raise AssertionError(("balanced stage contracts or descends", depth, residue, n))
+                balanced += 1
+    return count, mixed, balanced
 
 
 def verify_offset_bound():
@@ -455,9 +483,10 @@ def main():
     print(f"{seeded_blocks} even-stride histograms independently checked with a fixed prefix")
     print(f"{verify_offset_bound()} first-contracting words independently checked against the offset bound")
     print(f"{verify_offset_256()} small starts independently replayed for the 256-step offset certificate")
-    odd_stages, mixed_stages = verify_compatible_odd_tails()
+    odd_stages, mixed_stages, balanced_stages = verify_compatible_odd_tails()
     print(f"{odd_stages} compatible odd-tail stages independently replayed")
     print(f"{mixed_stages} compatible mixed-tail stages independently replayed")
+    print(f"{balanced_stages} bounded-run diagonal stages independently replayed")
     for start, stride, horizon, count in verify_odd_progression_counts():
         print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]

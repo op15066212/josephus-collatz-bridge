@@ -22,6 +22,7 @@ import ForwardSeatPrefixCount
 import ForwardSeatOddTail
 import ForwardSeatMixedTail
 import ForwardSeatOffsetBound
+import ForwardSeatBoundedBranch
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1381,6 +1382,20 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatSeededCountRow_spec
 #check ChainReading.seatSeededCount_examples
 #print axioms ChainReading.seatSeededCount_examples
+#check ChainReading.seatBalancedWord_injective
+#print axioms ChainReading.seatBalancedWord_injective
+#check ChainReading.seatBalancedWord_prefix_safe
+#print axioms ChainReading.seatBalancedWord_prefix_safe
+#check ChainReading.seatBalancedWord_boundary_oddCount
+#print axioms ChainReading.seatBalancedWord_boundary_oddCount
+#check ChainReading.seatBalancedWord_residue_compatible
+#print axioms ChainReading.seatBalancedWord_residue_compatible
+#check ChainReading.seatBalancedWord_even_within_five
+#print axioms ChainReading.seatBalancedWord_even_within_five
+#check ChainReading.seatBalancedWord_diagonal_excludes
+#print axioms ChainReading.seatBalancedWord_diagonal_excludes
+#check ChainReading.seatBalancedWord_large_lifts
+#print axioms ChainReading.seatBalancedWord_large_lifts
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
