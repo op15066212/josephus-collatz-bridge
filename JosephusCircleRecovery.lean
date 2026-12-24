@@ -2608,4 +2608,108 @@ theorem circleOddSeatStayCheck_first_collision {N r : ℕ} (odd : r%2=1)
   · exact same
   · exact (distinct i.val k more hk (hi.trans he.symm)).elim
 
+/-- Find the first matching earlier clock, if any, for a given closing clock. -/
+private def circleClockPrior (r j : ℕ) : Option ℕ :=
+  (List.range j).find? fun i ↦ decide (citer i r=citer j r)
+
+private theorem circleClockPrior_none_iff {r j : ℕ} :
+    circleClockPrior r j=none ↔ ∀ i<j, citer i r≠citer j r := by
+  simp [circleClockPrior,List.find?_eq_none]
+
+private theorem circleClockPrior_sound {r i j : ℕ}
+    (found : circleClockPrior r j=some i) : i<j ∧ citer i r=citer j r := by
+  change (List.range j).find? (fun k ↦ decide (citer k r=citer j r))=some i at found
+  exact ⟨List.mem_range.mp (List.mem_of_find?_eq_some found),
+    of_decide_eq_true (@List.find?_some ℕ (fun k ↦ decide (citer k r=citer j r)) i _ found)⟩
+
+/-- Earliest standard-clock collision with closing clock at most H.
+The search is bounded and returns the opening and closing clocks, not states. -/
+def circleClockFirstCollision (r H : ℕ) : Option (ℕ × ℕ) := do
+  let j ← (List.range (H+1)).find? fun j ↦ (circleClockPrior r j).isSome
+  let i ← circleClockPrior r j
+  return (i,j)
+
+theorem circleClockFirstCollision_some_iff {r H i j : ℕ} :
+    circleClockFirstCollision r H=some (i,j) ↔
+      i<j ∧ j≤H ∧ citer i r=citer j r ∧
+        ∀ a b, a<b → b<j → citer a r≠citer b r := by
+  let p (k : ℕ) := (circleClockPrior r k).isSome
+  have none_iff (b : ℕ) : p b=false ↔ ∀ a<b, citer a r≠citer b r := by
+    change (circleClockPrior r b).isSome=false ↔ _
+    rw [← circleClockPrior_none_iff]
+    cases circleClockPrior r b <;> simp
+  change ((List.range (H+1)).find? p).bind
+    (fun k ↦ (circleClockPrior r k).bind fun l ↦ some (l,k))=some (i,j) ↔ _
+  have search (k : ℕ) : (List.range (H+1)).find? p=some k ↔
+      p k=true ∧ k≤H ∧ ∀ b<k, p b=false := by
+    rw [List.find?_eq_some_iff_getElem]
+    simp only [List.length_range,List.getElem_range,Bool.not_eq_true_eq_eq_false]
+    constructor
+    · rintro ⟨ok,l,hl,rfl,earlier⟩
+      exact ⟨ok,by omega,earlier⟩
+    · rintro ⟨ok,le,earlier⟩
+      exact ⟨ok,k,by omega,rfl,earlier⟩
+  constructor
+  · intro found
+    cases hj : (List.range (H+1)).find? p with
+    | none => simp [hj] at found
+    | some k =>
+      rcases search k |>.mp hj with ⟨_,hk,pre⟩
+      cases hi : circleClockPrior r k with
+      | none => simp [hj,hi] at found
+      | some l =>
+        simp only [hj,hi,Option.bind_some,Option.some.injEq,Prod.mk.injEq] at found
+        rcases found with ⟨rfl,rfl⟩
+        obtain ⟨lt,eq⟩ := circleClockPrior_sound hi
+        exact ⟨lt,hk,eq,fun a b hab hbk ↦ (none_iff b).mp (pre b hbk) a hab⟩
+  · rintro ⟨lt,hj,eq,pre⟩
+    cases hi : circleClockPrior r j with
+    | none => exact ((circleClockPrior_none_iff.mp hi i lt) eq).elim
+    | some k =>
+      have same : k=i := by
+        obtain ⟨hk,he⟩ := circleClockPrior_sound hi
+        rcases lt_trichotomy k i with lower | equal | higher
+        · exact (pre k i lower lt (he.trans eq.symm)).elim
+        · exact equal
+        · exact (pre i k higher hk (eq.trans he.symm)).elim
+      subst k
+      have found := (search j).mpr ⟨by simp [p,hi],hj,
+        fun b hb ↦ (none_iff b).mpr (fun a ha ↦ pre a b ha hb)⟩
+      simp [found,hi]
+
+/-- For an odd seed, return a first-collision certificate precisely when
+ the supplied circle covers the whole orbit. No circle enlargement is done. -/
+def circleOddSeatRepeatCertificate (N r : ℕ) : Option (ℕ × ℕ) :=
+  if circleOddSeatStayCheck N r then circleClockFirstCollision r (circleOddSeatEnvelopeHorizon N)
+  else none
+
+theorem circleOddSeatRepeatCertificate_none_iff {N r : ℕ} (odd : r%2=1) :
+    circleOddSeatRepeatCertificate N r=none ↔ circleOddSeatStayCheck N r=false := by
+  cases hs : circleOddSeatStayCheck N r with
+  | false => simp [circleOddSeatRepeatCertificate,hs]
+  | true =>
+    obtain ⟨i,j,hi,hj,eq,pre,_⟩ := circleOddSeatStayCheck_first_collision odd hs
+    have cert := circleClockFirstCollision_some_iff.mpr ⟨hi,hj,eq,pre⟩
+    simp [circleOddSeatRepeatCertificate,hs,cert]
+
+theorem circleOddSeatRepeatCertificate_sound {N r i j : ℕ} (odd : r%2=1)
+    (cert : circleOddSeatRepeatCertificate N r=some (i,j)) :
+    i<j ∧ j≤circleOddSeatEnvelopeHorizon N ∧ citer i r=citer j r ∧
+      (∀ a b, a<b → b<j → citer a r≠citer b r) ∧
+      (∀ M, circleOddSeatStayCheck M r=true ↔ circleOddPrefixCapacity r j≤M) ∧
+      ((∃ t, citer t r=1) ↔ ∃ k<j, citer k r=1) := by
+  cases hs : circleOddSeatStayCheck N r with
+  | false => simp [circleOddSeatRepeatCertificate,hs] at cert
+  | true =>
+    simp only [circleOddSeatRepeatCertificate,hs,ite_true] at cert
+    obtain ⟨hi,hj,eq,pre⟩ := circleClockFirstCollision_some_iff.mp cert
+    exact ⟨hi,hj,eq,pre,fun _ ↦ circleOddSeatStayCheck_iff_repeat_capacity odd hi eq,
+      circleHitsOne_iff_repeat_prefix hi eq⟩
+
+theorem circleOddSeatRepeatCertificate_examples :
+    circleClockFirstCollision 3 7=none ∧
+      circleClockFirstCollision 3 8=some (5,8) ∧
+      circleOddSeatRepeatCertificate 7 3=some (5,8) ∧
+      circleOddSeatRepeatCertificate 6 3=none := by decide +kernel
+
 end JosephusCircleRecovery
