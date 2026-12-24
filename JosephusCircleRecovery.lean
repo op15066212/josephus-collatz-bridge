@@ -3049,6 +3049,19 @@ private theorem least_uncovered_no_residue_384 (s : ℕ)
   · have h : affineDescentCheck 384 315 11 0 384 315=some 11 := by decide +kernel
     exact affineDescentCheck_sound 384 315 11 0 384 315 11 h (by intro t; rfl) u
 
+/-- Combining the mod-96 and mod-144 restrictions with oddness
+leaves twenty residues modulo 288. -/
+theorem circleOddSeat_least_uncovered_mod288 {r : ℕ} (odd : r%2=1)
+    (none : ¬∃ N, circleOddSeatStayCheck N r=true)
+    (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
+    r%288=7 ∨ r%288=15 ∨ r%288=27 ∨ r%288=39 ∨ r%288=63 ∨
+    r%288=79 ∨ r%288=91 ∨ r%288=111 ∨ r%288=123 ∨ r%288=127 ∨
+    r%288=135 ∨ r%288=159 ∨ r%288=187 ∨ r%288=199 ∨ r%288=207 ∨
+    r%288=219 ∨ r%288=223 ∨ r%288=231 ∨ r%288=255 ∨ r%288=271 := by
+  have mod96 := circleOddSeat_least_uncovered_mod96 odd none lower
+  have mod144 := circleOddSeat_least_uncovered_mod144 odd none lower
+  omega
+
 /-- Refining the eight possible residues modulo 96 excludes six more
 whole residue classes modulo 384. -/
 theorem circleOddSeat_least_uncovered_mod384_exclusions {r : ℕ}
