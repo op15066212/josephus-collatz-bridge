@@ -3,7 +3,7 @@
 This finite check is independent of the Lean proof. Run with Python >= 3.10:
 python -B scripts/check-ancestor-seat-capacity.py
 """
-from collections import deque
+from report_three import report_three_sweeps
 
 
 def histories(target: int, depth: int) -> set[int]:
@@ -19,14 +19,10 @@ def histories(target: int, depth: int) -> set[int]:
 def lanes(tail: int, depth: int, bulk: int) -> list[list[int]]:
     """Keep original seat labels, in the order in which counting resumes."""
     horizon = depth + 1
-    living = deque(range(1, 3**horizon * bulk + tail + 1))
     eligible = []
-    for _ in range(horizon):
-        for _ in range(len(living) // 3):
-            living.rotate(-2)
-            living.popleft()
+    for living in report_three_sweeps(3**horizon * bulk + tail, horizon):
         tail -= tail // 3
-        eligible.append(list(living)[3 * tail + 1 :])
+        eligible.append(living[3 * tail + 1 :])
     return eligible
 
 

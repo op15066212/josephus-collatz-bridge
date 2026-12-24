@@ -1,0 +1,56 @@
+"""Compare generalized cursor decoding with actual count-by-three sweeps.
+
+Run from the repository root: python -B scripts/check-scaled-josephus-read.py
+This is finite evidence; the uniform horizon bound is proved in Lean.
+"""
+from report_three import report_three_sweeps
+
+
+def replay(parameter: int, initial: int, horizon: int) -> tuple[list[int], list[int]]:
+    if parameter <= 0 or parameter % 2 == 0 or initial < 0 or horizon < 1:
+        raise ValueError("parameter must be positive and odd; initial and horizon must be valid")
+    cursor = initial
+    heights: list[int] = []
+    seats: list[int] = []
+    size = 3**horizon * (initial + parameter + 2)
+    for j, living in enumerate(report_three_sweeps(size, horizon)):
+        heights.append(cursor)
+        seats.append(living[cursor + 1])
+        token = seats[-1] - 2
+        for _ in range(j):
+            token = 2 * token // 3
+        cursor = token // 3 if token % 3 == 0 else token + (parameter - 1) // 2
+    return heights, seats
+
+
+def target(parameter: int, initial: int, horizon: int) -> list[int]:
+    heights = []
+    x = initial
+    for _ in range(horizon):
+        heights.append(x)
+        x = (3 * x + parameter) // 2 if x % 2 else x // 2
+    return heights
+
+
+def main() -> None:
+    cases = 0
+    for d in (1, 3, 5, 7, 15):
+        for x in (0, 1, 2, 3, 37, 111):
+            for k in (1, 2, 4, 6):
+                heights, seats = replay(d, x, k)
+                expected = target(d, x, k)
+                if heights != expected:
+                    raise AssertionError((d, x, k, heights, expected))
+                rises = [a < b for a, b in zip(seats, seats[1:])]
+                if rises != [h % 2 == 1 for h in heights[:-1]]:
+                    raise AssertionError((d, x, k, heights, seats))
+                cases += 1
+    h, s = replay(5, 37, 6)
+    expected = ([37, 58, 29, 46, 23, 37], [58, 133, 101, 236, 182, 428])
+    if (h, s) != expected:
+        raise AssertionError((h, s, expected))
+    print(f"{cases} physical circle cases; d=5, size=32076, heights={h}, seats={s}")
+
+
+if __name__ == "__main__":
+    main()

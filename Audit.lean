@@ -13,6 +13,7 @@ import ForwardSeatBudget
 import ForwardSeatWords
 import ForwardSeatBlock
 import ForwardSeatScaled
+import ScaledJosephusRead
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1182,3 +1183,19 @@ import SelectedResidueDescent
 #print axioms ChainReading.scaledSeatBlock_fifteen_example
 #check ChainReading.scaledTc_even_dilation_counterexample
 #print axioms ChainReading.scaledTc_even_dilation_counterexample
+#check ChainReading.jiter_strictMono_for_cutoff
+#print axioms ChainReading.jiter_strictMono_for_cutoff
+#check ChainReading.scaledThreeDecode_jnext
+#print axioms ChainReading.scaledThreeDecode_jnext
+#check ChainReading.scaledThreeCursor_succ
+#print axioms ChainReading.scaledThreeCursor_succ
+#check ChainReading.scaledThreeOriginalSeat_one
+#print axioms ChainReading.scaledThreeOriginalSeat_one
+#check ChainReading.scaledThreeOriginalSeat_rises_iff
+#print axioms ChainReading.scaledThreeOriginalSeat_rises_iff
+#check ChainReading.scaledThreeOriginalSeat_realized
+#print axioms ChainReading.scaledThreeOriginalSeat_realized
+#check ChainReading.scaledSeatBlockCycle_josephus_read
+#print axioms ChainReading.scaledSeatBlockCycle_josephus_read
+#check ChainReading.scaledThree_read_five_cycle
+#print axioms ChainReading.scaledThree_read_five_cycle

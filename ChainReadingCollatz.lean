@@ -4649,7 +4649,9 @@ theorem selectedBlock_budget_not_necessary :
       citer 2 95 = 143 ∧ citer 13 95 = 91 ∧ 91 < (95 : ℕ) ∧ ¬ (243*citer 2 95+287 < 256*95) := by
   decide
 
-private theorem jiter_strictMono_for_cutoff (k : ℕ) : StrictMono (JnextC.jiter k) := by
+/-- Along any fixed number of sweeps, survivor rank order preserves strict
+order of the corresponding original seats. -/
+theorem jiter_strictMono_for_cutoff (k : ℕ) : StrictMono (JnextC.jiter k) := by
   induction k with
   | zero => exact fun _ _ h => h
   | succ k ih =>

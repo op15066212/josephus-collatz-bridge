@@ -594,6 +594,14 @@ REQUIRED = (
     'ChainReading.scaledSeatBlockCycle_odd_dilation',
     'ChainReading.scaledSeatBlock_fifteen_example',
     'ChainReading.scaledTc_even_dilation_counterexample',
+    'ChainReading.jiter_strictMono_for_cutoff',
+    'ChainReading.scaledThreeDecode_jnext',
+    'ChainReading.scaledThreeCursor_succ',
+    'ChainReading.scaledThreeOriginalSeat_one',
+    'ChainReading.scaledThreeOriginalSeat_rises_iff',
+    'ChainReading.scaledThreeOriginalSeat_realized',
+    'ChainReading.scaledSeatBlockCycle_josephus_read',
+    'ChainReading.scaledThree_read_five_cycle',
 )
 
 
