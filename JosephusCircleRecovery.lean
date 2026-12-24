@@ -1975,10 +1975,104 @@ theorem circleOddCyclePeakCheck_iff (r : ℕ) :
     · rintro ⟨p,peak⟩
       exact (ne (circleOddCyclePeak_structure peak).2.1).elim
 
+/-- The parity branch is uniform while the slope is even. Return true
+only on an odd affine state larger than the start throughout the class. -/
+private def circleOddPeakAffineReject (A B : ℕ) : ℕ → ℕ → ℕ → Bool
+  | 0,_,_ => false
+  | h+1,a,b =>
+    if a%2≠0 then false
+    else if b%2=1 ∧ A≤a ∧ B<b then true
+    else if b%2=1 then circleOddPeakAffineReject A B h (3*a) (3*b+1)
+    else circleOddPeakAffineReject A B h (a/2) (b/2)
+
+private theorem circleOddPeakAffineReject_sound (A B h a b : ℕ)
+    (reject : circleOddPeakAffineReject A B h a b=true) (k : ℕ) :
+    ∃ t<h, citer t (a*k+b)%2=1 ∧ A*k+B<citer t (a*k+b) := by
+  induction h generalizing a b with
+  | zero => simp [circleOddPeakAffineReject] at reject
+  | succ h ih =>
+    simp only [circleOddPeakAffineReject] at reject
+    split at reject
+    · contradiction
+    · rename_i slope
+      have e : a%2=0 := by omega
+      have parity : (a*k+b)%2=b%2 := by
+        rw [Nat.add_mod,Nat.mul_mod,e]
+        omega
+      have step (t : ℕ) : citer (1+t) (a*k+b)=citer t (collatz (a*k+b)) := by
+        rw [CollatzLeastCounterexample.citer_add]
+        rfl
+      split at reject
+      · rename_i larger
+        have mul := Nat.mul_le_mul_right k larger.2.1
+        exact ⟨0,by omega,by change (a*k+b)%2=1; omega,
+          by change A*k+B<a*k+b; omega⟩
+      · split at reject
+        · rename_i odd
+          obtain ⟨t,ht,op,lt⟩ := ih _ _ reject
+          have eq : collatz (a*k+b)=(3*a)*k+(3*b+1) := by
+            rw [collatz_odd (parity.trans odd)]
+            ring
+          exact ⟨1+t,by omega,by rwa [step,eq],by rwa [step,eq]⟩
+        · rename_i even
+          obtain ⟨t,ht,op,lt⟩ := ih _ _ reject
+          have eq : collatz (a*k+b)=(a/2)*k+b/2 := by
+            rw [collatz_even (by omega)]
+            have term : a*k=2*((a/2)*k) := by
+              rw [← Nat.mul_assoc,show 2*(a/2)=a by omega]
+            omega
+          exact ⟨1+t,by omega,by rwa [step,eq],by rwa [step,eq]⟩
+
+/-- Test one residue of the old candidate index k modulo 256.
+The rank family is 3072·u+12·(k mod 256)+5. -/
+def circleOddCyclePeakResidueReject (k : ℕ) : Bool :=
+  let a := 3072
+  let b := 12*(k%256)+5
+  circleOddPeakAffineReject a b 16 a b
+
+theorem circleOddCyclePeakResidueReject_witness {k : ℕ}
+    (reject : circleOddCyclePeakResidueReject k=true) :
+    ∃ t<16, citer t (12*k+5)%2=1 ∧ 12*k+5<citer t (12*k+5) := by
+  obtain ⟨t,ht,odd,lt⟩ := circleOddPeakAffineReject_sound _ _ _ _ _ reject (k/256)
+  change citer t (3072*(k/256)+(12*(k%256)+5))%2=1 at odd
+  change 3072*(k/256)+(12*(k%256)+5)<citer t (3072*(k/256)+(12*(k%256)+5)) at lt
+  have eq : 3072*(k/256)+(12*(k%256)+5)=12*k+5 := by omega
+  rw [eq] at odd lt
+  exact ⟨t,ht,odd,lt⟩
+
+private theorem circleOddCyclePeak_all_odd_le {r p : ℕ} (h : CircleOddCyclePeak r p) :
+    ∀ t, citer t r%2=1 → citer t r≤r := by
+  rcases h with ⟨_,_,pos,ret,fit⟩
+  intro t
+  induction t using Nat.strong_induction_on with
+  | h t ih =>
+    intro ot
+    by_cases early : t<p
+    · exact fit t (by omega) ot
+    · have split : t=p+(t-p) := by omega
+      rw [split,CollatzLeastCounterexample.citer_add,ret] at ot ⊢
+      exact ih (t-p) (by omega) ot
+
+theorem circleOddCyclePeakResidueReject_sound {k p : ℕ}
+    (h : CircleOddCyclePeak (12*k+5) p) :
+    circleOddCyclePeakResidueReject k=false := by
+  cases verdict : circleOddCyclePeakResidueReject k with
+  | false => rfl
+  | true =>
+    obtain ⟨t,_,odd,lt⟩ := circleOddCyclePeakResidueReject_witness verdict
+    exact (Nat.not_lt_of_ge (circleOddCyclePeak_all_odd_le h t odd) lt).elim
+
+/-- One modular period has 87 certified rejected classes. The other
+169 classes are simply undecided by this particular short test. -/
+theorem circleOddCyclePeakResidueReject_count :
+    ((List.range 256).filter circleOddCyclePeakResidueReject).length=87 := by
+  decide +kernel
+
 /-- Testing one candidate per 18 original seats decides whether any
 nontrivial odd cycle is supported by the circle of size N. -/
 def circleOddCycleCheck (N : ℕ) : Bool :=
-  (List.range ((N+11)/18)).any (fun k ↦ circleOddCyclePeakCheck (12*k+5))
+  (List.range ((N+11)/18)).any (fun k ↦
+    !circleOddCyclePeakResidueReject k && circleOddCyclePeakCheck (12*k+5))
 
 theorem circleOddCycleCheck_iff (N : ℕ) :
     circleOddCycleCheck N=true ↔
@@ -1988,7 +2082,8 @@ theorem circleOddCycleCheck_iff (N : ℕ) :
   constructor
   · rintro ⟨k,hk,found⟩
     simp only [List.mem_range] at hk
-    obtain ⟨p,odd,big,pos,ret,peak⟩ := (circleOddCyclePeakCheck_iff _).mp found
+    obtain ⟨p,odd,big,pos,ret,peak⟩ := (circleOddCyclePeakCheck_iff _).mp
+      (Bool.and_eq_true_iff.mp found).2
     refine ⟨_,p,odd,big,pos,ret,?_⟩
     intro t ht ot
     have le := peak t ht ot
@@ -2003,9 +2098,11 @@ theorem circleOddCycleCheck_iff (N : ℕ) :
       unfold firstSweepSeat
       omega
     have eq : 12*(R/12)+5=R := by omega
-    refine ⟨R/12,List.mem_range.mpr (by omega),?_⟩
-    rw [eq]
-    exact (circleOddCyclePeakCheck_iff _).mpr ⟨p,peak⟩
+    refine ⟨R/12,List.mem_range.mpr (by omega),Bool.and_eq_true_iff.mpr ⟨?_,?_⟩⟩
+    · have lifted : CircleOddCyclePeak (12*(R/12)+5) p := eq.symm ▸ peak
+      simp [circleOddCyclePeakResidueReject_sound lifted]
+    · rw [eq]
+      exact (circleOddCyclePeakCheck_iff _).mpr ⟨p,peak⟩
 
 theorem circleOddCycleCheck_examples :
     circleOddCyclePeakCheck 1=false ∧ circleOddCyclePeakCheck 5=false ∧
@@ -2108,5 +2205,39 @@ theorem circleOddCycleCheck_clear_iff_staying_hits_one (N : ℕ) :
             exact ih (t-p) (by omega) ot
       obtain ⟨t,ht⟩ := all r odd ((circleOddSeatStayCheck_iff odd).mpr fits)
       exact (circleCycle_never_one odd big jp ret t ht).elim
+
+/-- Split the conjecture exactly into finite-circle coverage of each odd
+seed and absence of nontrivial cycles in every finite circle. Neither
+universal condition is discharged by the finite decision procedures. -/
+theorem collatz_iff_circleOddCoverage_and_cycleClear :
+    (∀ n, 0<n → ∃ t, citer t n=1) ↔
+    (∀ r, r%2=1 → ∃ N, circleOddSeatStayCheck N r=true) ∧
+    (∀ N, circleOddCycleCheck N=false) := by
+  constructor
+  · intro global
+    refine ⟨?_,fun N ↦ (circleOddCycleCheck_clear_iff_staying_hits_one N).mpr
+      (fun r odd _ ↦ global r (by omega))⟩
+    intro r odd
+    obtain ⟨t,hit⟩ := global r (by omega)
+    have next : citer (t+3) r=1 := by
+      rw [CollatzLeastCounterexample.citer_add,hit]
+      decide +kernel
+    have repeats (m : ℕ) : citer (t+3+m) r=citer (t+m) r := by
+      rw [CollatzLeastCounterexample.citer_add (t+3) m,
+        CollatzLeastCounterexample.citer_add t m,next,hit]
+    obtain ⟨obs,hobs⟩ := (exists_circleSweepRealizesOrbit_iff_eventually_periodic r).mpr
+      ⟨t,t+3,by omega,hit.trans next.symm,repeats⟩
+    exact ⟨_,((circleSweepRealizesOrbit_iff_check odd).mp hobs).2⟩
+  · rintro ⟨coverage,clear⟩ n pos
+    obtain ⟨i,odd⟩ := circleCycle_hits_odd n pos
+    obtain ⟨N,stay⟩ := coverage (citer i n) odd
+    obtain ⟨t,hit⟩ := (circleOddCycleCheck_clear_iff_staying_hits_one N).mp
+      (clear N) (citer i n) odd stay
+    exact ⟨i+t,by rwa [CollatzLeastCounterexample.citer_add]⟩
+
+theorem circleOddCyclePeakResidueReject_examples :
+    circleOddCyclePeakResidueReject 0=false ∧ circleOddCyclePeakCheck 5=false ∧
+    circleOddCyclePeakResidueReject 3=true := by
+  decide +kernel
 
 end JosephusCircleRecovery

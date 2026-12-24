@@ -355,9 +355,50 @@ def check_circle_odd_seat_edges() -> tuple[int, int]:
     return cases, walk_probes
 
 
-def check_circle_odd_cycles() -> tuple[int, int]:
+def check_circle_peak_residue_classes() -> set[int]:
+    def step(state: int) -> int:
+        return 3 * state + 1 if state % 2 else state // 2
+
+    rejected: set[int] = set()
+    for k in range(256):
+        base = 12 * k + 5
+        slope, intercept = 3072, base
+        predicted = None
+        for time in range(16):
+            if slope % 2:
+                break
+            if intercept % 2 and slope >= 3072 and intercept > base:
+                predicted = time
+                break
+            if intercept % 2:
+                slope, intercept = 3 * slope, 3 * intercept + 1
+            else:
+                slope, intercept = slope // 2, intercept // 2
+        observed = None
+        low, upper = base, base + 3072
+        for time in range(16):
+            if low % 2 != upper % 2:
+                break
+            if low % 2 and low > base and upper - low >= 3072:
+                observed = time
+                break
+            low, upper = step(low), step(upper)
+        require(predicted == observed, k, predicted, observed)
+        if predicted is not None:
+            rejected.add(k)
+            for member in (base, base + 3072, base + 2 * 3072, base + 17 * 3072):
+                state = member
+                for _ in range(predicted):
+                    state = step(state)
+                require(state % 2 and state > member, k, member, predicted, state)
+    require(len(rejected) == 87 and 3 in rejected and 0 not in rejected, rejected)
+    return rejected
+
+
+def check_circle_odd_cycles(rejected: set[int]) -> tuple[int, int, int]:
     circles = 0
     candidates = 0
+    skipped = 0
     for size in (*range(257), 4614, 4615):
         _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
         seats = sorted(live)
@@ -391,6 +432,10 @@ def check_circle_odd_cycles() -> tuple[int, int]:
             rank = 12 * k + 5
             seat = 18 * k + 7
             require(seats[rank - 1] == seat, size, rank, seat)
+            candidates += 1
+            if k % 256 in rejected:
+                skipped += 1
+                continue
             local_limit = seat - seat // 3
             fuel = 2 * ((local_limit + 1) // 2) + (local_limit + 3) // 4
             state = 3 * rank + 1
@@ -401,10 +446,9 @@ def check_circle_odd_cycles() -> tuple[int, int]:
                     predicted_peaks.add(rank)
                     break
                 state = 3 * state + 1 if state % 2 else state // 2
-            candidates += 1
         require(observed_peaks == predicted_peaks, size, observed_peaks, predicted_peaks)
         circles += 1
-    return circles, candidates
+    return circles, candidates, skipped
 
 
 def check_circle_odd_exit_window() -> tuple[int, int, int, int]:
@@ -569,7 +613,8 @@ def main() -> None:
     orbit_capacity = check_orbit_sweep_capacity()
     odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
     window_escapes, window_repeats, exit_gates, clock_states = check_circle_odd_exit_window()
-    cycle_circles, cycle_candidates = check_circle_odd_cycles()
+    peak_classes = check_circle_peak_residue_classes()
+    cycle_circles, cycle_candidates, skipped_peaks = check_circle_odd_cycles(peak_classes)
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -585,6 +630,7 @@ def main() -> None:
         f"{exit_gates} exit gates, "
         f"{clock_states} exact envelope states, "
         f"{cycle_circles} finite cycle graphs, {cycle_candidates} peak candidates, "
+        f"{len(peak_classes)} rejected residue classes, {skipped_peaks} skipped peak scans, "
         "64 wrap states; all checks passed"
     )
 
