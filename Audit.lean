@@ -1435,6 +1435,12 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.inverse_layer_second_max
 #check JosephusOrbitChart.inverse_layer_glue_unique
 #print axioms JosephusOrbitChart.inverse_layer_glue_unique
+#check JosephusOrbitChart.inverseLayerTranslation
+#print axioms JosephusOrbitChart.inverseLayerTranslation
+#check JosephusOrbitChart.chart_inverse_layer_translation
+#print axioms JosephusOrbitChart.chart_inverse_layer_translation
+#check JosephusOrbitChart.inverse_layer_mod_three_insufficient
+#print axioms JosephusOrbitChart.inverse_layer_mod_three_insufficient
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

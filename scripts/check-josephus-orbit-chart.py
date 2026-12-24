@@ -10,6 +10,47 @@ def tc(x: int) -> int:
     return x // 2
 
 
+def require(ok: bool, *case: object) -> None:
+    if not ok:
+        raise AssertionError(case)
+
+
+def inverse_odd_slice(end: int, odds: int, evens: int) -> list[int]:
+    if not odds and not evens:
+        return [end]
+    starts = inverse_odd_slice(2 * end, odds, evens - 1) if evens else []
+    if odds and end % 3 == 2:
+        starts.extend(inverse_odd_slice((2 * end - 1) // 3, odds - 1, evens))
+    return sorted(starts)
+
+
+def check_layer_translations() -> int:
+    cases = 0
+    for depth in range(8):
+        forward: dict[tuple[int, int], list[int]] = defaultdict(list)
+        for start in range(1, 32 * 2**depth + 1):
+            end, odds = start, 0
+            for _ in range(depth):
+                odds += end % 2
+                end = tc(end)
+            if end <= 32:
+                forward[end, odds].append(start)
+
+        for y in range(1, 33):
+            for o in range(depth + 1):
+                s = depth - o
+                base = forward[y, o]
+                require(inverse_odd_slice(y, o, s) == base, depth, y, o)
+                for k in (1, 2, 5):
+                    shifted = inverse_odd_slice(y + 3**o * k, o, s)
+                    require(shifted == [x + 2**depth * k for x in base], depth, y, o, k)
+                    cases += 1
+    # Modulo three alone cannot distinguish layers with two odd steps.
+    require(inverse_odd_slice(5, 2, 0) == [] and inverse_odd_slice(8, 2, 0) == [3],
+            "two-odd counterexample")
+    return cases
+
+
 def main() -> None:
     walls = [1]
 
@@ -22,9 +63,6 @@ def main() -> None:
         band = index(x) - 1
         return band, 2 * x - walls[band]
 
-    def require(ok: bool, *case: object) -> None:
-        if not ok:
-            raise AssertionError(case)
 
     images: dict[int, set[int]] = defaultdict(set)
     for x in range(1, 4097):
@@ -89,7 +127,11 @@ def main() -> None:
     for n in range(1, 65):
         sweep_and_resume(n)
 
-    print(f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, 64 wrap states; all checks passed")
+    translations = check_layer_translations()
+    print(
+        f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
+        f"{translations} translated layers, 64 wrap states; all checks passed"
+    )
 
 
 if __name__ == "__main__":

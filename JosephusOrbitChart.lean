@@ -411,4 +411,112 @@ theorem inverse_layer_glue_unique (c d : State) (m n : ℕ) :
   · rintro ⟨u,⟨first,last⟩,_⟩
     rwa [first]
 
+private theorem liftWalk {x o s y : ℕ} (p : Walk x o s y) (k : ℕ) :
+    Walk (x+2^(o+s)*k) o s (y+3^o*k) := by
+  induction p generalizing k with
+  | done x => simpa using Walk.done (x+k)
+  | @even x o s y he p ih =>
+    have eq : 2^(o+(s+1))*k = 2*(2^(o+s)*k) := by
+      rw [← Nat.add_assoc,pow_succ',Nat.mul_assoc]
+    rw [eq]
+    exact Walk.even (by omega) (by
+      rw [show (x+2*(2^(o+s)*k))/2 = x/2+2^(o+s)*k by omega]
+      exact ih k)
+  | @odd x o s y ho p ih =>
+    have eq : 2^(o+1+s)*k = 2*(2^(o+s)*k) := by
+      rw [show o+1+s=o+s+1 by omega,pow_succ',Nat.mul_assoc]
+    have target : 3^(o+1)*k = 3^o*(3*k) := by rw [pow_succ,Nat.mul_assoc]
+    have shift : 2^(o+s)*(3*k) = 3*(2^(o+s)*k) := by ac_rfl
+    rw [eq,target]
+    exact Walk.odd (by omega) (by
+      rw [show (3*(x+2*(2^(o+s)*k))+1)/2 = (3*x+1)/2+2^(o+s)*(3*k) by
+        rw [shift]
+        omega]
+      exact ih (3*k))
+
+private theorem lowerWalk {x' o s y' : ℕ} (p : Walk x' o s y') :
+    ∀ y k, 0 < y → y'=y+3^o*k →
+      ∃ x, 0 < x ∧ x'=x+2^(o+s)*k ∧ Walk x o s y := by
+  induction p with
+  | done x =>
+    intro y k hy h
+    exact ⟨y,hy,by simpa using h,.done y⟩
+  | @even x' o s y' he p ih =>
+    intro y k hy h
+    obtain ⟨u,hu,eq,path⟩ := ih y k hy h
+    have pow : 2^(o+(s+1))*k = 2*(2^(o+s)*k) := by
+      rw [← Nat.add_assoc,pow_succ',Nat.mul_assoc]
+    refine ⟨2*u,by omega,by rw [pow]; omega, Walk.even (by omega) ?_⟩
+    simpa using path
+  | @odd x' o s y' ho p ih =>
+    intro y k hy h
+    have target : 3^(o+1)*k = 3^o*(3*k) := by rw [pow_succ,Nat.mul_assoc]
+    have pow : 2^(o+1+s)*k = 2*(2^(o+s)*k) := by
+      rw [show o+1+s=o+s+1 by omega,pow_succ',Nat.mul_assoc]
+    have shift : 2^(o+s)*(3*k) = 3*(2^(o+s)*k) := by ac_rfl
+    rw [target] at h
+    obtain ⟨u,hu,eq,path⟩ := ih y (3*k) hy h
+    rw [shift] at eq
+    let x := (2*u-1)/3
+    have hx : 0 < x := by dsimp [x]; omega
+    have parity : x%2=1 := by dsimp [x]; omega
+    have readout : (3*x+1)/2 = u := by dsimp [x]; omega
+    have start : x'=x+2^(o+1+s)*k := by rw [pow]; dsimp [x]; omega
+    exact ⟨x,hx,start,.odd parity (by rwa [readout])⟩
+
+/-- Translating a positive target by a multiple of `3^o` translates
+the entire inverse layer with `o` odd and `s` even steps, without
+introducing small starts below the translated image. -/
+def inverseLayerTranslation (o s y k : ℕ) (hy : 0<y) :
+    {x // Walk x o s y} ≃ {x // Walk x o s (y+3^o*k)} where
+  toFun x := ⟨x.val+2^(o+s)*k,liftWalk x.property k⟩
+  invFun x := ⟨x.val-2^(o+s)*k,by
+    obtain ⟨u,_,eq,walk⟩ := lowerWalk x.property y k hy rfl
+    convert walk using 1
+    omega⟩
+  left_inv x := Subtype.ext (by change (x.val+2^(o+s)*k)-2^(o+s)*k=x.val; omega)
+  right_inv x := Subtype.ext (by
+    obtain ⟨u,_,eq,_⟩ := lowerWalk x.property y k hy rfl
+    change (x.val-2^(o+s)*k)+2^(o+s)*k=x.val
+    omega)
+
+private theorem walk_start_pos {x o s y : ℕ} (p : Walk x o s y) (hy : 0<y) : 0<x := by
+  obtain ⟨u,hu,eq,_⟩ := lowerWalk p y 0 hy (by simp)
+  simp only [Nat.mul_zero,Nat.add_zero] at eq
+  exact eq.symm ▸ hu
+
+/-- Apply the translation in Josephus chart coordinates by decoding
+and re-encoding. The shifted start height is still an exact readout. -/
+def chart_inverse_layer_translation (d : State) (o s k : ℕ) :
+    {c : State // Walk (height c) o s (height d)} ≃
+      {c : State // Walk (height c) o s (height d+3^o*k)} := by
+  let coordinateEquiv (y : ℕ) (hy : 0<y) :
+      {c : State // Walk (height c) o s y} ≃ {x // Walk x o s y} :=
+    { toFun := fun c ↦ ⟨height c,c.property⟩
+      invFun := fun x ↦ ⟨chart x.val (walk_start_pos x.property hy), by
+        rw [height_chart]
+        exact x.property⟩
+      left_inv := fun c ↦ Subtype.ext (chart_height c)
+      right_inv := fun x ↦ Subtype.ext (height_chart _ (walk_start_pos x.property hy)) }
+  exact (coordinateEquiv (height d) (height_pos d)).trans <|
+    (inverseLayerTranslation o s (height d) k (height_pos d)).trans <|
+      (coordinateEquiv (height d+3^o*k) (by have := height_pos d; omega)).symm
+
+private theorem walk_zero_eq {x y : ℕ} (p : Walk x 0 0 y) : x=y := by
+  cases p
+  rfl
+
+/-- The target residue modulo three alone does not determine
+whether the two-odd inverse layer is empty. -/
+theorem inverse_layer_mod_three_insufficient :
+    5%3=8%3 ∧ (¬ ∃ x, Walk x 2 0 5) ∧ Walk 3 2 0 8 := by
+  refine ⟨rfl,?_,Walk.odd (by decide) (Walk.odd (by decide) (Walk.done 8))⟩
+  rintro ⟨x,p⟩
+  cases p with
+  | @odd _ _ _ _ ho p =>
+    cases p with
+    | @odd _ _ _ _ ho' p =>
+      have finish := walk_zero_eq p
+      omega
+
 end JosephusOrbitChart
