@@ -263,6 +263,37 @@ def check_sweep_observation_fibres() -> tuple[int, int]:
     return cases, probes
 
 
+def check_orbit_sweep_capacity() -> int:
+    seeds = (0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 19, 27, 31)
+    for seed in seeds:
+        seen: set[int] = set()
+        rank = seed
+        odd_steps: list[tuple[int, int]] = []
+        for _ in range(1000):
+            if rank in seen:
+                break
+            seen.add(rank)
+            step = 3 * rank + 1 if rank % 2 else rank // 2
+            if rank % 2:
+                odd_steps.append((rank, step))
+            rank = step
+        else:
+            raise AssertionError(f"orbit of {seed} did not repeat within the test bound")
+        largest_odd = max((rank for rank, _ in odd_steps), default=0)
+        minimum_size = largest_odd + (largest_odd - 1) // 2 if largest_odd else 0
+        for size in range(max(0, minimum_size - 1), minimum_size + 2):
+            _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
+            seats = sorted(live)
+            supported = all(
+                rank <= len(seats)
+                and step == 2 * (seats[rank - 1] + 1)
+                and step // 2 == seats[rank - 1] + 1
+                for rank, step in odd_steps
+            )
+            require(supported == (size >= minimum_size), seed, size, largest_odd)
+    return len(seeds)
+
+
 def main() -> None:
     walls = [1]
 
@@ -347,6 +378,7 @@ def main() -> None:
     return_cases = check_radix_returns()
     rewind_runs, rewind_traces = check_circle_recovery()
     sweep_fibres, sweep_probes = check_sweep_observation_fibres()
+    orbit_capacity = check_orbit_sweep_capacity()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -355,6 +387,7 @@ def main() -> None:
         f"{return_cases} return representatives, {rewind_runs} rewound runs, "
         f"{rewind_traces} replayed transcripts, {sweep_fibres} sweep states, "
         f"{sweep_probes} observation probes, "
+        f"{orbit_capacity} orbit capacity boundaries, "
         "64 wrap states; all checks passed"
     )
 

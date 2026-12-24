@@ -1,4 +1,5 @@
 import ChainReadingCollatz
+import CollatzBoundedOrbit
 
 /-! A full Josephus observation includes the ordered remaining circle.
 The observed victim and resumed circle retain the counting cursor and
@@ -7,6 +8,7 @@ is a substitute for this observation. -/
 
 namespace JosephusCircleRecovery
 open ChainReading
+open CollatzIterate
 
 variable {α : Type*}
 
@@ -638,5 +640,124 @@ theorem circleSweepValidate_examples :
     circleSweepValidate 3 (4,some 2)=false ∧
     circleSweepValidate 5 (3,some 2)=true := by
   decide +kernel
+
+private theorem sweepThree_rank_fits {r N : ℕ} (hr : 0<r) :
+    firstSweepSeat 3 r ≤ N ↔ r≤(circleSweepVictimSummary 3 N).1 := by
+  rw [← circleSweepEncode_eq (by decide : 2≤(3:ℕ))]
+  simp only [firstSweepSeat,circleSweepEncode]
+  omega
+
+/-- A single resumed circle witnesses every odd step of the standard
+orbit, with the two following standard clock values read from the seat. -/
+def circleSweepRealizesOrbit (x : ℕ) (obs : ℕ × Option ℕ) : Prop :=
+  ∃ N, circleSweepVictimSummary 3 N=obs ∧
+    ∀ t, (citer t x)%2=1 → ∃ s, FirstSweepSurvivor 3 N (citer t x) s ∧
+      citer (t+1) x=2*(s+1) ∧ citer (t+2) x=s+1
+
+theorem circleSweepRealizesOrbit_iff (x : ℕ) (obs : ℕ × Option ℕ) :
+    circleSweepRealizesOrbit x obs ↔
+      circleSweepValidate 3 obs=true ∧
+      ∀ t, (citer t x)%2=1 → citer t x≤obs.1 := by
+  have three : 2≤(3:ℕ) := by decide
+  constructor
+  · rintro ⟨N,eq,trace⟩
+    refine ⟨(circleSweepValidate_iff three obs).mpr ⟨N,eq⟩,?_⟩
+    intro t odd
+    obtain ⟨s,live,_,_⟩ := trace t odd
+    obtain ⟨rfl,fit⟩ := (firstSweepSurvivor_iff three (by omega)).mp live
+    exact eq ▸ (sweepThree_rank_fits (by omega)).mp fit
+  · rintro ⟨valid,trace⟩
+    obtain ⟨N,eq⟩ := (circleSweepValidate_iff three obs).mp valid
+    refine ⟨N,eq,?_⟩
+    intro t odd
+    have hr : 0<citer t x := by omega
+    have fit := (sweepThree_rank_fits hr).mpr (eq.symm ▸ trace t odd)
+    have live := (firstSweepSurvivor_iff three hr).mpr ⟨rfl,fit⟩
+    have clock := firstSweep_three_odd_clocks odd live
+    refine ⟨firstSweepSeat 3 (citer t x),live,clock.1,?_⟩
+    change collatz (collatz (citer t x)) = _
+    rw [clock.1,clock.2]
+
+/-- Coverage by one actual circle implies eventual periodicity,
+but does not identify the cycle. -/
+theorem circleSweepRealizesOrbit_eventually_periodic {x : ℕ}
+    {obs : ℕ × Option ℕ} (h : circleSweepRealizesOrbit x obs) :
+    ∃ i j, i<j ∧ citer i x=citer j x ∧
+      ∀ m, citer (j+m) x=citer (i+m) x := by
+  have rank := ((circleSweepRealizesOrbit_iff x obs).mp h).2
+  apply CollatzBoundedOrbit.bounded_orbit_eventually_periodic x (max x (3*obs.1+1))
+  intro t
+  induction t with
+  | zero => exact Nat.le_max_left _ _
+  | succ t ih =>
+    change collatz (citer t x) ≤ _
+    by_cases even : (citer t x)%2=0
+    · rw [collatz_even even]
+      exact (Nat.div_le_self _ _).trans ih
+    · have odd : (citer t x)%2=1 := by omega
+      rw [collatz_odd odd]
+      have b := rank t odd
+      exact (show 3*citer t x+1≤3*obs.1+1 by omega).trans (Nat.le_max_right _ _)
+
+/-- A bounded orbit admits a single report-three witness circle
+for all its odd steps; one can take a circle of size twice the bound. -/
+theorem exists_circleSweepRealizesOrbit_of_bounded {x B : ℕ}
+    (h : ∀ t, citer t x≤B) :
+    circleSweepRealizesOrbit x (circleSweepVictimSummary 3 (2*B)) := by
+  have three : 2≤(3:ℕ) := by decide
+  apply (circleSweepRealizesOrbit_iff _ _).mpr
+  refine ⟨(circleSweepValidate_iff three _).mpr ⟨_,rfl⟩,?_⟩
+  intro t _
+  have cap : B≤(circleSweepVictimSummary 3 (2*B)).1 := by
+    rw [← circleSweepEncode_eq three]
+    simp only [circleSweepEncode]
+    omega
+  exact (h t).trans cap
+
+/-- This criterion transfers the finite-circle obstruction exactly.
+It is not a proof that the only eventual cycle is the familiar one. -/
+theorem exists_circleSweepRealizesOrbit_iff_eventually_periodic (x : ℕ) :
+    (∃ obs, circleSweepRealizesOrbit x obs) ↔
+    ∃ i j, i<j ∧ citer i x=citer j x ∧
+      ∀ m, citer (j+m) x=citer (i+m) x := by
+  constructor
+  · rintro ⟨obs,h⟩
+    exact circleSweepRealizesOrbit_eventually_periodic h
+  · rintro ⟨i,j,hij,_,tail⟩
+    let B := (Finset.range j).sup (fun t ↦ citer t x)
+    have small : ∀ t, citer t x≤B := by
+      intro t
+      induction t using Nat.strong_induction_on with
+      | h t ih =>
+        by_cases ht : t<j
+        · exact Finset.le_sup (f := fun t ↦ citer t x) (Finset.mem_range.mpr ht)
+        · let m := t-j
+          have eq : j+m=t := by dsimp [m]; omega
+          have lt : i+m<t := by omega
+          rw [← eq,tail m]
+          exact ih (i+m) lt
+    exact ⟨_,exists_circleSweepRealizesOrbit_of_bounded small⟩
+
+/-- If the largest odd rank is attained, its original seat is exactly
+the least circle size that realizes all odd steps of this orbit. -/
+theorem circleSweepRealizesOrbit_minimum_size {x R N : ℕ}
+    (peak : ∃ t, (citer t x)%2=1 ∧ citer t x=R)
+    (upper : ∀ t, (citer t x)%2=1 → citer t x≤R) :
+    circleSweepRealizesOrbit x (circleSweepVictimSummary 3 N) ↔
+      firstSweepSeat 3 R≤N := by
+  obtain ⟨t,odd,eq⟩ := peak
+  have rp : 0<R := by omega
+  have valid : circleSweepValidate 3 (circleSweepVictimSummary 3 N)=true :=
+    (circleSweepValidate_iff (by decide) _).mpr ⟨N,rfl⟩
+  rw [circleSweepRealizesOrbit_iff,sweepThree_rank_fits rp]
+  exact ⟨fun h ↦ eq ▸ h.2 t odd, fun fit ↦ ⟨valid,fun i oi ↦ (upper i oi).trans fit⟩⟩
+
+/-- A report-three summary supporting the first odd step from three
+need not support the whole orbit: the next odd rank is already five. -/
+theorem not_circleSweepRealizesOrbit_three_four (v : Option ℕ) :
+    ¬ circleSweepRealizesOrbit 3 (4,v) := by
+  intro h
+  have small := ((circleSweepRealizesOrbit_iff 3 (4,v)).mp h).2 2 (by decide)
+  exact (by decide : ¬ citer 2 3≤4) small
 
 end JosephusCircleRecovery
