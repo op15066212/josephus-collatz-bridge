@@ -53,6 +53,26 @@ def main() -> None:
             before.add((2 * y - 1) // 3)
         require(images[y] == before, y, images[y], before)
 
+    layers = 0
+    for depth in range(9):
+        groups: dict[int, list[int]] = defaultdict(list)
+        for start in range(1, 96 * 2**depth + 1):
+            end = start
+            for _ in range(depth):
+                end = tc(end)
+            if end <= 96:
+                groups[end].append(start)
+        for end in range(1, 97):
+            layer = groups[end]
+            top = end * 2**depth
+            require(layer[-1] == top, depth, end, layer)
+            require(len(layer) < 2 or 3 * layer[-2] < top, depth, end, layer)
+            if end % 3 == 0:
+                require(layer == [top], depth, end, layer)
+            elif depth >= 2:
+                require(len(layer) >= 2 and layer[-2] == top // 3, depth, end, layer)
+            layers += 1
+
     require(index(4) == index(5) and index(tc(4)) != index(tc(5)), "index collision")
     require(chart(tc(tc(14))) == chart(tc(22)) == chart(11), "accelerated meeting")
 
@@ -69,7 +89,7 @@ def main() -> None:
     for n in range(1, 65):
         sweep_and_resume(n)
 
-    print("4096 chart paths, 2048 inverse fibres, 64 wrap states; all checks passed")
+    print(f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, 64 wrap states; all checks passed")
 
 
 if __name__ == "__main__":

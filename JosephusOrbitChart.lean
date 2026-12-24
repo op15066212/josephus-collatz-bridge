@@ -147,18 +147,19 @@ theorem path_glue (c : State) (m n : ℕ) :
     step^[m+n] c = step^[n] (step^[m] c) := by
   rw [Nat.add_comm m n,Function.iterate_add_apply]
 
+theorem doubled_injective : Function.Injective State.doubled := by
+  intro x y eq
+  have same : height x=height y := congrArg (· / 2) eq
+  simpa only [chart_height] using congrArg (fun u : {x : ℕ // 0<x} ↦ chart u.val u.property)
+    (Subtype.ext same : (⟨height x,height_pos x⟩ : {x : ℕ // 0<x})=⟨height y,height_pos y⟩)
+
 /-- The positive inverse fibre is exactly a mandatory halving
 predecessor and, on one residue class, a second odd predecessor.
 The formula operates on chart data alone. -/
 theorem step_preimage_iff (c d : State) :
     step c=d ↔ c.doubled=2*d.doubled ∨
       (d.doubled%6=4 ∧ c.doubled=(2*d.doubled-2)/3) := by
-  have inj : Function.Injective State.doubled := by
-    intro x y eq
-    have same : height x=height y := congrArg (· / 2) eq
-    simpa only [chart_height] using congrArg (fun u : {x : ℕ // 0<x} ↦ chart u.val u.property)
-      (Subtype.ext same : (⟨height x,height_pos x⟩ : {x : ℕ // 0<x})=⟨height y,height_pos y⟩)
-  rw [← inj.eq_iff,step_doubled]
+  rw [← doubled_injective.eq_iff,step_doubled]
   have ec : c.doubled%2=0 := c.even
   have ed : d.doubled%2=0 := d.even
   have pd := d.doubled_pos
@@ -238,5 +239,176 @@ theorem inverse_layer_succ_iff (c d : State) (n : ℕ) :
       (u.doubled=2*d.doubled ∨ (d.doubled%6=4 ∧ u.doubled=(2*d.doubled-2)/3)) := by
   rw [Function.iterate_succ_apply',step_preimage_iff]
   exact ⟨fun h ↦ ⟨_,rfl,h⟩,fun ⟨_,eq,h⟩ ↦ eq ▸ h⟩
+
+/-- One inverse step in ordinary height units. -/
+theorem step_preimage_height_iff (c d : State) :
+    step c=d ↔ height c=2*height d ∨
+      (height d%3=2 ∧ 3*height c+1=2*height d) := by
+  rw [step_preimage_iff,← twice_height c,← twice_height d]
+  omega
+
+/-- The largest candidate is the all-halving history. Any other
+history contains an odd step and lies strictly below a third of it. -/
+theorem inverse_layer_gap {c d : State} {n : ℕ} (h : step^[n] c=d) :
+    height c=2^n*height d ∨ 3*height c < 2^n*height d := by
+  induction n generalizing d with
+  | zero =>
+    have : c=d := h
+    exact Or.inl (by simp [this])
+  | succ n ih =>
+    obtain ⟨u,hu,hd⟩ := (inverse_layer_succ_iff c d n).mp h
+    have next : step u=d := (step_preimage_iff u d).mpr hd
+    rcases (step_preimage_height_iff u d).mp next with twice|⟨_,odd⟩
+    · rw [pow_succ, mul_assoc, ← twice]
+      exact ih hu
+    · right
+      have small : height c ≤ 2^n*height u := by
+        rcases ih hu with h|h <;> omega
+      have a := Nat.mul_le_mul_left 3 small
+      have b := Nat.mul_lt_mul_of_pos_left (show 3*height u < 2*height d by omega)
+        (by positivity : 0<2^n)
+      calc
+        3*height c ≤ 2^n*(3*height u) := by simpa only [mul_left_comm] using a
+        _ < 2^n*(2*height d) := b
+        _ = 2^(n+1)*height d := by rw [pow_succ,mul_assoc]
+
+/-- The all-halving predecessor at every depth, expressed as a chart. -/
+def inverseTop (d : State) (n : ℕ) : State :=
+  chart (2^n*height d) (Nat.mul_pos (by positivity) (height_pos d))
+
+@[simp] theorem height_inverseTop (d : State) (n : ℕ) :
+    height (inverseTop d n)=2^n*height d := height_chart _ _
+
+theorem inverseTop_hits (d : State) (n : ℕ) : step^[n] (inverseTop d n)=d := by
+  induction n with
+  | zero =>
+    change inverseTop d 0=d
+    simpa [inverseTop] using chart_height d
+  | succ n ih =>
+    have e : step (inverseTop d (n+1))=inverseTop d n := by
+      apply (step_preimage_height_iff _ _).mpr
+      left
+      simp only [height_inverseTop,pow_succ]
+      ring
+    rw [Function.iterate_succ_apply,e,ih]
+
+theorem inverseTop_unique {c d : State} {n : ℕ} (h : height c=2^n*height d) :
+    c=inverseTop d n := by
+  apply doubled_injective
+  rw [← twice_height c,← twice_height (inverseTop d n),height_inverseTop,h]
+
+/-- At a multiple of three the inverse tree does not branch at any
+depth: repeated doublings remain multiples of three. -/
+theorem inverse_layer_of_mod_three_zero (d : State) (mod3 : height d%3=0)
+    (c : State) (n : ℕ) : step^[n] c=d ↔ c=inverseTop d n := by
+  refine ⟨?_,fun h ↦ h ▸ inverseTop_hits d n⟩
+  induction n generalizing d with
+  | zero =>
+    intro h
+    change c=d at h
+    apply inverseTop_unique
+    simp [h]
+  | succ n ih =>
+    intro h
+    obtain ⟨u,hu,hd⟩ := (inverse_layer_succ_iff c d n).mp h
+    have next : step u=d := (step_preimage_iff u d).mpr hd
+    have even : height u=2*height d := by
+      rcases (step_preimage_height_iff u d).mp next with h | ⟨h,_⟩
+      · exact h
+      · omega
+    have m : height u%3=0 := by omega
+    have e := ih u m hu
+    apply inverseTop_unique
+    rw [e,height_inverseTop,even,pow_succ,mul_assoc]
+
+private theorem scaled_mod_three {y : ℕ} (h : y%3≠0) (n : ℕ) :
+    (2^n*y)%3≠0 := by
+  induction n with
+  | zero => simpa using h
+  | succ n ih =>
+    rw [pow_succ',mul_assoc]
+    omega
+
+private theorem second_at_two (d : State) (h : height d%3≠0) :
+    ∃ c : State, step^[2] c=d ∧ height c=4*height d/3 := by
+  let y := height d
+  have pos : 0 < y := height_pos d
+  have nonzero : y%3≠0 := h
+  let z := 4*y/3
+  have zp : 0 < z := by dsimp [z]; omega
+  let c := chart z zp
+  have ch : height c=z := height_chart _ _
+  by_cases one : y%3=1
+  · have a : step c=inverseTop d 1 := by
+      apply (step_preimage_height_iff _ _).mpr
+      right
+      rw [ch,height_inverseTop]
+      change (2*y)%3=2 ∧ 3*z+1=2*(2*y)
+      dsimp [z]
+      omega
+    refine ⟨c,?_,ch⟩
+    rw [Function.iterate_succ_apply,a]
+    exact inverseTop_hits d 1
+  · have two : y%3=2 := by omega
+    let w := (2*y-1)/3
+    have wp : 0 < w := by dsimp [w]; omega
+    let u := chart w wp
+    have uh : height u=w := height_chart _ _
+    have e : step c=u := by
+      apply (step_preimage_height_iff _ _).mpr
+      left
+      rw [ch,uh]
+      dsimp [z,w]
+      omega
+    have k : step u=d := by
+      apply (step_preimage_height_iff _ _).mpr
+      right
+      rw [uh]
+      change y%3=2 ∧ 3*w+1=2*y
+      dsimp [w]
+      omega
+    refine ⟨c,?_,ch⟩
+    rw [Function.iterate_succ_apply,e]
+    exact k
+
+/-- Once the depth is at least two, a terminal height not divisible by
+three has a second largest predecessor of height floor(top / 3). -/
+theorem inverse_layer_second_max (d : State) (n : ℕ) (deep : 2≤n)
+    (mod3 : height d%3≠0) :
+    ∃ c : State, step^[n] c=d ∧ height c=(2^n*height d)/3 ∧
+      c≠inverseTop d n ∧ ∀ v : State, step^[n] v=d → v≠inverseTop d n →
+        height v ≤ height c := by
+  obtain ⟨w,e⟩ := Nat.exists_eq_add_of_le deep
+  have m : height (inverseTop d w)%3≠0 := by
+    rw [height_inverseTop]
+    exact scaled_mod_three mod3 w
+  obtain ⟨c,hit,size⟩ := second_at_two (inverseTop d w) m
+  have h : step^[n] c=d := by
+    rw [e,path_glue,hit,inverseTop_hits]
+  have eq : height c=(2^n*height d)/3 := by
+    rw [size,height_inverseTop,e,pow_add,mul_assoc]
+    rfl
+  refine ⟨c,h,eq,?_,?_⟩
+  · intro same
+    have positive : 0<2^n*height d := Nat.mul_pos (by positivity) (height_pos d)
+    rw [same,height_inverseTop] at eq
+    omega
+  · intro v hv ne
+    rcases inverse_layer_gap hv with h | h
+    · exact (ne (inverseTop_unique h)).elim
+    · rw [eq]
+      omega
+
+/-- Inverse layers glue with a unique intermediate state at a
+specified depth. In particular, the pieces indexed by different
+intermediate states are disjoint, even when later paths coalesce. -/
+theorem inverse_layer_glue_unique (c d : State) (m n : ℕ) :
+    step^[m+n] c=d ↔ ∃! u : State, step^[m] c=u ∧ step^[n] u=d := by
+  rw [path_glue]
+  constructor
+  · intro h
+    exact ⟨step^[m] c, ⟨rfl,h⟩,fun _ hu ↦ hu.1.symm⟩
+  · rintro ⟨u,⟨first,last⟩,_⟩
+    rwa [first]
 
 end JosephusOrbitChart
