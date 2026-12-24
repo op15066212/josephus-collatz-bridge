@@ -200,6 +200,8 @@
 
 **[正整数回返化为有限代表的整除判据](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L914)。** 给定代表轨道 `a→b`，有 `o` 次奇步、`s` 次偶步，写 `A=2^(o+s)`、`B=3^o`、`a<A`。非空回返[必满足 `A>B`](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L881)。在固定起点余数 `a` 的所有高度中，有正整数在这段步数后回到自身，当且仅当 `b>0`、`b≥a` 且 `A−B | b−a`。若有，唯一解为 `a+A·((b−a)/(A−B))`；[座号坐标保留该唯一性](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L959)。这检查的是回返，不要求该步数是最小周期。脚本遍历了 1 至 12 步共 8,190 个代表：奇数步无正回返，偶数步只得到 `1↔2`；另与起点 1 至 4,096 的直接迭代对照。有限步数结果不能排除更长周期或不回返的轨道。
 
+**[有限扫描完整决定固定步数的正回返](https://github.com/op15066212/josephus-collatz-bridge/blob/c279502aa70234ed661a135975d7187e3682c89a/JosephusOrbitChart.lean#L1105)。** 可执行的 `radixReturnScan n` 只扫 `2^n` 个标准起点余数。Lean 证明对每个正步数 `n`，返回列表恰好包含全部满足 `T^n(x)=x` 的正整数 `x`，没有高度上限。随后[用 Lean 内核直接核出 1 至 12 步的完整列表](https://github.com/op15066212/josephus-collatz-bridge/blob/c279502aa70234ed661a135975d7187e3682c89a/JosephusOrbitChart.lean#L1120)：奇数步为空，偶数步只有 1 和 2。这里检查的是恰好走指定步数后回返，不主张偶数步都是最小周期，也不排除更长周期或不回返的路径。
+
 **完整圆环现已可重放。** [Lean 模型](ChainReadingCollatz.lean#L2919)以表头记录续报位置，逐次删除并旋转余表，直到只剩赢家。首圈公式给出一般报数下的淘汰序列和续报位置；报三四人圈与五人圈的赢家分别是 1 和 4。全程淘汰模型不等于全程考拉兹对应。
 
 **后来各圈也能用排名表表示。** 首圈后将原座号压缩到幸存排名，先把未报的尾段移到表头，才保留续报位置。在这个缩小的圆环上算任意步，把排名映回原座号，整份后续淘汰史和剩余顺序都不变。报三时圈长 4 和 7 回绕余数相同，也同先淘汰 2 号，但下一步分别淘汰 4 和 7；只记余数不能替代这张排名表。
