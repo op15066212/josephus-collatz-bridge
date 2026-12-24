@@ -141,6 +141,31 @@ def check_radix_grouping() -> int:
     return len(reps) ** 3
 
 
+def check_radix_returns() -> int:
+    tested = 0
+    for depth in range(1, 13):
+        width = 2**depth
+        returns = set()
+        for a in range(width):
+            b, odds = follow(a, depth)
+            ternary = 3**odds
+            require(ternary * a <= width * b, depth, a, b, odds)
+            require(not odds or ternary * a < width * b, depth, a, b, odds)
+            gap = width - ternary
+            if gap > 0 and b > 0 and b >= a and (b - a) % gap == 0:
+                x = a + width * ((b - a) // gap)
+                require(follow(x, depth) == (x, odds), depth, a, b, x)
+                returns.add(x)
+            tested += 1
+
+        # Cross-check absence as well as existence on a range
+        # independent of the finite representative scan.
+        brute = {x for x in range(1, 4097) if follow(x, depth)[0] == x}
+        require(returns.intersection(range(1, 4097)) == brute, depth, returns, brute)
+        require(returns == ({1, 2} if depth % 2 == 0 else set()), depth, returns)
+    return tested
+
+
 def main() -> None:
     walls = [1]
 
@@ -222,12 +247,13 @@ def main() -> None:
     radix_cases = check_radix_decompositions()
     gluing_cases = check_radix_gluing()
     grouping_cases = check_radix_grouping()
+    return_cases = check_radix_returns()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
         f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
         f"{gluing_cases} glued representatives, {grouping_cases} grouped triples, "
-        "64 wrap states; all checks passed"
+        f"{return_cases} return representatives, 64 wrap states; all checks passed"
     )
 
 

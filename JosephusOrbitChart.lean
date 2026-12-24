@@ -849,4 +849,139 @@ theorem walk_radix_grouping_eq
   rw [source] at left
   exact ⟨source,left.standard.1.symm.trans right.standard.1⟩
 
+/-- The nonnegative affine offset is positive if the walk has an
+odd step. No bounds on the starting height are needed. -/
+theorem walk_radix_weight {x o s y : ℕ} (p : Walk x o s y) :
+    3^o*x ≤ 2^(o+s)*y ∧ (0<o → 3^o*x < 2^(o+s)*y) := by
+  induction p with
+  | done x => simp
+  | @even x o s y he p ih =>
+    have hx : 2*(x/2)=x := by omega
+    have exponent : o+(s+1)=o+s+1 := by omega
+    rw [exponent,pow_succ',Nat.mul_assoc]
+    constructor
+    · calc
+        _ = 2*(3^o*(x/2)) := by nth_rw 1 [← hx]; ac_rfl
+        _ ≤ _ := Nat.mul_le_mul_left _ ih.1
+    · intro h
+      calc
+        _ = 2*(3^o*(x/2)) := by nth_rw 1 [← hx]; ac_rfl
+        _ < _ := Nat.mul_lt_mul_of_pos_left (ih.2 h) (by decide)
+  | @odd x o s y ho p ih =>
+    have hx : 3*x < 2*((3*x+1)/2) := by omega
+    have exponent : o+1+s=o+s+1 := by omega
+    have strict : 3^(o+1)*x < 2^(o+1+s)*y := calc
+      _ = 3^o*(3*x) := by rw [pow_succ,Nat.mul_assoc]
+      _ < 3^o*(2*((3*x+1)/2)) := Nat.mul_lt_mul_of_pos_left hx (by positivity)
+      _ = 2*(3^o*((3*x+1)/2)) := by ac_rfl
+      _ ≤ 2*(2^(o+s)*y) := Nat.mul_le_mul_left _ ih.1
+      _ = _ := by rw [exponent,pow_succ',Nat.mul_assoc]
+    exact ⟨strict.le,fun _ ↦ strict⟩
+
+theorem walk_return_contracts {x o s : ℕ} (p : Walk x o s x)
+    (hn : 0<o+s) : 3^o<2^(o+s) := by
+  by_cases ho : 0<o
+  · by_contra! ge
+    exact (not_lt_of_ge (Nat.mul_le_mul_right x ge)) ((walk_radix_weight p).2 ho)
+  · have zero : o=0 := by omega
+    subst o
+    cases s with
+    | zero => omega
+    | succ s =>
+      simp only [pow_zero,Nat.zero_add,pow_succ']
+      have h : 0 < (2:ℕ)^s := by positivity
+      omega
+
+/-- A bounded prefix representative gives an exact diagonal test
+for a contracting layer, without searching along its lift ray. -/
+theorem walk_radix_return_at_iff {a b o s : ℕ} (base : Walk a o s b)
+    (contract : 3^o<2^(o+s)) (k : ℕ) :
+    Walk (a+2^(o+s)*k) o s (a+2^(o+s)*k) ↔ a+(2^(o+s)-3^o)*k=b := by
+  have lift := liftWalk base k
+  have scale : 2^(o+s)*k = (2^(o+s)-3^o)*k+3^o*k := by
+    rw [← Nat.add_mul,Nat.sub_add_cancel contract.le]
+  constructor
+  · intro closed
+    have eq := closed.standard.1.symm.trans lift.standard.1
+    omega
+  · intro diagonal
+    have eq : b+3^o*k=a+2^(o+s)*k := by omega
+    rwa [eq] at lift
+
+/-- For a canonical contracting representative, the positive
+return is either absent or unique. The criterion is a single
+divisibility test on the bounded endpoint difference. -/
+theorem walk_radix_positive_return_iff {a b o s : ℕ}
+    (base : Walk a o s b) (ha : a<2^(o+s)) (contract : 3^o<2^(o+s)) :
+    (∃! x, 0<x ∧ x%2^(o+s)=a ∧ Walk x o s x) ↔
+      0<b ∧ a≤b ∧ (2^(o+s)-3^o) ∣ b-a := by
+  let A := 2^(o+s)
+  let D := A-3^o
+  have Apos : 0<A := by positivity
+  have Dpos : 0<D := by dsimp only [D,A]; omega
+  have le : D≤A := Nat.sub_le ..
+  have split {x : ℕ} (h : x%A=a) : x=a+A*(x/A) := by rw [← h,Nat.mod_add_div]
+  have diagonal {x : ℕ} (h : x%A=a) (p : Walk x o s x) : a+D*(x/A)=b := by
+    have eq := split h
+    obtain path : Walk (a+A*(x/A)) o s (a+A*(x/A)) := eq ▸ p
+    exact (walk_radix_return_at_iff base contract _).1 path
+  constructor
+  · rintro ⟨x,⟨xp,xrem,path⟩,_⟩
+    have h := diagonal xrem path
+    have bpos : 0<b := by
+      by_contra h0
+      have prod : D*(x/A)=0 := by omega
+      have k0 := (Nat.mul_eq_zero.mp prod).resolve_left (Nat.ne_of_gt Dpos)
+      have eq := split xrem
+      rw [k0,Nat.mul_zero,Nat.add_zero] at eq
+      omega
+    have div : b-a=D*(x/A) := by omega
+    exact ⟨bpos,by omega,⟨x/A,div⟩⟩
+  · rintro ⟨bp,ab,k,eq⟩
+    change b-a=D*k at eq
+    have balance : a+D*k=b := by omega
+    have xrem : (a+A*k)%A=a := by
+      have hm : (A*k+a)%A=a%A := Nat.ModEq.modulus_mul_add
+      rw [Nat.add_comm,hm,Nat.mod_eq_of_lt ha]
+    have xle : b≤a+A*k := by
+      rw [← balance]
+      exact Nat.add_le_add_left (Nat.mul_le_mul_right k le) a
+    have loop := (walk_radix_return_at_iff base contract k).2 balance
+    refine ⟨a+A*k,⟨lt_of_lt_of_le bp xle,xrem,loop⟩,?_⟩
+    rintro x ⟨_,rem,path⟩
+    have eq' := diagonal rem path
+    have same : D*(x/A)=D*k := by omega
+    have k' := Nat.eq_of_mul_eq_mul_left Dpos same
+    rw [split rem,k']
+
+/-- The positive-return criterion survives passage to Josephus
+chart states, with the same uniqueness in the entire start fibre. -/
+theorem chart_radix_positive_return_iff {a b o s : ℕ}
+    (base : Walk a o s b) (ha : a<2^(o+s)) (contract : 3^o<2^(o+s)) :
+    (∃! c : State, height c%2^(o+s)=a ∧ Walk (height c) o s (height c)) ↔
+      0<b ∧ a≤b ∧ (2^(o+s)-3^o) ∣ b-a := by
+  rw [← walk_radix_positive_return_iff base ha contract]
+  constructor
+  · rintro ⟨c,⟨rem,p⟩,unique⟩
+    refine ⟨height c,⟨height_pos c,rem,p⟩,?_⟩
+    rintro x ⟨hx,rem',p'⟩
+    let c' := chart x hx
+    have hc : height c'=x := height_chart _ _
+    have ec := unique c' (by
+      change height c'%2^(o+s)=a ∧ Walk (height c') o s (height c')
+      rw [hc]
+      exact ⟨rem',p'⟩)
+    exact hc.symm.trans (congrArg height ec)
+  · rintro ⟨x,⟨hx,rem,p⟩,unique⟩
+    let c := chart x hx
+    have hc : height c=x := height_chart _ _
+    refine ⟨c,?_ ,?_⟩
+    · change height c%2^(o+s)=a ∧ Walk (height c) o s (height c)
+      rw [hc]
+      exact ⟨rem,p⟩
+    · rintro c' ⟨rem',p'⟩
+      have eq := unique (height c') ⟨height_pos c',rem',p'⟩
+      apply doubled_injective
+      rw [← twice_height c',← twice_height c,hc,eq]
+
 end JosephusOrbitChart
