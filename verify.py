@@ -624,6 +624,11 @@ REQUIRED = (
     'ChainReading.forward_nonterminal_return_clock_bounds',
     'ChainReading.forward_nonterminal_return_window_clock_bounds',
     'ChainReading.forward_clock_bound_gain_boundary',
+    'ChainReading.seatMinimumResidues8_count',
+    'ChainReading.seatMinimumResidues8_necessary',
+    'ChainReading.forward_minimum_avoiding_one_floor32768',
+    'ChainReading.forward_nonterminal_return_screened_clock_bounds',
+    'ChainReading.forward_screened_gain_boundary',
 )
 
 

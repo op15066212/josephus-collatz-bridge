@@ -45,6 +45,31 @@ private theorem check_gain146 :
     ∀ q : Fin 147, 12289^q.val < 2^(cycleDepthForOddCount q.val+12*q.val) := by
   decide +kernel
 
+/-- One integer transfer lemma for all checked floors and odd-count caps.
+Only the minimal admissible depth for each q needs to be checked. -/
+private theorem forward_return_odd_bound_from_floor
+    {x K L P Q : ℕ} (xp : 0 < x) (kp : 0 < K) (closed : TcIter K x = x)
+    (floor : ∀ j < K, L ≤ TcIter j x) (form : L = 2^P)
+    (certificate : ∀ q : Fin Q, (3*L+1)^q.val <
+      2^(cycleDepthForOddCount q.val+P*q.val)) :
+    Q ≤ oddCount K x := by
+  let q := oddCount K x
+  have strict : 3^q < 2^K := forward_return_odd_ratio_subcritical xp kp closed
+  have growth : 2^K*L^q ≤ (3*L+1)^q := by
+    have h := forward_oddCount_upper_of_floor floor
+    rw [closed] at h
+    exact Nat.le_of_mul_le_mul_right h xp
+  have depth : cycleDepthForOddCount q ≤ K := by
+    have nz : (3:ℕ)^q ≠ 0 := by positivity
+    exact Nat.succ_le_of_lt ((Nat.log_lt_iff_lt_pow (by decide : 1 < (2:ℕ)) nz).mpr strict)
+  by_contra! small
+  have ht := certificate ⟨q,small⟩
+  change (3*L+1)^q < 2^(cycleDepthForOddCount q+P*q) at ht
+  have lform : L^q = 2^(P*q) := by rw [form,pow_mul]
+  rw [lform,← pow_add] at growth
+  have p := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (Nat.add_le_add_right depth (P*q))
+  exact (Nat.not_lt_of_ge (p.trans growth)) ht
+
 /-- A return whose positive orbit has not visited 1 must use more than
 146 rises and at least 233 accelerated steps. -/
 theorem forward_nonterminal_return_clock_bounds {x K : ℕ}
@@ -61,23 +86,9 @@ theorem forward_nonterminal_return_clock_bounds {x K : ℕ}
     exact avoids (j+k) (by rw [TcIter_add_bridge,hit])
   let q := oddCount K x
   have strict : 3^q < 2^K := forward_return_odd_ratio_subcritical xp kp closed
-  have multiplier : 2^K*4096^q ≤ 12289^q := by
-    have h := forward_oddCount_upper_of_floor floor
-    rw [closed] at h
-    exact Nat.le_of_mul_le_mul_right h xp
-  have depth : cycleDepthForOddCount q ≤ K := by
-    have pos : (3:ℕ)^q ≠ 0 := by positivity
-    exact Nat.succ_le_of_lt ((Nat.log_lt_iff_lt_pow (by decide : 1 < (2:ℕ)) pos).mpr strict)
-  have qlarge : 147 ≤ q := by
-    by_contra! small
-    have ht := check_gain146 ⟨q,small⟩
-    change 12289^q < 2^(cycleDepthForOddCount q+12*q) at ht
-    have form : (4096:ℕ)^q = 2^(12*q) := by
-      rw [pow_mul]
-      rfl
-    rw [form,← pow_add] at multiplier
-    have p := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (Nat.add_le_add_right depth (12*q))
-    exact (Nat.not_lt_of_ge (p.trans multiplier)) ht
+  have qlarge : 147 ≤ q :=
+    forward_return_odd_bound_from_floor xp kp closed floor (L := 4096) (P := 12)
+      (by decide) check_gain146
   have qPow : (3:ℕ)^147 ≤ 3^q := Nat.pow_le_pow_right (by decide) qlarge
   have edge : (2:ℕ)^232 < 3^147 := by decide
   have large : 233 ≤ K := by
@@ -118,5 +129,132 @@ pair of counts. This is arithmetic feasibility, not a cycle witness. -/
 theorem forward_clock_bound_gain_boundary :
     (3:ℕ)^147 < 2^233 ∧ (2:ℕ)^233*4096^147 ≤ 12289^147 := by
   set_option exponentiation.threshold 3500 in decide
+
+
+/-- An eight-step mask for minima of forward trajectories. A residue is
+kept if no prefix has both nonpositive base displacement and strict
+contraction of its lift increment. -/
+def seatMinimumResidues8 : List ℕ :=
+  (List.range 256).filter fun r ↦ (List.range 8).all fun i ↦
+    decide (¬(TcIter (i+1) r ≤ r ∧ 3^oddCount (i+1) r < 2^(i+1)))
+
+theorem seatMinimumResidues8_count : seatMinimumResidues8.length = 19 := by decide
+
+/-- A start above the base block that never drops must belong to the mask. -/
+theorem seatMinimumResidues8_necessary {x : ℕ} (big : 256 ≤ x)
+    (floor : ∀ j, x ≤ TcIter j x) : x%256 ∈ seatMinimumResidues8 := by
+  let r := x%256
+  let t := x/256
+  have rp : r < 256 := Nat.mod_lt _ (by decide)
+  have tp : 0 < t := Nat.div_pos big (by decide)
+  have xb : r+256*t = x := Nat.mod_add_div _ _
+  apply List.mem_filter.mpr
+  refine ⟨List.mem_range.mpr rp,List.all_eq_true.mpr (fun i hi ↦ ?_)⟩
+  have il := List.mem_range.mp hi
+  apply decide_eq_true
+  rintro ⟨base,strict⟩
+  let l := i+1
+  let u := 2^(8-l)*t
+  have up : 0 < u := Nat.mul_pos (by positivity) tp
+  have lift : 2^l*u = 256*t := by
+    dsimp [u]
+    rw [← mul_assoc,← pow_add,Nat.add_sub_cancel' (by dsimp [l]; omega : l ≤ 8)]
+    rfl
+  have eq := (forward_shift_word_affine r l u).2.2
+  rw [lift,xb] at eq
+  have gain : 3^oddCount l r*u < 2^l*u :=
+    Nat.mul_lt_mul_of_pos_right (show 3^oddCount l r < 2^l from strict) up
+  rw [lift] at gain
+  have h := floor l
+  rw [eq,← xb] at h
+  change TcIter l r ≤ r at base
+  omega
+
+private theorem forward_closed_minimum {x K : ℕ} (closed : TcIter K x = x) :
+    ∃ y i, TcIter i x = y ∧ TcIter K y = y ∧
+      (∀ j, y ≤ TcIter j y) ∧ ∀ j, y ≤ TcIter j x := by
+  classical
+  let m : ℕ := Nat.find (show ∃ z, ∃ i, TcIter i x = z from ⟨x,0,rfl⟩)
+  have has : ∃ i, TcIter i x = m :=
+    Nat.find_spec (show ∃ z, ∃ i, TcIter i x = z from ⟨x,0,rfl⟩)
+  obtain ⟨i,h⟩ := has
+  have b (j : ℕ) : m ≤ TcIter j x :=
+    Nat.find_min' (show ∃ z, ∃ i, TcIter i x = z from ⟨x,0,rfl⟩) ⟨j,rfl⟩
+  refine ⟨m,i,h,?_,?_,b⟩
+  · rw [← h,← TcIter_add_bridge,Nat.add_comm,TcIter_add_bridge,closed]
+  · intro j
+    rw [← h,← TcIter_add_bridge]
+    rw [h]
+    exact b (i+j)
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 10000000 in
+private theorem check_screened_floor32768 :
+    ((List.range 112).all fun t ↦ seatMinimumResidues8.all fun r ↦
+      terminalWithin 200 (256*(t+16)+r)) = true := by
+  decide +kernel
+
+/-- The least height of a positive trajectory avoiding 1 cannot fall
+below 32768 if the least height is attained at the start. -/
+theorem forward_minimum_avoiding_one_floor32768 {y : ℕ}
+    (pos : 0 < y) (least : ∀ j, y ≤ TcIter j y) (avoids : ∀ j, TcIter j y ≠ 1) :
+    32768 ≤ y := by
+  by_contra! small
+  have low : 4096 ≤ y := by
+    by_contra! k
+    obtain ⟨i,h⟩ := forward_small_starts_hit_one pos k
+    exact avoids i h
+  have mem := seatMinimumResidues8_necessary (by omega : 256 ≤ y) least
+  have rt := Nat.mod_add_div y 256
+  let t := y/256 - 16
+  have range : t ∈ List.range 112 := List.mem_range.mpr (by dsimp [t]; omega)
+  have rep : 256*(t+16)+y%256 = y := by dsimp [t]; omega
+  have pass := List.all_eq_true.mp (List.all_eq_true.mp check_screened_floor32768 t range) _ mem
+  rw [rep] at pass
+  obtain ⟨i,h⟩ := terminalWithin_sound pass
+  exact avoids i h
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 3000000 in
+set_option exponentiation.threshold 7000 in
+private theorem check_gain305 :
+    ∀ q : Fin 306, 98305^q.val < 2^(cycleDepthForOddCount q.val+15*q.val) := by
+  decide +kernel
+
+set_option exponentiation.threshold 7000 in
+/-- The screened minimum and exact integer growth bounds now exclude
+every shorter nonterminal return than 485 accelerated steps. -/
+theorem forward_nonterminal_return_screened_clock_bounds {x K : ℕ}
+    (xp : 0 < x) (kp : 0 < K) (closed : TcIter K x = x)
+    (avoids : ∀ j < K, TcIter j x ≠ 1) :
+    306 ≤ adaptiveRawOrderClock x K-K ∧ 485 ≤ K := by
+  have no (j : ℕ) : TcIter j x ≠ 1 := by
+    rw [forward_track_index_mod kp closed j]
+    exact avoids _ (Nat.mod_lt j kp)
+  obtain ⟨y,i,yi,_,least,bound⟩ := forward_closed_minimum closed
+  have pos : 0 < y := by
+    rw [← yi,TcIter_eq_citer]
+    exact CycleMinimal.citer_pos x xp _
+  have fy := forward_minimum_avoiding_one_floor32768 pos least
+    (fun j ↦ by rw [← yi,← TcIter_add_bridge]; exact no (i+j))
+  have floor (j : ℕ) : 32768 ≤ TcIter j x := fy.trans (bound j)
+  let q := oddCount K x
+  have strict : 3^q < 2^K := forward_return_odd_ratio_subcritical xp kp closed
+  have big : 306 ≤ q :=
+    forward_return_odd_bound_from_floor xp kp closed (fun j _ ↦ floor j) (L := 32768) (P := 15)
+      (by decide) check_gain305
+  have qPow : (3:ℕ)^306 ≤ 3^q := Nat.pow_le_pow_right (by decide) big
+  have edge : (2:ℕ)^484 ≤ 3^306 := by
+    set_option exponentiation.threshold 600 in decide
+  have long : 485 ≤ K := by
+    by_contra! small
+    have c : (2:ℕ)^K ≤ 2^484 := Nat.pow_le_pow_right (by decide) (by omega)
+    exact (Nat.not_lt_of_ge (c.trans (edge.trans qPow))) strict
+  rw [adaptiveRawOrderClock_eq,Nat.add_sub_cancel_left]
+  exact ⟨big,long⟩
+
+theorem forward_screened_gain_boundary :
+    (3:ℕ)^306 < 2^485 ∧ (2:ℕ)^485*32768^306 ≤ 98305^306 := by
+  set_option exponentiation.threshold 7000 in decide
 
 end ChainReading

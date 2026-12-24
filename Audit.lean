@@ -1244,3 +1244,13 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_nonterminal_return_window_clock_bounds
 #check ChainReading.forward_clock_bound_gain_boundary
 #print axioms ChainReading.forward_clock_bound_gain_boundary
+#check ChainReading.seatMinimumResidues8_count
+#print axioms ChainReading.seatMinimumResidues8_count
+#check ChainReading.seatMinimumResidues8_necessary
+#print axioms ChainReading.seatMinimumResidues8_necessary
+#check ChainReading.forward_minimum_avoiding_one_floor32768
+#print axioms ChainReading.forward_minimum_avoiding_one_floor32768
+#check ChainReading.forward_nonterminal_return_screened_clock_bounds
+#print axioms ChainReading.forward_nonterminal_return_screened_clock_bounds
+#check ChainReading.forward_screened_gain_boundary
+#print axioms ChainReading.forward_screened_gain_boundary
