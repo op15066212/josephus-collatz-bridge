@@ -447,6 +447,10 @@ REQUIRED = (
     'ChainReading.residualReverseBulk_succ_le',
     'ChainReading.residualReverseBulk_eq_one',
     'ChainReading.residualReverseBulk_eight_depth_five',
+    'ChainReading.reverseHistory_oddCount_bound',
+    'ChainReading.reverseHistory_three_gap',
+    'ChainReading.reverseHistory_three_gap_sharp',
+    'ChainReading.reverseHistory_rawSeat_three_gap',
 )
 
 

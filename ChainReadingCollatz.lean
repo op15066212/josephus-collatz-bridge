@@ -6249,4 +6249,103 @@ bulk one at depth five. -/
 theorem residualReverseBulk_eight_depth_five :
     residualOrbitBulkNeed (2^5*8) 1 6 = 1 := by decide
 
+/-- Exact multiplicative upper constraint, strict if there has been an odd step. -/
+theorem reverseHistory_oddCount_bound (k x : ℕ) :
+    3^(oddCount k x)*x ≤ 2^k*TcIter k x ∧
+    (0 < oddCount k x → 3^(oddCount k x)*x < 2^k*TcIter k x) ∧
+    (oddCount k x = 0 → x = 2^k*TcIter k x) := by
+  induction k with
+  | zero => simp [oddCount, TcIter]
+  | succ k ih =>
+    rw [TcIter_succ, oddCount_succ, pow_succ (2 : ℕ)]
+    generalize hr : TcIter k x = r at ih ⊢
+    by_cases even : r%2=0
+    · have evenStep : 2*Tc r = r := by
+        unfold Tc
+        rw [ite_eq_left even]
+        omega
+      simp only [ite_eq_left even, Nat.add_zero, mul_assoc, evenStep]
+      exact ih
+    · have oddStep : 2*Tc r = 3*r+1 := by
+        unfold Tc
+        rw [ite_eq_right even]
+        omega
+      simp only [ite_eq_right even, pow_succ, mul_assoc (2^k) 2, oddStep]
+      have lt : (3^oddCount k x*3)*x < 2^k*(3*r+1) := calc
+        _ = 3*(3^oddCount k x*x) := by ring
+        _ ≤ 3*(2^k*r) := Nat.mul_le_mul_left _ ih.1
+        _ < 2^k*(3*r+1) := by
+          rw [mul_add, mul_one, ← mul_left_comm 3]
+          exact Nat.lt_add_of_pos_right (by positivity)
+      exact ⟨lt.le, fun _ ↦ lt, fun h ↦ by omega⟩
+
+/-- Every other start lies strictly below a third of the maximum ancestor. -/
+theorem reverseHistory_three_gap {x y K : ℕ} (finish : TcIter K x = y)
+    (other : x ≠ 2^K*y) : 3*x < 2^K*y := by
+  obtain ⟨_,lt,eq⟩ := reverseHistory_oddCount_bound K x
+  rw [finish] at lt eq
+  have pos : 0 < oddCount K x := by
+    by_contra hn
+    exact other (eq (by omega))
+  have hpow : 3 ≤ (3:ℕ)^oddCount K x := by
+    obtain ⟨n,h⟩ : ∃ n, oddCount K x = n+1 := ⟨oddCount K x-1,by omega⟩
+    rw [h,pow_succ]
+    simpa only [one_mul] using Nat.mul_le_mul_right 3 (Nat.one_le_pow n 3 (by decide))
+  exact (Nat.mul_le_mul_right x hpow).trans_lt (lt pos)
+
+private theorem reverseHistory_sharpWitness (K q : ℕ) :
+    ∃ x : ℕ, 3*x+1 = 2^K*(2^K*(3*q+1)) := by
+  induction K with
+  | zero => exact ⟨q,by simp⟩
+  | succ K ih =>
+    obtain ⟨x,h⟩ := ih
+    refine ⟨4*x+1,?_⟩
+    calc
+      _ = 4*(3*x+1) := by ring
+      _ = 4*(2^K*(2^K*(3*q+1))) := by rw [h]
+      _ = _ := by rw [pow_succ]; ring
+
+/-- At each positive depth the bound is sharp, for arbitrarily large targets. -/
+theorem reverseHistory_three_gap_sharp (k q : ℕ) :
+    let y := 2^(k+1)*(3*q+1)
+    ∃ x, TcIter (k+1) x = y ∧ 3*x+1 = 2^(k+1)*y := by
+  let y := 2^(k+1)*(3*q+1)
+  obtain ⟨x,h⟩ := reverseHistory_sharpWitness (k+1) q
+  change 3*x+1 = 2^(k+1)*y at h
+  have h' : 3*x+1 = 2*(2^k*y) := by
+    rw [h,pow_succ]
+    ring
+  have step : Tc x = 2^k*y := by
+    unfold Tc
+    rw [ite_eq_right (by omega : ¬ x%2=0)]
+    omega
+  refine ⟨x,?_,h⟩
+  change TcIter (k+1) x = y
+  rw [show k+1 = 1+k by omega,TcIter_add_bridge]
+  change TcIter k (Tc x) = y
+  rw [step,tcIter_halving_prefix]
+
+/-- In a circle large enough for the entire reverse cone, the all-halving
+history is the only one whose first original seat is above the gap threshold. -/
+theorem reverseHistory_rawSeat_three_gap {x y a K bulk : ℕ}
+    (hy : 0 < y) (finish : TcIter K x = y)
+    (bulkFit : residualOrbitBulkNeed (2^K*y) a (K+1) ≤ bulk) :
+    ∃ s, residualCursorSeat (K+1) bulk a 1 x = some s ∧
+      (JnextC.jiter 1 ((2^K*y-1)/3)+3*a+2 < s ↔ x = 2^K*y) := by
+  obtain ⟨seats,route⟩ := (residualRawSeatAllHistories_capacity_iff y a K bulk).mpr
+    bulkFit x finish
+  have read := route.1
+  have shape := ((residualCursorSeat_eq_some_iff (by omega)).mp read).2
+  refine ⟨seats 0,read,?_⟩
+  rw [shape, Nat.add_lt_add_iff_right, Nat.add_lt_add_iff_right,
+    (jiter_strictMono_for_cutoff 1).lt_iff_lt]
+  constructor
+  · intro lt
+    by_contra other
+    have gap := reverseHistory_three_gap finish other
+    omega
+  · rintro rfl
+    have h : 0 < 2^K*y := by positivity
+    omega
+
 end ChainReading

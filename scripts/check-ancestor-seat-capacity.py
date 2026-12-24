@@ -84,6 +84,15 @@ def main() -> None:
                     route = read(start, enough)
                     if len(route) != depth + 1:
                         raise AssertionError(("missing history", target, tail, depth, bulk, start))
+                    maximum = 2**depth * target
+                    is_halving = start == maximum
+                    if not is_halving and 3 * start >= maximum:
+                        raise AssertionError(("unexpected ancestor in gap", target, depth, start))
+                    if target > 0:
+                        cutoff = (maximum - 1) // 3
+                        seat_cutoff = (3 * cutoff + 1) // 2 + 3 * tail + 2
+                        if (route[0] > seat_cutoff) != is_halving:
+                            raise AssertionError(("raw seat gap differs", target, tail, depth, start))
                     end_seats.add(route[-1])
                     paths += 1
                 if len(end_seats) != 1:

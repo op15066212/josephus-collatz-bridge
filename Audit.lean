@@ -883,3 +883,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualReverseBulk_eq_one
 #check ChainReading.residualReverseBulk_eight_depth_five
 #print axioms ChainReading.residualReverseBulk_eight_depth_five
+#check ChainReading.reverseHistory_oddCount_bound
+#print axioms ChainReading.reverseHistory_oddCount_bound
+#check ChainReading.reverseHistory_three_gap
+#print axioms ChainReading.reverseHistory_three_gap
+#check ChainReading.reverseHistory_three_gap_sharp
+#print axioms ChainReading.reverseHistory_three_gap_sharp
+#check ChainReading.reverseHistory_rawSeat_three_gap
+#print axioms ChainReading.reverseHistory_rawSeat_three_gap
