@@ -206,6 +206,8 @@
 
 **[全局问题的精确拆分](https://github.com/op15066212/josephus-collatz-bridge/blob/a4c0624848d1b5df1034790fbbe75051fbca794b/JosephusCircleRecovery.lean#L2212)。** 考拉兹猜想等价于两条同时成立：每个奇数起点都存在一个永不越界的有限报三圆环；每个有限报三圆环都没有非平凡奇周期。前者提供全轨道覆盖，后者排除周期反例。证明把两种待解决的问题分开，不证明其中任何一条。
 
+**[一次记录把所有首次越界的圈长划成不重叠区间](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2266)。** 固定奇起点，记第 `t` 步前见到的最大奇数座号为 `C`（无则为零）。若该步是奇数且对应座号为 `s`，则首次越界恰发生于所有满足 `C≤N<s` 的圈长；其他时刻没有区间。比如从 3 出发，第 2 步从原座号 4 对应的奇数走到原座号 7 对应的奇数，恰好让 4、5、6 人圈同时首次越界。[正时刻的记录落点](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2309)模 9 余 7；若整条轨道的[最小覆盖圈](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2419)大于初始座号，圈长也模 9 余 7。[给定奇起点没有任何有限覆盖圈](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2339)，则其标准考拉兹状态趋于无穷，反之亦然；这里的“趋于”强于只在某些时刻任意高，并不证明这样的起点存在。
+
 **无限分支何时有自然数起点。** [充要条件](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L181)：存在同一个有限高度界 `B`，使得在任意大的深度都能找到一个不超过 `B` 的正整数，实现该分支的对应前缀。起点可以随深度变化，也不必逐层提交证书；但高度界必须统一。它等价于最小剩余类代表有界并且字中出现过奇步，已有[有界等价于最终稳定的定理](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ForwardSeatWords.lean#L205)。奇段有界的反例仍只排除「逐层相容即实现」，不是考拉兹反例。以上定理不假设考拉兹猜想，也不声称任意正整数最终到 1。
 
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
