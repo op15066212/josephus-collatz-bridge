@@ -447,6 +447,10 @@
 
 **[容量边界不能证明收敛](https://github.com/op15066212/josephus-collatz-bridge/blob/c69783d418b14293009b6c7fdb9c4f9f8573d5d4/ScaledJosephusRead.lean#L441)。** 对固定起点 x 和正奇参数 d，只要 `K−1 ≥ 3(x+d+1)`，就有最小 B=1，不需要轨道有界。因为圆环大小 `3^K` 仍随 K 增长，B=1 并不是固定大小圆环上的无限实现。复现：`lake build`、`python -B verify.py`、`python -B scripts/check-scaled-josephus-read.py`。
 
+**[普通考拉兹的非终端回返至少要 233 个加速步](https://github.com/op15066212/josephus-collatz-bridge/blob/61672a5820c39ae77f511ed387379e0f06bd464a/ForwardSeatCycleBound.lean#L108)。** 设加速回返长度为 K，原座号时钟为 C，故奇步数 `q=C−K`。若回返窗口不经过 1，则 `q≥147`、`K≥233`，从而 `C≥380`。Lean 核验 1 至 4,095 都能到 1，所以假设的回返各高度至少为 4,096；再结合 `3^q<2^K` 与 `2^K·4096^q≤12289^q`，只需对 `q=0,…,146` 各核查一个最小允许步长，不必枚举全部升降块。
+
+**[排除法的边界](https://github.com/op15066212/josephus-collatz-bridge/blob/61672a5820c39ae77f511ed387379e0f06bd464a/ForwardSeatCycleBound.lean#L118)：** 两个整数不等式都允许 `(K,q)=(233,147)`，这不是发现周期。独立脚本按 K 反向检查最大 q，并逐步重放 4,095 个起点：[复算入口](https://github.com/op15066212/josephus-collatz-bridge/blob/61672a5820c39ae77f511ed387379e0f06bd464a/scripts/check-seat-cycle-floor.py) `python -B scripts/check-seat-cycle-floor.py`。形式核验运行 `lake build` 和 `python -B verify.py`。本结果是仓内可复验的下界，不是文献最强下界；例如 [Hercher](https://arxiv.org/abs/2201.00406) 已排除局部最小点数至多 90 的非平凡循环。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
