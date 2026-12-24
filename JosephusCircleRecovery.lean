@@ -939,4 +939,174 @@ theorem circleOddSeatEdge_example :
     CircleOddSeatEdge 7 4 7 0 ∧ CircleOddSeatEdge 7 7 1 3 ∧
     ¬ CircleOddSeatEdge 6 4 7 0 := by unfold CircleOddSeatEdge; decide +kernel
 
+/-- A path of genuine edges; weight is elapsed standard Collatz time,
+not the number of edges. The zero-edge walk still needs a vertex. -/
+inductive CircleOddSeatWalk (N : ℕ) : ℕ → ℕ → ℕ → Prop
+  | stop {s} (fit : s≤N) (oddSeat : s%3=1) : CircleOddSeatWalk N s s 0
+  | step {s v t e k} (edge : CircleOddSeatEdge N s v e)
+      (tail : CircleOddSeatWalk N v t k) : CircleOddSeatWalk N s t (e+2+k)
+
+private theorem oddSeat_rank_odd {s : ℕ} (h : s%3=1) :
+    firstSweepCount 3 s%2=1 := by rw [firstSweepCount_eq]; omega
+
+private theorem oddSeat_rank_seat {s : ℕ} (h : s%3=1) :
+    firstSweepSeat 3 (firstSweepCount 3 s)=s :=
+  firstSweepSeat_count (by decide) (by omega)
+
+private theorem seat_at_odd_rank {r : ℕ} (h : r%2=1) :
+    firstSweepSeat 3 r%3=1 := by unfold firstSweepSeat; omega
+
+private theorem count_at_odd_rank {r : ℕ} (h : r%2=1) :
+    firstSweepCount 3 (firstSweepSeat 3 r)=r :=
+  (firstSweepSeat_spec (by decide) (by omega : 0<r)).2.2
+
+private theorem circleOddSeatWalk_sound {N s t k : ℕ}
+    (walk : CircleOddSeatWalk N s t k) :
+    citer k (firstSweepCount 3 s)=firstSweepCount 3 t ∧
+      ∀ i≤k, (citer i (firstSweepCount 3 s))%2=1 →
+        firstSweepSeat 3 (citer i (firstSweepCount 3 s))≤N := by
+  induction walk with
+  | @stop s fit os =>
+    refine ⟨rfl,?_⟩
+    intro i hi _
+    simpa [Nat.eq_zero_of_le_zero hi,citer,oddSeat_rank_seat os] using fit
+  | @step s v t e k edge tail ih =>
+    have fit := edge.1
+    have os := edge.2.2.1
+    have ov := edge.2.2.2.1
+    obtain ⟨_,_,_,step,even⟩ := (circleOddSeatEdge_iff_actual_ranks os ov).mp edge
+    refine ⟨?_,?_⟩
+    · rw [CollatzLeastCounterexample.citer_add,step,ih.1]
+    · intro i hi odd
+      by_cases small : i<e+2
+      · by_cases zero : i=0
+        · simpa [zero,citer,oddSeat_rank_seat os] using fit
+        · have eo := even (i-1) (by omega)
+          rw [show i-1+1=i by omega,odd] at eo
+          omega
+      · have split : e+2+(i-(e+2))=i := by omega
+        have shift : citer i (firstSweepCount 3 s)=citer (i-(e+2)) (firstSweepCount 3 v) := by
+          calc
+            _ = citer (e+2+(i-(e+2))) (firstSweepCount 3 s) := by rw [split]
+            _ = _ := by rw [CollatzLeastCounterexample.citer_add,step]
+        rw [shift] at odd ⊢
+        exact ih.2 _ (by omega) odd
+
+private theorem circleOddSeatWalk_complete (N k r : ℕ)
+    (odd : r%2=1) (last : (citer k r)%2=1)
+    (fits : ∀ i≤k, (citer i r)%2=1 → firstSweepSeat 3 (citer i r)≤N) :
+    CircleOddSeatWalk N (firstSweepSeat 3 r) (firstSweepSeat 3 (citer k r)) k := by
+  induction k using Nat.strong_induction_on generalizing r with
+  | h k ih =>
+    have fit := fits 0 (Nat.zero_le _) odd
+    by_cases zero : k=0
+    · subst k
+      exact .stop fit (seat_at_odd_rank odd)
+    · have hit : ∃ d, 0<d ∧ (citer d r)%2=1 := ⟨k,by omega,last⟩
+      let d := Nat.find hit
+      have found : 0<d ∧ (citer d r)%2=1 := Nat.find_spec hit
+      have dk : d≤k := Nat.find_min' hit ⟨by omega,last⟩
+      have tOne : citer 1 r%2=0 := by
+        change collatz r%2=0
+        rw [collatz_odd odd]
+        omega
+      have two : 2≤d := by
+        by_contra notTwo
+        have one : d=1 := by omega
+        rw [one,tOne] at found
+        omega
+      let e := d-2
+      have de : e+2=d := by dsimp [e]; omega
+      have first : CircleFirstOddReturn r (citer d r) e := by
+        refine ⟨found.2,by rw [de],?_⟩
+        intro i hi
+        have no := Nat.find_min hit (show i+1<d by omega)
+        by_contra notEven
+        exact no ⟨by omega,by omega⟩
+      have edge := (circleOddSeatEdge_iff_clock odd).mpr
+        ⟨fit,fits d dk found.2,first⟩
+      have split : d+(k-d)=k := by omega
+      have endpt : citer (k-d) (citer d r)=citer k r := by
+        rw [← CollatzLeastCounterexample.citer_add,split]
+      have tail := ih (k-d) (by omega) (citer d r) found.2
+        (endpt.symm ▸ last) (fun i hi oi ↦ by
+          rw [← CollatzLeastCounterexample.citer_add] at oi ⊢
+          exact fits _ (by omega) oi)
+      simpa only [de,split,endpt] using (CircleOddSeatWalk.step edge tail)
+
+/-- Walks between odd-ranked seats preserve the exact clock.
+A segment lifts iff its odd instants, including both endpoints,
+fit in the same circle. Even clock states need no seats. -/
+theorem circleOddSeatWalk_iff_segment {N s t k : ℕ}
+    (os : s%3=1) (ot : t%3=1) :
+    CircleOddSeatWalk N s t k ↔
+    citer k (firstSweepCount 3 s)=firstSweepCount 3 t ∧
+      ∀ i≤k, (citer i (firstSweepCount 3 s))%2=1 →
+        firstSweepSeat 3 (citer i (firstSweepCount 3 s))≤N := by
+  constructor
+  · exact circleOddSeatWalk_sound
+  · rintro ⟨last,fits⟩
+    have w := circleOddSeatWalk_complete N k (firstSweepCount 3 s) (oddSeat_rank_odd os)
+      (last.symm ▸ oddSeat_rank_odd ot) fits
+    rwa [last,oddSeat_rank_seat os,oddSeat_rank_seat ot] at w
+
+/-- This preserves all return times, in particular the least positive period
+when it exists. No assertion is made here that the orbit returns. -/
+theorem circleOddSeatWalk_cycle_iff {r k : ℕ} (odd : r%2=1) :
+    (∃ N, CircleOddSeatWalk N (firstSweepSeat 3 r) (firstSweepSeat 3 r) k) ↔
+    citer k r=r := by
+  constructor
+  · rintro ⟨N,walk⟩
+    simpa only [count_at_odd_rank odd] using (circleOddSeatWalk_sound walk).1
+  · intro closed
+    let N := (Finset.range (k+1)).sup (fun i ↦ firstSweepSeat 3 (citer i r))
+    have w := circleOddSeatWalk_complete N k r odd (closed.symm ▸ odd)
+      (fun i hi _ ↦ Finset.le_sup (f := fun i ↦ firstSweepSeat 3 (citer i r))
+        (Finset.mem_range.mpr (by omega)))
+    rw [closed] at w
+    exact ⟨N,w⟩
+
+theorem circleOddSeatWalk_append {N s t u k l : ℕ}
+    (a : CircleOddSeatWalk N s t k) (b : CircleOddSeatWalk N t u l) :
+    CircleOddSeatWalk N s u (k+l) := by
+  induction a with
+  | stop _ _ => simpa only [Nat.zero_add] using b
+  | step edge _ ih =>
+    rw [Nat.add_assoc]
+    exact .step edge (ih b)
+
+/-- Only odd instants cost seats. In particular a large intermediate
+even value is not a reason to enlarge the circle. -/
+def circleOddSeatSegmentCapacity (r k : ℕ) : ℕ :=
+  (Finset.range (k+1)).sup fun i ↦
+    if citer i r%2=1 then firstSweepSeat 3 (citer i r) else 0
+
+theorem circleOddSeatWalk_exact_size {N r k : ℕ}
+    (odd : r%2=1) (last : citer k r%2=1) :
+    CircleOddSeatWalk N (firstSweepSeat 3 r) (firstSweepSeat 3 (citer k r)) k ↔
+      circleOddSeatSegmentCapacity r k≤N := by
+  rw [circleOddSeatWalk_iff_segment (seat_at_odd_rank odd) (seat_at_odd_rank last),
+    count_at_odd_rank odd,count_at_odd_rank last,eq_self,true_and]
+  unfold circleOddSeatSegmentCapacity
+  rw [Finset.sup_le_iff]
+  constructor
+  · intro fits i hi
+    have le : i≤k := by have := Finset.mem_range.mp hi; omega
+    by_cases oi : citer i r%2=1
+    · simpa only [ite_eq_left oi] using fits i le oi
+    · simp [oi]
+  · intro fits i hi oi
+    have cap := fits i (Finset.mem_range.mpr (by omega))
+    simpa only [ite_eq_left oi] using cap
+
+/-- From odd state three to odd state one, both endpoint seats fit in
+a four-person circle, but the interior odd state makes seven necessary. -/
+theorem circleOddSeatWalk_three_to_one {N : ℕ} :
+    CircleOddSeatWalk N 4 1 7 ↔ 7≤N := by
+  have eq : firstSweepSeat 3 (citer 7 3)=1 := by decide
+  have src : firstSweepSeat 3 3=4 := by decide
+  have cap : circleOddSeatSegmentCapacity 3 7=7 := by decide +kernel
+  have h := circleOddSeatWalk_exact_size (N:=N) (r:=3) (k:=7) (by decide) (by decide)
+  rwa [src,eq,cap] at h
+
 end JosephusCircleRecovery

@@ -294,8 +294,9 @@ def check_orbit_sweep_capacity() -> int:
     return len(seeds)
 
 
-def check_circle_odd_seat_edges() -> int:
+def check_circle_odd_seat_edges() -> tuple[int, int]:
     cases = 0
+    walk_probes = 0
     for size in range(97):
         _, live = replay_circle(3, size // 3, tuple(range(1, size + 1)))
         seats = sorted(live)
@@ -324,7 +325,34 @@ def check_circle_odd_seat_edges() -> int:
                 e += 1
         require(observed == predicted, size, observed - predicted, predicted - observed)
         cases += len(observed)
-    return cases
+
+        outgoing = {source: (target, e + 2) for source, target, e in predicted}
+        require(len(outgoing) == len(predicted), size, predicted)
+        horizon = 32
+        for start in range(1, len(seats) + 1, 2):
+            source = seats[start - 1]
+            at_time = 0
+            from_graph = [(0, source)]
+            while source in outgoing:
+                source, elapsed = outgoing[source]
+                at_time += elapsed
+                if at_time > horizon:
+                    break
+                from_graph.append((at_time, source))
+
+            rank = start
+            from_orbit: list[tuple[int, int]] = []
+            for at_time in range(horizon + 1):
+                if rank % 2:
+                    if rank > len(seats):
+                        break
+                    from_orbit.append((at_time, seats[rank - 1]))
+                    rank = 3 * rank + 1
+                else:
+                    rank //= 2
+            require(from_graph == from_orbit, size, start, from_graph, from_orbit)
+            walk_probes += 1
+    return cases, walk_probes
 
 
 def main() -> None:
@@ -412,7 +440,7 @@ def main() -> None:
     rewind_runs, rewind_traces = check_circle_recovery()
     sweep_fibres, sweep_probes = check_sweep_observation_fibres()
     orbit_capacity = check_orbit_sweep_capacity()
-    odd_seat_edges = check_circle_odd_seat_edges()
+    odd_seat_edges, odd_walk_probes = check_circle_odd_seat_edges()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
@@ -423,6 +451,7 @@ def main() -> None:
         f"{sweep_probes} observation probes, "
         f"{orbit_capacity} orbit capacity boundaries, "
         f"{odd_seat_edges} odd-seat edges, "
+        f"{odd_walk_probes} clocked walk probes, "
         "64 wrap states; all checks passed"
     )
 

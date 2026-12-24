@@ -1560,6 +1560,16 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.circleOddSeatEdge_functional
 #check JosephusCircleRecovery.circleOddSeatEdge_example
 #print axioms JosephusCircleRecovery.circleOddSeatEdge_example
+#check JosephusCircleRecovery.circleOddSeatWalk_iff_segment
+#print axioms JosephusCircleRecovery.circleOddSeatWalk_iff_segment
+#check JosephusCircleRecovery.circleOddSeatWalk_cycle_iff
+#print axioms JosephusCircleRecovery.circleOddSeatWalk_cycle_iff
+#check JosephusCircleRecovery.circleOddSeatWalk_append
+#print axioms JosephusCircleRecovery.circleOddSeatWalk_append
+#check JosephusCircleRecovery.circleOddSeatWalk_exact_size
+#print axioms JosephusCircleRecovery.circleOddSeatWalk_exact_size
+#check JosephusCircleRecovery.circleOddSeatWalk_three_to_one
+#print axioms JosephusCircleRecovery.circleOddSeatWalk_three_to_one
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
