@@ -49,6 +49,8 @@
 
 [工作区只读盘点工具](scripts/workspace-inventory.py)：`python3 -B scripts/workspace-inventory.py "目录" --git --limit 100`。每次只列一层；有 `next_after` 就用相同参数加 `--after` 接续。盘点期间目录若有变动，重新从第一页开始。工具不跟随链接或 Windows 重解析点；`--git` 只给本页普通文件标注 Git 索引和忽略状态，不能用这些状态判断文件是否可删除。`page_logical_bytes` 不含子目录，也不是可回收空间。回归测试：`python3 -B -m unittest test_workspace_inventory`。
 
+要按路径继续盘点子目录，可用 `python3 -B scripts/workspace-inventory.py "目录" --tree --depth 6 --limit 100 --git`。树模式按目录优先顺序输出相对路径；从 `next_after` 用同一根目录、深度和模式加 `--after` 接续。每页最多 200 条，深度最多 6（根的直接子项为第 1 层）。`pruned` 标明未进入的链接、Git 元数据或深度边界。加 `--git` 时，每个已分类的普通文件单列 `git_root`，嵌套仓不会继承外仓标签；Git 不可用或无法判断归属时该页失败，不返回假完整的结果。树模式的 `page_logical_bytes` 只合计这一页未被裁剪的普通文件，不是整个子树的大小或物理磁盘占用。无续页只表示当前深度和边界内的枚举结束。工具不修改或删除文件。
+
 启用 `--git` 时，`git_root` 是 Git 实际使用的仓库根；对子仓和母仓的普通子目录分别核对它。普通文件的 `git_xy` 使用 Git porcelain 的两字符状态（先索引、后工作树）：如 `"MM"` 表示两个层面都有修改，`" M"` 表示仅工作树修改。已暂存删除但又在磁盘重建的文件可能同时标为 `untracked` 与 `"D "`；两个字段不能互相替代。`"  "` 仅表示 Git 未报告该路径的受跟踪改动，不代表文件可清理。工具不列磁盘上不存在的路径；另用 `git status --short --untracked-files=all` 检查删除和在途改动。
 
 单次核验盘点工具时可用 `ruff check --no-cache scripts/workspace-inventory.py test_workspace_inventory.py` 和 `python3 -B -m unittest test_workspace_inventory`，避免在项目目录写入 Ruff 缓存或 Python 字节码。需要复用 Ruff 缓存时，可用 `RUFF_CACHE_DIR` 指向工作区之外；Git 忽略状态本身不是缓存或可删除性的证据。

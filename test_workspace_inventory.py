@@ -56,6 +56,10 @@ class WorkspaceInventoryTests(unittest.TestCase):
         else:
             link.symlink_to(target, target_is_directory=True)
         self.assertIn({'name': 'link', 'kind': 'alias'}, self.page(self.root)['entries'])
+        rows = {row['path']: row for row in self.page(self.root, '--tree')['entries']}
+        self.assertEqual(rows['link']['pruned'], 'alias')
+        self.assertNotIn('link/child', rows)
+        self.assertIn('target/child', rows)
         for path in (link, link / 'child', link / '..'):
             result = self.cli(path)
             self.assertEqual(result.returncode, 2, result.stderr)
@@ -145,6 +149,77 @@ class WorkspaceInventoryTests(unittest.TestCase):
         page = self.page(nested, '--git', '--after', '.git')
         self.assertEqual(Path(page['git_root']), nested)
         self.assertEqual(page['entries'], [{'name': 'empty', 'kind': 'directory'}])
+
+    def test_tree_pages_preserve_depth_first_order_and_complete_bytes(self):
+        for name, data in [('a/x/hidden', b'123456'), ('a/z', b'12'), ('a-plain', b'345'),
+                           ('b/document', b'6789'), ('原始资料', b'0')]:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        (self.root / '.git').mkdir()
+        (self.root / '.git' / 'private').write_bytes(b'ignored')
+        cursor = None
+        rows = []
+        total = 0
+        for _ in range(12):
+            options = ['--tree', '--depth', '2', '--limit', '1']
+            if cursor is not None:
+                options += ['--after', cursor]
+            page = self.page(self.root, *options)
+            self.assertEqual(page['max_depth'], 2)
+            rows.extend(page['entries'])
+            total += page['page_logical_bytes']
+            cursor = page['next_after']
+            if cursor is None:
+                break
+        self.assertIsNone(cursor)
+        self.assertEqual([row['path'] for row in rows],
+                         ['.git', 'a', 'a/x', 'a/z', 'a-plain', 'b', 'b/document', '原始资料'])
+        self.assertEqual(rows[0]['pruned'], 'git-metadata')
+        self.assertEqual(rows[2]['pruned'], 'depth-limit')
+        self.assertEqual(total, 10)
+
+    def test_tree_page_limit_and_later_siblings(self):
+        for i in range(205):
+            (self.root / f'item{i:03}').touch()
+        first = self.page(self.root, '--tree')
+        self.assertEqual(len(first['entries']), 200)
+        self.assertEqual(first['next_after'], 'item199')
+        tail = self.page(self.root, '--tree', '--after', first['next_after'])
+        self.assertEqual([row['path'] for row in tail['entries']], [f'item{i:03}' for i in range(200, 205)])
+        self.assertIsNone(tail['next_after'])
+
+    def test_tree_rejects_invalid_depth_cursor_and_git_metadata_root(self):
+        (self.root / '.git').mkdir()
+        for root, args in [
+            (self.root, ('--tree', '--depth', '0')),
+            (self.root, ('--tree', '--depth', '7')),
+            (self.root, ('--depth', '2')),
+            (self.root, ('--tree', '--after', '../escape')),
+            (self.root, ('--tree', '--depth', '2', '--after', 'a/b/c')),
+            (self.root / '.git', ('--tree',)),
+        ]:
+            with self.subTest(args=args):
+                result = self.cli(root, *args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, '')
+
+    @unittest.skipUnless(shutil.which('git'), 'Git not available')
+    def test_tree_keeps_nested_git_ownership_per_file(self):
+        nested = self.root / 'nested'
+        nested.mkdir()
+        for directory in (self.root, nested):
+            subprocess.run(['git', 'init', '-q'], cwd=directory, check=True, timeout=5)
+            (directory / 'asset').touch()
+        subprocess.run(['git', 'add', '--', 'asset'], cwd=nested, check=True, timeout=5)
+        page = self.page(self.root, '--tree', '--git')
+        rows = {row['path']: row for row in page['entries']}
+        self.assertEqual((Path(rows['asset']['git_root']), rows['asset']['git']),
+                         (self.root, 'untracked'))
+        self.assertEqual((Path(rows['nested/asset']['git_root']), rows['nested/asset']['git']),
+                         (nested, 'tracked'))
+        self.assertEqual(rows['nested/.git']['pruned'], 'git-metadata')
+        self.assertFalse(any(path.startswith(('nested/.git/', '.git/')) for path in rows))
 
     def test_rejects_larger_page(self):
         result = self.cli(self.root, '--limit', '201')
