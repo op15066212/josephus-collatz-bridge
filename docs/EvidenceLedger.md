@@ -459,6 +459,10 @@
 
 **[原来的八轮筛分恰好划出了下降边界](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L173)。** 对模 256 的 19 个保留类，任意正提升的前八轮都不下降；其余 237 类在前八轮必降。保留并不表示后面也不下降。另一个边界：[起点 1 的五轮终点是 2，而同串的第一个提升 33 到 29](https://github.com/op15066212/josephus-collatz-bridge/blob/aa16c2e9f05153c934b4491e1f41275213a801b8/ForwardSeatDescentThreshold.lean#L82)；这个类恰在 t=1 跨过终点下降门槛。独立脚本 `python -B scripts/check-seat-cycle-floor.py` 逐步复算了 8,188 组提升窗口；普遍结论由 Lean 验证。
 
+**[座号时钟给出有限块内的不降比例上界](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L29)。** 对任意起点 a≥147、任意奇步长 d 和 n≥1，在 a+d·i（0≤i<2^(8n)）这一整块里，前 8n 个加速步始终不低于起点的比例至多为 `(6561/8192)^n / 2`。不降迫使[座号时钟超过 13n](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L14)，也就是至少有 5n+1 个奇步；对整块求和的奇步计数矩则固定为 `3^(8n)`。这个上界给出有限停止时刻的经典密度一结论的一种推导（[Terras 1976](https://doi.org/10.4064/aa-30-3-241-252)，Everett 独立得出）：先固定 n 切分连续整数，首尾不完整块在密度极限中消失，再令 n 增大。这一步极限推论是文字推导；有限块不等式已经过 Lean 核验。
+
+**[密度小不等于不存在](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L60)。** 对每个 K，都存在一个至少为 147 的起点，前 K 轮全是奇步，因而整段不降。起点可以随 K 变化，这不是反例轨道。[每个正对齐的 256 起点块](https://github.com/op15066212/josephus-collatz-bridge/blob/522a05fa3a97330c831ea30cce167980c3c5f681/ForwardSeatWindowDensity.lean#L83)则精确有 19 个起点前八轮不降。独立复算：`python -B scripts/check-seat-cycle-floor.py`，对多组奇步长及 8、16 轮逐步验算。
+
 [实例 1351](https://github.com/op15066212/josephus-collatz-bridge/blob/8a7ece4fedceeb9ad5281a90e20480149562e228/ForwardSeatBudget.lean#L265)：前 78 个输入高度的最小值是 31，彼此不同；时钟为 127（49 个奇步），终点是 1154。在同一窗口、同一下界上，六次幂不等式不通过，九次幂不等式通过。独立按 127 个标准步复算并用整数比较复核；这不声称六次幂判据在所有更短前缀也失败。形式复现：`lake build` 和 `python -B verify.py`。
 
 **有限正向前缀同一圆环定理。** [`residualOrbitPath_in_one_circle`](https://github.com/op15066212/josephus-collatz-bridge/blob/3511338d5b069b2a0b039e8071f51654bb88e9ec/ChainReadingCollatz.lean#L4437) 对任一起点、期限 K 与固定回绕余数 a，证明存在一个 bulk，使前 K 条加速考拉兹转移边全部同时成为实际幸存座位逆图的边。该共同圆环存在，不代表 K 不变或圆环固定。
