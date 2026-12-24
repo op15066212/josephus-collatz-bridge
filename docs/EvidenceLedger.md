@@ -152,6 +152,8 @@
 
 [规范拼接进位等式](https://github.com/op15066212/josephus-collatz-bridge/blob/78f5e38a7713b6d21be4680e44a42258a5eb76a6/JosephusOrbitChart.lean#L779)及[两种括号的代表相同](https://github.com/op15066212/josephus-collatz-bridge/blob/78f5e38a7713b6d21be4680e44a42258a5eb76a6/JosephusOrbitChart.lean#L834)均经 Lean 核验。复现：`lake build JosephusOrbitChart`、`python -B scripts/check-josephus-orbit-chart.py`。
 
+[回返必为收缩型](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L881)，[正回返的精确整除判据](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L914)及[座号中的唯一性](https://github.com/op15066212/josephus-collatz-bridge/blob/8aa53e9f340bbc9604c03b63c8cfdef3a85bb262/JosephusOrbitChart.lean#L959)均经 Lean 核验。复现：`lake build JosephusOrbitChart`、`python -B scripts/check-josephus-orbit-chart.py`。
+
 [完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
 
 [首圈以后的有序排名压缩](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_after_firstSweep` 证明缩圈后按旋转排名继续计算，再映回原座号，保留任意长淘汰记录及剩余顺序。`equal_wrap_remainders_different_later_victims` 证明只记首圈奇相位和回绕余数不够，即使回绕后第一淘汰相同也不够。
