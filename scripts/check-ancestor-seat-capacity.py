@@ -53,12 +53,28 @@ def predicted_bulk(target: int, tail: int, depth: int) -> int:
     return least
 
 
+def endpoint_bulk(target: int, tail: int, depth: int) -> int:
+    """Same threshold with just the first and last capacity constraints."""
+    first_tail = tail - tail // 3
+    last_tail = first_tail
+    for _ in range(depth):
+        last_tail -= last_tail // 3
+    first_scale, last_scale = 2 * 3**depth, 2 ** (depth + 1)
+    first = (2**depth * target + 2 * first_tail + 1) // first_scale + 1
+    last = (target + 2 * last_tail + 1) // last_scale + 1
+    return max(first, last)
+
+
 def main() -> None:
     groups = paths = 0
     for target in range(25):
         for tail in range(7):
             for depth in range(5):
                 bulk = predicted_bulk(target, tail, depth)
+                if bulk != endpoint_bulk(target, tail, depth):
+                    raise AssertionError(("endpoint formula differs", target, tail, depth))
+                if endpoint_bulk(target, tail, depth + 1) > bulk:
+                    raise AssertionError(("deeper cone needs more bulk", target, tail, depth))
                 enough = lanes(tail, depth, bulk)
                 small = lanes(tail, depth, bulk - 1)
                 if len(read(2**depth * target, small)) == depth + 1:
@@ -77,6 +93,9 @@ def main() -> None:
     routes = read(5, small), read(16, small), read(5, enough), read(16, enough)
     if routes != ([13, 23], [], [13, 23], [29, 23]):
         raise AssertionError(("28/37-seat boundary changed", routes))
+    deep = lanes(1, 5, 1)
+    if any(len(read(start, deep)) != 6 for start in histories(8, 5)):
+        raise AssertionError("730-seat circle lost a depth-five history of 8")
     print(f"PASS: {groups} reverse cones, {paths} routes; 28/37-seat boundary reproduced")
 
 

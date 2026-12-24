@@ -443,6 +443,10 @@ REQUIRED = (
     'ChainReading.residualRawSeatAllHistories_capacity_iff',
     'ChainReading.residualRawSeatAllHistories_uniform_bulk',
     'ChainReading.residualRawSeatAllHistories_eight_capacity',
+    'ChainReading.residualReverseBulk_endpoints',
+    'ChainReading.residualReverseBulk_succ_le',
+    'ChainReading.residualReverseBulk_eq_one',
+    'ChainReading.residualReverseBulk_eight_depth_five',
 )
 
 

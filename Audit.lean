@@ -875,3 +875,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualRawSeatAllHistories_uniform_bulk
 #check ChainReading.residualRawSeatAllHistories_eight_capacity
 #print axioms ChainReading.residualRawSeatAllHistories_eight_capacity
+#check ChainReading.residualReverseBulk_endpoints
+#print axioms ChainReading.residualReverseBulk_endpoints
+#check ChainReading.residualReverseBulk_succ_le
+#print axioms ChainReading.residualReverseBulk_succ_le
+#check ChainReading.residualReverseBulk_eq_one
+#print axioms ChainReading.residualReverseBulk_eq_one
+#check ChainReading.residualReverseBulk_eight_depth_five
+#print axioms ChainReading.residualReverseBulk_eight_depth_five

@@ -6085,4 +6085,168 @@ theorem residualRawSeatAllHistories_eight_capacity (bulk : ℕ) :
   have h : residualOrbitBulkNeed (2^1*8) 1 (1+1) = 4 := by decide
   rw [h]
 
+/-- The largest cursor's capacity requirement at a particular reverse layer. -/
+def residualReverseFits (y a K bulk j : ℕ) : Prop :=
+  2^(K-j)*y+2*threeResidual (j+1) a+2 ≤ 2^(j+1)*(3^(K-j)*bulk)
+
+private theorem reverseFits_iff (y a K bulk : ℕ) :
+    residualOrbitBulkNeed (2^K*y) a (K+1) ≤ bulk ↔
+      ∀ j ≤ K, residualReverseFits y a K bulk j := by
+  let x := 2^K*y
+  let s := fun j ↦ JnextC.jiter (j+1) (TcIter j x)+3*a+2
+  have e := (residualRawSeatTrace_reads_iff x a K bulk s)
+  have c := residualRawSeatTrace_capacity_iff x a K bulk s
+  constructor
+  · intro cap j hj
+    have h := ((residualCursorSeat_eq_some_iff (by omega)).mp
+      (e.mp (c.mpr ⟨cap,fun _ _ ↦ rfl⟩) j hj)).1
+    simpa only [x,halving_trace_cursor y K j hj,residualReverseFits,
+      show K+1-(j+1) = K-j by omega] using h
+  · intro fit
+    apply (c.mp (e.mpr ?_)).1
+    intro j hj
+    have h := fit j hj
+    unfold residualReverseFits at h
+    refine (residualCursorSeat_eq_some_iff (by omega)).mpr ⟨?_,rfl⟩
+    simpa only [x,halving_trace_cursor y K j hj,show K+1-(j+1) = K-j by omega] using h
+
+private theorem threeResidual_succ_outer (k a : ℕ) :
+    threeResidual (k+1) a = threeResidual k a - threeResidual k a/3 := by
+  induction k generalizing a with
+  | zero => rfl
+  | succ k ih =>
+    change threeResidual (k+1) (a-a/3) =
+      threeResidual k (a-a/3)-threeResidual k (a-a/3)/3
+    exact ih _
+
+private theorem reverseFit_scales {K j b : ℕ} (hj : j < K) :
+    let C := 2^(j+1)*(3^(K-(j+1))*b)
+    2^(j+1)*(3^(K-j)*b) = 3*C ∧
+      2^((j+1)+1)*(3^(K-(j+1))*b) = 2*C := by
+  dsimp only
+  constructor
+  · rw [show K-j = (K-(j+1))+1 by omega,pow_succ]
+    ring
+  · rw [pow_succ]
+    ring
+
+private theorem reverseFit_next_intermediate {y a K b j : ℕ}
+    (pos : 0 < y) (hj : j+1 < K) (fit : residualReverseFits y a K b j) :
+    residualReverseFits y a K b (j+1) := by
+  obtain ⟨h1,h2⟩ := reverseFit_scales (b := b) (j := j) (K := K) (by omega)
+  simp only [residualReverseFits,h1,h2,threeResidual_succ_outer (j+1) a] at fit ⊢
+  let q := 2^(K-(j+2))*y
+  have hq : 0 < q := by dsimp [q]; positivity
+  have first : 2^(K-j)*y = 4*q := by
+    rw [show K-j = (K-(j+2))+2 by omega,pow_add]
+    dsimp [q]
+    ring
+  have second : 2^(K-(j+1))*y = 2*q := by
+    rw [show K-(j+1) = (K-(j+2))+1 by omega,pow_succ]
+    dsimp [q]
+    ring
+  rw [first] at fit
+  rw [second]
+  omega
+
+private theorem reverseFit_zero_previous {a K b j : ℕ}
+    (hj : j < K) (fit : residualReverseFits 0 a K b (j+1)) :
+    residualReverseFits 0 a K b j := by
+  obtain ⟨h1,h2⟩ := reverseFit_scales (b := b) (j := j) (K := K) hj
+  simp only [residualReverseFits,h1,h2,mul_zero,zero_add,
+    threeResidual_succ_outer (j+1) a] at fit ⊢
+  omega
+
+/-- Only the first and last sweeps matter for fitting the entire reverse cone.
+Intermediate sweeps impose no extra bulk requirement. -/
+theorem residualReverseBulk_endpoints (y a K bulk : ℕ) :
+    residualOrbitBulkNeed (2^K*y) a (K+1) ≤ bulk ↔
+      residualReverseFits y a K bulk 0 ∧ residualReverseFits y a K bulk K := by
+  rw [reverseFits_iff]
+  constructor
+  · exact fun h ↦ ⟨h 0 (Nat.zero_le _),h K le_rfl⟩
+  · rintro ⟨first,last⟩ j hj
+    by_cases hy : y = 0
+    · subst y
+      have back (d : ℕ) (hd : d ≤ K) : residualReverseFits 0 a K bulk (K-d) := by
+        induction d with
+        | zero => simpa using last
+        | succ d ih =>
+          apply reverseFit_zero_previous (by omega)
+          rw [show K-(d+1)+1 = K-d by omega]
+          exact ih (by omega)
+      simpa only [show K-(K-j) = j by omega] using back (K-j) (by omega)
+    · by_cases eq : j = K
+      · simpa only [eq] using last
+      have inner : j < K := by omega
+      clear hj eq last
+      induction j with
+      | zero => exact first
+      | succ j ih =>
+        exact reverseFit_next_intermediate (by omega) inner (ih (by omega))
+
+/-- With fixed endpoint and initial tail, a deeper cone never needs more bulk. -/
+theorem residualReverseBulk_succ_le (y a K : ℕ) :
+    residualOrbitBulkNeed (2^(K+1)*y) a (K+2) ≤
+      residualOrbitBulkNeed (2^K*y) a (K+1) := by
+  let b := residualOrbitBulkNeed (2^K*y) a (K+1)
+  have old : _ ≤ b := le_rfl
+  obtain ⟨start,finish⟩ := (residualReverseBulk_endpoints y a K b).mp old
+  change residualOrbitBulkNeed (2^(K+1)*y) a ((K+1)+1) ≤ b
+  apply (residualReverseBulk_endpoints y a (K+1) b).mpr
+  constructor
+  · simp only [residualReverseFits,Nat.sub_zero,pow_succ] at start ⊢
+    -- Keep the two variable products opaque; the capacity triples and the cursor doubles.
+    change 2^K*y+2*threeResidual 1 a+2 ≤ 2*(3^K*b) at start
+    change (2^K*2)*y+2*threeResidual 1 a+2 ≤ 2*((3^K*3)*b)
+    rw [show (2^K*2)*y = 2*(2^K*y) by ring,
+      show (3^K*3)*b = 3*(3^K*b) by ring]
+    omega
+  · simp only [residualReverseFits,Nat.sub_self,pow_zero,one_mul] at finish ⊢
+    rw [pow_succ]
+    have ht := Nat.sub_le (threeResidual (K+1) a) (threeResidual (K+1) a/3)
+    rw [threeResidual_succ_outer (K+1) a]
+    rw [show (2^(K+1)*2)*b = 2*(2^(K+1)*b) by ring]
+    omega
+
+private theorem succ_le_two_pow_for_bulk (K : ℕ) : K+2 ≤ 2^(K+1) := by
+  induction K with
+  | zero => decide
+  | succ K ih =>
+    rw [pow_succ]
+    omega
+
+/-- A sufficiently deep reverse cone fits at bulk one, and zero bulk
+never suffices. Population still grows as 3^(K+1)+a. -/
+theorem residualReverseBulk_eq_one (y a K : ℕ) (deep : y+2*a ≤ K) :
+    residualOrbitBulkNeed (2^K*y) a (K+1) = 1 := by
+  apply le_antisymm
+  · apply (residualReverseBulk_endpoints y a K 1).mpr
+    constructor
+    · simp only [residualReverseFits,Nat.sub_zero,mul_one]
+      change 2^K*y+2*threeResidual 1 a+2 ≤ 2*3^K
+      have ht := threeResidual_le 1 a
+      have pow : 1 ≤ (2:ℕ)^K := Nat.one_le_pow _ _ (by decide)
+      have h := Nat.mul_le_mul_right (2*a+2) pow
+      rw [one_mul] at h
+      calc
+        _ ≤ 2^K*y+2^K*(2*a+2) := by omega
+        _ ≤ (K+2)*2^K := by
+          rw [← mul_add,mul_comm (K+2)]
+          exact Nat.mul_le_mul_left _ (by omega)
+        _ ≤ _ := two_mul_three_pow_lower K
+    · simp only [residualReverseFits,Nat.sub_self,pow_zero,one_mul,mul_one]
+      exact (show y+2*threeResidual (K+1) a+2 ≤ K+2 by
+        have h := threeResidual_le (K+1) a
+        omega).trans (succ_le_two_pow_for_bulk K)
+  · by_contra h
+    have zero : residualOrbitBulkNeed (2^K*y) a (K+1) ≤ 0 := by omega
+    have e := ((residualReverseBulk_endpoints y a K 0).mp zero).2
+    simp [residualReverseFits] at e
+
+/-- At tail one the full cone of 8 needs bulk four at depth one, but only
+bulk one at depth five. -/
+theorem residualReverseBulk_eight_depth_five :
+    residualOrbitBulkNeed (2^5*8) 1 6 = 1 := by decide
+
 end ChainReading
