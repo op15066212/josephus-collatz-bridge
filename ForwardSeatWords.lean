@@ -522,4 +522,67 @@ theorem forward_terminal_seat_order_tail_iff_hits_one (x : ℕ) :
   · rintro ⟨N,endEq⟩
     exact ⟨N,fun i ↦ (forward_seat_rise_restart x N i).trans (by rw [endEq]; exact alternating i)⟩
 
+/-- Compute the returning start of the periodic extension of a word.
+Use a positive reference in [1, 2^K] to cover every possible start. -/
+def seatPrefixLoopStart (x K : ℕ) : Option ℕ :=
+  let b := TcIter K x
+  let A := 2^K
+  let B := 3^oddCount K x
+  let D := A-B
+  if 0 < x ∧ 0 < K ∧ B < A ∧ x ≤ b ∧ D ∣ (b-x)
+  then some (x+A*((b-x)/D))
+  else none
+
+/-- The executable test produces exactly the positive realization,
+with no false positive or false negative on canonical positive inputs. -/
+theorem seatPrefixLoopStart_eq_some_iff {x K y : ℕ} (hx : 0 < x)
+    (small : x ≤ 2^K) (hk : 0 < K) :
+    seatPrefixLoopStart x K = some y ↔ 0 < y ∧ RepeatsSeatPrefix x K y := by
+  let b := TcIter K x
+  let A := 2^K
+  let B := 3^oddCount K x
+  let D := A-B
+  let c := (b-x)/D
+  have sound (good : B < A ∧ x ≤ b ∧ D ∣ (b-x)) :
+      0 < x+A*c ∧ RepeatsSeatPrefix x K (x+A*c) := by
+    obtain ⟨gap,high,dvd⟩ := good
+    refine ⟨by omega,(repeatsSeatPrefix_iff_return_and_word hk).mpr ⟨?_,?_⟩⟩
+    · exact (sameSeatOrderWord_iff_forwardParity ..).mpr (forward_shift_word_affine x K c).1
+    · rw [(forward_shift_word_affine x K c).2.2]
+      change b+B*c = x+A*c
+      have eq : A*c = D*c+B*c := by
+        have sum : D+B = A := Nat.sub_add_cancel gap.le
+        rw [← Nat.add_mul,sum]
+      have times : D*c = b-x := by rw [mul_comm]; exact Nat.div_mul_cancel dvd
+      rw [eq,times]
+      omega
+  by_cases good : B < A ∧ x ≤ b ∧ D ∣ (b-x)
+  · have sc := sound good
+    unfold seatPrefixLoopStart
+    change (if 0 < x ∧ 0 < K ∧ B < A ∧ x ≤ b ∧ D ∣ (b-x)
+      then some (x+A*c) else none) = some y ↔ _
+    rw [ite_eq_left ⟨hx,hk,good⟩]
+    constructor
+    · intro h
+      exact (Option.some.inj h) ▸ sc
+    · intro h
+      have same : ∀ l, SameSeatOrderWord (x+A*c) y l := fun l i _ ↦
+        (sc.2 i).trans (h.2 i).symm
+      exact congrArg some (forward_infinite_seat_order_start_unique same)
+  · have no : ¬ ∃ y > 0, RepeatsSeatPrefix x K y :=
+      fun h ↦ good ((forward_seat_prefix_global_repetition_test hx small hk).mp h)
+    unfold seatPrefixLoopStart
+    change (if 0 < x ∧ 0 < K ∧ B < A ∧ x ≤ b ∧ D ∣ (b-x)
+      then some (x+A*c) else none) = some y ↔ _
+    rw [ite_eq_right (fun h ↦ good h.2.2)]
+    constructor
+    · intro h
+      cases h
+    · exact fun h ↦ (no ⟨y,h⟩).elim
+
+/-- The alternating two-bit loop is accepted and the alternating-looking
+five-bit block with an odd-length seam is rejected. -/
+theorem seatPrefixLoopStart_small_examples :
+    seatPrefixLoopStart 1 2 = some 1 ∧ seatPrefixLoopStart 1 5 = none := by decide
+
 end ChainReading

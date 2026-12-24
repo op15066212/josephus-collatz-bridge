@@ -1114,3 +1114,7 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_eventually_periodic_seat_order_iff_orbit_repeats
 #check ChainReading.forward_terminal_seat_order_tail_iff_hits_one
 #print axioms ChainReading.forward_terminal_seat_order_tail_iff_hits_one
+#check ChainReading.seatPrefixLoopStart_eq_some_iff
+#print axioms ChainReading.seatPrefixLoopStart_eq_some_iff
+#check ChainReading.seatPrefixLoopStart_small_examples
+#print axioms ChainReading.seatPrefixLoopStart_small_examples

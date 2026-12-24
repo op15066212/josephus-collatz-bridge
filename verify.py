@@ -561,6 +561,8 @@ REQUIRED = (
     'ChainReading.forward_repeated_five_seat_prefix_impossible',
     'ChainReading.forward_eventually_periodic_seat_order_iff_orbit_repeats',
     'ChainReading.forward_terminal_seat_order_tail_iff_hits_one',
+    'ChainReading.seatPrefixLoopStart_eq_some_iff',
+    'ChainReading.seatPrefixLoopStart_small_examples',
 )
 
 
