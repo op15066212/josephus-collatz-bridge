@@ -32,6 +32,8 @@ jobs:
           package-manager-cache: false
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
+      - run: python3 -B scripts/search-least-uncovered-residues.py --selftest
+      - run: python3 -B scripts/search-least-uncovered-residues.py
       - run: node scripts/check-shared-lean-dependencies.mjs --selftest
       - run: python3 -B -m unittest test_workspace_inventory -v
   build:
