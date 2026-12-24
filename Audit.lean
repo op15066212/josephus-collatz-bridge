@@ -845,3 +845,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualSeatWorldChangeTail_offset
 #check ChainReading.residualSeatWorldNext_iterate
 #print axioms ChainReading.residualSeatWorldNext_iterate
+#check ChainReading.residualSeatValue_next
+#print axioms ChainReading.residualSeatValue_next
+#check ChainReading.residualSeatPhaseNext_equiv
+#print axioms ChainReading.residualSeatPhaseNext_equiv
+#check ChainReading.residualSeatWorld_no_positive_return
+#print axioms ChainReading.residualSeatWorld_no_positive_return
+#check ChainReading.residualSeatPhase_return_iff
+#print axioms ChainReading.residualSeatPhase_return_iff
+#check ChainReading.residualSeatPhase_terminal_return
+#print axioms ChainReading.residualSeatPhase_terminal_return
+#check ChainReading.residualSeatPhase_factor_iff
+#print axioms ChainReading.residualSeatPhase_factor_iff

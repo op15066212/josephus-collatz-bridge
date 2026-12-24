@@ -428,6 +428,12 @@ REQUIRED = (
     'ChainReading.residualSeatWorldChangeTail_next',
     'ChainReading.residualSeatWorldChangeTail_offset',
     'ChainReading.residualSeatWorldNext_iterate',
+    'ChainReading.residualSeatValue_next',
+    'ChainReading.residualSeatPhaseNext_equiv',
+    'ChainReading.residualSeatWorld_no_positive_return',
+    'ChainReading.residualSeatPhase_return_iff',
+    'ChainReading.residualSeatPhase_terminal_return',
+    'ChainReading.residualSeatPhase_factor_iff',
 )
 
 

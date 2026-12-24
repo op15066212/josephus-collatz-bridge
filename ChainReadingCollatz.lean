@@ -5808,4 +5808,111 @@ theorem residualSeatWorldNext_iterate (a j r k : ℕ) :
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, residualSeatWorldNext_equiv, TcIter_succ, Nat.add_assoc]
 
+/-- Decode the state without retaining its sweep. -/
+def residualSeatValue {a : ℕ} (p : ResidualSeatWorld a) : ℕ :=
+  ((residualSeatWorldEquiv a).symm p).2
+
+@[simp] theorem residualSeatValue_equiv (a j r : ℕ) :
+    residualSeatValue (residualSeatWorldEquiv a (j,r)) = r := by
+  simp [residualSeatValue]
+
+theorem residualSeatValue_next {a : ℕ} (p : ResidualSeatWorld a) :
+    residualSeatValue (residualSeatWorldNext p) = Tc (residualSeatValue p) := by
+  obtain ⟨⟨j,r⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective p
+  rw [residualSeatWorldNext_equiv]
+  simp
+
+/-- Identify readouts of the same cursor, not readouts of the same raw seat. -/
+def residualSeatPhaseSetoid (a : ℕ) : Setoid (ResidualSeatWorld a) where
+  r p q := residualSeatValue p = residualSeatValue q
+  iseqv := ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩
+
+abbrev ResidualSeatPhase (a : ℕ) := Quotient (residualSeatPhaseSetoid a)
+
+def residualSeatPhase {a : ℕ} (p : ResidualSeatWorld a) : ResidualSeatPhase a :=
+  Quotient.mk _ p
+
+/-- Each state class has exactly one decoded cursor, and a representative
+at sweep one. -/
+def residualSeatPhaseEquiv (a : ℕ) : ResidualSeatPhase a ≃ ℕ where
+  toFun := Quotient.lift residualSeatValue (fun _ _ same ↦ same)
+  invFun r := residualSeatPhase (residualSeatWorldEquiv a (0,r))
+  left_inv p := by
+    induction p using Quotient.inductionOn with
+    | _ p =>
+      apply Quotient.sound
+      exact residualSeatValue_equiv a 0 (residualSeatValue p)
+  right_inv r := residualSeatValue_equiv a 0 r
+
+/-- The successor descends because states with equal decoded cursors have
+equal decoded successors. -/
+def residualSeatPhaseNext {a : ℕ} : ResidualSeatPhase a → ResidualSeatPhase a :=
+  Quotient.lift (fun p ↦ residualSeatPhase (residualSeatWorldNext p))
+    (fun p q h ↦ by
+      apply Quotient.sound
+      change residualSeatValue (residualSeatWorldNext p) = residualSeatValue (residualSeatWorldNext q)
+      rw [residualSeatValue_next, residualSeatValue_next]
+      exact congrArg Tc h)
+
+theorem residualSeatPhaseNext_equiv {a : ℕ} (q : ResidualSeatPhase a) :
+    residualSeatPhaseEquiv a (residualSeatPhaseNext q) = Tc (residualSeatPhaseEquiv a q) := by
+  induction q using Quotient.inductionOn with
+  | _ p => exact residualSeatValue_next p
+
+/-- In the layered graph no node returns to itself in positive time,
+even over an orbit already known to be periodic. -/
+theorem residualSeatWorld_no_positive_return {a : ℕ} (p : ResidualSeatWorld a)
+    {k : ℕ} (hk : 0 < k) : (residualSeatWorldNext (a := a))^[k] p ≠ p := by
+  obtain ⟨⟨j,r⟩,rfl⟩ := (residualSeatWorldEquiv a).surjective p
+  rw [residualSeatWorldNext_iterate]
+  intro eq
+  have e := congrArg Prod.fst ((residualSeatWorldEquiv a).injective eq)
+  change j+k = j at e
+  omega
+
+/-- After identifying decoded states, positive returns are reflected exactly,
+not all excluded by the increasing sweep coordinate. -/
+theorem residualSeatPhase_return_iff {a : ℕ} (q : ResidualSeatPhase a) (k : ℕ) :
+    (residualSeatPhaseNext (a := a))^[k] q = q ↔
+      TcIter k (residualSeatPhaseEquiv a q) = residualSeatPhaseEquiv a q := by
+  have e : residualSeatPhaseEquiv a ((residualSeatPhaseNext (a := a))^[k] q) =
+      TcIter k (residualSeatPhaseEquiv a q) := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', residualSeatPhaseNext_equiv, ih, TcIter_succ]
+  rw [← e]
+  exact (residualSeatPhaseEquiv a).injective.eq_iff.symm
+
+/-- The known 1–2 accelerated cycle returns in the quotient. -/
+theorem residualSeatPhase_terminal_return (a : ℕ) :
+    let p := residualSeatPhase (residualSeatWorldEquiv a (0,1))
+    residualSeatPhaseNext (residualSeatPhaseNext p) = p ∧ residualSeatPhaseNext p ≠ p := by
+  let p := residualSeatPhase (residualSeatWorldEquiv a (0,1))
+  have v : residualSeatPhaseEquiv a p = 1 := residualSeatValue_equiv a 0 1
+  constructor
+  · apply (residualSeatPhaseEquiv a).injective
+    rw [residualSeatPhaseNext_equiv, residualSeatPhaseNext_equiv, v]
+    decide
+  · intro h
+    have e := congrArg (residualSeatPhaseEquiv a) h
+    rw [residualSeatPhaseNext_equiv, v] at e
+    exact (by decide : Tc 1 ≠ 1) e
+
+/-- Universal property: a function on original seats factors uniquely
+through the phase quotient exactly when it is constant on decoded states. -/
+theorem residualSeatPhase_factor_iff {a : ℕ} {Y : Type*} (f : ResidualSeatWorld a → Y) :
+    (∃! g : ResidualSeatPhase a → Y, ∀ p, g (residualSeatPhase p) = f p) ↔
+      ∀ p q, residualSeatValue p = residualSeatValue q → f p = f q := by
+  constructor
+  · rintro ⟨g,h,_⟩ p q same
+    have eq : residualSeatPhase p = residualSeatPhase q := Quotient.sound same
+    exact (h p).symm.trans ((congrArg g eq).trans (h q))
+  · intro invariant
+    refine ⟨Quotient.lift f invariant, fun _ ↦ rfl, ?_⟩
+    intro g h
+    funext q
+    induction q using Quotient.inductionOn with
+    | _ p => exact h p
+
 end ChainReading
