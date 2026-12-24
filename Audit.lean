@@ -21,6 +21,7 @@ import ForwardSeatFirstContraction
 import ForwardSeatPrefixCount
 import ForwardSeatOddTail
 import ForwardSeatMixedTail
+import ForwardSeatOffsetBound
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1334,6 +1335,18 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatPrefixCount_first_drop_exists_iff
 #check ChainReading.seat_first_drop_band_unique
 #print axioms ChainReading.seat_first_drop_band_unique
+#check ChainReading.seat_oddCount_le
+#print axioms ChainReading.seat_oddCount_le
+#check ChainReading.seatAffineOffset_eq
+#print axioms ChainReading.seatAffineOffset_eq
+#check ChainReading.seatOffsetRow_upper
+#print axioms ChainReading.seatOffsetRow_upper
+#check ChainReading.seatOffsetRow_twenty_four
+#print axioms ChainReading.seatOffsetRow_twenty_four
+#check ChainReading.seat_first_contraction_is_first_drop_24
+#print axioms ChainReading.seat_first_contraction_is_first_drop_24
+#check ChainReading.seat_window_no_drop_iff_no_contraction_24
+#print axioms ChainReading.seat_window_no_drop_iff_no_contraction_24
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

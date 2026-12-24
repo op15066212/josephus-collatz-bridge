@@ -127,17 +127,13 @@ theorem seatPrefixCount_eq_lift_card (k q t : ℕ) (big : k ≤ 3*t) :
   simp only [seat_window_stable_lifts x k t big,(forward_shift_word_affine x k t).2.1]
   rfl
 
-private theorem seatPrefixOdd_le (k x : ℕ) : oddCount k x ≤ k := by
-  induction k with
-  | zero => simp [oddCount]
-  | succ k ih => rw [oddCount_succ]; split <;> omega
 
 theorem seatPrefixCount_eq_zero_of_lt {k q : ℕ} (high : k < q) : seatPrefixCount k q = 0 := by
   unfold seatPrefixCount
   apply sum_eq_zero
   intro x _
   unfold seatPrefixMark
-  exact ite_eq_right (fun ⟨_,e⟩ ↦ (Nat.not_lt_of_ge (e ▸ seatPrefixOdd_le k x)) high)
+  exact ite_eq_right (fun ⟨_,e⟩ ↦ (Nat.not_lt_of_ge (e ▸ seat_oddCount_le k x)) high)
 
 /-- Compute one array of counts per depth. Every cell uses only two
 entries from the previous row, not any enumeration of start values. -/
@@ -172,7 +168,7 @@ theorem seatPrefixCount_total (k : ℕ) :
   refine sum_congr rfl ?_
   intro x _
   by_cases safe : seatPrefixSafe k x
-  · have ix : oddCount k x ∈ range (k+1) := mem_range.mpr (by have := seatPrefixOdd_le k x; omega)
+  · have ix : oddCount k x ∈ range (k+1) := mem_range.mpr (by have := seat_oddCount_le k x; omega)
     simp only [seatPrefixMark,safe,true_and,ite_true,sum_ite_eq,ite_eq_left ix]
   · simp [seatPrefixMark,safe]
 
@@ -382,7 +378,7 @@ private theorem seatPrefixCount_pos_iff (k q : ℕ) :
   constructor
   · rintro ⟨x,hx⟩
     obtain ⟨safe,count⟩ := (mem_filter.mp hx).2
-    exact ⟨count ▸ seatPrefixOdd_le k x,count ▸ safe k le_rfl⟩
+    exact ⟨count ▸ seat_oddCount_le k x,count ▸ safe k le_rfl⟩
   · rintro ⟨qk,high⟩
     let w (i : ℕ) : ℕ := if i<q then 1 else 0
     obtain ⟨x,⟨hx,word⟩,_⟩ := forward_parity_word_canonical k w

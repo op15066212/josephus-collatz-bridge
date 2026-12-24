@@ -45,7 +45,7 @@ theorem seat_first_contraction_drop {x k : ℕ} (gap : 3^oddCount k x < 2^k)
       Nat.add_lt_add_left large _
     _ = _ := by rw [← Nat.add_mul,Nat.add_sub_of_le gap.le]; ring
 
-private theorem seat_oddCount_le (k x : ℕ) : oddCount k x ≤ k := by
+theorem seat_oddCount_le (k x : ℕ) : oddCount k x ≤ k := by
   induction k with
   | zero => simp [oddCount]
   | succ k ih => rw [oddCount_succ]; split <;> omega
