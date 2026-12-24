@@ -604,4 +604,171 @@ theorem forward_lattice_clock_example_343 :
   · rw [clock,u,v]
     decide
 
+
+/-- Count input visits to a residue class, with multiplicity. -/
+def forwardResidueVisits (x r : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k+1 => forwardResidueVisits x r k + if TcIter k x%6 = r then 1 else 0
+
+/-- A unit of residue balance is present exactly at heights congruent to 1 mod 3. -/
+def modThreeCharge (y : ℕ) : ℕ := if y%3 = 1 then 1 else 0
+
+private theorem mod_three_charge_step {y : ℕ} (h : y%3 ≠ 0) :
+    modThreeCharge (Tc y) + (if y%6 = 1 then 1 else 0) +
+      2*(if y%6 = 4 then 1 else 0) =
+      modThreeCharge y + (if y%2 = 0 then 1 else 0) := by
+  rcases Nat.mod_two_eq_zero_or_one y with e | o
+  · have step := after_even_residue_flip e h
+    unfold modThreeCharge
+    rw [step]
+    split_ifs <;> omega
+  · have step := after_odd_residue_two o
+    unfold modThreeCharge
+    rw [step]
+    split_ifs <;> omega
+
+/-- Exact transition balance on a prefix outside the multiples of three.
+The endpoint terms are needed even when the prefix contains no odd input. -/
+theorem forward_mod_three_visit_balance {x : ℕ} (h3 : x%3 ≠ 0) (K : ℕ) :
+    modThreeCharge (TcIter K x) + forwardResidueVisits x 1 K + 2*forwardResidueVisits x 4 K +
+      oddCount K x = modThreeCharge x + K := by
+  induction K with
+  | zero => simp [forwardResidueVisits,oddCount,TcIter]
+  | succ k ih =>
+    have step := mod_three_charge_step (forward_avoids_three_of_start h3 k)
+    rw [TcIter_succ,forwardResidueVisits,forwardResidueVisits,oddCount_succ]
+    by_cases h : TcIter k x%2 = 0 <;> simp only [h,ite_true,ite_false] at step ⊢ <;> omega
+
+/-- A closed window must spend one even input per odd class-1 visit,
+plus pairs of even inputs counted by class 4. Recorded in the seat clock,
+this yields a nonnegative slack and an exact parity condition. -/
+theorem forward_closed_seat_residue_balance {x K : ℕ} (h3 : x%3 ≠ 0)
+    (closed : TcIter K x = x) :
+    adaptiveRawOrderClock x K +
+      (forwardResidueVisits x 1 K + 2*forwardResidueVisits x 4 K) = 2*K := by
+  have h := forward_mod_three_visit_balance h3 K
+  rw [closed] at h
+  rw [adaptiveRawOrderClock_eq]
+  omega
+
+/-- In particular, the odd class-1 visit count has the same parity
+as the number of even inputs on every closed coprime window. -/
+theorem forward_closed_seat_class_one_parity {x K : ℕ} (h3 : x%3 ≠ 0)
+    (closed : TcIter K x = x) :
+    forwardResidueVisits x 1 K ≤ 2*K - adaptiveRawOrderClock x K ∧
+    forwardResidueVisits x 1 K%2 = adaptiveRawOrderClock x K%2 := by
+  have h := forward_closed_seat_residue_balance h3 closed
+  omega
+
+/-- Start and end charges cannot simply be dropped for an open prefix.
+The open window 5 → 8 → 4 violates the closed-window parity condition. -/
+theorem forward_open_seat_charge_counterexample :
+    TcIter 2 5 = 4 ∧ modThreeCharge (TcIter 2 5) = 1 ∧ modThreeCharge 5 = 0 ∧
+    forwardResidueVisits 5 1 2%2 ≠ adaptiveRawOrderClock 5 2%2 := by
+  rw [adaptiveRawOrderClock_eq]
+  decide
+
+private theorem forward_even_only_if_divisible_three {x : ℕ} (K : ℕ)
+    (h : TcIter K x%3 = 0) : 2^K*TcIter K x = x := by
+  induction K with
+  | zero => simp [TcIter]
+  | succ k ih =>
+    rw [TcIter_succ] at h ⊢
+    let y := TcIter k x
+    change Tc y%3 = 0 at h
+    change 2^(k+1)*Tc y = x
+    have hm : y%3 = 0 := by
+      by_contra ne
+      have tmp := forward_avoids_three_of_start ne 1
+      exact tmp (show TcIter 1 y%3 = 0 from h)
+    have he : y%2 = 0 := by
+      by_contra ne
+      have o : y%2 = 1 := by omega
+      rw [after_odd_residue_two o] at h
+      omega
+    have eq : 2*Tc y = y := by
+      simp only [Tc,he,ite_true]
+      have d := Nat.div_add_mod y 2
+      omega
+    rw [pow_succ,mul_assoc,eq]
+    exact ih hm
+
+/-- No nonzero point on a nonempty accelerated return is divisible by 3. -/
+theorem forward_return_avoids_three {x K : ℕ} (hx : 0 < x) (hk : 0 < K)
+    (closed : TcIter K x = x) : x%3 ≠ 0 := by
+  intro h
+  have eq := forward_even_only_if_divisible_three K (closed.symm ▸ h)
+  rw [closed] at eq
+  have p : 1 < 2^K := by
+    obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : K ≠ 0)
+    rw [pow_succ]
+    have h2 : 0 < (2:ℕ)^k := by positivity
+    omega
+  have gt := Nat.mul_lt_mul_of_pos_right p hx
+  omega
+
+/-- On every positive nonempty return, the seat-clock parity forces the
+parity of the class-1 visit count, including when distinctness is unknown. -/
+theorem forward_positive_return_seat_class_one_parity {x K : ℕ}
+    (hx : 0 < x) (hk : 0 < K) (closed : TcIter K x = x) :
+    forwardResidueVisits x 1 K ≤ 2*K - adaptiveRawOrderClock x K ∧
+    forwardResidueVisits x 1 K%2 = adaptiveRawOrderClock x K%2 :=
+  forward_closed_seat_class_one_parity (forward_return_avoids_three hx hk closed) closed
+
+/-- With no repeated odd input, odd-class visit counts coincide with the
+distinct-height cardinalities used by the exact lattice certificate. -/
+theorem forwardOddClassCount_eq_visits {x K r : ℕ} (oddR : r % 2 = 1)
+    (unique : ForwardOddInjective x K) :
+    forwardOddClassCount x K r = forwardResidueVisits x r K := by
+  induction K with
+  | zero => simp [forwardOddClassCount,forwardResidueVisits,forwardOddHeights]
+  | succ k ih =>
+    have hsmall : ForwardOddInjective x k := fun i hi j hj odd eq ↦
+      unique i (by omega) j (by omega) odd eq
+    have hc := ih hsmall
+    let y := TcIter k x
+    change ((forwardOddHeights x k).filter (·%6=r)).card = _ at hc
+    rw [forwardResidueVisits,forwardOddClassCount,forwardOddHeights]
+    change ((if y%2=0 then forwardOddHeights x k else insert y (forwardOddHeights x k)).filter
+      (·%6=r)).card = forwardResidueVisits x r k + (if y%6=r then 1 else 0)
+    by_cases even : y%2=0
+    · have ne : y%6 ≠ r := by omega
+      simp only [even,ne,ite_true,ite_false,add_zero]
+      exact hc
+    · have odd : y%2=1 := by omega
+      have out : y ∉ forwardOddHeights x k := by
+        intro mem
+        obtain ⟨i,hi,eq,_⟩ := mem_forwardOddHeights.mp mem
+        exact (by omega : i ≠ k) (unique i (by omega) k (by omega) (eq ▸ odd) eq)
+      have no : y ∉ (forwardOddHeights x k).filter (·%6=r) :=
+        fun e ↦ out (Finset.mem_filter.mp e).1
+      simp only [even,ite_false,Finset.filter_insert]
+      by_cases same : y%6 = r
+      · simp only [same,ite_true]
+        rw [Finset.card_insert_of_notMem no,hc]
+      · simp only [same,ite_false,add_zero]
+        exact hc
+
+/-- On a positive first return, class-1 input heights used in the lattice
+budget have the parity of the original-seat clock. -/
+theorem forward_return_lattice_class_one_parity {x K : ℕ}
+    (hx : 0 < x) (hk : 0 < K) (closed : TcIter K x = x)
+    (unique : ForwardOddInjective x K) :
+    forwardOddClassCount x K 1 ≤ 2*K - adaptiveRawOrderClock x K ∧
+    forwardOddClassCount x K 1%2 = adaptiveRawOrderClock x K%2 := by
+  rw [forwardOddClassCount_eq_visits (by decide) unique]
+  exact forward_positive_return_seat_class_one_parity hx hk closed
+
+/-- Two depth-two windows have the same total seat clock. The window
+starting at 1 closes; the one starting at 5 is ruled out by residue parity. -/
+theorem forward_equal_clock_different_return_1_5 :
+    adaptiveRawOrderClock 1 2 = adaptiveRawOrderClock 5 2 ∧
+    TcIter 2 1 = 1 ∧ TcIter 2 5 ≠ 5 := by
+  refine ⟨?_,by decide,?_⟩
+  · rw [adaptiveRawOrderClock_eq,adaptiveRawOrderClock_eq]
+    decide
+  · intro h
+    have good := forward_positive_return_seat_class_one_parity (by decide) (by decide) h
+    exact forward_open_seat_charge_counterexample.2.2.2 good.2
+
 end ChainReading

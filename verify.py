@@ -523,6 +523,15 @@ REQUIRED = (
     'ChainReading.forward_lattice_class_budget',
     'ChainReading.forward_lattice_class_clock_descent',
     'ChainReading.forward_lattice_clock_example_343',
+    'ChainReading.forward_mod_three_visit_balance',
+    'ChainReading.forward_closed_seat_residue_balance',
+    'ChainReading.forward_closed_seat_class_one_parity',
+    'ChainReading.forward_open_seat_charge_counterexample',
+    'ChainReading.forward_return_avoids_three',
+    'ChainReading.forward_positive_return_seat_class_one_parity',
+    'ChainReading.forwardOddClassCount_eq_visits',
+    'ChainReading.forward_return_lattice_class_one_parity',
+    'ChainReading.forward_equal_clock_different_return_1_5',
 )
 
 
