@@ -639,6 +639,10 @@ REQUIRED = (
     'ChainReading.seatWindow_no_drop_count',
     'ChainReading.seatWindow_no_uniform_deadline',
     'ChainReading.seatWindow_eight_aligned_count',
+    'OrbitMass.progression_weighted_moment',
+    'OrbitMass.progression_weighted_tail',
+    'ChainReading.seatWindow_weighted_no_drop_count',
+    'ChainReading.seatWindow_weighted_fraction_bound',
 )
 
 

@@ -25,19 +25,77 @@ private theorem shift (k x u : ℕ) :
     TcIter k (x+2^k*u) = TcIter k x + 3^oddCount k x*u :=
   (ChainReading.forward_shift_word_affine x k u).2
 
-/-- 任意偏移与奇步长的等差数列上，奇数轮计数矩不变。 -/
-theorem progression_moment (k a d : ℕ) (od : d%2=1) :
-    ∑ i ∈ range (2^k), 2^oddCount k (a+d*i) = 3^k := by
+private theorem weighted_count_le (k x : ℕ) : oddCount k x ≤ k := by
   induction k with
   | zero => simp [oddCount]
+  | succ k ih => rw [oddCount_succ]; split <;> omega
+
+/-- Weight each even step by e and each odd step by o. Over a complete
+binary-residue block in any odd-step progression, the total weight
+is exactly (e+o)^k. -/
+theorem progression_weighted_moment (k a d e o : ℕ) (od : d%2=1) :
+    ∑ i ∈ range (2^k), e^(k-oddCount k (a+d*i))*o^oddCount k (a+d*i) = (e+o)^k := by
+  let w (k x : ℕ) := e^(k-oddCount k x)*o^oddCount k x
+  change (∑ i ∈ range (2^k), w k (a+d*i)) = _
+  have step (k x : ℕ) : w (k+1) x = w k x * (if TcIter k x%2=0 then e else o) := by
+    dsimp [w]
+    rw [oddCount_succ]
+    have q := weighted_count_le k x
+    split
+    · simp only [Nat.add_zero]
+      rw [show k+1-oddCount k x = k-oddCount k x+1 by omega,pow_succ]
+      ac_rfl
+    · rw [Nat.add_sub_add_right,pow_succ,mul_assoc]
+  induction k with
+  | zero => simp [w,oddCount]
   | succ k ih =>
     rw [pow_succ,mul_two,sum_range_add,← sum_add_distrib,pow_succ,← ih,sum_mul]
     refine sum_congr rfl ?_
     intro i _
-    obtain ⟨h,b⟩ := shift k (a+d*i) d
-    have o : 3^oddCount k (a+d*i)*d%2=1 := by rw [Nat.mul_mod,Nat.pow_mod,od];simp
-    rw [show a+d*(2^k+i)=a+d*i+2^k*d by ring,oddCount_succ,oddCount_succ,h,b,pow_add,pow_add]
-    split <;> split <;> norm_num <;> omega
+    let x := a+d*i
+    obtain ⟨h,b⟩ := shift k x d
+    have p : 3^oddCount k x*d%2=1 := by rw [Nat.mul_mod,Nat.pow_mod,od]; simp
+    rw [show a+d*(2^k+i)=x+2^k*d by dsimp [x];ring,step,step,b]
+    change w k x * _ + w k (x+2^k*d) * _ = w k x * _
+    have same : w k (x+2^k*d) = w k x := by simp only [w,h]
+    rw [same,← mul_add]
+    congr 1
+    change (if TcIter k x%2=0 then e else o) +
+      (if (TcIter k x+3^oddCount k x*d)%2=0 then e else o) = e+o
+    rw [Nat.add_mod _ (3^oddCount k x*d),p]
+    have q := Nat.mod_lt (TcIter k x) (by decide : 0 < 2)
+    by_cases z : TcIter k x%2=0
+    · simp [z]
+    · have one : TcIter k x%2=1 := by omega
+      simp [one,add_comm]
+
+/-- A uniform lower bound on the odd count forces a weighted mass per
+member of any selected set of indices. -/
+theorem progression_weighted_tail (a d k b e o : ℕ) (od : d%2=1) (eo : e ≤ o)
+    (S : Finset ℕ) (inside : S ⊆ range (2^k)) (lower : ∀ i ∈ S, b ≤ oddCount k (a+d*i)) :
+    S.card * (e^(k-b)*o^b) ≤ (e+o)^k := by
+  have one (i : ℕ) (hi : i ∈ S) : e^(k-b)*o^b ≤ e^(k-oddCount k (a+d*i))*o^oddCount k (a+d*i) := by
+    let q := oddCount k (a+d*i)
+    change _ ≤ e^(k-q)*o^q
+    have qk : q ≤ k := weighted_count_le k (a+d*i)
+    have bq : b ≤ q := lower i hi
+    calc
+      _ = (e^(k-q)*o^b)*e^(q-b) := by
+        rw [show k-b = k-q+(q-b) by omega,pow_add]; ac_rfl
+      _ ≤ (e^(k-q)*o^b)*o^(q-b) := by
+        exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left eo _)
+      _ = _ := by rw [mul_assoc,← pow_add,Nat.add_sub_cancel' bq]
+  calc
+    _ = ∑ _i ∈ S, e^(k-b)*o^b := by simp
+    _ ≤ ∑ i ∈ S, e^(k-oddCount k (a+d*i))*o^oddCount k (a+d*i) := sum_le_sum one
+    _ ≤ ∑ i ∈ range (2^k), e^(k-oddCount k (a+d*i))*o^oddCount k (a+d*i) :=
+      sum_le_sum_of_subset_of_nonneg inside (fun _ _ _ ↦ Nat.zero_le _)
+    _ = _ := progression_weighted_moment k a d e o od
+
+/-- 任意偏移与奇步长的等差数列上，奇数轮计数矩不变。 -/
+theorem progression_moment (k a d : ℕ) (od : d%2=1) :
+    ∑ i ∈ range (2^k), 2^oddCount k (a+d*i) = 3^k := by
+  simpa using progression_weighted_moment k a d 1 2 od
 #print axioms progression_moment
 
 theorem moment (k : ℕ) : ∑ x ∈ range (2^k), 2^oddCount k x = 3^k := by

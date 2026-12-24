@@ -1276,3 +1276,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatWindow_no_uniform_deadline
 #check ChainReading.seatWindow_eight_aligned_count
 #print axioms ChainReading.seatWindow_eight_aligned_count
+#check OrbitMass.progression_weighted_moment
+#print axioms OrbitMass.progression_weighted_moment
+#check OrbitMass.progression_weighted_tail
+#print axioms OrbitMass.progression_weighted_tail
+#check ChainReading.seatWindow_weighted_no_drop_count
+#print axioms ChainReading.seatWindow_weighted_no_drop_count
+#check ChainReading.seatWindow_weighted_fraction_bound
+#print axioms ChainReading.seatWindow_weighted_fraction_bound

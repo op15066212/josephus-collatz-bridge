@@ -4,6 +4,8 @@ Run from the public repository: python -B scripts/check-seat-cycle-floor.py
 These checks do not test whether a cycle exists at the arithmetic boundary.
 """
 
+from math import comb
+
 def step(x):
     return (3 * x + 1) // 2 if x % 2 else x // 2
 
@@ -105,6 +107,36 @@ def verify_odd_progression_counts():
     return rows
 
 
+def verify_weighted_windows():
+    checks = 0
+    for horizon in range(9):
+        size = 2**horizon
+        binomial = [comb(horizon, q) for q in range(horizon + 1)]
+        for start, stride in ((0, 1), (147, 3), (251, 5)):
+            histogram = [0] * (horizon + 1)
+            for i in range(size):
+                x = start + stride * i
+                odds = 0
+                for _ in range(horizon):
+                    odds += x % 2
+                    x = step(x)
+                histogram[odds] += 1
+            if histogram != binomial:
+                raise AssertionError(("parity histogram", horizon, start, stride, histogram))
+            for even, odd in ((0, 0), (0, 1), (1, 2), (10, 17), (13, 1)):
+                mass = sum(c * even ** (horizon - q) * odd**q for q, c in enumerate(histogram))
+                if mass != (even + odd) ** horizon:
+                    raise AssertionError(("weighted mass", histogram, even, odd))
+                checks += 1
+    for n in (1, 2, 3, 8, 16):
+        # Independent binomial tail capacity, not a measured orbit count.
+        horizon = 27 * n
+        tail = sum(comb(horizon, q) for q in range(17 * n + 1, horizon + 1))
+        if tail * 17 * 5**n > 10 * 2**n * 2**horizon:
+            raise AssertionError(("binomial capacity", n, tail))
+    return checks
+
+
 def main():
     slowest = slowest_to_one(range(1, 4096), 150)
     first = first_not_excluded(4096, 233)
@@ -115,6 +147,7 @@ def main():
     if mask != exact_mask or lift_descent_threshold(1, 5) != 1:
         raise AssertionError(("exact mask or threshold", mask, exact_mask))
     checked = verify_lift_thresholds()
+    print(f"{verify_weighted_windows()} weighted progression totals independently replayed")
     for start, stride, horizon, count in verify_odd_progression_counts():
         print(f"start={start}, stride={stride}, K={horizon}: {count}/{2**horizon} did not drop")
     candidates = [256 * t + r for t in range(16, 128) for r in mask]

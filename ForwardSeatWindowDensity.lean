@@ -99,4 +99,51 @@ theorem seatWindow_eight_aligned_count (t : ℕ) (ht : 0 < t) :
   rw [sets]
   decide +kernel
 
+/-- Weighted odd/even counting at the clock's certified 17/27 boundary.
+This estimates complete progression blocks; it makes no uniform
+claim for individual orbits. -/
+theorem seatWindow_weighted_no_drop_count (a d n : ℕ) (floor : 147 ≤ a) (odd : d%2=1)
+    (hn : 0 < n) :
+    (seatNonDroppingIndices a d (27*n)).card * (17*(10^10*17^17)^n) ≤ 10*27^(27*n) := by
+  let K := 27*n
+  let S := seatNonDroppingIndices a d K
+  have inside : S ⊆ range (2^K) := filter_subset _ _
+  have lower (i : ℕ) (hi : i ∈ S) : 17*n+1 ≤ oddCount K (a+d*i) := by
+    have w := (mem_filter.mp hi).2
+    have px : 147 ≤ a+d*i := floor.trans (Nat.le_add_right ..)
+    by_contra! h
+    have fit := (forward_seventeen_twentysevenths_exact_floor 147).mpr le_rfl
+    have few : 27*oddCount K (a+d*i) ≤ 17*K := by dsimp [K] at h ⊢; omega
+    obtain ⟨j,_,bound,drop⟩ := forward_descent_of_ratio (by omega : 0 < a+d*i)
+      px (by dsimp [K]; omega) fit few
+    exact (Nat.not_lt_of_ge (w j (by omega))) drop
+  have cap := OrbitMass.progression_weighted_tail a d K (17*n+1) 10 17 odd (by decide)
+    S inside lower
+  have exp : K-(17*n+1)+1 = 10*n := by dsimp [K]; omega
+  have rescale : (10:ℕ)*(10^(K-(17*n+1))*17^(17*n+1)) =
+      17*(10^10*17^17)^n := by
+    rw [pow_succ 17 (17*n), mul_pow,← pow_mul,← pow_mul,← exp, pow_succ 10 (K-(17*n+1))]
+    ac_rfl
+  have out := Nat.mul_le_mul_left 10 cap
+  rw [mul_left_comm 10,rescale] at out
+  exact out
+
+/-- The fraction not dropping in the first 27n accelerated steps is
+at most (10/17)*(2/5)^n in a full block of 2^(27n) starts. -/
+theorem seatWindow_weighted_fraction_bound (a d n : ℕ) (floor : 147 ≤ a) (odd : d%2=1)
+    (hn : 0 < n) :
+    (seatNonDroppingIndices a d (27*n)).card * (17*5^n) ≤ 10*2^n*2^(27*n) := by
+  let c := (10^10*17^17)^n
+  have cp : 0 < c := by dsimp [c]; positivity
+  apply Nat.le_of_mul_le_mul_right (c:=c) ?_ cp
+  have h := Nat.mul_le_mul_right (5^n) (seatWindow_weighted_no_drop_count a d n floor odd hn)
+  have hp := Nat.pow_le_pow_left (by decide : 27^27*5 ≤ 2*2^27*(10^10*17^17)) n
+  rw [mul_pow,← pow_mul,mul_pow,mul_pow,← pow_mul] at hp
+  calc
+    _ = (seatNonDroppingIndices a d (27*n)).card * (17*c) * 5^n := by ac_rfl
+    _ ≤ 10*27^(27*n)*5^n := h
+    _ = 10*(27^(27*n)*5^n) := Nat.mul_assoc ..
+    _ ≤ 10*(2^n*2^(27*n)*c) := Nat.mul_le_mul_left _ hp
+    _ = _ := by ac_rfl
+
 end ChainReading
