@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Independently replay the integer chart, ledger, and wrap boundary."""
 from bisect import bisect_right
-from collections import defaultdict
+from collections import defaultdict, deque
+from itertools import product
 from typing import NamedTuple
 
 
@@ -166,6 +167,41 @@ def check_radix_returns() -> int:
     return tested
 
 
+def replay_circle(q: int, fuel: int, starting: tuple[int, ...]) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    circle = deque(starting)
+    deleted = []
+    for _ in range(fuel):
+        if len(circle) < 2:
+            break
+        circle.rotate(-max(0, q - 1))
+        deleted.append(circle.popleft())
+    return tuple(deleted), tuple(circle)
+
+
+def rewind_circle(q: int, deleted: tuple[int, ...], live: tuple[int, ...]) -> tuple[int, ...]:
+    for victim in reversed(deleted):
+        cut = len(live) - max(0, q - 1) % (len(live) + 1)
+        live = live[cut:] + (victim,) + live[:cut]
+    return live
+
+
+def check_circle_recovery() -> tuple[int, int]:
+    runs = traces = 0
+    for length in range(7):
+        for word in product(range(3), repeat=length):
+            for q in range(9):
+                for fuel in range(length + 2):
+                    emitted, live = replay_circle(q, fuel, word)
+                    require(rewind_circle(q, emitted, live) == word, q, fuel, word)
+                    runs += 1
+                for cut in range(length):
+                    emitted, live = word[:cut], word[cut:]
+                    source = rewind_circle(q, emitted, live)
+                    require(replay_circle(q, cut, source) == (emitted, live), q, word, cut)
+                    traces += 1
+    return runs, traces
+
+
 def main() -> None:
     walls = [1]
 
@@ -248,12 +284,14 @@ def main() -> None:
     gluing_cases = check_radix_gluing()
     grouping_cases = check_radix_grouping()
     return_cases = check_radix_returns()
+    rewind_runs, rewind_traces = check_circle_recovery()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
         f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
         f"{gluing_cases} glued representatives, {grouping_cases} grouped triples, "
-        f"{return_cases} return representatives, 64 wrap states; all checks passed"
+        f"{return_cases} return representatives, {rewind_runs} rewound runs, "
+        f"{rewind_traces} replayed transcripts, 64 wrap states; all checks passed"
     )
 
 

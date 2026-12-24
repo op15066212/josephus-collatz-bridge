@@ -24,6 +24,7 @@ import ForwardSeatMixedTail
 import ForwardSeatOffsetBound
 import ForwardSeatBoundedBranch
 import JosephusOrbitChart
+import JosephusCircleRecovery
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1487,6 +1488,22 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.mem_radixReturnScan_iff
 #check JosephusOrbitChart.radixReturnScan_first_twelve
 #print axioms JosephusOrbitChart.radixReturnScan_first_twelve
+#check JosephusCircleRecovery.circleRestore_delete
+#print axioms JosephusCircleRecovery.circleRestore_delete
+#check JosephusCircleRecovery.circleDelete_restore
+#print axioms JosephusCircleRecovery.circleDelete_restore
+#check JosephusCircleRecovery.circleRestoreRun_run
+#print axioms JosephusCircleRecovery.circleRestoreRun_run
+#check JosephusCircleRecovery.circleRun_restoreRun
+#print axioms JosephusCircleRecovery.circleRun_restoreRun
+#check JosephusCircleRecovery.circleRun_injective
+#print axioms JosephusCircleRecovery.circleRun_injective
+#check JosephusCircleRecovery.circle_victims_forget_winner
+#print axioms JosephusCircleRecovery.circle_victims_forget_winner
+#check JosephusCircleRecovery.circle_full_transcript
+#print axioms JosephusCircleRecovery.circle_full_transcript
+#check JosephusCircleRecovery.circle_restore_after_first_sweep
+#print axioms JosephusCircleRecovery.circle_restore_after_first_sweep
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec
