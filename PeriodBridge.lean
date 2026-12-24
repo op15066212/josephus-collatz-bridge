@@ -151,7 +151,9 @@ private theorem factor (a : ℕ) (ha : 1 < a) : (a-1)*(3*a+1)^6 ≤ (a+1)*(3*a)^
   ring_nf
   omega
 
-private theorem packing (S : Finset ℕ) : ∀ L : ℕ, 1 < L → (∀ x ∈ S, L ≤ x ∧ x%2=1) →
+/-- Distinct odd heights above a floor give a sixth-power bound on the
+product of the multiplicative corrections from `+1`. -/
+theorem odd_height_product_bound (S : Finset ℕ) : ∀ L : ℕ, 1 < L → (∀ x ∈ S, L ≤ x ∧ x%2=1) →
     (L-1)*(∏ x ∈ S, (3*x+1)^6) ≤ (L-1+2*S.card)*(∏ x ∈ S, (3*x)^6) := by
   induction S using Finset.induction_on_min with
   | empty => simp
@@ -237,9 +239,9 @@ private theorem budget_ok (S : Finset ℕ) (L k : ℕ) (pos : 1 < L)
     (good : ∀ x ∈ S, L ≤ x ∧ x%2=1) :
     (budget S L k).2 * (∏ x ∈ S, (3*x+1)^6) ≤ (budget S L k).1 * (∏ x ∈ S, (3*x)^6) := by
   induction k generalizing S L with
-  | zero => exact packing S L pos good
+  | zero => exact odd_height_product_bound S L pos good
   | succ k ih =>
-    have lo := packing (S.filter fun x => x < 2*L) L pos (fun x h => good x (Finset.mem_filter.mp h).1)
+    have lo := odd_height_product_bound (S.filter fun x => x < 2*L) L pos (fun x h => good x (Finset.mem_filter.mp h).1)
     have hi := ih (S.filter fun x => ¬ x < 2*L) (2*L) (by omega) (fun x h => by
       obtain ⟨m,hx⟩ := Finset.mem_filter.mp h
       exact ⟨by omega,(good x m).2⟩)

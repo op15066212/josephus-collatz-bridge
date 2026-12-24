@@ -9,6 +9,7 @@ import PairedClassReach
 import ChainReadingSpec
 import ChainReadingCollatz
 import ForwardSeatGrowth
+import ForwardSeatBudget
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -980,3 +981,15 @@ import SelectedResidueDescent
 #print axioms ChainReading.forward_escape_of_critical_odd_density
 #check ChainReading.forward_critical_seat_clock_iff_subexponential_escape
 #print axioms ChainReading.forward_critical_seat_clock_iff_subexponential_escape
+#check PeriodBridge.odd_height_product_bound
+#print axioms PeriodBridge.odd_height_product_bound
+#check ChainReading.forward_distinct_odd_budget
+#print axioms ChainReading.forward_distinct_odd_budget
+#check ChainReading.forward_distinct_seat_clock_descent
+#print axioms ChainReading.forward_distinct_seat_clock_descent
+#check ChainReading.forward_seat_clock_descent_or_odd_repeat
+#print axioms ChainReading.forward_seat_clock_descent_or_odd_repeat
+#check ChainReading.forward_distinct_clock_example_3431
+#print axioms ChainReading.forward_distinct_clock_example_3431
+#check ChainReading.forward_seat_budget_floor_counterexample
+#print axioms ChainReading.forward_seat_budget_floor_counterexample

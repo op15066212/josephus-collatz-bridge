@@ -495,6 +495,12 @@ REQUIRED = (
     'ChainReading.forward_escape_subexponential_iff_seat_clock',
     'ChainReading.forward_escape_of_critical_odd_density',
     'ChainReading.forward_critical_seat_clock_iff_subexponential_escape',
+    'PeriodBridge.odd_height_product_bound',
+    'ChainReading.forward_distinct_odd_budget',
+    'ChainReading.forward_distinct_seat_clock_descent',
+    'ChainReading.forward_seat_clock_descent_or_odd_repeat',
+    'ChainReading.forward_distinct_clock_example_3431',
+    'ChainReading.forward_seat_budget_floor_counterexample',
 )
 
 
