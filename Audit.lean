@@ -1459,6 +1459,10 @@ import SelectedResidueDescent
 #print axioms JosephusOrbitChart.chart_walk_radix_decomposition
 #check JosephusOrbitChart.walk_radix_descent_iff
 #print axioms JosephusOrbitChart.walk_radix_descent_iff
+#check JosephusOrbitChart.radix_glue_digit
+#print axioms JosephusOrbitChart.radix_glue_digit
+#check JosephusOrbitChart.walk_radix_glue
+#print axioms JosephusOrbitChart.walk_radix_glue
 #check ChainReading.seat_all_odd_iff_dvd
 #print axioms ChainReading.seat_all_odd_iff_dvd
 #check ChainReading.seatOddTailResidue_spec

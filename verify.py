@@ -727,6 +727,8 @@ REQUIRED = (
     'JosephusOrbitChart.walk_radix_decomposition',
     'JosephusOrbitChart.chart_walk_radix_decomposition',
     'JosephusOrbitChart.walk_radix_descent_iff',
+    'JosephusOrbitChart.radix_glue_digit',
+    'JosephusOrbitChart.walk_radix_glue',
     'ChainReading.seat_all_odd_iff_dvd',
     'ChainReading.seatOddTailResidue_spec',
     'ChainReading.seatOddTailResidue_unique',

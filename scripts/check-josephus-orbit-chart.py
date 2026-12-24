@@ -91,6 +91,27 @@ def check_radix_decompositions() -> int:
     return cases
 
 
+def check_radix_gluing() -> int:
+    cases = 0
+    for n1 in range(6):
+        for n2 in range(6):
+            w1, w2 = 2**n1, 2**n2
+            for a in range(w1):
+                b, o1 = follow(a, n1)
+                for c in range(w2):
+                    d, o2 = follow(c, n2)
+                    matches = [t for t in range(w2) if (b + 3**o1 * t) % w2 == c]
+                    require(len(matches) == 1, n1, n2, a, c, matches)
+                    (t,) = matches
+                    mid = b + 3**o1 * t
+                    start, end = a + w1 * t, d + 3**o2 * (mid // w2)
+                    require(start < w1 * w2 and end < 3 ** (o1 + o2), n1, n2, a, c)
+                    require(follow(start, n1) == (mid, o1), n1, n2, a, c)
+                    require(follow(start, n1 + n2) == (end, o1 + o2), n1, n2, a, c)
+                    cases += 1
+    return cases
+
+
 def main() -> None:
     walls = [1]
 
@@ -170,11 +191,12 @@ def main() -> None:
     translations = check_layer_translations()
     odd_targets, odd_shifts = check_all_odd_periods()
     radix_cases = check_radix_decompositions()
+    gluing_cases = check_radix_gluing()
     print(
         f"4096 chart paths, 2048 inverse fibres, {layers} inverse layers, "
         f"{translations} translated layers, {odd_targets} all-odd targets, "
         f"{odd_shifts} rejected shifts, {radix_cases} radix decompositions, "
-        "64 wrap states; all checks passed"
+        f"{gluing_cases} glued representatives, 64 wrap states; all checks passed"
     )
 
 

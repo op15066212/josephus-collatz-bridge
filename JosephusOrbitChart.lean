@@ -698,15 +698,74 @@ theorem walk_radix_descent_iff {x o s y : ℕ} (path : Walk x o s y) :
   have ysplit := Nat.mod_add_div y (3^o)
   rw [← q] at ysplit
   by_cases h : 3^o ≤ 2^(o+s)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have mulEq : 2^(o+s)*(x/2^(o+s)) =
         (2^(o+s)-3^o)*(x/2^(o+s))+3^o*(x/2^(o+s)) := by
       rw [← Nat.add_mul,Nat.sub_add_cancel h]
     omega
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have mulEq : 3^o*(x/2^(o+s)) =
         (3^o-2^(o+s))*(x/2^(o+s))+2^(o+s)*(x/2^(o+s)) := by
       rw [← Nat.add_mul,Nat.sub_add_cancel (by omega : 2^(o+s)≤3^o)]
     omega
+
+/-- There is exactly one binary lift digit making the first
+terminal ordinate agree with the next binary start residue. -/
+theorem radix_glue_digit (b o n c : ℕ) (hc : c < 2^n) :
+    ∃! t, t < 2^n ∧ (b+3^o*t)%2^n=c := by
+  have pos : 0 < (2:ℕ)^n := by positivity
+  have cop : Nat.Coprime (2^n) (3^o) :=
+    ((show Nat.Coprime 2 3 by decide).pow_left n).pow_right o
+  have cancel {t u : ℕ} (ht : t < 2^n) (hu : u < 2^n)
+      (eq : (b+3^o*t)%2^n=(b+3^o*u)%2^n) : t=u := by
+    have add : b+3^o*t ≡ b+3^o*u [MOD 2^n] := eq
+    have mul := Nat.ModEq.add_left_cancel' b add
+    have small := Nat.ModEq.cancel_left_of_coprime cop mul
+    simpa only [Nat.ModEq,Nat.mod_eq_of_lt ht,Nat.mod_eq_of_lt hu] using small
+  let f (t : Fin (2^n)) : Fin (2^n) := ⟨(b+3^o*t.val)%2^n,Nat.mod_lt _ pos⟩
+  have inj : Function.Injective f := by
+    intro t u eq
+    exact Fin.ext (cancel t.isLt u.isLt (congrArg Fin.val eq))
+  obtain ⟨t,eq⟩ := Finite.surjective_of_injective inj ⟨c,hc⟩
+  have hit : (b+3^o*t.val)%2^n=c := congrArg Fin.val eq
+  exact ⟨t.val,⟨t.isLt,hit⟩,fun u hu ↦ cancel hu.1 t.isLt (hu.2.trans hit.symm)⟩
+
+private theorem walk_comp_counts {a b c o₁ s₁ o₂ s₂ : ℕ}
+    (first : Walk a o₁ s₁ b) (second : Walk b o₂ s₂ c) :
+    Walk a (o₁+o₂) (s₁+s₂) c := by
+  induction first with
+  | done => simpa using second
+  | @odd x o s y hx p ih =>
+    simpa only [Nat.succ_add] using Walk.odd hx (ih second)
+  | @even x o s y hx p ih =>
+    simpa only [Nat.succ_add] using Walk.even hx (ih second)
+
+/-- Glue two bounded representatives. One computes a single
+binary digit and the intermediate quotient; no full trajectory
+has to be recomputed. The result is again a bounded representative. -/
+theorem walk_radix_glue {a b c d o₁ s₁ o₂ s₂ : ℕ}
+    (first : Walk a o₁ s₁ b) (second : Walk c o₂ s₂ d)
+    (ha : a < 2^(o₁+s₁)) (hc : c < 2^(o₂+s₂)) :
+    ∃! t,
+      t < 2^(o₂+s₂) ∧ (b+3^o₁*t)%2^(o₂+s₂)=c ∧
+      a+2^(o₁+s₁)*t < 2^((o₁+o₂)+(s₁+s₂)) ∧
+      d+3^o₂*((b+3^o₁*t)/2^(o₂+s₂)) < 3^(o₁+o₂) ∧
+      Walk (a+2^(o₁+s₁)*t) (o₁+o₂) (s₁+s₂)
+        (d+3^o₂*((b+3^o₁*t)/2^(o₂+s₂))) := by
+  obtain ⟨t,⟨ht,rem⟩,unique⟩ := radix_glue_digit b o₁ (o₂+s₂) c hc
+  have match_ : c+2^(o₂+s₂)*((b+3^o₁*t)/2^(o₂+s₂))=b+3^o₁*t := by
+    rw [← rem,Nat.mod_add_div]
+  have last := liftWalk second ((b+3^o₁*t)/2^(o₂+s₂))
+  rw [match_] at last
+  have content := walk_comp_counts (liftWalk first t) last
+  have bound : a+2^(o₁+s₁)*t < 2^((o₁+o₂)+(s₁+s₂)) := by
+    rw [show o₁+o₂+(s₁+s₂)=o₁+s₁+(o₂+s₂) by omega,
+      show (2:ℕ)^(o₁+s₁+(o₂+s₂))=2^(o₁+s₁)*2^(o₂+s₂) from pow_add ..]
+    have l := Nat.mul_le_mul_left (2^(o₁+s₁)) (Nat.succ_le_of_lt ht)
+    rw [Nat.mul_succ] at l
+    omega
+  have bound' := (walk_radix_cutoff content 1).mp (by simpa using bound)
+  exact ⟨t,⟨ht,rem,bound,by simpa using bound',content⟩,
+    fun u h ↦ unique u ⟨h.1,h.2.1⟩⟩
 
 end JosephusOrbitChart
