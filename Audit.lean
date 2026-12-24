@@ -19,6 +19,7 @@ import ForwardSeatDescentThreshold
 import ForwardSeatWindowDensity
 import ForwardSeatFirstContraction
 import ForwardSeatPrefixCount
+import ForwardSeatOddTail
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1326,3 +1327,17 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatPrefixCount_total_progression
 #check ChainReading.seatPrefixCount_progression_boundary
 #print axioms ChainReading.seatPrefixCount_progression_boundary
+#check ChainReading.seat_all_odd_iff_dvd
+#print axioms ChainReading.seat_all_odd_iff_dvd
+#check ChainReading.seatOddTailResidue_spec
+#print axioms ChainReading.seatOddTailResidue_spec
+#check ChainReading.seatOddTailResidue_unique
+#print axioms ChainReading.seatOddTailResidue_unique
+#check ChainReading.seatOddTailResidue_compatible
+#print axioms ChainReading.seatOddTailResidue_compatible
+#check ChainReading.seatOddTailResidue_safe
+#print axioms ChainReading.seatOddTailResidue_safe
+#check ChainReading.seatOddTailResidue_excludes
+#print axioms ChainReading.seatOddTailResidue_excludes
+#check ChainReading.seatOddTailResidue_large_lifts
+#print axioms ChainReading.seatOddTailResidue_large_lifts

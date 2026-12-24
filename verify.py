@@ -663,6 +663,13 @@ REQUIRED = (
     'ChainReading.seatPrefixCount_eq_progression_card',
     'ChainReading.seatPrefixCount_total_progression',
     'ChainReading.seatPrefixCount_progression_boundary',
+    'ChainReading.seat_all_odd_iff_dvd',
+    'ChainReading.seatOddTailResidue_spec',
+    'ChainReading.seatOddTailResidue_unique',
+    'ChainReading.seatOddTailResidue_compatible',
+    'ChainReading.seatOddTailResidue_safe',
+    'ChainReading.seatOddTailResidue_excludes',
+    'ChainReading.seatOddTailResidue_large_lifts',
 )
 
 
