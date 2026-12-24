@@ -857,3 +857,11 @@ import SelectedResidueDescent
 #print axioms ChainReading.residualSeatPhase_terminal_return
 #check ChainReading.residualSeatPhase_factor_iff
 #print axioms ChainReading.residualSeatPhase_factor_iff
+#check ChainReading.threeResidual_tailUpper
+#print axioms ChainReading.threeResidual_tailUpper
+#check ChainReading.residualCursorSeat_tail_iff
+#print axioms ChainReading.residualCursorSeat_tail_iff
+#check ChainReading.residualRawSeatTrace_tail_iff
+#print axioms ChainReading.residualRawSeatTrace_tail_iff
+#check ChainReading.residualRawSeatTrace_bulk_three_tail
+#print axioms ChainReading.residualRawSeatTrace_bulk_three_tail

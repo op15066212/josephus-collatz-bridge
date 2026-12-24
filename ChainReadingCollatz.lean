@@ -5915,4 +5915,85 @@ theorem residualSeatPhase_factor_iff {a : ℕ} {Y : Type*} (f : ResidualSeatWorl
     induction q using Quotient.inductionOn with
     | _ p => exact h p
 
+/-- Back-propagate a bound on the tail that remains after k sweeps. -/
+def residualTailUpper : ℕ → ℕ → ℕ
+  | 0, t => t
+  | k+1, t => 3 * residualTailUpper k t / 2
+
+/-- Exact reverse inequality for the tail shrink map, including round-off. -/
+theorem threeResidual_tailUpper (k : ℕ) :
+    GaloisConnection (threeResidual k) (residualTailUpper k) := by
+  intro a t
+  induction k generalizing a with
+  | zero => rfl
+  | succ k ih =>
+    simp only [threeResidual, residualTailUpper, ih]
+    omega
+
+/-- At fixed bulk, a cursor's availability is an exact interval in the input tail.
+A failing zero-tail capacity test makes the interval empty. -/
+theorem residualCursorSeat_tail_iff {H bulk a k r : ℕ} (hk : k ≤ H) :
+    (∃ s, residualCursorSeat H bulk a k r = some s) ↔
+      let c := 2^k*(3^(H-k)*bulk)
+      r+2 ≤ c ∧ a ≤ residualTailUpper k ((c-r-2)/2) := by
+  let c := 2^k*(3^(H-k)*bulk)
+  change (∃ s, residualCursorSeat H bulk a k r = some s) ↔
+      r+2 ≤ c ∧ a ≤ residualTailUpper k ((c-r-2)/2)
+  rw [← threeResidual_tailUpper k]
+  constructor
+  · rintro ⟨s,h⟩
+    have fit : r+2*threeResidual k a+2 ≤ c := ((residualCursorSeat_eq_some_iff hk).mp h).1
+    omega
+  · intro h
+    have fit : r+2*threeResidual k a+2 ≤ c := by omega
+    exact ⟨_,(residualCursorSeat_eq_some_iff hk).mpr ⟨fit,rfl⟩⟩
+
+/-- Least tail ceiling over all K+1 reads. It is used only if the zero-tail
+circle can already read the full trace. -/
+def residualRawTraceTailUpper (x K bulk : ℕ) : ℕ :=
+  (Finset.range (K+1)).inf' Finset.nonempty_range_add_one
+    (fun j ↦ residualTailUpper (j+1)
+      ((2^(j+1)*(3^(K-j)*bulk)-TcIter j x-2)/2))
+
+/-- The whole finite orbit fits for exactly the tails in an initial interval
+whose last element comes from the most restrictive sweep. -/
+theorem residualRawSeatTrace_tail_iff (x a K bulk : ℕ) :
+    (∃ seats, residualRawSeatTrace x a K bulk seats) ↔
+      (∀ j ≤ K, TcIter j x+2 ≤ 2^(j+1)*(3^(K-j)*bulk)) ∧
+      a ≤ residualRawTraceTailUpper x K bulk := by
+  unfold residualRawTraceTailUpper
+  rw [Finset.le_inf'_iff]
+  have fits (j : ℕ) (hj : j ≤ K) :
+      (∃ s, residualCursorSeat (K+1) bulk a (j+1) (TcIter j x) = some s) ↔
+      TcIter j x+2 ≤ 2^(j+1)*(3^(K-j)*bulk) ∧
+      a ≤ residualTailUpper (j+1) ((2^(j+1)*(3^(K-j)*bulk)-TcIter j x-2)/2) := by
+    have e := residualCursorSeat_tail_iff
+      (H := K+1) (k := j+1) (bulk := bulk) (r := TcIter j x) (a := a) (by omega)
+    simpa only [show K+1-(j+1) = K-j by omega] using e
+  constructor
+  · rintro ⟨seats,trace⟩
+    have read := (residualRawSeatTrace_reads_iff x a K bulk seats).mp trace
+    exact ⟨fun j hj ↦ ((fits j hj).mp ⟨_,read j hj⟩).1,
+      fun j hj ↦ by
+        have le : j ≤ K := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hj
+        exact ((fits j le).mp ⟨_,read j le⟩).2⟩
+  · rintro ⟨base,tail⟩
+    let seats := fun j ↦ JnextC.jiter (j+1) (TcIter j x)+3*a+2
+    refine ⟨seats,(residualRawSeatTrace_reads_iff x a K bulk seats).mpr ?_⟩
+    intro j hj
+    have mem : j ∈ Finset.range (K+1) := Finset.mem_range.mpr (by omega)
+    obtain ⟨s,h⟩ := (fits j hj).mpr ⟨base j hj,tail j mem⟩
+    have label := ((residualCursorSeat_eq_some_iff (by omega)).mp h).2
+    simpa only [seats,label] using h
+
+/-- Adding a 29th person to the 28-person model can destroy its endpoint read. -/
+theorem residualRawSeatTrace_bulk_three_tail (a : ℕ) :
+    (∃ seats, residualRawSeatTrace 5 a 1 3 seats) ↔ a ≤ 1 := by
+  have base : ∀ j ≤ 1, TcIter j 5+2 ≤ 2^(j+1)*(3^(1-j)*3) := by
+    intro j hj
+    have h : j = 0 ∨ j = 1 := by omega
+    rcases h with rfl | rfl <;> decide
+  have cap : residualRawTraceTailUpper 5 1 3 = 1 := by decide
+  rw [residualRawSeatTrace_tail_iff,cap,and_iff_right base]
+
 end ChainReading

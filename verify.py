@@ -434,6 +434,10 @@ REQUIRED = (
     'ChainReading.residualSeatPhase_return_iff',
     'ChainReading.residualSeatPhase_terminal_return',
     'ChainReading.residualSeatPhase_factor_iff',
+    'ChainReading.threeResidual_tailUpper',
+    'ChainReading.residualCursorSeat_tail_iff',
+    'ChainReading.residualRawSeatTrace_tail_iff',
+    'ChainReading.residualRawSeatTrace_bulk_three_tail',
 )
 
 
