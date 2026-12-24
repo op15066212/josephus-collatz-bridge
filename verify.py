@@ -438,6 +438,11 @@ REQUIRED = (
     'ChainReading.residualCursorSeat_tail_iff',
     'ChainReading.residualRawSeatTrace_tail_iff',
     'ChainReading.residualRawSeatTrace_bulk_three_tail',
+    'ChainReading.start_le_double_pow_endpoint',
+    'ChainReading.endpoint_trace_cursor_le_halving',
+    'ChainReading.residualRawSeatAllHistories_capacity_iff',
+    'ChainReading.residualRawSeatAllHistories_uniform_bulk',
+    'ChainReading.residualRawSeatAllHistories_eight_capacity',
 )
 
 

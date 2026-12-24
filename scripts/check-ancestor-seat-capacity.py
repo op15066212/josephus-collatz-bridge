@@ -1,0 +1,84 @@
+"""Cross-check the reverse-cone capacity against physical count-by-three scans.
+
+This finite check is independent of the Lean proof. Run with Python >= 3.10:
+python -B scripts/check-ancestor-seat-capacity.py
+"""
+from collections import deque
+
+
+def histories(target: int, depth: int) -> set[int]:
+    """All starts that reach target in exactly depth accelerated steps."""
+    starts = {target}
+    for _ in range(depth):
+        incoming = {2 * y for y in starts}
+        incoming.update((2 * y - 1) // 3 for y in starts if y % 3 == 2)
+        starts = incoming
+    return starts
+
+
+def lanes(tail: int, depth: int, bulk: int) -> list[list[int]]:
+    """Keep original seat labels, in the order in which counting resumes."""
+    horizon = depth + 1
+    living = deque(range(1, 3**horizon * bulk + tail + 1))
+    eligible = []
+    for _ in range(horizon):
+        for _ in range(len(living) // 3):
+            living.rotate(-2)
+            living.popleft()
+        tail -= tail // 3
+        eligible.append(list(living)[3 * tail + 1 :])
+    return eligible
+
+
+def read(start: int, eligible: list[list[int]]) -> list[int]:
+    """Replay one history, stopping at the first missing physical seat."""
+    seats = []
+    for sweep in eligible:
+        if start >= len(sweep):
+            break
+        seats.append(sweep[start])
+        start = (3 * start + 1) // 2 if start % 2 else start // 2
+    return seats
+
+
+def predicted_bulk(target: int, tail: int, depth: int) -> int:
+    """Compute the exact ceiling requirements along the all-halving history."""
+    horizon = depth + 1
+    least = 0
+    for k in range(1, horizon + 1):
+        tail -= tail // 3
+        largest = 2 ** (horizon - k) * target
+        scale = 2**k * 3 ** (horizon - k)
+        least = max(least, (largest + 2 * tail + 2 + scale - 1) // scale)
+    return least
+
+
+def main() -> None:
+    groups = paths = 0
+    for target in range(25):
+        for tail in range(7):
+            for depth in range(5):
+                bulk = predicted_bulk(target, tail, depth)
+                enough = lanes(tail, depth, bulk)
+                small = lanes(tail, depth, bulk - 1)
+                if len(read(2**depth * target, small)) == depth + 1:
+                    raise AssertionError(("ceiling not minimal", target, tail, depth, bulk))
+                end_seats = set()
+                for start in histories(target, depth):
+                    route = read(start, enough)
+                    if len(route) != depth + 1:
+                        raise AssertionError(("missing history", target, tail, depth, bulk, start))
+                    end_seats.add(route[-1])
+                    paths += 1
+                if len(end_seats) != 1:
+                    raise AssertionError(("histories did not meet", target, tail, depth, bulk))
+                groups += 1
+    small, enough = lanes(1, 1, 3), lanes(1, 1, 4)
+    routes = read(5, small), read(16, small), read(5, enough), read(16, enough)
+    if routes != ([13, 23], [], [13, 23], [29, 23]):
+        raise AssertionError(("28/37-seat boundary changed", routes))
+    print(f"PASS: {groups} reverse cones, {paths} routes; 28/37-seat boundary reproduced")
+
+
+if __name__ == "__main__":
+    main()

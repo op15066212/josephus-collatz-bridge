@@ -5996,4 +5996,93 @@ theorem residualRawSeatTrace_bulk_three_tail (a : ℕ) :
   have cap : residualRawTraceTailUpper 5 1 3 = 1 := by decide
   rw [residualRawSeatTrace_tail_iff,cap,and_iff_right base]
 
+private theorem cursor_le_twice_successor (r : ℕ) : r ≤ 2*Tc r := by
+  unfold Tc
+  split <;> omega
+
+/-- No backward branch has a larger cursor than repeated doubling. -/
+theorem start_le_double_pow_endpoint (k x : ℕ) : x ≤ 2^k*TcIter k x := by
+  induction k with
+  | zero => simp [TcIter]
+  | succ k ih =>
+    rw [pow_succ, mul_assoc, TcIter_succ]
+    exact ih.trans (Nat.mul_le_mul_left _ (cursor_le_twice_successor _))
+
+private theorem halving_trace_cursor (y K j : ℕ) (hj : j ≤ K) :
+    TcIter j (2^K*y) = 2^(K-j)*y := by
+  have e : 2^K*y = 2^j*(2^(K-j)*y) := by
+    rw [← mul_assoc, ← pow_add, show j+(K-j) = K by omega]
+  rw [e,tcIter_halving_prefix]
+
+theorem endpoint_trace_cursor_le_halving {x y K j : ℕ} (hj : j ≤ K)
+    (finish : TcIter K x = y) :
+    TcIter j x ≤ TcIter j (2^K*y) := by
+  have h := start_le_double_pow_endpoint (K-j) (TcIter j x)
+  rw [← TcIter_add_bridge, show j+(K-j) = K by omega, finish] at h
+  rw [halving_trace_cursor y K j hj]
+  exact h
+
+/-- Minimal bulk for all K-step histories of y, not only one trajectory.
+The same physical circle, with K+1 sweeps, realizes all the histories. -/
+theorem residualRawSeatAllHistories_capacity_iff (y a K bulk : ℕ) :
+    (∀ x, TcIter K x = y → ∃ seats, residualRawSeatTrace x a K bulk seats) ↔
+      residualOrbitBulkNeed (2^K*y) a (K+1) ≤ bulk := by
+  constructor
+  · intro all
+    obtain ⟨s,hs⟩ := all (2^K*y) (tcIter_halving_prefix K y)
+    exact ((residualRawSeatTrace_capacity_iff ..).mp hs).1
+  · intro fits
+    have maximal := (residualRawSeatTrace_capacity_iff (2^K*y) a K bulk _).mpr
+      ⟨fits,fun _ _ ↦ rfl⟩
+    have seen := (residualRawSeatTrace_reads_iff ..).mp maximal
+    intro x finish
+    let s := fun j ↦ JnextC.jiter (j+1) (TcIter j x)+3*a+2
+    refine ⟨s,(residualRawSeatTrace_reads_iff ..).mpr ?_⟩
+    intro j hj
+    have hk : j+1 ≤ K+1 := by omega
+    have fit := ((residualCursorSeat_eq_some_iff hk).mp (seen j hj)).1
+    have le := endpoint_trace_cursor_le_halving hj finish
+    exact (residualCursorSeat_eq_some_iff hk).mpr ⟨by omega,rfl⟩
+
+/-- Uniform sufficient bulk for the entire reverse cone, for any depth.
+The physical circle population still grows with K. -/
+theorem residualRawSeatAllHistories_uniform_bulk (y a K : ℕ) :
+    ∀ x, TcIter K x = y →
+      ∃ seats, residualRawSeatTrace x a K (y+a+1) seats := by
+  apply (residualRawSeatAllHistories_capacity_iff y a K (y+a+1)).mpr
+  let s := fun j ↦ JnextC.jiter (j+1) (TcIter j (2^K*y))+3*a+2
+  apply ((residualRawSeatTrace_capacity_iff (2^K*y) a K (y+a+1) s).mp
+    ((residualRawSeatTrace_reads_iff ..).mpr ?_)).1
+  intro j hj
+  have hk : j+1 ≤ K+1 := by omega
+  refine (residualCursorSeat_eq_some_iff hk).mpr ⟨?_,rfl⟩
+  rw [halving_trace_cursor y K j hj]
+  have p : 2^(K-j) ≤ (3:ℕ)^(K-j) := Nat.pow_le_pow_left (by decide) _
+  have q : 1 ≤ (3:ℕ)^(K-j) := Nat.succ_le_of_lt (by positivity)
+  have z : 2 ≤ (2:ℕ)^(j+1) := by
+    rw [pow_succ]
+    have hi : 0 < (2:ℕ)^j := by positivity
+    omega
+  have h1 := Nat.mul_le_mul_right y p
+  have h2 := Nat.mul_le_mul_right (2*a+2) q
+  have t := threeResidual_le (j+1) a
+  calc
+    2^(K-j)*y+2*threeResidual (j+1) a+2 ≤ 3^(K-j)*y + 3^(K-j)*(2*a+2) := by
+      rw [one_mul] at h2
+      omega
+    _ ≤ 2*(3^(K-j)*(y+a+1)) := by
+      rw [← mul_add, mul_left_comm]
+      exact Nat.mul_le_mul_left _ (by omega)
+    _ = 2*(3^((K+1)-(j+1))*(y+a+1)) := by
+      rw [show K+1-(j+1) = K-j by omega]
+    _ ≤ _ := Nat.mul_le_mul_right _ z
+
+/-- A 28-person circle sees the odd history of 8, but the full one-step
+cone at tail one and horizon two needs 37 people. -/
+theorem residualRawSeatAllHistories_eight_capacity (bulk : ℕ) :
+    (∀ x, TcIter 1 x = 8 → ∃ seats, residualRawSeatTrace x 1 1 bulk seats) ↔ 4 ≤ bulk := by
+  rw [residualRawSeatAllHistories_capacity_iff]
+  have h : residualOrbitBulkNeed (2^1*8) 1 (1+1) = 4 := by decide
+  rw [h]
+
 end ChainReading
