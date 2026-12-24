@@ -146,6 +146,8 @@
 
 [全奇逆层及其最小非空性周期](https://github.com/op15066212/josephus-collatz-bridge/blob/349099201a491968a86ad4197c845eb868e73ad5/JosephusOrbitChart.lean#L587)已形式化，并有[座号坐标唯一性](https://github.com/op15066212/josephus-collatz-bridge/blob/349099201a491968a86ad4197c845eb868e73ad5/JosephusOrbitChart.lean#L606)。复现：`lake build JosephusOrbitChart`、`python -B scripts/check-josephus-orbit-chart.py`。
 
+[共同块号与精确余数分解](https://github.com/op15066212/josephus-collatz-bridge/blob/aa7d147c4d79f21d0f6f6db9334caefff3a38bd4/JosephusOrbitChart.lean#L663)、[按块号判下降](https://github.com/op15066212/josephus-collatz-bridge/blob/aa7d147c4d79f21d0f6f6db9334caefff3a38bd4/JosephusOrbitChart.lean#L690)已形式化。复现：`lake build JosephusOrbitChart`、`python -B scripts/check-josephus-orbit-chart.py`。
+
 [完整圆环模型与首圈分解](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_partition` 与 `circleRun_complete` 保证淘汰历史无额外座号且最终只余一人；`circleRun_firstSweep` 证明一般报数下的首圈及续报位置，`circleRun_wrap_obstruction` 在完整历史中验证两个小反例。未把后续各圈等同于标准考拉兹。
 
 [首圈以后的有序排名压缩](ResetRotation.md#用三个相邻根检查轨道拼接)：`circleRun_after_firstSweep` 证明缩圈后按旋转排名继续计算，再映回原座号，保留任意长淘汰记录及剩余顺序。`equal_wrap_remainders_different_later_victims` 证明只记首圈奇相位和回绕余数不够，即使回绕后第一淘汰相同也不够。

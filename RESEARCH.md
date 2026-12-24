@@ -190,6 +190,10 @@
 
 **[全奇逆层给出最小统一周期](https://github.com/op15066212/josephus-collatz-bridge/blob/349099201a491968a86ad4197c845eb868e73ad5/JosephusOrbitChart.lean#L587)。** 固定 `q` 步且每步均奇。终点 `y` [恰有一个前驱](https://github.com/op15066212/josephus-collatz-bridge/blob/349099201a491968a86ad4197c845eb868e73ad5/JosephusOrbitChart.lean#L555)当且仅当 `3^q | y+1`；否则没有。写作 `y=3^q·v−1` 时，唯一起点为 `2^q·v−1`，在[座号坐标中也唯一](https://github.com/op15066212/josephus-collatz-bridge/blob/349099201a491968a86ad4197c845eb868e73ad5/JosephusOrbitChart.lean#L606)。任一保持所有正终点的逆层非空性的平移 `p` 必是 `3^q` 的倍数。取 `q≥1`、`y=3^q−1` 即可排除每个 `0<p<3^q`；这说明上条定理中的模数不能在包括全奇路径的整个族上一律缩小，不主张每个含偶步的子层都具有相同最小周期。脚本独立核对 19,680 个终点、9,832 个更小平移。
 
+**[混合轨道分解为同一块号与两个有界余数](https://github.com/op15066212/josephus-collatz-bridge/blob/aa7d147c4d79f21d0f6f6db9334caefff3a38bd4/JosephusOrbitChart.lean#L663)。** 固定 `o` 次奇步和 `s` 次偶步，把起点写成 `x=2^(o+s)·k+a`，终点写成 `y=3^o·l+b`，余数分别小于对应块宽。存在这条轨道当且仅当 `k=l` 且从 `a` 到 `b` 有同样奇偶步数的轨道。[座号坐标读出](https://github.com/op15066212/josephus-collatz-bridge/blob/aa7d147c4d79f21d0f6f6db9334caefff3a38bd4/JosephusOrbitChart.lean#L682)保留这一分解；原起点为正的轨道仍可能有零余数，例如 `2→1` 的代表是 `0→0`。
+
+[同一余数对何时下降](https://github.com/op15066212/josephus-collatz-bridge/blob/aa7d147c4d79f21d0f6f6db9334caefff3a38bd4/JosephusOrbitChart.lean#L690)只看 `b−a < (2^(o+s)−3^o)·k`（按整数比较）。例如 `1→2` 是三个奇步、两个偶步的五步读出，本身不下降；同一代表在块号 1 的读出是 `33→29`，已经下降。独立脚本核对 57,344 条轨道的块号、余数轨道及下降判据。这给出固定步数的精确判据，不保证每条轨道最终出现下降。
+
 **完整圆环现已可重放。** [Lean 模型](ChainReadingCollatz.lean#L2919)以表头记录续报位置，逐次删除并旋转余表，直到只剩赢家。首圈公式给出一般报数下的淘汰序列和续报位置；报三四人圈与五人圈的赢家分别是 1 和 4。全程淘汰模型不等于全程考拉兹对应。
 
 **后来各圈也能用排名表表示。** 首圈后将原座号压缩到幸存排名，先把未报的尾段移到表头，才保留续报位置。在这个缩小的圆环上算任意步，把排名映回原座号，整份后续淘汰史和剩余顺序都不变。报三时圈长 4 和 7 回绕余数相同，也同先淘汰 2 号，但下一步分别淘汰 4 和 7；只记余数不能替代这张排名表。
