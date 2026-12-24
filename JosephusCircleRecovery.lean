@@ -1109,4 +1109,208 @@ theorem circleOddSeatWalk_three_to_one {N : ℕ} :
   have h := circleOddSeatWalk_exact_size (N:=N) (r:=3) (k:=7) (by decide) (by decide)
   rwa [src,eq,cap] at h
 
+/-- The number of standard clock slots used in the finite-circle test:
+one for each odd-ranked seat and at most one for each positive even
+value up to twice the largest seat plus two. -/
+def circleOddSeatHorizon (N : ℕ) : ℕ := (N+2)/3 + N+1
+
+private def circleOddSeatClockSlot (N x : ℕ) : ℕ :=
+  if x%2=1 then x/2 else (N+2)/3 + (x/2-1)
+
+private theorem circleOddSeatClockSlot_lt {N x : ℕ} (_pos : 0<x) (top : x≤2*(N+1))
+    (fit : x%2=1 → firstSweepSeat 3 x≤N) :
+    circleOddSeatClockSlot N x < circleOddSeatHorizon N := by
+  unfold circleOddSeatClockSlot circleOddSeatHorizon
+  by_cases odd : x%2=1
+  · have atSeat := fit odd
+    unfold firstSweepSeat at atSeat
+    rw [ite_eq_left odd]
+    omega
+  · rw [ite_eq_right odd]
+    omega
+
+private theorem circleOddSeatClockSlot_inj {N x y : ℕ}
+    (xp : 0<x) (yp : 0<y)
+    (xf : x%2=1 → firstSweepSeat 3 x≤N)
+    (yf : y%2=1 → firstSweepSeat 3 y≤N)
+    (eq : circleOddSeatClockSlot N x = circleOddSeatClockSlot N y) : x=y := by
+  unfold circleOddSeatClockSlot at eq
+  by_cases ox : x%2=1 <;> by_cases oy : y%2=1
+  · simp only [ite_eq_left ox,ite_eq_left oy] at eq
+    omega
+  · have h := xf ox
+    unfold firstSweepSeat at h
+    rw [ite_eq_left ox,ite_eq_right oy] at eq
+    omega
+  · have h := yf oy
+    unfold firstSweepSeat at h
+    rw [ite_eq_right ox,ite_eq_left oy] at eq
+    omega
+  · rw [ite_eq_right ox,ite_eq_right oy] at eq
+    omega
+
+private theorem circleOddSeat_clock_bounds {N r T : ℕ} (odd : r%2=1)
+    (fits : ∀ t≤T, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N) :
+    ∀ t≤T, 0<citer t r ∧ citer t r≤2*(N+1) := by
+  intro t
+  induction t with
+  | zero =>
+    intro _
+    have fit := fits 0 (Nat.zero_le _) odd
+    change firstSweepSeat 3 r≤N at fit
+    unfold firstSweepSeat at fit
+    change 0<r ∧ r≤2*(N+1)
+    omega
+  | succ t ih =>
+    intro ht
+    obtain ⟨positive,upper⟩ := ih (by omega)
+    change 0<collatz (citer t r) ∧ collatz (citer t r)≤2*(N+1)
+    by_cases even : citer t r%2=0
+    · rw [collatz_even even]
+      omega
+    · have ot : citer t r%2=1 := by omega
+      have fit := fits t (by omega) ot
+      unfold firstSweepSeat at fit
+      rw [collatz_odd ot]
+      omega
+
+/-- If no odd seat has escaped in this window, two exact standard
+clock states already coincide within the window. -/
+theorem circleOddSeatPrefix_repeat {N r : ℕ} (odd : r%2=1)
+    (fits : ∀ t≤circleOddSeatHorizon N, citer t r%2=1 →
+      firstSweepSeat 3 (citer t r)≤N) :
+    ∃ i j, i<j ∧ j≤circleOddSeatHorizon N ∧ citer i r=citer j r := by
+  let H := circleOddSeatHorizon N
+  have hp : 0<H := by unfold H circleOddSeatHorizon; omega
+  have add : H-1+1=H := by omega
+  have plus : H-1+2=H+1 := by omega
+  have bounds := circleOddSeat_clock_bounds odd fits
+  let f : Fin (H-1+2) → Fin (H-1+1) := fun t ↦
+    have le : t.val≤H := by have := t.isLt; omega
+    ⟨circleOddSeatClockSlot N (citer t.val r), by
+      rw [add]
+      exact circleOddSeatClockSlot_lt (bounds _ le).1 (bounds _ le).2 (fits _ le)⟩
+  obtain ⟨i,j,lt,eq⟩ := CollatzBoundedOrbit.pigeon (H-1) f
+  have hi : i.val≤H := by have := i.isLt; omega
+  have hj : j.val≤H := by have := j.isLt; omega
+  have val := congrArg Fin.val eq
+  change circleOddSeatClockSlot N (citer i.val r)=circleOddSeatClockSlot N (citer j.val r) at val
+  exact ⟨i.val,j.val,lt,hj,
+    circleOddSeatClockSlot_inj (bounds _ hi).1 (bounds _ hj).1 (fits _ hi) (fits _ hj) val⟩
+
+/-- The finite test detects *all future escapes* from the fixed circle.
+This does not claim there is a large enough finite circle for every seed. -/
+theorem circleOddSeat_no_exit_iff_prefix {N r : ℕ} (odd : r%2=1) :
+    (∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N) ↔
+    (∀ t≤circleOddSeatHorizon N, citer t r%2=1 →
+      firstSweepSeat 3 (citer t r)≤N) := by
+  constructor
+  · intro all t _ ot
+    exact all t ot
+  · intro fits
+    obtain ⟨i,j,ij,jH,eq⟩ := circleOddSeatPrefix_repeat odd fits
+    intro t
+    induction t using Nat.strong_induction_on with
+    | h t ih =>
+      intro ot
+      by_cases before : t<j
+      · exact fits t (by omega) ot
+      · let m := t-j
+        have jm : j+m=t := by dsimp [m]; omega
+        have smaller : i+m<t := by omega
+        have same : citer (i+m) r=citer t r := by
+          rw [← jm,CollatzLeastCounterexample.citer_add,CollatzLeastCounterexample.citer_add,eq]
+        rw [← same] at ot ⊢
+        exact ih _ smaller ot
+
+theorem circleOddSeat_escapes_iff_prefix {N r : ℕ} (odd : r%2=1) :
+    (∃ t, citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r)) ↔
+    ∃ t≤circleOddSeatHorizon N, citer t r%2=1 ∧ N<firstSweepSeat 3 (citer t r) := by
+  constructor
+  · rintro ⟨i,oi,exit⟩
+    by_contra no
+    have fits : ∀ t≤circleOddSeatHorizon N, citer t r%2=1 →
+        firstSweepSeat 3 (citer t r)≤N := by
+      intro t cap ot
+      by_contra far
+      exact no ⟨t,cap,ot,by omega⟩
+    have stay := (circleOddSeat_no_exit_iff_prefix odd).mpr fits i oi
+    omega
+  · rintro ⟨t,_,ot,exit⟩
+    exact ⟨t,ot,exit⟩
+
+private def circleOddSeatStayScan (N : ℕ) : ℕ → ℕ → Bool
+  | 0, x => decide (x%2=1 → firstSweepSeat 3 x≤N)
+  | k+1, x =>
+    decide (x%2=1 → firstSweepSeat 3 x≤N) && circleOddSeatStayScan N k (collatz x)
+
+private theorem circleOddSeatStayScan_iff (N k x : ℕ) :
+    circleOddSeatStayScan N k x=true ↔
+    ∀ t≤k, citer t x%2=1 → firstSweepSeat 3 (citer t x)≤N := by
+  induction k generalizing x with
+  | zero =>
+    simp only [circleOddSeatStayScan,decide_eq_true_eq]
+    constructor
+    · intro first t ht
+      have eq : t=0 := by omega
+      subst t
+      exact first
+    · intro all
+      exact all 0 (by decide)
+  | succ k ih =>
+    rw [circleOddSeatStayScan,Bool.and_eq_true,decide_eq_true_eq,ih]
+    have step (t : ℕ) : citer (t+1) x=citer t (collatz x) := by
+      rw [Nat.add_comm t 1,CollatzLeastCounterexample.citer_add]
+      rfl
+    constructor
+    · rintro ⟨first,tail⟩ t ht
+      cases t with
+      | zero => exact first
+      | succ t =>
+        rw [step t]
+        exact tail t (by omega)
+    · intro all
+      refine ⟨all 0 (Nat.zero_le _),?_⟩
+      intro t ht
+      rw [← step t]
+      exact all (t+1) (by omega)
+
+/-- Decision test on a prescribed circle, scanning the standard orbit
+once and stopping at the first escape. It does not search over sizes. -/
+def circleOddSeatStayCheck (N r : ℕ) : Bool :=
+  circleOddSeatStayScan N (circleOddSeatHorizon N) r
+
+theorem circleOddSeatStayCheck_iff {N r : ℕ} (odd : r%2=1) :
+    circleOddSeatStayCheck N r=true ↔
+    ∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
+  rw [circleOddSeat_no_exit_iff_prefix odd,circleOddSeatStayCheck,circleOddSeatStayScan_iff]
+
+/-- Realizing the entire orbit from an arbitrary supplied summary
+is decidable using only that summary and the finite clock window. -/
+theorem circleSweepRealizesOrbit_iff_check {obs : ℕ × Option ℕ} {r : ℕ}
+    (odd : r%2=1) :
+    circleSweepRealizesOrbit r obs ↔
+    circleSweepValidate 3 obs=true ∧ circleOddSeatStayCheck (circleSweepDecode 3 obs) r=true := by
+  have three : 2≤(3:ℕ) := by decide
+  have replay (valid : circleSweepValidate 3 obs=true) :
+      circleSweepVictimSummary 3 (circleSweepDecode 3 obs)=obs := by
+    simpa only [circleSweepValidate,decide_eq_true_eq,circleSweepEncode_eq three] using valid
+  have fit (valid : circleSweepValidate 3 obs=true) {s : ℕ} (os : s%2=1) :
+      firstSweepSeat 3 s≤circleSweepDecode 3 obs ↔ s≤obs.1 := by
+    have count : obs.1=(circleSweepEncode 3 (circleSweepDecode 3 obs)).1 :=
+      congrArg Prod.fst ((circleSweepEncode_eq three).trans (replay valid)).symm
+    rw [count]
+    simp only [circleSweepEncode,firstSweepSeat]
+    omega
+  rw [circleSweepRealizesOrbit_iff,circleOddSeatStayCheck_iff odd]
+  constructor
+  · rintro ⟨valid,all⟩
+    exact ⟨valid,fun t ot ↦ (fit valid ot).mpr (all t ot)⟩
+  · rintro ⟨valid,all⟩
+    exact ⟨valid,fun t ot ↦ (fit valid ot).mp (all t ot)⟩
+
+theorem circleOddSeatStayCheck_examples :
+    circleOddSeatStayCheck 6 3=false ∧ circleOddSeatStayCheck 7 3=true := by
+  decide +kernel
+
 end JosephusCircleRecovery
