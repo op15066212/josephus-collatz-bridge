@@ -157,10 +157,10 @@ theorem exact_word_of_even_boundary (t x : Nat) (pos : 0 < x) (even : x % 2 = 0)
 
 /-- A nontrivial standard cycle gives an accepted word with exactly the
 same standard clock. No pigeonhole over clock residues is needed. -/
-theorem exact_word_of_nontrivial_return {n p : Nat} (odd : n % 2 = 1)
+private theorem exact_word_of_nontrivial_return_at_clock {n p : Nat} (odd : n % 2 = 1)
     (big : 1 < n) (hp : 0 < p) (ret : citer p n = n) :
-    ∃ w x, w.length + 2 * w.sum = p ∧ (∃ k ∈ w, k ≠ 1) ∧
-      oddWordCycleStart w = some x := by
+    ∃ w x t, w.length + 2 * w.sum = p ∧ (∃ k ∈ w, k ≠ 1) ∧
+      oddWordCycleStart w = some x ∧ t < p ∧ citer t n = x := by
   obtain ⟨m, t, pos, _, tp, reaches, cycle, prev⟩ :=
     even_boundary_of_standard_return (by omega) hp ret
   obtain ⟨w, clock, path⟩ :=
@@ -173,7 +173,7 @@ theorem exact_word_of_nontrivial_return {n p : Nat} (odd : n % 2 = 1)
     omega
   have accept := (oddWordCycleStart_eq_some w (2 * m)).mpr
     ⟨nonempty, by omega, by omega, path⟩
-  refine ⟨w, 2 * m, clock, ?_, accept⟩
+  refine ⟨w, 2 * m, t, clock, ?_, accept, tp, reaches⟩
   by_contra! all
   have base : oddWordCycleStart w = some 2 :=
     (oddWordCycleStart_eq_some w 2).mpr
@@ -183,6 +183,16 @@ theorem exact_word_of_nontrivial_return {n p : Nat} (odd : n % 2 = 1)
   rw [CollatzLeastCounterexample.citer_add, reaches, eq]
   decide
 
+/-- Extract a nontrivial folded cycle without changing the standard clock. -/
+theorem exact_word_of_nontrivial_return {n p : Nat} (odd : n % 2 = 1)
+    (big : 1 < n) (hp : 0 < p) (ret : citer p n = n) :
+    ∃ w x, w.length + 2 * w.sum = p ∧ (∃ k ∈ w, k ≠ 1) ∧
+      oddWordCycleStart w = some x := by
+  obtain ⟨w, x, _, clk, nontrivial, accept, _, _⟩ :=
+    exact_word_of_nontrivial_return_at_clock odd big hp ret
+  exact ⟨w, x, clk, nontrivial, accept⟩
+
+
 end ExactStandardClock
 
 /-- The exact-clock witness in particular bounds the number of folded edges. -/
@@ -191,6 +201,92 @@ theorem word_of_standard_return_bounded {r p : Nat} (odd : r % 2 = 1) (big : 1 <
     ∃ w x, w.length ≤ p ∧ (∃ k ∈ w, k ≠ 1) ∧ oddWordCycleStart w = some x := by
   obtain ⟨w, x, clock, nontrivial, accept⟩ := exact_word_of_nontrivial_return odd big hp returns
   exact ⟨w, x, by omega, nontrivial, accept⟩
+
+/-- The ordinary Collatz clock counts one initial halving and two steps
+for each odd shortcut in every folded edge. -/
+def standardWordClock (w : List Nat) : Nat := w.length + 2 * w.sum
+
+private theorem standardWordClock_append (u v : List Nat) :
+    standardWordClock (u ++ v) = standardWordClock u + standardWordClock v := by
+  simp only [standardWordClock, List.length_append, List.sum_append]
+  omega
+
+private theorem standardWordClock_power (u : List Nat) (k : Nat) :
+    standardWordClock (oddWordPower u k) = standardWordClock u * k := by
+  induction k with
+  | zero => simp [oddWordPower, standardWordClock]
+  | succ k ih => rw [oddWordPower, standardWordClock_append, ih, Nat.mul_succ, Nat.add_comm]
+
+private theorem standardWordClock_rotate (u : List Nat) (i : Nat) :
+    standardWordClock (u.rotate i) = standardWordClock u := by
+  by_cases h : u = []
+  · subst u
+    simp
+  have pos : 0 < u.length := List.length_pos_iff.mpr h
+  have le : i % u.length ≤ u.length := (Nat.mod_lt _ pos).le
+  calc
+    _ = standardWordClock (u.drop (i % u.length) ++ u.take (i % u.length)) := by
+      rw [← List.rotate_mod u i, List.rotate_eq_drop_append_take le]
+    _ = standardWordClock (u.take (i % u.length) ++ u.drop (i % u.length)) := by
+      rw [standardWordClock_append, standardWordClock_append, Nat.add_comm]
+    _ = _ := by rw [List.take_append_drop]
+
+/-- The normal form of an exact nontrivial return has positive clock dividing
+the original clock. If the original clock is least, normalization preserves
+it exactly; a proper repetition would imply an earlier return. -/
+theorem normalized_word_of_standard_return {n p : Nat} (odd : n % 2 = 1)
+    (big : 1 < n) (hp : 0 < p) (ret : citer p n = n) :
+    ∃ w y, (∃ k ∈ normalize w, k ≠ 1) ∧ oddWordCycleStart (normalize w) = some y ∧
+      0 < standardWordClock (normalize w) ∧ standardWordClock (normalize w) ∣ p ∧
+      ((∀ d, 0 < d → citer d n = n → p ≤ d) → standardWordClock (normalize w) = p) := by
+  obtain ⟨v, x, t, clk, nontrivial, accept, tp, hit⟩ :=
+    exact_word_of_nontrivial_return_at_clock odd big hp ret
+  have ne := ((oddWordCycleStart_eq_some v x).mp accept).1
+  have sp := rootLength_spec ne
+  let k := v.length / rootLength v
+  have kp : 0 < k := Nat.div_pos sp.2.1 sp.1
+  have factor : oddWordPower (root v) k = v := sp.2.2.1.2
+  have atRoot : oddWordCycleStart (root v) = some x := by
+    apply (oddWordCycleStart_power_eq_some (root v) (k - 1) x).mp
+    rwa [show k - 1 + 1 = k by omega, factor]
+  have rootPath := (oddWordCycleStart_eq_some (root v) x).mp atRoot
+  have rootClock := (oddWordPath_standard_counts rootPath.2.2.2).1
+  change citer (standardWordClock (root v)) x = x at rootClock
+  have dp : 0 < standardWordClock (root v) := by
+    have l := List.length_pos_iff.mpr rootPath.1
+    unfold standardWordClock
+    omega
+  have lifted : citer (standardWordClock (root v)) n = n := by
+    let d := standardWordClock (root v)
+    have hback : citer (p - t) x = n := by
+      rw [← hit, ← CollatzLeastCounterexample.citer_add, show t + (p - t) = p by omega, ret]
+    calc
+      citer d n = citer d (citer (p - t) x) := by rw [hback]
+      _ = citer (p - t) (citer d x) := by
+        rw [← CollatzLeastCounterexample.citer_add, ← CollatzLeastCounterexample.citer_add,
+          Nat.add_comm (p - t) d]
+      _ = n := by rw [rootClock, hback]
+  obtain ⟨i, rotation⟩ := (leastRotation_spec (root v)).1
+  have same : standardWordClock (normalize v) = standardWordClock (root v) := by
+    unfold CycleWordNormalForm.normalize
+    rw [rotation, standardWordClock_rotate]
+  change standardWordClock v = p at clk
+  have exact : p = standardWordClock (root v) * k := by
+    calc
+      p = standardWordClock v := clk.symm
+      _ = standardWordClock (oddWordPower (root v) k) :=
+        congrArg standardWordClock factor.symm
+      _ = _ := standardWordClock_power _ _
+  have lower : standardWordClock (root v) ≤ p := by
+    rw [exact]
+    simpa using Nat.mul_le_mul_left (standardWordClock (root v)) (show 1 ≤ k by omega)
+  obtain ⟨y, canonCycle⟩ := (cycle_iff_normalize v).mp ⟨x, accept⟩
+  obtain ⟨j, jm, j1⟩ := nontrivial
+  refine ⟨v, y, ⟨j, (mem_normalize_iff v j).mpr jm, j1⟩, canonCycle,
+    same.symm ▸ dp, ⟨k, by rwa [same]⟩, ?_⟩
+  intro least
+  rw [same]
+  exact le_antisymm lower (least _ dp lifted)
 
 /-- A positive finite-circle cycle provides a legal nontrivial word, and
 the word-length estimate is available from the returned standard clock. -/

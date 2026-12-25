@@ -162,6 +162,24 @@ def check_exact_word_clocks(limit: int = 3000, clock: int = 40) -> tuple[int, in
     return accepted, rejected
 
 
+def check_normalized_clock_weights() -> None:
+    count = shortened = 0
+    for length in range(1, 9):
+        for word in product(range(3), repeat=length):
+            canonical = normal_form(word)
+            # Independent primitive length: the first cyclic shift fixing the word.
+            d = next(k for k in range(1, length + 1) if word[k:] + word[:k] == word)
+            t = length + 2 * sum(word)
+            clock = len(canonical) + 2 * sum(canonical)
+            if len(canonical) != d or length % d or clock * (length // d) != t:
+                raise ValueError(f"normalized clock mismatch: {word=}, {canonical=}, {d=}")
+            count += 1
+            shortened += d < length
+    if (count, shortened) != (9840, 135):
+        raise ValueError(f"normalized clock coverage changed: {count=}, {shortened=}")
+    print(f"Normalized clock weights: {count} words, {shortened} proper powers")
+
+
 def main() -> None:
     accepted, rejected = check_exact_word_clocks()
     if (accepted, rejected) != (21712, 39788):
@@ -234,6 +252,7 @@ def main() -> None:
     print(f"affine certificates: four replayed; {len(survivors)} old-screen survivors below 4096"
           f", new meetings for {sum(bool(v) for v in discovered.values())} residue classes mod 512")
 
+    check_normalized_clock_weights()
     samples = tuple(product(range(3), repeat=7))
     canonical = {normal_form(w) for w in samples}
     if (len(canonical) != 315 or normal_form((2, 1, 2, 1)) != (1, 2)

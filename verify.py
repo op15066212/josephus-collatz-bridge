@@ -938,6 +938,7 @@ REQUIRED = (
     'JosephusCircleRecovery.CircleCycleNormalization.even_boundary_of_standard_return',
     'JosephusCircleRecovery.CircleCycleNormalization.exact_word_of_even_boundary',
     'JosephusCircleRecovery.CircleCycleNormalization.exact_word_of_nontrivial_return',
+    'JosephusCircleRecovery.CircleCycleNormalization.normalized_word_of_standard_return',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod288',
