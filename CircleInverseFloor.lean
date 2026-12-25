@@ -198,4 +198,35 @@ theorem paired_inverse_prefix_no_new_smaller (j k u w : Nat) (up : 0 < u)
     obtain ⟨eq, val⟩ := paired_inverse_prefix_cancel j h u w up witness
     exact ⟨h, by omega, 2^j*w, eq, val⟩
 
+/-- A positive lift after just one paired step can give a smaller meeting
+seed even when all positive-depth lifted inverse chains at the root are absent. -/
+theorem positive_lift_after_paired_step (q : Nat) :
+    let r := 273+4374*q
+    let x := 410+6561*q
+    let y := 255+4096*q
+    0 < y ∧ y < r ∧ citer 2 r = x ∧ citer 20 y = x ∧
+      2^4*x+1 = 3^8*(1+16*q) ∧
+      ∀ e k : Nat, 0 < k → ¬ (3:Nat)^k ∣ 2^e*r+1 := by
+  dsimp only
+  have left := paired_inverse_chain 1 (137+2187*q) (by omega)
+  norm_num at left
+  have reachLeft : citer 2 (273+4374*q) = 410+6561*q := by
+    rw [← show 2*(137+2187*q)-1 = 273+4374*q by omega]
+    exact left.trans (by omega)
+  have right := paired_inverse_chain 8 (1+16*q) (by omega)
+  norm_num at right
+  have reachRight : citer 20 (255+4096*q) = 410+6561*q := by
+    rw [show (20:Nat) = 4+16 by decide, CollatzBridgeSuff.cadd]
+    rw [← show 256*(1+16*q)-1 = 255+4096*q by omega, right]
+    rw [show 6561*(1+16*q)-1 = 2^4*(410+6561*q) by norm_num; omega, halve_power]
+  refine ⟨by omega, by omega, reachLeft, reachRight, by norm_num; omega, ?_⟩
+  intro e k hk wit
+  have a : 3 ∣ (3:Nat)^k := by
+    simpa using Nat.pow_dvd_pow 3 (show 1 ≤ k by omega)
+  have b : 3 ∣ 273+4374*q := ⟨91+1458*q, by omega⟩
+  have c : 3 ∣ 2^e*(273+4374*q) := dvd_mul_of_dvd_right b _
+  obtain ⟨i, hi⟩ := dvd_trans a wit
+  obtain ⟨j, hj⟩ := c
+  omega
+
 end JosephusCircleRecovery.CircleReduction

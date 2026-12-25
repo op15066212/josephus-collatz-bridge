@@ -1059,6 +1059,7 @@ REQUIRED = (
     'JosephusCircleRecovery.CircleReduction.paired_inverse_prefix_cancel',
     'JosephusCircleRecovery.CircleReduction.paired_inverse_prefix_retrace',
     'JosephusCircleRecovery.CircleReduction.paired_inverse_prefix_no_new_smaller',
+    'JosephusCircleRecovery.CircleReduction.positive_lift_after_paired_step',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.paired_inverse_floor',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.double_floor',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.lifted_inverse_floor',
