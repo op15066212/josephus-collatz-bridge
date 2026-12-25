@@ -452,6 +452,127 @@ theorem liftMeeting_check_iff_append_common_tail {n m a b : Nat}
   exact and_congr_right (fun _ => and_congr_right (fun _ => and_congr_right (fun _ =>
     ⟨fun h => Nat.le_of_mul_le_mul_left h pos, Nat.mul_le_mul_left g⟩)))
 
+/-- For fixed relative clocks, there is a least point of coalescence
+on that diagonal if there is a meeting at all. Testing the canonical
+certificate there is equivalent to testing it at the supplied clocks. -/
+theorem first_diagonal_meeting_check {n m a b : Nat}
+    (hit : citer a n = citer b m) :
+    ∃ i j t, a = i+t ∧ b = j+t ∧
+      citer i n = citer j m ∧
+      (∀ u < min i j, citer (i-min i j+u) n ≠ citer (j-min i j+u) m) ∧
+      (liftMeeting n m a b).check = (liftMeeting n m i j).check := by
+  classical
+  let d := min a b
+  let A := a - d
+  let B := b - d
+  have ha : A+d=a := by dsimp [A,d]; have := min_le_left a b; omega
+  have hb : B+d=b := by dsimp [B,d]; have := min_le_right a b; omega
+  have existsHit : ∃ s, citer (A+s) n = citer (B+s) m := ⟨d, by rw [ha,hb]; exact hit⟩
+  let u := Nat.find existsHit
+  have found : citer (A+u) n = citer (B+u) m := Nat.find_spec existsHit
+  have ud : u ≤ d := Nat.find_min' existsHit (by rw [ha,hb]; exact hit)
+  let i := A+u
+  let j := B+u
+  let t := d-u
+  have ea : a = i+t := by dsimp [i,t]; omega
+  have eb : b = j+t := by dsimp [j,t]; omega
+  have minEq : min i j = u := by
+    have az : A=0 ∨ B=0 := by
+      by_cases h : a ≤ b
+      · left; simp [A, d, min_eq_left h]
+      · right; simp [B, d, min_eq_right (by omega : b ≤ a)]
+    rcases az with h | h
+    · dsimp [i,j]; rw [h, Nat.zero_add, min_eq_left (by omega)]
+    · dsimp [i,j]; rw [h, Nat.zero_add, min_eq_right (by omega)]
+  refine ⟨i,j,t,ea,eb,found,?_,?_⟩
+  · intro k lk
+    rw [minEq] at lk ⊢
+    have eqi : i-u=A := by dsimp [i]; omega
+    have eqj : j-u=B := by dsimp [j]; omega
+    rw [eqi,eqj]
+    intro earlier
+    have low : u ≤ k := Nat.find_min' existsHit earlier
+    omega
+  · have iff := liftMeeting_check_iff_append_common_tail found t
+    change (liftMeeting n m (i+t) (j+t)).check = true ↔ (liftMeeting n m i j).check = true at iff
+    rw [← ea,← eb] at iff
+    exact Bool.eq_iff_iff.mpr iff
+
+/-- Reserve one factor of two per actual halving, plus one for uniform
+parity at odd steps. The output stride no longer contains odd-step dyadic factors. -/
+theorem replay_clockWord_even_scaled (k n u : Nat) :
+    replay ⟨2^(countEven k n+1)*u, n⟩ (clockWord k n) =
+      some ⟨2*3^countOdd k n*u, citer k n⟩ := by
+  induction k generalizing n u with
+  | zero => simp [clockWord, pattern, replay, countEven, countOdd, citer]
+  | succ k ih =>
+    let L := 2^(countEven k (collatz n)+1)
+    have Lform : L = 2*(2^countEven k (collatz n)) := by dsimp [L]; rw [pow_succ']
+    by_cases even : n % 2 = 0
+    · have coef : 2^(countEven (k+1) n+1)*u = 2*(L*u) := by
+        rw [countEven, ite_eq_left even, show 1+countEven k (collatz n)+1 =
+          (countEven k (collatz n)+1)+1 by omega, pow_succ']
+        dsimp [L]
+        ring
+      have hstep : Form.step ⟨2^(countEven (k+1) n+1)*u, n⟩ false =
+          some ⟨L*u, collatz n⟩ := by
+        rw [coef, collatz_even even]
+        have mod0 : (2*(L*u))%2 = 0 := by omega
+        have half : 2*(L*u)/2 = L*u := by omega
+        simp [Form.step, mod0, even, half]
+      have w : clockWord (k+1) n = false :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [w, replay, hstep]
+      simp only [Option.bind_some, citer_head, countOdd, ite_eq_left even, zero_add]
+      exact ih _ _
+    · have odd : n%2 = 1 := by omega
+      have coef : 2^(countEven (k+1) n+1)*u = L*u := by
+        simp only [countEven, ite_eq_right even, zero_add, L]
+      have hstep : Form.step ⟨2^(countEven (k+1) n+1)*u, n⟩ true =
+          some ⟨L*(3*u), collatz n⟩ := by
+        rw [coef, collatz_odd odd]
+        have mod0 : (L*u)%2 = 0 := by rw [Lform, Nat.mul_assoc]; omega
+        have scale : 3*(L*u) = L*(3*u) := by ring
+        simp [Form.step, mod0, odd, scale]
+      have w : clockWord (k+1) n = true :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [w, replay, hstep]
+      simp only [Option.bind_some, citer_head, countOdd, ite_eq_right even]
+      have ihLift := ih (collatz n) (3*u)
+      change replay ⟨L*(3*u), collatz n⟩ (clockWord k (collatz n)) = _ at ihLift
+      rw [ihLift, pow_add, pow_one]
+      congr 2
+      ring
+
+/-- A smaller choice of balanced dyadic strides: ignore odd steps when
+allocating the factors of two needed to keep parity uniform. -/
+def liftMeetingHalvings (n m a b : Nat) : Certificate :=
+  ⟨⟨2^(countEven a n+1)*3^countOdd b m, n⟩,
+    ⟨2^(countEven b m+1)*3^countOdd a n, m⟩, clockWord a n, clockWord b m⟩
+
+theorem liftMeetingHalvings_check_iff (n m a b : Nat) :
+    (liftMeetingHalvings n m a b).check = true ↔ (liftMeeting n m a b).check = true := by
+  rw [liftMeeting_check_iff]
+  have h := liftMeeting_slope_iff n m a b
+  change (2^(b+1)*6^countOdd a n ≤ 2^(a+1)*6^countOdd b m ↔ _) at h
+  rw [h]
+  have swap : 2*3^countOdd a n*3^countOdd b m = 2*3^countOdd b m*3^countOdd a n := by ring
+  have gain :
+      (2 : Nat)^(countEven b m+1)*3^countOdd a n ≤ 2^(countEven a n+1)*3^countOdd b m ↔
+        3^countOdd a n * 2^countEven b m ≤ 3^countOdd b m * 2^countEven a n := by
+    rw [pow_succ', pow_succ']
+    have lh : (2 * 2^countEven b m)*3^countOdd a n = 2*(3^countOdd a n*2^countEven b m) := by ring
+    have rh : (2 * 2^countEven a n)*3^countOdd b m = 2*(3^countOdd b m*2^countEven a n) := by ring
+    rw [lh, rh]
+    exact ⟨fun p => Nat.le_of_mul_le_mul_left p (by decide), Nat.mul_le_mul_left 2⟩
+  unfold Certificate.check liftMeetingHalvings
+  simp only [clockWord_length, replay_clockWord_even_scaled, swap, Bool.and_eq_true, decide_eq_true_eq, gain]
+  constructor
+  · rintro ⟨⟨pos, small, slopes, clocks⟩, hit⟩
+    exact ⟨pos, small, clocks, slopes, congrArg Form.offset hit⟩
+  · rintro ⟨pos, small, clocks, slopes, hit⟩
+    exact ⟨⟨pos, small, slopes, clocks⟩, by rw [hit]⟩
+
 def mod48 : Certificate := ⟨⟨48, 3⟩, ⟨18, 1⟩, [true, false, true, false, false], [true]⟩
 def mod576 : Certificate := ⟨⟨576, 207⟩, ⟨486, 175⟩, [true, false, true, false, true, false, true, false, false], [true]⟩
 def mod64 : Certificate := ⟨⟨64, 15⟩, ⟨54, 13⟩, [true, false, true, false, true, false, true, false, false], [true]⟩

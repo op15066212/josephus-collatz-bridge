@@ -1791,6 +1791,12 @@ import SelectedResidueDescent
 #print axioms AffineMeeting.no_positive_lift_for_late_fixture
 #check AffineMeeting.liftMeeting_check_iff_append_common_tail
 #print axioms AffineMeeting.liftMeeting_check_iff_append_common_tail
+#check AffineMeeting.first_diagonal_meeting_check
+#print axioms AffineMeeting.first_diagonal_meeting_check
+#check AffineMeeting.replay_clockWord_even_scaled
+#print axioms AffineMeeting.replay_clockWord_even_scaled
+#check AffineMeeting.liftMeetingHalvings_check_iff
+#print axioms AffineMeeting.liftMeetingHalvings_check_iff
 #check AffineMeeting.reference_checks
 #print axioms AffineMeeting.reference_checks
 #check AffineMeeting.rejected_checks

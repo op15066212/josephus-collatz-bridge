@@ -240,6 +240,25 @@ def check_lifted_meetings() -> None:
                 raise ValueError(f"lifted meeting changed: {n=}, {m=}, {a=}, {b=}, {q=}")
             if q == n - m + 1 and (0 < small < large) != uniform_order:
                 raise ValueError(f"lifted order changed unexpectedly: {n=}, {m=}, {a=}, {b=}, {q=}")
+        factor = 2 ** (left_odd + right_odd)
+        compact_left = 2 ** (a - left_odd + 1) * 3 ** right_odd
+        compact_right = 2 ** (b - right_odd + 1) * 3 ** left_odd
+        if (left_slope, right_slope) != (factor * compact_left, factor * compact_right):
+            raise ValueError(f"wrong stride compression: {n=}, {m=}, {a=}, {b=}")
+        x, w = run(n + compact_left, a)
+        y, v = run(m + compact_right, b)
+        if x != y or (w, v) != (left_word, right_word):
+            raise ValueError(f"compressed stride changed the meeting: {n=}, {m=}, {a=}, {b=}")
+
+        offset = min(a, b)
+        first = next(s for s in range(offset + 1)
+                     if iterate(n, a - offset + s) == iterate(m, b - offset + s))
+        i, j = a - offset + first, b - offset + first
+        _, first_l = run(n, i)
+        _, first_r = run(m, j)
+        first_order = 2 ** (j + 1) * 6 ** sum(first_l) <= 2 ** (i + 1) * 6 ** sum(first_r)
+        if first_order != uniform_order:
+            raise ValueError(f"first diagonal meeting changed the result: {n=}, {m=}, {a=}, {b=}")
         return uniform_order
 
     for cert in certificate_rows().values():
@@ -294,6 +313,7 @@ def check_lifted_meetings() -> None:
     if not accepted or not rejected:
         raise ValueError("expected both slope-order cases")
     print(f"Lifted affine meetings through seed 50 and clock 12: {accepted} ordered, {rejected} reversed")
+    print(f"First diagonal and compressed stride: {accepted + rejected} bounded meetings checked")
 
 
 def main() -> None:
