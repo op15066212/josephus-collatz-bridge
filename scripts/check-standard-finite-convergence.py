@@ -133,6 +133,43 @@ def check_sparse_convergence() -> None:
           f"depth counts {counts_by_depth}; largest {max(seen)}")
 
 
+def check_screened_million() -> None:
+    """Recheck the new interval using actual standard iterates, not the Lean mask."""
+    limit = 1 << 20
+    hits = bytearray(limit)
+    hits[1] = 1
+    peak = 1
+    for n in range(2, limit):
+        x = n
+        path = []
+        for _ in range(FUEL):
+            if x < limit and hits[x]:
+                break
+            path.append(x)
+            peak = max(peak, x)
+            x = standard_step(x)
+        else:
+            raise ValueError(f"million-range convergence did not replay: {n=}, {x=}")
+        for x in path:
+            if x < limit:
+                hits[x] = 1
+    if sum(hits) != limit - 1 or peak != 90239155648:
+        raise ValueError(f"million-range replay fixture changed: {sum(hits)=}, {peak=}")
+
+    # Independent exact integer pass: for each odd count, the least possible
+    # shortcut clock above 3**q is the bit length of 3**q.
+    for odd in range(1, 2967):
+        clock = (3**odd).bit_length()
+        passes = (limit**odd << clock) <= (3*limit+1)**odd
+        if passes != (odd == 2966):
+            raise ValueError(f"million-range arithmetic boundary changed: {odd=}, {clock=}")
+    if clock + odd != 7667:
+        raise ValueError(f"unexpected first arithmetic clock: {odd=}, {clock=}")
+    print(f"Standard-only million-range replay: {sum(hits)} positive seeds; peak {peak}")
+    print(f"Exact cycle-growth boundary at {limit}: odd {odd}, shortcut {clock}, standard {odd+clock}")
+
+
 if __name__ == "__main__":
     main()
     check_sparse_convergence()
+    check_screened_million()
