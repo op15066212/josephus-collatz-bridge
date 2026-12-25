@@ -160,6 +160,33 @@ def check_sharp_capacity_family() -> None:
             raise ValueError(f"affine sharp capacity fixture failed: {q=}, {capacity=}")
 
 
+def check_standard_capacity_window(limit: int = 3000, clock: int = 37) -> int:
+    paths: dict[int, list[tuple[int, int, int, bool]]] = {}
+    cases: set[tuple[int, bool]] = set()
+    checked = 0
+    for n in range(1, limit + 1):
+        if n % 3 == 0:
+            x = n
+            for t in range(2 * valuation_two(n + 1) + 1):
+                for m, b, peak, interior in paths.get(x, []):
+                    cases.add((t % 2, interior))
+                    capacity = peak + (peak - 1) // 2 if peak else 0
+                    if m >= n or capacity < 8 * n + 1:
+                        raise ValueError(f"standard capacity bound failed: {n=}, {t=}, {m=}, {b=}, {capacity=}")
+                    checked += 1
+                x = standard_step(x)
+        x, peak, interior = n, 0, False
+        for b in range(clock + 1):
+            if x % 2:
+                peak = max(peak, x)
+            paths.setdefault(x, []).append((n, b, peak, interior))
+            interior = bool(x % 2)
+            x = standard_step(x)
+    if limit >= 3000 and clock >= 37 and not {(0, False), (1, False), (1, True)} <= cases:
+        raise ValueError(f"standard clock branch coverage regressed: {cases=}")
+    return checked
+
+
 def main() -> None:
     for n, a, b in product(range(1, 32), range(6), range(5)):
         if (first_reduction(n, a, b) is not None) != forward_reduction_exists(n, a, b):
@@ -182,6 +209,8 @@ def main() -> None:
                 raise ValueError(f"unexpected reduction: {n=}, {left=}, {right=}, {meeting=}")
             checked += 1
     check_sharp_capacity_family()
+    standard_meetings = check_standard_capacity_window()
+    print(f"Standard capacity window: {standard_meetings} exact meetings through 3000")
     blocks = check_terminal_even_blocks()
     print(f"Terminal even blocks: {blocks} exact meetings checked below 3000")
     print(f"Clock barrier: {checked} exact progression probes across {len(budgets)} budgets")

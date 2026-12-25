@@ -112,6 +112,42 @@ theorem competing_prefix_capacity_sharp_fixture :
       circleOddSeatSegmentCapacity 47 (22 + CollatzShortcut.stepOddCount 22 47) =
         8 * 111 + 1 := by decide
 
+/-- Using the exact standard clock, no rounding or extra seat is needed
+in the smaller prefix's capacity bound. -/
+theorem standard_competing_prefix_capacity_lower_bound {a t b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (within : t ≤ 2 * a) (meet : citer t n = citer b m) :
+    8 * n + 1 ≤ circleOddSeatSegmentCapacity m b := by
+  obtain ⟨u, ub, odd, high⟩ :=
+    ShortcutClockBarrier.smaller_standard_meeting_odd_height small dyadic triadic within meet
+  have seat : 8 * n + 1 ≤ firstSweepSeat 3 (citer u m) := by
+    unfold firstSweepSeat
+    omega
+  unfold circleOddSeatSegmentCapacity
+  have cap := Finset.le_sup
+    (f := fun i ↦ if citer i m % 2 = 1 then firstSweepSeat 3 (citer i m) else 0)
+    (Finset.mem_range.mpr (by omega : u < b + 1))
+  rw [if_pos odd] at cap
+  exact seat.trans cap
+
+/-- A finite-circle meeting retains both original clocks; the required seat
+obstruction applies directly at its stage. -/
+theorem standard_meeting_stage_lower_bound (p q : CircleClockSystem.Path) {N a : Nat}
+    (small : q.source < p.source) (dyadic : 2 ^ a ∣ p.source + 1)
+    (triadic : p.source % 3 = 0) (within : p.clock ≤ 2 * a)
+    (meet : CircleClockSystem.Meeting p q N) : 8 * p.source + 1 ≤ N := by
+  obtain ⟨target, hp, hq, cap⟩ := (CircleClockSystem.meeting_iff p q N).mp meet
+  have eq : citer p.clock p.source = citer q.clock q.source :=
+    hp.trans (target.trans hq.symm)
+  exact (standard_competing_prefix_capacity_lower_bound small dyadic triadic within eq).trans
+    ((le_max_right p.capacity q.capacity).trans cap)
+
+/-- With an even common endpoint, the left prefix can stop inside an odd
+shortcut and still attain the capacity bound at the original right clock. -/
+theorem standard_sharp_interior_fixture :
+    citer 1 111 = citer 36 47 ∧
+      circleOddSeatSegmentCapacity 47 36 = 8 * 111 + 1 := by decide
+
 section SharpCapacityFamily
 
 open AffineMeeting

@@ -910,4 +910,58 @@ theorem smaller_meeting_odd_height {a b n m : Nat}
 
 #print axioms smaller_meeting_odd_height
 
+private theorem allOddBoundary_of_dyadic (i n : Nat) (h : 2 ^ i ∣ n + 1) :
+    citer (2 * i) n = (step^[i]) n := by
+  have hc := citer_at_shortcut i n
+  rw [oddCount_all_odd i n h, show i + i = 2 * i by omega] at hc
+  exact hc
+
+/-- An interior standard clock of an odd shortcut contributes a value congruent
+to one mod three. Every other residue certifies an exact shortcut boundary. -/
+theorem shortcutBoundary_of_mod_three_ne_one {t n : Nat} (h : citer t n % 3 ≠ 1) :
+    ∃ j, t = j + stepOddCount j n ∧ citer t n = (step^[j]) n := by
+  rcases standard_prefix t n with boundary | ⟨_, _, odd, eq⟩
+  · exact boundary
+  · rw [eq, collatz_odd odd] at h
+    omega
+
+private theorem oddBoundary_mod_three_ne_one (i n : Nat)
+    (dyadic : 2 ^ i ∣ n + 1) (triadic : n % 3 = 0) : (step^[i]) n % 3 ≠ 1 := by
+  cases i with
+  | zero => simpa using (show n % 3 ≠ 1 by omega)
+  | succ i =>
+    have odd := oddRun_of_dyadic dyadic i (by omega)
+    have hs := two_mul_step_odd _ odd
+    rw [Function.iterate_succ_apply']
+    omega
+
+/-- The sharp odd-height bound applies to meetings measured at their given
+standard clocks, including an interior clock of an odd shortcut. The odd
+witness is already on the smaller orbit's original prefix. -/
+theorem smaller_standard_meeting_odd_height {a t b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (within : t ≤ 2 * a) (meet : citer t n = citer b m) :
+    ∃ u ≤ b, citer u m % 2 = 1 ∧ 16 * n + 3 ≤ 3 * citer u m := by
+  let i := (t + 1) / 2
+  let r := b + t % 2
+  have ile : i ≤ a := by dsimp [i]; omega
+  have di : 2 ^ i ∣ n + 1 := dvd_trans (Nat.pow_dvd_pow 2 ile) dyadic
+  have left : citer (2 * i) n = (step^[i]) n := allOddBoundary_of_dyadic i n di
+  have join : citer (2 * i) n = citer r m := by
+    by_cases ht : t % 2 = 0
+    · have ei : 2 * i = t := by dsimp [i]; omega
+      rw [ei, show r = b by dsimp [r]; omega, meet]
+    · have ei : 2 * i = t + 1 := by dsimp [i]; omega
+      rw [ei, show r = b + 1 by dsimp [r]; omega, citer, citer, meet]
+  have right : citer r m % 3 ≠ 1 := by
+    rw [← join, left]
+    exact oddBoundary_mod_three_ne_one i n di triadic
+  obtain ⟨j, je, val⟩ := shortcutBoundary_of_mod_three_ne_one right
+  have atShort : (step^[i]) n = (step^[j]) m := left.symm.trans (join.trans val)
+  obtain ⟨u, ub, odd, high⟩ := smaller_meeting_odd_height small di triadic atShort
+  have rb : r ≤ b + 1 := by dsimp [r]; omega
+  exact ⟨u, by omega, odd, high⟩
+
+#print axioms smaller_standard_meeting_odd_height
+
 end ShortcutClockBarrier
