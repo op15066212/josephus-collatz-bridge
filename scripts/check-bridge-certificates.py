@@ -180,6 +180,33 @@ def check_normalized_clock_weights() -> None:
     print(f"Normalized clock weights: {count} words, {shortened} proper powers")
 
 
+def check_standard_clock_catalogue() -> None:
+    words: list[list[tuple[int, ...]]] = [[()]]
+    accepted = []
+    for clock in range(1, 17):
+        words.append([
+            (k,) + tail
+            for k in range((clock + 1) // 2)
+            for tail in words[clock - (2 * k + 1)]
+        ])
+        for word in words[clock]:
+            if len(word) + 2 * sum(word) != clock:
+                raise ValueError(f"wrong catalogue layer: {clock=}, {word=}")
+            gain, den, offset = word_affine(word)
+            if den <= gain:
+                continue
+            q, rem = divmod(offset, den - gain)
+            if rem or q <= 2 or q % 2:
+                continue
+            if not replay_word(q - 2, word) or iterate(q - 2, clock) != q - 2:
+                raise ValueError(f"catalogue candidate failed exact replay: {clock=}, {word=}")
+            accepted.append((clock, word, q - 2))
+    total = sum(map(len, words))
+    if total != 2584 or accepted != [(3 * k, (1,) * k, 2) for k in range(1, 6)]:
+        raise ValueError(f"standard clock catalogue fixture changed: {total=}, {accepted=}")
+    print(f"Standard clock catalogue: {total} words through clock 16; only trivial returns")
+
+
 def main() -> None:
     accepted, rejected = check_exact_word_clocks()
     if (accepted, rejected) != (21712, 39788):
@@ -253,6 +280,7 @@ def main() -> None:
           f", new meetings for {sum(bool(v) for v in discovered.values())} residue classes mod 512")
 
     check_normalized_clock_weights()
+    check_standard_clock_catalogue()
     samples = tuple(product(range(3), repeat=7))
     canonical = {normal_form(w) for w in samples}
     if (len(canonical) != 315 or normal_form((2, 1, 2, 1)) != (1, 2)

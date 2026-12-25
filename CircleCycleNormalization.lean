@@ -1,4 +1,5 @@
 import CircleReduction
+import ForwardSeatCycleBound
 import CycleWordNormalForm
 import CollatzBoundedOrbit
 import CycleMinimal
@@ -26,10 +27,12 @@ private theorem return_at_mul {x p : Nat} (ret : citer p x = x) (k : Nat) :
   | succ k ih =>
     rw [Nat.mul_succ, CollatzLeastCounterexample.citer_add, ih, ret]
 
-/-- An exact nontrivial word witness forces one finite circle to report a cycle. -/
-theorem circle_detects_word {w : List Nat} {x : Nat}
+/-- A nontrivial accepted word gives an odd cycle at its own standard clock,
+not merely some unspecified return of the same orbit. -/
+theorem standard_return_of_nontrivial_word {w : List Nat} {x : Nat}
     (nontrivial : ∃ k ∈ w, k ≠ 1) (found : oddWordCycleStart w = some x) :
-    ∃ N, circleOddCycleCheck N = true := by
+    ∃ r, r % 2 = 1 ∧ 1 < r ∧ 0 < w.length + 2 * w.sum ∧
+      citer (w.length + 2 * w.sum) r = r := by
   obtain ⟨nonempty, pos, even, path⟩ := (oddWordCycleStart_eq_some w x).mp found
   obtain ⟨k, hk, hk1⟩ := nontrivial
   have nx : x ≠ 2 := by
@@ -48,7 +51,14 @@ theorem circle_detects_word {w : List Nat} {x : Nat}
     by_contra! small
     have r1 : r = 1 := by change r % 2 = 1 at odd; omega
     exact nx (closedOddWord_eq_two_of_hits_one nonempty even path ⟨a, r1⟩)
-  have retR : citer p r = r := return_at_tail ret a
+  exact ⟨r, odd, rb, hp, return_at_tail ret a⟩
+
+/-- An exact nontrivial word witness forces one finite circle to report a cycle. -/
+theorem circle_detects_word {w : List Nat} {x : Nat}
+    (nontrivial : ∃ k ∈ w, k ≠ 1) (found : oddWordCycleStart w = some x) :
+    ∃ N, circleOddCycleCheck N = true := by
+  obtain ⟨r, odd, rb, hp, retR⟩ := standard_return_of_nontrivial_word nontrivial found
+  let p := w.length + 2 * w.sum
   refine ⟨circleOddSeatSegmentCapacity r p, (circleOddCycleCheck_iff _).mpr
     ⟨r, p, odd, rb, hp, retR, ?_⟩⟩
   intro t ht ot
@@ -340,5 +350,173 @@ theorem collatz_of_reduction_and_normalized_words
   intro r odd
   exact (CircleReduction.fits_iff_stay odd).mp
     (CircleReduction.global_fits_of_step step r (by omega))
+
+/-- Normalizing a nonempty word removes only whole repetitions from
+its standard clock. No exact-return hypothesis is needed for this bound. -/
+theorem standardWordClock_normalize_le (w : List Nat) (ne : w ≠ []) :
+    standardWordClock (normalize w) ≤ standardWordClock w := by
+  have s := rootLength_spec ne
+  let k := w.length / rootLength w
+  have kp : 1 ≤ k := Nat.div_pos s.2.1 s.1
+  have factor : oddWordPower (root w) k = w := s.2.2.1.2
+  obtain ⟨i, rot⟩ := (leastRotation_spec (root w)).1
+  have clock : standardWordClock w = standardWordClock (root w) * k :=
+    (congrArg standardWordClock factor.symm).trans (standardWordClock_power _ _)
+  have normal : standardWordClock (normalize w) = standardWordClock (root w) := by
+    unfold CycleWordNormalForm.normalize
+    rw [rot, standardWordClock_rotate]
+  rw [normal, clock]
+  simpa using Nat.mul_le_mul_left (standardWordClock (root w)) kp
+
+/-- All candidate words with weight at most the standard-clock budget. -/
+def standardClockCatalogue (B : Nat) : List (List Nat) :=
+  (List.range (B + 1)).flatMap fun n => oddWordsWithin n ((B - n) / 2)
+
+theorem mem_standardClockCatalogue {B : Nat} {w : List Nat}
+    (clock : standardWordClock w ≤ B) : w ∈ standardClockCatalogue B := by
+  unfold standardWordClock at clock
+  exact List.mem_flatMap.mpr ⟨w.length, List.mem_range.mpr (by omega), mem_oddWordsWithin w _ (by omega)⟩
+
+def standardCycleCandidate (B : Nat) (w : List Nat) : Bool :=
+  let v := normalize w
+  decide (standardWordClock v ≤ B) &&
+    v.any (fun k => decide (k ≠ 1)) && (oddWordCycleStart v).isSome
+
+theorem standardCycleCandidate_iff (B : Nat) (w : List Nat) :
+    standardCycleCandidate B w = true ↔
+      standardWordClock (normalize w) ≤ B ∧
+        (∃ k ∈ normalize w, k ≠ 1) ∧ ∃ x, oddWordCycleStart (normalize w) = some x := by
+  simp only [standardCycleCandidate, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true,
+    Option.isSome_iff_exists, and_assoc]
+
+/-- The clock checker has no seed or circle-capacity cutoff. -/
+def standardCycleClockCheck (B : Nat) : Bool :=
+  (standardClockCatalogue B).any (standardCycleCandidate B)
+
+/-- Exact reflection for nontrivial returns at any odd seed, with only
+the standard clock bounded. Normalization precedes the integer test. -/
+theorem standardCycleClockCheck_iff (B : Nat) :
+    standardCycleClockCheck B = true ↔
+      ∃ r p, r % 2 = 1 ∧ 1 < r ∧ 0 < p ∧ p ≤ B ∧ citer p r = r := by
+  rw [standardCycleClockCheck, List.any_eq_true]
+  constructor
+  · rintro ⟨w, _, hit⟩
+    obtain ⟨bound, nontrivial, x, found⟩ := (standardCycleCandidate_iff B w).mp hit
+    obtain ⟨r, odd, big, pos, ret⟩ := standard_return_of_nontrivial_word nontrivial found
+    exact ⟨r, standardWordClock (normalize w), odd, big, pos, bound, ret⟩
+  · rintro ⟨r, p, odd, big, pos, bound, ret⟩
+    obtain ⟨w, x, clock, nontrivial, found⟩ := exact_word_of_nontrivial_return odd big pos ret
+    have ne := ((oddWordCycleStart_eq_some w x).mp found).1
+    change standardWordClock w = p at clock
+    have wt : standardWordClock w ≤ B := clock ▸ bound
+    have canon := (cycle_iff_normalize w).mp ⟨x, found⟩
+    obtain ⟨k, km, k1⟩ := nontrivial
+    exact ⟨w, mem_standardClockCatalogue wt, (standardCycleCandidate_iff B w).mpr
+      ⟨(standardWordClock_normalize_le w ne).trans wt, ⟨k, (mem_normalize_iff w k).mpr km, k1⟩, canon⟩⟩
+
+/-- Every clock bound must clear to exclude all nontrivial cycles.
+A finite number of successful checks does not discharge this hypothesis. -/
+theorem all_standardCycleClockChecks_clear_iff :
+    (∀ B, standardCycleClockCheck B = false) ↔ ExcludesNontrivialWords := by
+  rw [← clear_iff_excludes_normalized_words]
+  constructor
+  · intro clear N
+    cases h : circleOddCycleCheck N with
+    | false => rfl
+    | true =>
+      obtain ⟨r, p, odd, big, pos, ret, _⟩ := (circleOddCycleCheck_iff N).mp h
+      have yes := (standardCycleClockCheck_iff p).mpr ⟨r, p, odd, big, pos, le_rfl, ret⟩
+      rw [clear p] at yes
+      nomatch yes
+  · intro clear B
+    cases h : standardCycleClockCheck B with
+    | false => rfl
+    | true =>
+      obtain ⟨r, p, odd, big, pos, _, ret⟩ := (standardCycleClockCheck_iff B).mp h
+      obtain ⟨w, x, _, nontrivial, found⟩ := exact_word_of_nontrivial_return odd big pos ret
+      obtain ⟨N, yes⟩ := circle_detects_word nontrivial found
+      rw [clear N] at yes
+      nomatch yes
+
+section AcceleratedWordCounts
+
+open Accelerated
+
+private theorem shortcut_oddCount_add (a b x : Nat) :
+    Accelerated.oddCount (a + b) x =
+      Accelerated.oddCount a x + Accelerated.oddCount b (TcIter a x) := by
+  induction b with
+  | zero => simp [Accelerated.oddCount]
+  | succ b ih =>
+    rw [Nat.add_succ, Accelerated.oddCount_succ, Accelerated.oddCount_succ,
+      ih, TcIter_add_bridge, Nat.add_assoc]
+
+private theorem edge_shortcut_oddCount {x y k : Nat} (edge : NextWithOddCount x y k) :
+    Accelerated.oddCount (k + 1) x = k := by
+  have interior := (nextWithOddCount_TcIter edge).2
+  have run (i : Nat) (hi : i ≤ k) : Accelerated.oddCount (i + 1) x = i := by
+    induction i with
+    | zero => simp [Accelerated.oddCount_succ, Accelerated.oddCount, TcIter, edge.2.1]
+    | succ i ih =>
+      rw [Accelerated.oddCount_succ, ih (by omega), if_neg (by
+        have := interior i (by omega)
+        omega)]
+  exact run k le_rfl
+
+private theorem word_shortcut_counts {w : List Nat} {x y : Nat} (path : OddWordPath w x y) :
+    TcIter (w.length + w.sum) x = y ∧ Accelerated.oddCount (w.length + w.sum) x = w.sum := by
+  induction w generalizing x with
+  | nil =>
+    have h : x = y := path.1
+    simpa [h, TcIter, Accelerated.oddCount]
+  | cons k w ih =>
+    obtain ⟨z, edge, tail⟩ := path
+    obtain ⟨reach, count⟩ := ih tail
+    have clk : (k :: w).length + (k :: w).sum = (k + 1) + (w.length + w.sum) := by
+      simp only [List.length_cons, List.sum_cons]
+      omega
+    constructor
+    · rw [clk, TcIter_add_bridge, (nextWithOddCount_TcIter edge).1, reach]
+    · rw [clk, shortcut_oddCount_add, (nextWithOddCount_TcIter edge).1, edge_shortcut_oddCount edge,
+        count, List.sum_cons]
+
+/-- Transports the existing screened bound on accelerated cycles to the
+weighted standard clock of every accepted nontrivial word. -/
+theorem nontrivial_word_standard_clock_ge_791 {w : List Nat} {x : Nat}
+    (nontrivial : ∃ k ∈ w, k ≠ 1) (found : oddWordCycleStart w = some x) :
+    791 ≤ standardWordClock w := by
+  obtain ⟨ne, pos, even, path⟩ := (oddWordCycleStart_eq_some w x).mp found
+  obtain ⟨k, km, kn⟩ := nontrivial
+  have x2 : x ≠ 2 := fun hx => kn ((oddWordPath_two_iff_all_one w).mp (hx ▸ path) k km)
+  obtain ⟨close, count⟩ := word_shortcut_counts path
+  let K := w.length + w.sum
+  have Kp : 0 < K := by
+    have l := List.length_pos_iff.mpr ne
+    dsimp [K]; omega
+  have avoids : ∀ j < K, TcIter j x ≠ 1 := by
+    intro j _ h
+    apply x2
+    rw [TcIter_eq_citer] at h
+    exact closedOddWord_eq_two_of_hits_one ne even path ⟨_, h⟩
+  obtain ⟨oddBound, lengthBound⟩ := forward_nonterminal_return_screened_clock_bounds pos Kp close avoids
+  rw [adaptiveRawOrderClock_eq, Nat.add_sub_cancel_left, count] at oddBound
+  dsimp [K] at lengthBound
+  unfold standardWordClock
+  omega
+
+/-- This is a transport of the existing Lean bound, not a brute force
+enumeration of the catalogue at budget 790. -/
+theorem standardCycleClockCheck_clear_through_790 {B : Nat} (small : B < 791) :
+    standardCycleClockCheck B = false := by
+  cases h : standardCycleClockCheck B with
+  | false => rfl
+  | true =>
+    obtain ⟨r, p, odd, big, pos, bound, ret⟩ := (standardCycleClockCheck_iff B).mp h
+    obtain ⟨w, x, clk, nontrivial, found⟩ := exact_word_of_nontrivial_return odd big pos ret
+    have lower := nontrivial_word_standard_clock_ge_791 nontrivial found
+    unfold standardWordClock at lower
+    omega
+
+end AcceleratedWordCounts
 
 end JosephusCircleRecovery.CircleCycleNormalization

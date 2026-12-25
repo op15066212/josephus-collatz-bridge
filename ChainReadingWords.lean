@@ -738,7 +738,7 @@ def oddWordsWithin : ℕ → ℕ → List (List ℕ)
   | 0, _ => [[]]
   | n+1, b => (List.range (b+1)).flatMap fun k => (oddWordsWithin n (b-k)).map (k :: ·)
 
-private theorem mem_oddWordsWithin (w : List ℕ) (b : ℕ) (h : w.sum ≤ b) :
+theorem mem_oddWordsWithin (w : List ℕ) (b : ℕ) (h : w.sum ≤ b) :
     w ∈ oddWordsWithin w.length b := by
   induction w generalizing b with
   | nil => simp [oddWordsWithin]
