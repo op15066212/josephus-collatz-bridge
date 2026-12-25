@@ -86,6 +86,53 @@ theorem replay_follows {f g : Form} {w : List Bool} (h : replay f w = some g) (q
           have tail : replay mid rest = some g := by simpa [replay, hs] using h
           obtain ⟨parity, step⟩ := Form.step_sound hs q
           exact ⟨parity, step.symm ▸ ih tail⟩
+/-- Sufficient coefficientwise comparison, uniform in the natural parameter. -/
+def Form.below (f u : Form) : Bool := decide (f.slope ≤ u.slope ∧ f.offset ≤ u.offset)
+
+theorem Form.below_sound {f u : Form} (h : Form.below f u = true) (q : Nat) : f.eval q ≤ u.eval q := by
+  obtain ⟨hs, hb⟩ := of_decide_eq_true h
+  exact Nat.add_le_add (Nat.mul_le_mul_right q hs) hb
+
+/-- Check odd instants on the word, with a conservative unconditional endpoint check. -/
+def oddHeightCheck (u : Form) : Form → List Bool → Bool
+  | f, [] => Form.below f u
+  | f, bit :: w =>
+    (if bit then Form.below f u else true) &&
+      match f.step bit with
+      | none => false
+      | some g => oddHeightCheck u g w
+
+theorem oddHeightCheck_sound {u f : Form} {w : List Bool} (h : oddHeightCheck u f w = true)
+    (q t : Nat) (ht : t ≤ w.length) (parity : citer t (f.eval q) % 2 = 1) :
+    citer t (f.eval q) ≤ u.eval q := by
+  have advance (n x : Nat) : citer (n + 1) x = citer n (collatz x) := by
+    induction n with
+    | zero => rfl
+    | succ n ih => change collatz (citer (n + 1) x) = collatz (citer n (collatz x)); rw [ih]
+  induction w generalizing f t with
+  | nil =>
+    have eq : t = 0 := by simpa using ht
+    subst t
+    exact Form.below_sound h q
+  | cons bit w ih =>
+    cases hs : f.step bit with
+    | none => simp [oddHeightCheck, hs] at h
+    | some g =>
+      have both : ((if bit then Form.below f u else true) = true) ∧ oddHeightCheck u g w = true := by
+        simpa only [oddHeightCheck, hs, Bool.and_eq_true] using h
+      obtain ⟨p, e⟩ := Form.step_sound hs q
+      cases t with
+      | zero =>
+        cases bit with
+        | false =>
+          change f.eval q % 2 = 0 at p
+          change f.eval q % 2 = 1 at parity
+          omega
+        | true => exact Form.below_sound both.1 q
+      | succ t =>
+        rw [advance, e] at parity ⊢
+        exact ih both.2 t (by simpa only [List.length_cons, Nat.succ_le_succ_iff] using ht) parity
+
 structure Certificate where
   large : Form
   small : Form

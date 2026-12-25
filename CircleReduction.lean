@@ -112,4 +112,58 @@ theorem competing_prefix_capacity_sharp_fixture :
       circleOddSeatSegmentCapacity 47 (22 + CollatzShortcut.stepOddCount 22 47) =
         8 * 111 + 1 := by decide
 
+section SharpCapacityFamily
+
+open AffineMeeting
+
+private def start : Form := ⟨9565938,111⟩
+private def rival : Form := ⟨4194304,47⟩
+private def peak : Form := ⟨51018336,593⟩
+
+private def shortWord : List Bool := [true, false]
+private def rivalWord : List Bool := [true, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, true, false, true, false, false, true, false, true, false, true, false, true, false, false, true, false, false, false]
+private def witness : Certificate := ⟨start,rival,shortWord,rivalWord⟩
+
+/-- The sharp seat bound is attained for an unbounded affine family,
+at exact standard clocks 2 and 37. The constants are certified by replaying
+every step and checking the maximum of all odd-state affine forms. -/
+theorem sharp_capacity_family (q : Nat) :
+    0 < rival.eval q ∧ rival.eval q < start.eval q ∧
+    citer 2 (start.eval q) = citer 37 (rival.eval q) ∧
+    circleOddSeatSegmentCapacity (rival.eval q) 37 = 8 * start.eval q + 1 := by
+  obtain ⟨pos, lt, _, join⟩ := Certificate.sound (c := witness) (by decide) q
+  change 0 < rival.eval q at pos
+  change rival.eval q < start.eval q at lt
+  change citer 2 (start.eval q) = citer 37 (rival.eval q) at join
+  refine ⟨pos, lt, join, le_antisymm ?_ ?_⟩
+  · unfold circleOddSeatSegmentCapacity
+    apply Finset.sup_le_iff.mpr
+    intro i hi
+    by_cases p : citer i (rival.eval q) % 2 = 1
+    · rw [if_pos p]
+      have clock : i ≤ rivalWord.length := by
+        change i ≤ 37
+        have := Finset.mem_range.mp hi
+        omega
+      have h := oddHeightCheck_sound (u := peak) (f := rival) (w := rivalWord) (by decide) q i clock p
+      unfold firstSweepSeat
+      dsimp [Form.eval, start, peak] at h ⊢
+      omega
+    · simp [p]
+  · have reached := replay_sound (f := rival) (g := peak) (w := rivalWord.take 30) (by decide) q
+    change citer 30 (rival.eval q) = peak.eval q at reached
+    have odd : peak.eval q % 2 = 1 := by dsimp [Form.eval, peak]; omega
+    have seat : firstSweepSeat 3 (peak.eval q) = 8 * start.eval q + 1 := by
+      unfold firstSweepSeat
+      dsimp [Form.eval, start, peak]
+      omega
+    unfold circleOddSeatSegmentCapacity
+    have h := Finset.le_sup (f := fun i ↦ if citer i (rival.eval q) % 2 = 1 then
+        firstSweepSeat 3 (citer i (rival.eval q)) else 0)
+      (Finset.mem_range.mpr (by decide : 30 < 37 + 1))
+    rw [reached, if_pos odd, seat] at h
+    exact h
+
+end SharpCapacityFamily
+
 end JosephusCircleRecovery.CircleReduction

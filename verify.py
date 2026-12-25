@@ -928,6 +928,8 @@ REQUIRED = (
     'ShortcutClockBarrier.smaller_meeting_odd_height',
     'JosephusCircleRecovery.CircleReduction.competing_prefix_capacity_sharp_lower_bound',
     'JosephusCircleRecovery.CircleReduction.competing_prefix_capacity_sharp_fixture',
+    'AffineMeeting.oddHeightCheck_sound',
+    'JosephusCircleRecovery.CircleReduction.sharp_capacity_family',
     'JosephusCircleRecovery.CircleCycleNormalization.word_of_standard_return_bounded',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144',

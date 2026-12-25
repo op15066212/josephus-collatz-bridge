@@ -146,6 +146,20 @@ def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
     return checked
 
 
+def check_sharp_capacity_family() -> None:
+    for q in (0, 1, 2, 1000, 1 << 64):
+        n = 9565938 * q + 111
+        m = 4194304 * q + 47
+        if not 0 < m < n or n % 6 != 3:
+            raise ValueError(f"invalid affine starts: {q=}, {n=}, {m=}")
+        path = [m]
+        for _ in range(37):
+            path.append(standard_step(path[-1]))
+        capacity = max(v + (v - 1) // 2 for v in path if v % 2)
+        if standard_step(standard_step(n)) != path[-1] or capacity != 8 * n + 1:
+            raise ValueError(f"affine sharp capacity fixture failed: {q=}, {capacity=}")
+
+
 def main() -> None:
     for n, a, b in product(range(1, 32), range(6), range(5)):
         if (first_reduction(n, a, b) is not None) != forward_reduction_exists(n, a, b):
@@ -167,6 +181,7 @@ def main() -> None:
             if (meeting := first_reduction(n, left, right)) is not None:
                 raise ValueError(f"unexpected reduction: {n=}, {left=}, {right=}, {meeting=}")
             checked += 1
+    check_sharp_capacity_family()
     blocks = check_terminal_even_blocks()
     print(f"Terminal even blocks: {blocks} exact meetings checked below 3000")
     print(f"Clock barrier: {checked} exact progression probes across {len(budgets)} budgets")
