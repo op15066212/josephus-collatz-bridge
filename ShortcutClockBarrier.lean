@@ -816,4 +816,98 @@ theorem smaller_meeting_standard_spike {a b n m : Nat}
 
 #print axioms smaller_meeting_standard_spike
 
+/-- A target in residue 1 modulo three hit from below has an earlier odd
+ancestor with a definite height: the last odd step is not immediately before
+the target, so its intermediate standard successor is at least four times the target. -/
+private theorem earlier_odd_of_smaller_mod_three_hit {j m u : Nat}
+    (small : m < u) (unit : u % 3 = 1) (hit : (step^[j]) m = u) :
+    ∃ i < j, (step^[i]) m % 2 = 1 ∧ 4 * u ≤ 3 * (step^[i]) m + 1 := by
+  have existsOdd : ∃ i < j, (step^[i]) m % 2 = 1 := by
+    by_contra! no
+    have ev : EvenRun j m := fun i hi => by have := no i hi; omega
+    have same := even_run_scale j m ev
+    rw [hit] at same
+    have hp : 1 ≤ (2 : Nat) ^ j := Nat.pow_pos (by decide)
+    have lower := Nat.mul_le_mul_right u hp
+    omega
+  obtain ⟨i, ij, io, last⟩ := last_index existsOdd
+  have right : i + 1 < j := by
+    by_contra! notRight
+    have eq : j = i + 1 := by omega
+    rw [eq, Function.iterate_succ_apply'] at hit
+    have h := two_mul_step_odd _ io
+    rw [hit] at h
+    omega
+  let r := j - (i + 1)
+  have jr : (i + 1) + r = j := by dsimp [r]; omega
+  have ev : EvenRun r ((step^[i + 1]) m) := by
+    intro k kr
+    rw [shift_iter]
+    have ne := last (i + 1 + k) (by omega) (by omega)
+    omega
+  have scaled := even_run_scale r _ ev
+  rw [shift_iter, jr, hit, Function.iterate_succ_apply'] at scaled
+  have power : 2 ≤ (2 : Nat) ^ r := by
+    have hr : 1 ≤ r := by dsimp [r]; omega
+    simpa only [pow_one] using Nat.pow_le_pow_right (show 0 < (2 : Nat) by decide) hr
+  have lower := Nat.mul_le_mul_right u power
+  have eq := two_mul_step_odd _ io
+  refine ⟨i, ij, io, ?_⟩
+  omega
+
+/-- Any smaller-start meeting of the indicated kind passes through an odd
+state of height at least `(16*n)/3 + 1` before the meeting. -/
+theorem smaller_meeting_odd_height {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (step^[a]) n = (step^[b]) m) :
+    ∃ t < b + stepOddCount b m, citer t m % 2 = 1 ∧
+      16 * n + 3 ≤ 3 * citer t m := by
+  obtain ⟨d, l, s, dp, da, lp, lb, sp, se, _, _, jo, block, _⟩ :=
+    smaller_meeting_even_entry small dyadic triadic meet
+  let j := l - 1
+  have leq : l = j + 1 := by dsimp [j]; omega
+  have hj : j < b := by omega
+  have jodd : (step^[j]) m % 2 = 1 := jo
+  have hStep := two_mul_step_odd _ jodd
+  have hs : 2 ≤ s := by omega
+  rw [leq, Function.iterate_succ_apply'] at block
+  let x := (step^[d]) n
+  have scale : 2 * (step ((step^[j]) m)) = 2 * (2 ^ s * x) := by rw [block]
+  have source := oddRun_of_dyadic dyadic
+  have nOdd : n % 2 = 1 := by simpa using source 0 (by omega)
+  have first := two_mul_step_odd _ nOdd
+  have rise : step n ≤ x := by
+    simpa using oddRun_mono source (show 1 ≤ d by omega) da
+  have oddWitness : ∃ i < b, (step^[i]) m % 2 = 1 ∧
+      16 * n + 3 ≤ 3 * (step^[i]) m := by
+    by_cases multi : 3 ≤ s
+    · have ps : 8 ≤ (2 : Nat) ^ s :=
+        Nat.pow_le_pow_right (show 0 < (2 : Nat) by decide) multi
+      have lower := Nat.mul_le_mul_right x ps
+      exact ⟨j, hj, jodd, by omega⟩
+    have sEq : s = 2 := by omega
+    rw [sEq] at scale
+    norm_num at scale
+    by_cases deep : 2 ≤ d
+    · have secondOdd : step n % 2 = 1 := by simpa using source 1 (by omega)
+      have second := two_mul_step_odd _ secondOdd
+      have up : step (step n) ≤ x := by
+        have h := oddRun_mono source deep da
+        change step (step n) ≤ x at h
+        exact h
+      exact ⟨j, hj, jodd, by omega⟩
+    have dEq : d = 1 := by omega
+    have xeq : x = step n := by simp [x, dEq]
+    have value : (step^[j]) m = 4 * n + 1 := by omega
+    obtain ⟨i, ij, parity, high⟩ :=
+      earlier_odd_of_smaller_mod_three_hit (by omega) (by omega) value
+    exact ⟨i, by omega, parity, by omega⟩
+  obtain ⟨i, ib, io, high⟩ := oddWitness
+  have clocks := oddCount_mono m (show i ≤ b by omega)
+  refine ⟨i + stepOddCount i m, by omega, ?_⟩
+  rw [citer_at_shortcut]
+  exact ⟨io, high⟩
+
+#print axioms smaller_meeting_odd_height
+
 end ShortcutClockBarrier

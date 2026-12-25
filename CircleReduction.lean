@@ -87,4 +87,29 @@ theorem competing_prefix_capacity_lower_bound {a b n m : Nat}
     omega
   exact seat.trans cap
 
+/-- The sharp capacity obstruction for these smaller-orbit meetings. -/
+theorem competing_prefix_capacity_sharp_lower_bound {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (CollatzShortcut.step^[a]) n = (CollatzShortcut.step^[b]) m) :
+    8 * n + 1 ≤ circleOddSeatSegmentCapacity m (b + CollatzShortcut.stepOddCount b m) := by
+  obtain ⟨t, beforeEnd, odd, high⟩ :=
+    ShortcutClockBarrier.smaller_meeting_odd_height small dyadic triadic meet
+  have seat : 8 * n + 1 ≤ firstSweepSeat 3 (citer t m) := by
+    unfold firstSweepSeat
+    omega
+  unfold circleOddSeatSegmentCapacity
+  have cap := Finset.le_sup
+    (f := fun i ↦ if citer i m % 2 = 1 then firstSweepSeat 3 (citer i m) else 0)
+    (Finset.mem_range.mpr (by omega :
+      t < b + CollatzShortcut.stepOddCount b m + 1))
+  rw [if_pos odd] at cap
+  exact seat.trans cap
+
+/-- Attainment at the exact meeting `111 → 167 ← 47` (clocks 1 and 22
+in shortcut time). This computes the entire relevant odd-seat prefix. -/
+theorem competing_prefix_capacity_sharp_fixture :
+    (CollatzShortcut.step^[1]) 111 = (CollatzShortcut.step^[22]) 47 ∧
+      circleOddSeatSegmentCapacity 47 (22 + CollatzShortcut.stepOddCount 22 47) =
+        8 * 111 + 1 := by decide
+
 end JosephusCircleRecovery.CircleReduction

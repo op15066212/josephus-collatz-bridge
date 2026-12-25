@@ -79,6 +79,7 @@ def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
     # independent, step-by-step check.
     paths: dict[int, list[tuple[int, int, int, tuple[int, ...]]]] = {}
     checked = 0
+    sharp_fixture = False
     for n in range(1, limit + 1):
         if n % 3 == 0:
             x = n
@@ -125,6 +126,13 @@ def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
                         and standard[t + 1] >= 12 * n + 4
                     ):
                         raise ValueError(f"cancelled entry or standard spike mismatch: {n=}, {m=}, {a=}, {b=}")
+                    capacity = max(v + (v - 1) // 2 for v in standard if v % 2)
+                    if capacity < 8 * n + 1:
+                        raise ValueError(f"capacity below sharp bound: {n=}, {m=}, {a=}, {b=}, {capacity=}")
+                    if (n, m, a, b) == (111, 47, 1, 22):
+                        if (x, T, capacity) != (167, 37, 889):
+                            raise ValueError("sharp capacity fixture did not replay")
+                        sharp_fixture = True
                     checked += 1
                 x = shortcut_step(x)
         x, odd_count, bits = n, 0, []
@@ -133,6 +141,8 @@ def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
             bits.append(x % 2)
             odd_count += x % 2
             x = shortcut_step(x)
+    if limit >= 111 and clock >= 22 and not sharp_fixture:
+        raise ValueError("sharp capacity fixture was not enumerated")
     return checked
 
 
