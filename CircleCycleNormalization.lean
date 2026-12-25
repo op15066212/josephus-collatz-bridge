@@ -55,11 +55,17 @@ theorem circle_detects_word {w : List Nat} {x : Nat}
   simpa only [circleOddSeatSegmentCapacity, ite_eq_left ot] using
     Finset.le_sup (f := fun i => if citer i r % 2 = 1 then firstSweepSeat 3 (citer i r) else 0) mem
 
+
 private theorem iterate_mod_of_return {x p : Nat} (h : citer p x = x) (t : Nat) :
     citer t x = citer (t % p) x := by
+  have atMul (q : Nat) : citer (p * q) x = x := by
+    induction q with
+    | zero => rfl
+    | succ q ih =>
+      rw [Nat.mul_succ, CollatzLeastCounterexample.citer_add, ih, h]
   calc
     citer t x = citer (p * (t / p) + t % p) x := by rw [Nat.add_comm, Nat.mod_add_div]
-    _ = _ := by rw [CollatzLeastCounterexample.citer_add, return_at_mul h]
+    _ = _ := by rw [CollatzLeastCounterexample.citer_add, atMul]
 
 private theorem clock_collision (p : Nat) (hp : 0 < p) (clk : Nat → Nat) :
     ∃ i j, i < j ∧ j ≤ p ∧ clk i % p = clk j % p := by
@@ -118,13 +124,15 @@ theorem word_of_standard_return_bounded {r p : Nat} (odd : r % 2 = 1) (big : 1 <
       ⟨hn, by decide, by decide, (oddWordPath_two_iff_all_one w).mpr all⟩
   exact neTwo (Option.some.inj (accept.symm.trans base))
 
-/-- A positive circle check yields a nontrivial word. For any witnessed
-standard period, the word length is bounded by that standard clock. -/
+/-- A positive finite-circle cycle provides a legal nontrivial word, and
+the word-length estimate is available from the returned standard clock. -/
 theorem word_detects_circle {N : Nat} (found : circleOddCycleCheck N = true) :
-    ∃ w x, (∃ k ∈ w, k ≠ 1) ∧ oddWordCycleStart w = some x := by
+    ∃ r p w x, r % 2 = 1 ∧ 1 < r ∧ 0 < p ∧ citer p r = r ∧
+      w.length ≤ p ∧ (∃ k ∈ w, k ≠ 1) ∧ oddWordCycleStart w = some x := by
   obtain ⟨r, p, odd, big, hp, ret, _⟩ := (circleOddCycleCheck_iff N).mp found
-  obtain ⟨w, x, _, nontrivial, accepted⟩ := word_of_standard_return_bounded odd big hp ret
-  exact ⟨w, x, nontrivial, accepted⟩
+  obtain ⟨w, x, bounded, nontrivial, accepted⟩ :=
+    word_of_standard_return_bounded odd big hp ret
+  exact ⟨r, p, w, x, odd, big, hp, ret, bounded, nontrivial, accepted⟩
 
 /-- No information about nontrivial cycles is lost by canonicalizing words,
 including when quantifying over all circle capacities and word lengths. -/
@@ -144,7 +152,7 @@ theorem clear_iff_excludes_normalized_words :
     cases h : circleOddCycleCheck N with
     | false => rfl
     | true =>
-      obtain ⟨w, x, hn, replay⟩ := word_detects_circle h
+      obtain ⟨r, p, w, x, _, _, _, _, _, hn, replay⟩ := word_detects_circle h
       obtain ⟨y, ok⟩ := (cycle_iff_normalize w).mp ⟨x, replay⟩
       rw [excludes w hn] at ok
       contradiction

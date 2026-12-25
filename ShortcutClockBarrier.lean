@@ -386,4 +386,310 @@ theorem standard_clock_barrier_bounded_witness (A B : Nat) :
   rw [Nat.mul_one] at qr
   exact ⟨r + M, by omega, by omega, qr⟩
 
+/-- No smaller seed can meet a prescribed pure-odd prefix with this pair of clocks
+when the source carries the factor of 3 dictated by the competing odd-count. -/
+theorem no_meet_of_shift_divisibility {a b n m : Nat} (small : m < n)
+    (dyadic : 2 ^ a ∣ n + 1) (triadic : 3 ^ stepOddCount b m ∣ 3 ^ a * n) :
+    (step^[a]) n ≠ (step^[b]) m := by
+  obtain ⟨q, hq⟩ := dyadic
+  intro meet
+  have out : (step^[b]) m + 1 = 3 ^ a * q := by
+    rw [← meet]
+    exact all_odd_shift a n q hq
+  by_cases hba : b < a
+  · let k := a - b
+    have hab : a = b + k := by dsimp [k]; omega
+    have kp : 0 < k := by dsimp [k]; omega
+    have qp : 0 < q := by
+      by_contra! hn
+      have hz : q = 0 := by omega
+      rw [hz, Nat.mul_zero] at hq
+      omega
+    have hstart : m < 2 ^ b * (2 ^ k * q) := by
+      rw [hab, pow_add, Nat.mul_assoc] at hq
+      omega
+    have hwin := prefix_lt b m (2 ^ k * q) hstart
+    have hg : 3 ^ stepOddCount b m ≤ 3 ^ b :=
+      Nat.pow_le_pow_right (by decide) (stepOddCount_le b m)
+    have hh : 2 ^ k < 3 ^ k := Nat.pow_lt_pow_left (by decide) (by omega)
+    have hle := Nat.mul_le_mul_right (2 ^ k * q) hg
+    have hlt := Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_right hh qp)
+      (show 0 < 3 ^ b by positivity)
+    have hx : 3 ^ b * (3 ^ k * q) = 3 ^ a * q := by rw [hab, pow_add, Nat.mul_assoc]
+    omega
+  · let k := b - a
+    have hb : b = a + k := by dsimp [k]; omega
+    let o := stepOddCount b m
+    let G := 3 ^ o
+    let Q := 2 ^ k * 3 ^ a
+    have hG : 0 < G := by dsimp [G]; positivity
+    obtain ⟨s, hs⟩ : G ∣ 3 ^ a * n := triadic
+    let D := 2 ^ k * s
+    have dprod : G * D = Q * n := by
+      calc
+        G * D = 2 ^ k * (G * s) := by dsimp [D]; ring
+        _ = Q * n := by rw [← hs]; dsimp [Q]; ring
+    have full : G * (m + 1) + shiftBias b m = Q * (n + 1) := by
+      calc
+        _ = 2 ^ b * ((step^[b]) m + 1) := (shifted_iterate b m).symm
+        _ = _ := by rw [out, hq, hb, pow_add]; dsimp [Q]; ring
+    have smaller : m < D := by
+      by_cases hle : G ≤ Q
+      · have hprod := Nat.mul_le_mul_right n hle
+        rw [← dprod] at hprod
+        exact small.trans_le (Nat.le_of_mul_le_mul_left hprod hG)
+      · by_contra! hn
+        have ht := Nat.mul_le_mul_left G (show D + 1 ≤ m + 1 by omega)
+        simp only [Nat.mul_add, Nat.mul_one, dprod] at ht full
+        omega
+    let v := (step^[k]) m
+    have tailOut : (step^[a]) v + 1 = 3 ^ a * q := by
+      rwa [hb, Function.iterate_add_apply] at out
+    have cnt : stepOddCount k m + stepOddCount a v = o := by
+      have hh := oddCount_add k a m
+      rw [show k + a = b by omega] at hh
+      exact hh.symm
+    have reached : v < 3 ^ stepOddCount k m * s := prefix_lt k m s smaller
+    have bound := Nat.mul_le_mul_left (3 ^ stepOddCount a v)
+      (show v + 1 ≤ 3 ^ stepOddCount k m * s by omega)
+    have gain : 3 ^ stepOddCount a v * (3 ^ stepOddCount k m * s) = 3 ^ a * n := by
+      rw [← Nat.mul_assoc, mul_comm (3 ^ stepOddCount a v), ← pow_add, cnt]
+      exact hs.symm
+    rw [gain] at bound
+    have tailAff := shifted_iterate a v
+    have limit : 2 ^ a * (3 ^ a * q) = 3 ^ a * n + 3 ^ a := by
+      rw [show 3 ^ a * n + 3 ^ a = 3 ^ a * (n + 1) by ring, hq]
+      ring
+    rw [tailOut, limit] at tailAff
+    have tailBias := shiftBias_lt a v
+    omega
+
+theorem odd_count_gap_of_smaller_meeting {a b n m v : Nat} (small : m < n)
+    (dyadic : 2 ^ a ∣ n + 1) (triadic : 3 ^ v ∣ n)
+    (meet : (step^[a]) n = (step^[b]) m) : a + v < stepOddCount b m := by
+  by_contra! bound
+  apply (no_meet_of_shift_divisibility small dyadic ?_) meet
+  apply dvd_trans (Nat.pow_dvd_pow 3 bound)
+  rw [pow_add]
+  exact Nat.mul_dvd_mul_left _ triadic
+def OddRun (k n : Nat) : Prop := ∀ i < k, (step^[i]) n % 2 = 1
+
+
+def EvenRun (k n : Nat) : Prop := ∀ i < k, (step^[i]) n % 2 = 0
+
+private theorem odd_run_scale (k n : Nat) (h : OddRun k n) :
+    2 ^ k * ((step^[k]) n + 1) = 3 ^ k * (n + 1) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hp := h k (by omega)
+    have prev := ih (fun i hi => h i (by omega))
+    have std := two_mul_step_odd _ hp
+    have shifted : 2 * (step ((step^[k]) n) + 1) = 3 * ((step^[k]) n + 1) := by omega
+    rw [Function.iterate_succ_apply', pow_succ, Nat.mul_assoc, shifted]
+    calc
+      _ = 3 * (2 ^ k * ((step^[k]) n + 1)) := by ring
+      _ = _ := by rw [prev, pow_succ]; ring
+
+private theorem even_run_scale (k n : Nat) (h : EvenRun k n) :
+    2 ^ k * (step^[k]) n = n := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have prev := ih (fun i hi => h i (by omega))
+    rw [Function.iterate_succ_apply', pow_succ, Nat.mul_assoc, two_mul_step_even _ (h k (by omega))]
+    exact prev
+
+private theorem two_power_mod_three (k : Nat) :
+    (2 : Nat) ^ k % 3 = if k % 2 = 0 then 1 else 2 := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    rw [pow_succ, Nat.mul_mod (2 ^ k) 2 3, ih]
+    by_cases hk : k % 2 = 0
+    · have hn : (k + 1) % 2 ≠ 0 := by omega
+      simp [hk, hn]
+    · have he : (k + 1) % 2 = 0 := by omega
+      simp [hk, he]
+
+private theorem scaled_odd_tail_order {a e u v z : Nat}
+    (left : 2 ^ a * z = 3 ^ a * u) (right : 2 ^ e * z = 3 ^ e * v)
+    (unit : u % 3 ≠ 0) : e ≤ a := by
+  by_contra! h
+  let k := e - a
+  have form : e = a + k := by dsimp [k]; omega
+  have kp : 0 < k := by dsimp [k]; omega
+  have coeff : (3 : Nat) ^ a * (2 ^ k * u) = 3 ^ a * (3 ^ k * v) := by
+    rw [form, pow_add, pow_add] at right
+    calc
+      _ = 2 ^ k * (3 ^ a * u) := by ring
+      _ = (2 ^ a * 2 ^ k) * z := by rw [← left]; ring
+      _ = 3 ^ a * (3 ^ k * v) := by rw [right]; ring
+  have h3 : 0 < (3 : Nat) ^ a := by positivity
+  have reduced := Nat.eq_of_mul_eq_mul_left h3 coeff
+  have div : 3 ∣ 2 ^ k * u := by
+    rw [reduced]
+    exact dvd_mul_of_dvd_left (by simpa using Nat.pow_dvd_pow 3 (show 1 ≤ k by omega)) _
+  have remainder := Nat.dvd_iff_mod_eq_zero.mp div
+  rw [Nat.mul_mod, two_power_mod_three] at remainder
+  split at remainder <;> omega
+
+/-- If a pure-odd prefix starts at a multiple of 3, it cannot meet the
+end of a run of odd shortcut steps immediately after an odd-length block
+of even steps entered from a previous odd step. The trailing odd run
+after an even block in this situation is strictly shorter than the source. -/
+theorem trailing_even_block_of_pure_odd_meeting {a s e n x : Nat}
+    (hd : 2 ^ a ∣ n + 1) (h3 : n % 3 = 0) (hx : x % 3 = 2)
+    (evenBlock : EvenRun s x) (oddTail : OddRun e ((step^[s]) x))
+    (meet : (step^[a]) n = (step^[e]) ((step^[s]) x)) :
+    s % 2 = 0 ∧ e < a := by
+  let v := (step^[s]) x
+  let z := (step^[a]) n + 1
+  have left : 2 ^ a * z = 3 ^ a * (n + 1) := by
+    obtain ⟨q, qeq⟩ := hd
+    have target := all_odd_shift a n q qeq
+    dsimp [z]
+    rw [target, qeq]
+    ring
+  have right : 2 ^ e * z = 3 ^ e * (v + 1) := by
+    dsimp [z, v]
+    rw [meet]
+    exact odd_run_scale e _ oddTail
+  have vv := even_run_scale s x evenBlock
+  change 2 ^ s * v = x at vv
+  have productMod := congrArg (· % 3) vv
+  rw [Nat.mul_mod, two_power_mod_three, hx] at productMod
+  have unit : (n + 1) % 3 ≠ 0 := by omega
+  have le := scaled_odd_tail_order left right unit
+  have even : s % 2 = 0 := by
+    by_contra! h
+    rw [ite_eq_right h] at productMod
+    have hv : v % 3 = 1 := by omega
+    have vu : (v + 1) % 3 ≠ 0 := by omega
+    have ae := le_antisymm (scaled_odd_tail_order right left vu) le
+    rw [← ae, left] at right
+    have eq := Nat.eq_of_mul_eq_mul_left (show 0 < (3 : Nat) ^ a by positivity) right
+    omega
+  rw [ite_eq_left even] at productMod
+  have hv : v % 3 = 2 := by omega
+  refine ⟨even, lt_of_le_of_ne le ?_⟩
+  intro eqa
+  subst e
+  rw [left] at right
+  have eq := Nat.eq_of_mul_eq_mul_left (show 0 < (3 : Nat) ^ a by positivity) right
+  omega
+
+private theorem last_index {P : Nat → Prop} [DecidablePred P] {b : Nat}
+    (h : ∃ i < b, P i) :
+    ∃ k < b, P k ∧ ∀ j, k < j → j < b → ¬ P j := by
+  induction b with
+  | zero => obtain ⟨i, impossible, _⟩ := h; omega
+  | succ b ih =>
+    by_cases hb : P b
+    · exact ⟨b, by omega, hb, fun j hj hj' => by omega⟩
+    · obtain ⟨i, ib, hi⟩ := h
+      have small : i < b := by
+        by_contra! ht
+        have eq : i = b := by omega
+        exact hb (eq ▸ hi)
+      obtain ⟨k, kb, hk, last⟩ := ih ⟨i, small, hi⟩
+      refine ⟨k, by omega, hk, ?_⟩
+      intro j kj jb
+      by_cases jlt : j < b
+      · exact last j kj jlt
+      · have eq : j = b := by omega
+        exact eq.symm ▸ hb
+
+private theorem shift_iter (n l k : Nat) :
+    (step^[k]) ((step^[l]) n) = (step^[l + k]) n := by
+  rw [Nat.add_comm l k, Function.iterate_add_apply]
+
+private theorem all_even_odd_count_zero {l m : Nat} (h : EvenRun l m) : stepOddCount l m = 0 := by
+  induction l with
+  | zero => rfl
+  | succ l ih =>
+    have he : (step^[l]) m % 2 ≠ 1 := by have := h l (by omega); omega
+    rw [stepOddCount, ite_eq_right he]
+    simpa only [Nat.add_zero] using ih (fun i hi => h i (by omega))
+
+private theorem scaled_of_dyadic {a n : Nat} (h : 2 ^ a ∣ n + 1) :
+    2 ^ a * ((step^[a]) n + 1) = 3 ^ a * (n + 1) := by
+  obtain ⟨q, hq⟩ := h
+  rw [all_odd_shift a n q hq, hq]
+  ring
+
+/-- If a pure-odd shortcut prefix from a multiple of 3 meets a smaller start,
+the competing path has a last nonempty even block. That block follows a real
+odd step, has even length, and precedes fewer odd steps than the source clock. -/
+theorem smaller_meeting_has_even_terminal_block {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (step^[a]) n = (step^[b]) m) :
+    ∃ l s e, 0 < l ∧ 0 < s ∧ s % 2 = 0 ∧ e < a ∧ b = l + s + e ∧
+      (step^[l - 1]) m % 2 = 1 ∧ EvenRun s ((step^[l]) m) ∧
+        OddRun e ((step^[l + s]) m) := by
+  have gap := odd_count_gap_of_smaller_meeting (v := 0) small dyadic (by simp) meet
+  have unit : (n + 1) % 3 ≠ 0 := by omega
+  have left := scaled_of_dyadic dyadic
+  have someEven : ∃ i < b, (step^[i]) m % 2 = 0 := by
+    by_contra! hall
+    have odd : OddRun b m := fun i hi => by have := hall i hi; omega
+    have right := odd_run_scale b m odd
+    rw [← meet] at right
+    have le := scaled_odd_tail_order left right unit
+    have := stepOddCount_le b m
+    omega
+  obtain ⟨k, kb, ke, lastEven⟩ := last_index someEven
+  let e := b - (k + 1)
+  let z := (step^[k + 1]) m
+  have beq : b = (k + 1) + e := by dsimp [e]; omega
+  have oddTail : OddRun e z := by
+    intro i ie
+    rw [shift_iter]
+    have ni := lastEven (k + 1 + i) (by omega) (by omega)
+    omega
+  have meet' : (step^[a]) n = (step^[e]) z := by
+    rw [shift_iter, ← beq, meet]
+  have right := odd_run_scale e z oddTail
+  rw [← meet'] at right
+  have ela := scaled_odd_tail_order left right unit
+  have prevOdd : ∃ j < k + 1, (step^[j]) m % 2 = 1 := by
+    by_contra! no
+    have all : EvenRun (k + 1) m := fun i hi => by have := no i hi; omega
+    have ac := all_even_odd_count_zero all
+    have total := oddCount_add (k + 1) e m
+    have te := stepOddCount_le e z
+    rw [← beq, ac, Nat.zero_add] at total
+    change stepOddCount b m = stepOddCount e z at total
+    omega
+  obtain ⟨j, jk, jo, lastOdd⟩ := last_index prevOdd
+  have jne : j ≠ k := by
+    intro eq
+    subst j
+    have oddState := jo
+    have evenState := ke
+    omega
+  have jlt : j < k := by omega
+  let l := j + 1
+  let s := k + 1 - l
+  let x := (step^[l]) m
+  have leq : l + s = k + 1 := by dsimp [s, l]; omega
+  have xpos : x % 3 = 2 := by
+    change (step^[j + 1]) m % 3 = 2
+    rw [Function.iterate_succ_apply']
+    have oddStep := two_mul_step_odd _ jo
+    omega
+  have evenBlock : EvenRun s x := by
+    intro i hi
+    dsimp [x]
+    rw [shift_iter]
+    have ni := lastOdd (l + i) (by dsimp [l]; omega) (by omega)
+    omega
+  have zcut : (step^[s]) x = z := by rw [shift_iter, leq]
+  have ef := trailing_even_block_of_pure_odd_meeting dyadic triadic xpos evenBlock
+    (zcut.symm ▸ oddTail) (zcut.symm ▸ meet')
+  exact ⟨l, s, e, by dsimp [l]; omega, by dsimp [s, l]; omega, ef.1, ef.2,
+    by omega, by dsimp [l]; simpa, evenBlock, by simpa only [leq] using oddTail⟩
+
+#print axioms smaller_meeting_has_even_terminal_block
+
 end ShortcutClockBarrier

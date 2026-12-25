@@ -61,6 +61,59 @@ def forward_reduction_exists(n: int, left: int, right: int) -> bool:
     return False
 
 
+def shortcut_step(n: int) -> int:
+    return (3 * n + 1) // 2 if n % 2 else n // 2
+
+
+def valuation_two(n: int) -> int:
+    result = 0
+    while n % 2 == 0:
+        n //= 2
+        result += 1
+    return result
+
+
+def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
+    # Build all lower-start exact witnesses before each source seed. Each row
+    # retains its whole parity trace so the structural lemma gets an
+    # independent, step-by-step check.
+    paths: dict[int, list[tuple[int, int, int, tuple[int, ...]]]] = {}
+    checked = 0
+    for n in range(1, limit + 1):
+        if n % 3 == 0:
+            x = n
+            for a in range(valuation_two(n + 1) + 1):
+                for m, b, odd_count, bits in paths.get(x, []):
+                    if m >= n:
+                        continue
+                    if sum(bits) != odd_count or len(bits) != b:
+                        raise ValueError(f"clock/parity mismatch: {n=}, {m=}, {b=}")
+                    evens = [i for i, bit in enumerate(bits) if bit == 0]
+                    odds = [i for i, bit in enumerate(bits) if bit == 1]
+                    if not evens or not odds:
+                        raise ValueError(f"missing terminal block: {n=}, {m=}, {bits=}")
+                    last_even = evens[-1]
+                    prior_odds = [i for i in odds if i < last_even]
+                    if not prior_odds:
+                        raise ValueError(f"missing preceding odd step: {n=}, {m=}, {bits=}")
+                    last_odd = prior_odds[-1]
+                    block_length = last_even - last_odd
+                    trailing_odds = b - last_even - 1
+                    if block_length <= 0 or block_length % 2 or trailing_odds >= a:
+                        raise ValueError(
+                            f"bad terminal even block: {n=}, {m=}, {a=}, {b=}, {bits=}"
+                        )
+                    checked += 1
+                x = shortcut_step(x)
+        x, odd_count, bits = n, 0, []
+        for b in range(clock + 1):
+            paths.setdefault(x, []).append((n, b, odd_count, tuple(bits)))
+            bits.append(x % 2)
+            odd_count += x % 2
+            x = shortcut_step(x)
+    return checked
+
+
 def main() -> None:
     for n, a, b in product(range(1, 32), range(6), range(5)):
         if (first_reduction(n, a, b) is not None) != forward_reduction_exists(n, a, b):
@@ -82,6 +135,8 @@ def main() -> None:
             if (meeting := first_reduction(n, left, right)) is not None:
                 raise ValueError(f"unexpected reduction: {n=}, {left=}, {right=}, {meeting=}")
             checked += 1
+    blocks = check_terminal_even_blocks()
+    print(f"Terminal even blocks: {blocks} exact meetings checked below 3000")
     print(f"Clock barrier: {checked} exact progression probes across {len(budgets)} budgets")
 
 
