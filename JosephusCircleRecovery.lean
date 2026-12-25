@@ -2945,8 +2945,17 @@ theorem circleOddSeat_least_uncovered_no_smaller_positive_meeting {r s a b : ℕ
     ((circleOddOrbitFit_add_iff (a := a)).mpr ⟨le_max_right _ _, ?_⟩)⟩
   exact fun k ok ↦ (tail k ok).trans (le_max_left _ _)
 
-/-- Transfer the published mod-576 meeting certificate to finite-circle
-coverage, without assuming that either trajectory reaches one. -/
+/-- Transfer the mod-48 meeting family to the least-uncovered
+hypothesis. -/
+theorem circleOddSeat_least_uncovered_not_mod48_three {r : ℕ} (odd : r % 2 = 1)
+    (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
+    (lower : ∀ s < r, s % 2 = 1 → ∃ N, circleOddSeatStayCheck N s = true) :
+    r % 48 ≠ 3 := by
+  intro res
+  obtain ⟨s, a, b, pos, small, meet⟩ :=
+    CollatzBridgeNoMeet.common_iterate_mod_fortyEight_three r res
+  exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower meet
+
 theorem circleOddSeat_least_uncovered_not_207_mod576 {r : ℕ} (odd : r % 2 = 1)
     (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
     (lower : ∀ s < r, s % 2 = 1 → ∃ N, circleOddSeatStayCheck N s = true) :

@@ -228,7 +228,9 @@
 
 **更小的偶数起点也能提供覆盖证书。** 若较小起点是正偶数，先折半到更小奇数，再由合流把覆盖圈放大到容纳两段前缀。这个判据复用了已有的 `576q+207` 与 `486q+175` 的合流证书：它们分别走 9 步与 1 步，同到 `1458q+526`。因此若最小的无覆盖奇数存在，其余数不能是 `207 mod 576`。[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/main/JosephusCircleRecovery.lean#L2950)。
 
-复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（878 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
+**模 48 的合流族也已迁移。** `48q+3` 在五步后与 `18q+1` 的一步后相遇，因此最小无覆盖奇数不能落在 `3 mod 48`。这条结论与模 576 余 207 的排除共用同一个“较小正起点合流即传递覆盖”引理，证明不依赖考拉兹猜想。[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/main/JosephusCircleRecovery.lean#L2950)。
+
+复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（879 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
 
 **[逆层的前两大起点可以直接读出](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L376)。** 固定正整数终点 `y` 和加速深度 `n`，考察恰走 `n` 步到 `y` 的所有起点（不要求首次到达）。最大值是 `M=2^n·y`，由全折半路径实现；[其余起点都严格小于 `M/3`](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L252)。[若 `3 | y`，每一层只有最大项](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L302)；若 `3 ∤ y` 且 `n ≥ 2`，第二大值恰为 `⌊M/3⌋`。证明把末端的 `n−2` 步选为折半，再依剩余类构造前两步，达到上界。例如终点 5 的第二逆层是 `{6,20}`。
