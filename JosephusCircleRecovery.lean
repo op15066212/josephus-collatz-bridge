@@ -1100,6 +1100,66 @@ theorem circleOddSeatWalk_exact_size {N r k : ℕ}
     have cap := fits i (Finset.mem_range.mpr (by omega))
     simpa only [ite_eq_left oi] using cap
 
+
+/-- Restriction to a smaller circle is exact: require all visited odd seats
+to fit, not just the two endpoint seats. The standard clock does not change. -/
+theorem circleOddSeatWalk_restrict {N M s t k : ℕ} (le : N ≤ M)
+    (os : s % 3 = 1) (ot : t % 3 = 1) :
+    CircleOddSeatWalk N s t k ↔
+      CircleOddSeatWalk M s t k ∧
+        circleOddSeatSegmentCapacity (firstSweepCount 3 s) k ≤ N := by
+  rw [circleOddSeatWalk_iff_segment os ot, circleOddSeatWalk_iff_segment os ot]
+  unfold circleOddSeatSegmentCapacity
+  rw [Finset.sup_le_iff]
+  constructor
+  · rintro ⟨last, fits⟩
+    refine ⟨⟨last, fun i hi oi ↦ (fits i hi oi).trans le⟩, ?_⟩
+    intro i hi
+    have ik : i ≤ k := by have := Finset.mem_range.mp hi; omega
+    by_cases oi : citer i (firstSweepCount 3 s) % 2 = 1
+    · simpa only [ite_eq_left oi] using fits i ik oi
+    · simp [oi]
+  · rintro ⟨⟨last, _⟩, fits⟩
+    refine ⟨last, ?_⟩
+    intro i hi oi
+    have cap := fits i (Finset.mem_range.mpr (by omega))
+    simpa only [ite_eq_left oi] using cap
+
+/-- A finite collection of actual odd-to-odd clock segments fits simultaneously
+in exactly the circles whose size is at least the maximum of the individual
+capacities. An empty collection imposes no lower bound beyond zero. -/
+theorem circleOddSeatWalk_family_exact_size {ι : Type*} (I : Finset ι)
+    (r k : ι → ℕ) (N : ℕ)
+    (first : ∀ j ∈ I, r j % 2 = 1)
+    (last : ∀ j ∈ I, citer (k j) (r j) % 2 = 1) :
+    (∀ j ∈ I, CircleOddSeatWalk N (firstSweepSeat 3 (r j))
+      (firstSweepSeat 3 (citer (k j) (r j))) (k j)) ↔
+    I.sup (fun j ↦ circleOddSeatSegmentCapacity (r j) (k j)) ≤ N := by
+  rw [Finset.sup_le_iff]
+  constructor
+  · intro paths j hj
+    exact (circleOddSeatWalk_exact_size (first j hj) (last j hj)).mp (paths j hj)
+  · intro fits j hj
+    exact (circleOddSeatWalk_exact_size (first j hj) (last j hj)).mpr (fits j hj)
+/-- The inverse layer of a fixed endpoint and elapsed clock restricts
+by the full capacity of each predecessor path, not just its initial seat. -/
+theorem circleOddSeatInverseLayer_restrict {N M t k : ℕ} (le : N ≤ M) (ot : t % 3 = 1) :
+    {s : ℕ | CircleOddSeatWalk N s t k} =
+      {s : ℕ | CircleOddSeatWalk M s t k ∧
+        circleOddSeatSegmentCapacity (firstSweepCount 3 s) k ≤ N} := by
+  ext s
+  change CircleOddSeatWalk N s t k ↔ CircleOddSeatWalk M s t k ∧
+    circleOddSeatSegmentCapacity (firstSweepCount 3 s) k ≤ N
+  have sourceOdd {L : ℕ} (w : CircleOddSeatWalk L s t k) : s % 3 = 1 := by
+    cases w with
+    | stop _ odd => exact odd
+    | step edge _ => exact edge.2.2.1
+  constructor
+  · intro w
+    exact (circleOddSeatWalk_restrict le (sourceOdd w) ot).mp w
+  · intro w
+    exact (circleOddSeatWalk_restrict le (sourceOdd w.1) ot).mpr w
+
 /-- From odd state three to odd state one, both endpoint seats fit in
 a four-person circle, but the interior odd state makes seven necessary. -/
 theorem circleOddSeatWalk_three_to_one {N : ℕ} :
@@ -1109,6 +1169,65 @@ theorem circleOddSeatWalk_three_to_one {N : ℕ} :
   have cap : circleOddSeatSegmentCapacity 3 7=7 := by decide +kernel
   have h := circleOddSeatWalk_exact_size (N:=N) (r:=3) (k:=7) (by decide) (by decide)
   rwa [src,eq,cap] at h
+
+/-- A finite segment is present in a cofinal family of circles exactly when
+it is a true integer-clock segment. This union does not assert boundedness
+of any entire orbit. -/
+theorem circleOddSeatWalk_cofinal_iff {r s k : ℕ}
+    (hr : r % 2 = 1) (hs : s % 2 = 1)
+    (size : ℕ → ℕ) (cofinal : ∀ B, ∃ i, B ≤ size i) :
+    (∃ i, CircleOddSeatWalk (size i) (firstSweepSeat 3 r) (firstSweepSeat 3 s) k) ↔
+      citer k r = s := by
+  constructor
+  · rintro ⟨i, w⟩
+    have hw := (circleOddSeatWalk_iff_segment (seat_at_odd_rank hr) (seat_at_odd_rank hs)).mp w
+    simpa only [count_at_odd_rank hr, count_at_odd_rank hs] using hw.1
+  · intro h
+    subst s
+    obtain ⟨i, hi⟩ := cofinal (circleOddSeatSegmentCapacity r k)
+    exact ⟨i, (circleOddSeatWalk_exact_size hr hs).mpr hi⟩
+
+/-- Two paths that meet at an odd state are realized in a common stage,
+with their original, possibly different, clocks. -/
+theorem circleOddSeatMeeting_cofinal_iff {r s u a b : ℕ}
+    (hr : r % 2 = 1) (hs : s % 2 = 1) (hu : u % 2 = 1)
+    (size : ℕ → ℕ) (cofinal : ∀ B, ∃ i, B ≤ size i) :
+    (∃ i, CircleOddSeatWalk (size i) (firstSweepSeat 3 r) (firstSweepSeat 3 u) a ∧
+          CircleOddSeatWalk (size i) (firstSweepSeat 3 s) (firstSweepSeat 3 u) b) ↔
+      citer a r = u ∧ citer b s = u := by
+  constructor
+  · rintro ⟨i, w, v⟩
+    exact ⟨(circleOddSeatWalk_cofinal_iff hr hu size cofinal).mp ⟨i, w⟩,
+           (circleOddSeatWalk_cofinal_iff hs hu size cofinal).mp ⟨i, v⟩⟩
+  · rintro ⟨h, g⟩
+    obtain ⟨i, hi⟩ := cofinal (max (circleOddSeatSegmentCapacity r a)
+      (circleOddSeatSegmentCapacity s b))
+    have w := (circleOddSeatWalk_exact_size (N := size i) hr (h.symm ▸ hu)).mpr
+      ((le_max_left _ _).trans hi)
+    have v := (circleOddSeatWalk_exact_size (N := size i) hs (g.symm ▸ hu)).mpr
+      ((le_max_right _ _).trans hi)
+    rw [h] at w
+    rw [g] at v
+    exact ⟨i, w, v⟩
+
+/-- The capacity quantifiers cannot be interchanged: the successor path,
+unrelated to a putative unbounded Collatz orbit, is already a countermodel. -/
+theorem prefixCapacity_quantifier_counterexample :
+    (∀ t : ℕ, ∃ N : ℕ, ∀ i ≤ t, i + 1 ≤ N) ∧
+      ¬ (∃ N : ℕ, ∀ i : ℕ, i + 1 ≤ N) := by
+  constructor
+  · intro t
+    exact ⟨t + 1, fun i hi ↦ Nat.succ_le_succ hi⟩
+  · rintro ⟨N, h⟩
+    have := h N
+    omega
+
+/-- An actual first-return edge is a loop modulo four but not an
+integer return: the odd states five and one are different. -/
+theorem circleOddSeat_modFour_loop_not_return :
+    CircleOddSeatEdge 7 7 1 3 ∧ 5 % 4 = (1 : ℕ) % 4 ∧ citer 5 5 = 1 ∧
+      citer 5 5 ≠ 5 := by
+  exact ⟨circleOddSeatEdge_example.2.1, by decide, by decide, by decide⟩
 
 /-- The number of standard clock slots used in the finite-circle test:
 one for each odd-ranked seat and at most one for each positive even
@@ -2990,6 +3109,54 @@ theorem circleOddSeat_least_uncovered_not_207_mod576 {r : ℕ} (odd : r % 2 = 1)
   obtain ⟨s, a, b, pos, small, meet⟩ :=
     CollatzBridgeNoMeet.common_iterate_mod576_207 r res
   exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower meet
+
+/-- A fixed nine-step affine word meets a smaller odd seed in one step.
+No forward descent or eventual hit of one is assumed. -/
+theorem common_iterate_mod64_fifteen (q : ℕ) :
+    citer 9 (64 * q + 15) = citer 1 (54 * q + 13) := by
+  change collatz (collatz (collatz (collatz (collatz (collatz (collatz (collatz (collatz (64 * q + 15))))))))) = collatz (54 * q + 13)
+  have h0 : collatz (64 * q + 15) = 192 * q + 46 := by
+    rw [collatz_odd (by omega)]
+    omega
+  have h1 : collatz (192 * q + 46) = 96 * q + 23 := by
+    rw [collatz_even (by omega)]
+    omega
+  have h2 : collatz (96 * q + 23) = 288 * q + 70 := by
+    rw [collatz_odd (by omega)]
+    omega
+  have h3 : collatz (288 * q + 70) = 144 * q + 35 := by
+    rw [collatz_even (by omega)]
+    omega
+  have h4 : collatz (144 * q + 35) = 432 * q + 106 := by
+    rw [collatz_odd (by omega)]
+    omega
+  have h5 : collatz (432 * q + 106) = 216 * q + 53 := by
+    rw [collatz_even (by omega)]
+    omega
+  have h6 : collatz (216 * q + 53) = 648 * q + 160 := by
+    rw [collatz_odd (by omega)]
+    omega
+  have h7 : collatz (648 * q + 160) = 324 * q + 80 := by
+    rw [collatz_even (by omega)]
+    omega
+  have h8 : collatz (324 * q + 80) = 162 * q + 40 := by
+    rw [collatz_even (by omega)]
+    omega
+  rw [h0, h1, h2, h3, h4, h5, h6, h7, h8, collatz_odd (by omega)]
+  omega
+
+/-- One affine identity excludes a whole class from the least-uncovered
+seed, rather than only checking more individual residues. -/
+theorem circleOddSeat_least_uncovered_not_fifteen_mod64 {r : ℕ} (odd : r % 2 = 1)
+    (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
+    (lower : ∀ s < r, s % 2 = 1 → ∃ N, circleOddSeatStayCheck N s = true) :
+    r % 64 ≠ 15 := by
+  intro hr
+  let q := r / 64
+  have h : r = 64 * q + 15 := by dsimp [q]; omega
+  exact circleOddSeat_least_uncovered_no_smaller_positive_meeting
+    (s := 54 * q + 13) odd (by omega) (by omega) none lower
+    (by rw [h]; exact common_iterate_mod64_fifteen q)
 
 /-- A published five-step predecessor family also excludes whole
 classes for finite-circle coverage, without assuming convergence. -/

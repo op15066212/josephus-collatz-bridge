@@ -956,6 +956,26 @@ theorem oddWordCycleStart_power_eq_some (w : List ℕ) (n x : ℕ) :
       exact hw (List.append_eq_nil_iff.mp e).1
     exact (oddWordCycleStart_eq_some _ _).mpr ⟨ne, xp, xe, paths (n+1)⟩
 
+/-- Failure of the exact affine divisibility test rules out every
+positive power of any rotation; a residue loop is not a substitute. -/
+theorem oddWord_no_cycle_rotation_power_of_not_dvd (u v : List ℕ)
+    (bad : oddWordOffset (u ++ v) % (oddWordDen (u ++ v) - oddWordGain (u ++ v)) ≠ 0)
+    (n x : ℕ) :
+    oddWordCycleStart (oddWordPower (v ++ u) (n + 1)) ≠ some x := by
+  intro h
+  have rot := (oddWordCycleStart_power_eq_some (v ++ u) n x).mp h
+  obtain ⟨y, hy⟩ := (oddWordCycleStart_rotate_iff u v).mpr ⟨x, rot⟩
+  simp [oddWordCycleStart, bad] at hy
+
+/-- A seven-edge primitive word with positive affine denominator but
+nonintegral return; all rotations and their positive repetitions fail. -/
+theorem oddWord_seven_affine_obstruction (u v : List ℕ)
+    (cut : u ++ v = [1, 2, 1, 1, 1, 1, 1]) (n x : ℕ) :
+    oddWordCycleStart (oddWordPower (v ++ u) (n + 1)) ≠ some x := by
+  apply oddWord_no_cycle_rotation_power_of_not_dvd u v
+  rw [cut]
+  decide
+
 /-- 同一标签块反复出现时，相邻块端点的差每次乘以同一仿射斜率。 -/
 theorem oddWordPath_repeat_displacement (w : List ℕ) (v : ℕ → ℕ) (n : ℕ)
     (h : ∀ i ≤ n, OddWordPath w (v i) (v (i+1))) :
