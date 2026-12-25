@@ -169,7 +169,48 @@ def check_screened_million() -> None:
     print(f"Exact cycle-growth boundary at {limit}: odd {odd}, shortcut {clock}, standard {odd+clock}")
 
 
+def check_paired_million() -> None:
+    """Check local odd-to-odd gains and the improved arithmetic cutoff."""
+    floor = 1 << 20
+    high_floor = 4 * floor // 3
+    base = floor * high_floor
+    top = (3 * floor + 1) * (3 * high_floor + 1)
+    branches = [0, 0]
+    for n in range(floor + 1, 4 * floor + 1, 133):
+        if not n & 1:
+            continue
+        z = 3 * n + 1
+        halvings = (z & -z).bit_length() - 1
+        m = z >> halvings
+        # Independently replay using the standard rule.
+        replay = standard_step(n)
+        for _ in range(halvings):
+            if replay & 1:
+                raise ValueError(f"non-even interior: {n=}, {halvings=}")
+            replay = standard_step(replay)
+        if replay != m or not m & 1:
+            raise ValueError(f"wrong odd endpoint: {n=}, {m=}")
+        if m < floor:
+            continue
+        branches[halvings > 1] += 1
+        if max(n, m) < high_floor or base * (3*n+1) * (3*m+1) > top * n * m:
+            raise ValueError(f"paired gain failed: {n=}, {m=}, {halvings=}")
+    if not all(branches):
+        raise ValueError("paired check must cover both a single halving and longer runs")
+
+    for odd in range(1, 3632):
+        clock = (3**odd).bit_length()
+        feasible = (base**odd << (2*clock)) <= top**odd
+        if feasible != (odd == 3631):
+            raise ValueError(f"wrong paired growth threshold: {odd=}, {clock=}")
+    if clock + odd != 9386:
+        raise ValueError(f"wrong paired clock threshold: {odd=}, {clock=}")
+    print(f"Paired odd-gain replay: {sum(branches)} pairs, by halving branch {branches}; "
+          f"first arithmetic clock {clock+odd}")
+
+
 if __name__ == "__main__":
     main()
     check_sparse_convergence()
     check_screened_million()
+    check_paired_million()
