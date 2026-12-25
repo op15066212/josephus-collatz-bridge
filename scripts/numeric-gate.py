@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 REQUIRED = {
     "check-bridge-certificates.py", "check-clock-barrier.py",
+    "check-screened-double.py",
     "check-cycle-normal-form.py", "check-paired-classes.py", "rounding_chains.py",
 }
 
