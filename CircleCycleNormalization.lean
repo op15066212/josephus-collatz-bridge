@@ -463,7 +463,7 @@ private theorem edge_shortcut_oddCount {x y k : Nat} (edge : NextWithOddCount x 
         omega)]
   exact run k le_rfl
 
-private theorem word_shortcut_counts {w : List Nat} {x y : Nat} (path : OddWordPath w x y) :
+theorem word_shortcut_counts {w : List Nat} {x y : Nat} (path : OddWordPath w x y) :
     TcIter (w.length + w.sum) x = y ∧ Accelerated.oddCount (w.length + w.sum) x = w.sum := by
   induction w generalizing x with
   | nil =>

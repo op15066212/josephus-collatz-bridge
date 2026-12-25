@@ -552,6 +552,21 @@ def main():
     print(f"floor 330752: {len(drop_candidates)} additional starts strictly drop; slowest {slowest_drop}")
     print(f"floor 330750: exact ratio window, first feasible counts K={first4[0]}, q={first4[1]}")
 
+    next_floor = 583288
+    next_candidates = [256 * t + r for t in range(1292, 2279) for r in mask]
+    slowest_next = slowest_first_drop(next_candidates, 173)
+    first5 = first_not_excluded(next_floor, 3647)
+    upper = (3 * next_floor + 1)**1636 < 2**2593 * next_floor**1636
+    previous = next_floor - 1
+    boundary = (3 * previous + 1)**1636 >= 2**2593 * previous**1636
+    adjacent = 2593 * 665 - 1054 * 1636 == 1
+    if (len(next_candidates), slowest_next, first5, upper, boundary, adjacent) != (
+        18753, (173, 381727), (3647, 2301), True, True, True
+    ):
+        raise AssertionError((len(next_candidates), slowest_next, first5, upper, boundary, adjacent))
+    print(f"floor 583424: {len(next_candidates)} additional starts strictly drop; slowest {slowest_next}")
+    print(f"floor 583288: exact ratio window, first feasible counts K={first5[0]}, q={first5[1]}")
+
 
 if __name__ == "__main__":
     main()
