@@ -936,6 +936,8 @@ REQUIRED = (
     'ShortcutClockBarrier.standard_clock_barrier_log2_three_quarters',
     'ShortcutClockBarrier.standard_clock_barrier_log2_of_pow',
     'ShortcutClockBarrier.standard_clock_barrier_log2_27_35',
+    'ShortcutClockBarrier.standard_clock_barrier_log2_asymmetric',
+    'ShortcutClockBarrier.standard_clock_barrier_log2_1_three_fifths',
     'ShortcutClockBarrier.odd_count_gap_of_smaller_meeting',
     'ShortcutClockBarrier.trailing_even_block_of_pure_odd_meeting',
     'ShortcutClockBarrier.smaller_meeting_has_even_terminal_block',
