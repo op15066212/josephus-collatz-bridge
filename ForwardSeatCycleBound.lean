@@ -257,4 +257,113 @@ theorem forward_screened_gain_boundary :
     (3:ℕ)^306 < 2^485 ∧ (2:ℕ)^485*32768^306 ≤ 98305^306 := by
   set_option exponentiation.threshold 7000 in decide
 
+/-- Six pages use the same 19-residue mask as the existing floor proof.
+The largest retained input needs exactly 223 shortcut steps to reach 1. -/
+private def page131072 (block : Nat) : Bool :=
+  (List.range 64).all fun t => seatMinimumResidues8.all fun r =>
+    terminalWithin 223 (256 * (128 + 64 * block + t) + r)
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 12000000 in
+private theorem page131072_check (block : Nat) (hb : block < 6) : page131072 block = true := by
+  interval_cases block <;> decide +kernel
+
+theorem forward_minimum_avoiding_one_floor131072 {y : Nat}
+    (pos : 0 < y) (least : ∀ j, y ≤ TcIter j y) (avoids : ∀ j, TcIter j y ≠ 1) :
+    131072 ≤ y := by
+  by_contra! top
+  have low := forward_minimum_avoiding_one_floor32768 pos least avoids
+  have mem := seatMinimumResidues8_necessary (by omega : 256 ≤ y) least
+  let i := y / 256 - 128
+  let b := i / 64
+  let t := i % 64
+  have hb : b < 6 := by dsimp [b, i]; omega
+  have ht : t ∈ List.range 64 := List.mem_range.mpr (Nat.mod_lt _ (by decide))
+  have eq := Nat.mod_add_div i 64
+  have py := Nat.mod_add_div y 256
+  have rep : 256 * (128 + 64 * b + t) + y % 256 = y := by
+    change t + 64 * b = i at eq
+    dsimp [i] at eq
+    omega
+  have check := page131072_check b hb
+  unfold page131072 at check
+  have v := List.all_eq_true.mp (List.all_eq_true.mp check t ht) _ mem
+  rw [rep] at v
+  obtain ⟨k, found⟩ := terminalWithin_sound v
+  exact avoids k found
+
+set_option exponentiation.threshold 6500 in
+/-- Exact neighbors `1054/665` and `485/306` bound the ratio `K/q`.
+Their determinant is 1, so any strict intermediate ratio needs
+denominator at least `665+306`. This uses two power comparisons. -/
+theorem floor131072_farey_clock {q K : Nat} (kp : 0 < K)
+    (strict : 3 ^ q < 2 ^ K)
+    (growth : 2 ^ K * 131072 ^ q ≤ 393217 ^ q) :
+    971 ≤ q ∧ 1539 ≤ K := by
+  have low : (2 : Nat)^1054 ≤ 3^665 := by decide
+  have high : (393217 : Nat)^306 < 2^(485 + 17*306) := by decide
+  have gp : 0 < q := by
+    by_contra! nq
+    have q0 : q = 0 := by omega
+    have lower : (2 : Nat)^1 ≤ 2^K := Nat.pow_le_pow_right (by decide) (by omega)
+    simp [q0] at growth
+    simp at lower
+    omega
+  have loMul : 1054*q < 665*K := by
+    have pow1 := Nat.pow_le_pow_left low q
+    have pow2 : ((3 : Nat)^q)^665 < (2^K)^665 := by
+      exact Nat.pow_lt_pow_left strict (by decide)
+    have chain : (2 : Nat)^(1054*q) < 2^(665*K) := by
+      calc
+        (2 : Nat)^(1054*q) = (2^1054)^q := pow_mul _ _ _
+        _ ≤ ((3 : Nat)^665)^q := pow1
+        _ = ((3 : Nat)^q)^665 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm 665 q]
+        _ < (2^K)^665 := pow2
+        _ = 2^(665*K) := by rw [← pow_mul, Nat.mul_comm K 665]
+    by_contra! le
+    exact (Nat.not_lt_of_ge (Nat.pow_le_pow_right (by decide) le)) chain
+  have hiMul : 306*K < 485*q := by
+    have normalized : (2 : Nat)^(K+17*q) ≤ 393217^q := by
+      simpa only [show (131072 : Nat) = 2^17 by decide, ← pow_mul, ← pow_add] using growth
+    have pow1 := Nat.pow_le_pow_left normalized 306
+    have pow2 : ((393217 : Nat)^306)^q < (2^(485+17*306))^q :=
+      Nat.pow_lt_pow_left high (by omega)
+    have chain : (2 : Nat)^((K+17*q)*306) < 2^((485+17*306)*q) := by
+      rw [pow_mul, pow_mul]
+      exact pow1.trans_lt (by simpa only [← pow_mul, Nat.mul_comm q 306] using pow2)
+    have exp : (K+17*q)*306 < (485+17*306)*q := by
+      by_contra! le
+      exact (Nat.not_lt_of_ge (Nat.pow_le_pow_right (by decide) le)) chain
+    omega
+  have large : 971 ≤ q := by omega
+  refine ⟨large, ?_⟩
+  omega
+
+/-- The screened floor lifts the respective odd and accelerated clocks
+to 971 and 1539; their sum is the standard clock. -/
+theorem forward_nonterminal_return_screened_clock_bounds_2510 {x K : Nat}
+    (xp : 0 < x) (kp : 0 < K) (closed : TcIter K x = x)
+    (avoids : ∀ j < K, TcIter j x ≠ 1) :
+    971 ≤ adaptiveRawOrderClock x K - K ∧ 1539 ≤ K := by
+  have no (j : Nat) : TcIter j x ≠ 1 := by
+    rw [forward_track_index_mod kp closed j]
+    exact avoids _ (Nat.mod_lt j kp)
+  obtain ⟨y,i,yi,_,least,bound⟩ := forward_closed_minimum closed
+  have pos : 0 < y := by
+    rw [← yi,TcIter_eq_citer]
+    exact CycleMinimal.citer_pos x xp _
+  have fy := forward_minimum_avoiding_one_floor131072 pos least
+    (fun j ↦ by rw [← yi,← TcIter_add_bridge]; exact no (i+j))
+  have floor (j : Nat) : 131072 ≤ TcIter j x := fy.trans (bound j)
+  let q := oddCount K x
+  have strict : 3^q < 2^K := forward_return_odd_ratio_subcritical xp kp closed
+  have growth : 2^K * 131072^q ≤ 393217^q := by
+    have h := forward_oddCount_upper_of_floor (fun j (_ : j < K) ↦ floor j)
+    rw [closed] at h
+    exact Nat.le_of_mul_le_mul_right h xp
+  obtain ⟨big, long⟩ := floor131072_farey_clock kp strict growth
+  rw [adaptiveRawOrderClock_eq,Nat.add_sub_cancel_left]
+  exact ⟨big,long⟩
+
+
 end ChainReading

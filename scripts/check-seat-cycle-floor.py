@@ -511,6 +511,19 @@ def main():
     print(f"{checked} lifted finite windows independently replayed")
     print(f"first depth not excluded by the two inequalities at floor 32768: K={first2[0]}, q={first2[1]}")
 
+    enlarged = [256 * t + r for t in range(128, 512) for r in mask]
+    slowest3 = slowest_to_one(enlarged, 223)
+    first3 = first_not_excluded(131072, 1539)
+    low = 2**1054 <= 3**665
+    high = 393217**306 < 2**(485 + 17 * 306)
+    determinant = 485 * 665 - 1054 * 306
+    if (len(enlarged), slowest3, first3, low, high, determinant) != (
+        7296, (223, 106239), (1539, 971), True, True, 1
+    ):
+        raise AssertionError((len(enlarged), slowest3, first3, low, high, determinant))
+    print(f"floor 131072: {len(enlarged)} additional starts hit 1; slowest {slowest3}")
+    print(f"floor 131072: exact ratio window, first feasible counts K={first3[0]}, q={first3[1]}")
+
 
 if __name__ == "__main__":
     main()
