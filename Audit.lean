@@ -27,6 +27,7 @@ import JosephusOrbitChart
 import JosephusCircleRecovery
 import CircleClockSystem
 import CircleReduction
+import CycleWordNormalForm
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1807,6 +1808,19 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.CircleReduction.global_fits_of_step
 #check JosephusCircleRecovery.CircleReduction.bounded_clock_reductions_fail
 #print axioms JosephusCircleRecovery.CircleReduction.bounded_clock_reductions_fail
+
+#check ChainReading.CycleWordNormalForm.rootLength_spec
+#print axioms ChainReading.CycleWordNormalForm.rootLength_spec
+#check ChainReading.CycleWordNormalForm.root_shortest
+#print axioms ChainReading.CycleWordNormalForm.root_shortest
+#check ChainReading.CycleWordNormalForm.leastRotation_spec
+#print axioms ChainReading.CycleWordNormalForm.leastRotation_spec
+#check ChainReading.CycleWordNormalForm.cycle_iff_normalize
+#print axioms ChainReading.CycleWordNormalForm.cycle_iff_normalize
+#check ChainReading.CycleWordNormalForm.mem_normalize_iff
+#print axioms ChainReading.CycleWordNormalForm.mem_normalize_iff
+#check ChainReading.CycleWordNormalForm.fixtures
+#print axioms ChainReading.CycleWordNormalForm.fixtures
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144
