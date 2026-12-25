@@ -127,7 +127,46 @@ def replay_word(start: int, word: tuple[int, ...]) -> bool:
     return x == start
 
 
+def check_exact_word_clocks(limit: int = 3000, clock: int = 40) -> tuple[int, int]:
+    accepted = rejected = 0
+    for seed in range(2, limit + 1, 2):
+        boundaries = {0: seed}
+        x = seed
+        t = length = labels = 0
+        while t < clock:
+            x //= 2
+            t += 1
+            k = 0
+            while x % 2 and t < clock:
+                x = (3 * x + 1) // 2
+                t += 2
+                k += 1
+            if t > clock or x % 2:
+                break
+            length += 1
+            labels += k
+            if t != length + 2 * labels:
+                raise ValueError(f"wrong word clock: {seed=}, {t=}")
+            boundaries[t] = x
+
+        x = previous = seed
+        for t in range(clock + 1):
+            boundary = t == 0 or (previous % 2 == x % 2 == 0)
+            if boundary != (t in boundaries) or (boundary and boundaries[t] != x):
+                raise ValueError(f"standard boundary mismatch: {seed=}, {t=}, {x=}")
+            if boundary:
+                accepted += 1
+            else:
+                rejected += 1
+            previous, x = x, step(x)
+    return accepted, rejected
+
+
 def main() -> None:
+    accepted, rejected = check_exact_word_clocks()
+    if (accepted, rejected) != (21712, 39788):
+        raise ValueError(f"exact word clock fixture count changed: {accepted=}, {rejected=}")
+    print(f"Exact word clocks: {accepted} boundaries and {rejected} nonboundaries replayed")
     meetings = {
         r: cert
         for r in range(1, 64, 2)

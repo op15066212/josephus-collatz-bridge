@@ -1,6 +1,7 @@
 import CircleReduction
 import CycleWordNormalForm
 import CollatzBoundedOrbit
+import CycleMinimal
 
 /-! The same cycle obstruction as the finite-circle checker, expressed solely
 in canonical folded label words. This changes the form of the universal
@@ -56,73 +57,140 @@ theorem circle_detects_word {w : List Nat} {x : Nat}
     Finset.le_sup (f := fun i => if citer i r % 2 = 1 then firstSweepSeat 3 (citer i r) else 0) mem
 
 
-private theorem iterate_mod_of_return {x p : Nat} (h : citer p x = x) (t : Nat) :
-    citer t x = citer (t % p) x := by
-  have atMul (q : Nat) : citer (p * q) x = x := by
-    induction q with
-    | zero => rfl
-    | succ q ih =>
-      rw [Nat.mul_succ, CollatzLeastCounterexample.citer_add, ih, h]
-  calc
-    citer t x = citer (p * (t / p) + t % p) x := by rw [Nat.add_comm, Nat.mod_add_div]
-    _ = _ := by rw [CollatzLeastCounterexample.citer_add, atMul]
+section ExactStandardClock
 
-private theorem clock_collision (p : Nat) (hp : 0 < p) (clk : Nat → Nat) :
-    ∃ i j, i < j ∧ j ≤ p ∧ clk i % p = clk j % p := by
-  cases p with
-  | zero => omega
-  | succ k =>
-    let f : Fin (k + 2) → Fin (k + 1) := fun i =>
-      ⟨clk i.val % (k + 1), Nat.mod_lt _ (by omega)⟩
-    obtain ⟨i, j, h, eq⟩ := CollatzBoundedOrbit.pigeon k f
-    exact ⟨i.val, j.val, h, by have := j.isLt; omega, congrArg Fin.val eq⟩
+open Accelerated
 
-/-- A standard period of length p at a nontrivial odd seed yields a legal
-folded cycle word of length at most p. No assumption on periodic label
-streams or an a priori folded clock is needed. -/
-theorem word_of_standard_return_bounded {r p : Nat} (odd : r % 2 = 1) (big : 1 < r)
-    (hp : 0 < p) (returns : citer p r = r) :
-    ∃ w x, w.length ≤ p ∧ (∃ k ∈ w, k ≠ 1) ∧ oddWordCycleStart w = some x := by
-  let e := citer 1 r
-  have ee : e = 3 * r + 1 := collatz_odd odd
-  obtain ⟨v, init, edge⟩ := chain_from (x := e) (by rw [ee]; omega) (by rw [ee]; omega)
-  let label (i : Nat) := Classical.choose (next_iff_exists_odd_count.mp (edge i))
-  have goes (i : Nat) : NextWithOddCount (v i) (v (i + 1)) (label i) :=
-    Classical.choose_spec (next_iff_exists_odd_count.mp (edge i))
-  let clk (i : Nat) := i + 2 * (oddLabelPrefix label i).sum
-  have visit (i : Nat) : citer (clk i) e = v i := by
-    have h := (oddWordPath_standard_counts (oddLabelPrefix_window goes 0 i)).1
-    simpa [clk, init, oddLabelPrefix] using h
-  have cycleE : citer p e = e := by
-    dsimp [e]
-    rw [← CollatzLeastCounterexample.citer_add, Nat.add_comm 1 p,
-      CollatzLeastCounterexample.citer_add, returns]
-  obtain ⟨i, j, ij, jp, same⟩ := clock_collision p hp clk
-  have eq : v j = v i := by
-    rw [← visit j, ← visit i, iterate_mod_of_return cycleE (clk j),
-      iterate_mod_of_return cycleE (clk i), same]
-  let w := oddLabelPrefix (fun k => label (i + k)) (j - i)
-  have hlen : w.length = j - i := by simp [w, oddLabelPrefix]
-  have path : OddWordPath w (v i) (v i) := by
-    simpa [w, show i + (j - i) = j by omega, eq] using oddLabelPrefix_window goes i (j - i)
-  have hn : w ≠ [] := by
-    intro e'
-    rw [e', List.length_nil] at hlen
+/-- The two cyclic predecessors of an orbit minimum are both halvings.
+Starting at the second-to-last state therefore exposes a genuine even
+shortcut boundary with the full original standard return clock. -/
+theorem even_boundary_of_standard_return {n p : Nat} (pos : 0 < n) (hp : 0 < p)
+    (ret : citer p n = n) :
+    ∃ m t, 0 < m ∧ m % 2 = 1 ∧ t < p ∧ citer t n = 2 * m ∧
+      citer p (2 * m) = 2 * m ∧ citer (p - 1) (2 * m) = 4 * m := by
+  obtain ⟨m, i, j, ip, jp, im, jpval, minimal, _, _, mp, mo, jEven⟩ :=
+    CycleMinimal.minimal_cycle_endpoints n p pos hp ret
+  obtain ⟨j', _, j'val, stepJ⟩ := CycleMinimal.pred_value n p i ip hp ret
+  have jEq : citer j' n = citer j n := j'val.trans jpval.symm
+  rw [jEq, im, collatz_even jEven] at stepJ
+  have jVal : citer j n = 2 * m := by omega
+  obtain ⟨k, kp, _, stepK⟩ := CycleMinimal.pred_value n p j jp hp ret
+  rw [jVal] at stepK
+  have minK := minimal _ (CycleMinimal.orbit_mem p n k kp)
+  have ke : citer k n % 2 = 0 := by
+    by_contra! hn
+    have ko : citer k n % 2 = 1 := by omega
+    rw [collatz_odd ko] at stepK
     omega
-  have accept := (oddWordCycleStart_eq_some w (v i)).mpr
-    ⟨hn, (goes i).1, (goes i).2.1, path⟩
-  have neTwo : v i ≠ 2 := by
-    intro h
-    apply circleCycle_never_one odd big hp returns (1 + clk i + 1)
-    rw [CollatzLeastCounterexample.citer_add (1 + clk i) 1,
-      CollatzLeastCounterexample.citer_add 1 (clk i), visit i, h]
-    decide
-  refine ⟨w, v i, by omega, ?_, accept⟩
+  have kVal : citer k n = 4 * m := by
+    rw [collatz_even ke] at stepK
+    omega
+  refine ⟨m, j, mp, mo, jp, jVal, ?_, ?_⟩
+  · rw [← jVal]
+    exact CycleMinimal.orbit_fixed n p j ret
+  · have starts : citer 1 (citer k n) = 2 * m := stepK
+    rw [← starts, ← CollatzLeastCounterexample.citer_add,
+      show 1 + (p - 1) = p by omega, CycleMinimal.orbit_fixed n p k ret, kVal]
+
+private theorem edge_interior_odd {x y k : Nat} (h : NextWithOddCount x y k)
+    {j : Nat} (jk : j < k) : citer (2 * j + 1) x % 2 = 1 := by
+  have count (i : Nat) (ij : i ≤ j) : Accelerated.oddCount i (Tc x) = i := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      rw [Accelerated.oddCount_succ, ih (by omega), ite_eq_right (by
+        have := h.2.2.2.2 i (by omega)
+        omega)]
+  have odd := h.2.2.2.2 j jk
+  rw [TcIter_eq_citer, count j le_rfl, Tc_eq_collatz_of_even h.2.1,
+    ← citer_one, Accelerated.citer_add] at odd
+  simpa only [two_mul] using odd
+
+/-- An even-to-even segment whose last step is an ordinary halving ends
+on a word boundary. Decomposition preserves its original standard clock. -/
+theorem exact_word_of_even_boundary (t x : Nat) (pos : 0 < x) (even : x % 2 = 0)
+    (last : citer t x % 2 = 0) (halving : t = 0 ∨ citer (t - 1) x % 2 = 0) :
+    ∃ w, w.length + 2 * w.sum = t ∧ OddWordPath w x (citer t x) := by
+  induction t using Nat.strong_induction_on generalizing x with
+  | h t ih =>
+    by_cases tz : t = 0
+    · subst t
+      exact ⟨[], rfl, rfl, even⟩
+    have half := halving.resolve_left tz
+    obtain ⟨y, next⟩ := next_exists pos even
+    obtain ⟨k, edge⟩ := next_iff_exists_odd_count.mp next
+    let c := 2 * k + 1
+    have cpos : 0 < c := by dsimp [c]; omega
+    have c_le : c ≤ t := by
+      by_contra! lt
+      by_cases odd : t % 2 = 1
+      · let j := t / 2
+        have te : t = 2 * j + 1 := by dsimp [j]; omega
+        have jk : j < k := by dsimp [c] at lt; dsimp [j]; omega
+        have inside := edge_interior_odd edge jk
+        rw [te] at last
+        omega
+      · let j := (t - 1) / 2
+        have te : t - 1 = 2 * j + 1 := by dsimp [j]; omega
+        have jk : j < k := by dsimp [c] at lt; dsimp [j]; omega
+        have inside := edge_interior_odd edge jk
+        rw [te] at half
+        omega
+    have reach : citer c x = y := nextWithOddCount_citer edge
+    let u := t - c
+    have cut : c + u = t := by dsimp [u]; omega
+    have finish : citer u y = citer t x := by
+      rw [← reach, ← CollatzLeastCounterexample.citer_add, cut]
+    have tailHalf : u = 0 ∨ citer (u - 1) y % 2 = 0 := by
+      by_cases uz : u = 0
+      · exact Or.inl uz
+      · right
+        rw [← reach, ← CollatzLeastCounterexample.citer_add,
+          show c + (u - 1) = t - 1 by omega]
+        exact half
+    obtain ⟨w, hw, path⟩ := ih u (by dsimp [u]; omega) y
+      ((reach ▸ CycleMinimal.citer_pos x pos c)) edge.2.2.1 (finish ▸ last) tailHalf
+    refine ⟨k :: w, ?_, ⟨y, edge, finish ▸ path⟩⟩
+    simp only [List.length_cons, List.sum_cons]
+    dsimp [c] at cut
+    omega
+
+/-- A nontrivial standard cycle gives an accepted word with exactly the
+same standard clock. No pigeonhole over clock residues is needed. -/
+theorem exact_word_of_nontrivial_return {n p : Nat} (odd : n % 2 = 1)
+    (big : 1 < n) (hp : 0 < p) (ret : citer p n = n) :
+    ∃ w x, w.length + 2 * w.sum = p ∧ (∃ k ∈ w, k ≠ 1) ∧
+      oddWordCycleStart w = some x := by
+  obtain ⟨m, t, pos, _, tp, reaches, cycle, prev⟩ :=
+    even_boundary_of_standard_return (by omega) hp ret
+  obtain ⟨w, clock, path⟩ :=
+    exact_word_of_even_boundary p (2 * m) (by omega) (by omega)
+      (by rw [cycle]; omega) (by right; rw [prev]; omega)
+  rw [cycle] at path
+  have nonempty : w ≠ [] := by
+    intro nil
+    simp [nil] at clock
+    omega
+  have accept := (oddWordCycleStart_eq_some w (2 * m)).mpr
+    ⟨nonempty, by omega, by omega, path⟩
+  refine ⟨w, 2 * m, clock, ?_, accept⟩
   by_contra! all
   have base : oddWordCycleStart w = some 2 :=
     (oddWordCycleStart_eq_some w 2).mpr
-      ⟨hn, by decide, by decide, (oddWordPath_two_iff_all_one w).mpr all⟩
-  exact neTwo (Option.some.inj (accept.symm.trans base))
+      ⟨nonempty, by decide, by decide, (oddWordPath_two_iff_all_one w).mpr all⟩
+  have eq : 2 * m = 2 := Option.some.inj (accept.symm.trans base)
+  apply circleCycle_never_one odd big hp ret (t + 1)
+  rw [CollatzLeastCounterexample.citer_add, reaches, eq]
+  decide
+
+end ExactStandardClock
+
+/-- The exact-clock witness in particular bounds the number of folded edges. -/
+theorem word_of_standard_return_bounded {r p : Nat} (odd : r % 2 = 1) (big : 1 < r)
+    (hp : 0 < p) (returns : citer p r = r) :
+    ∃ w x, w.length ≤ p ∧ (∃ k ∈ w, k ≠ 1) ∧ oddWordCycleStart w = some x := by
+  obtain ⟨w, x, clock, nontrivial, accept⟩ := exact_word_of_nontrivial_return odd big hp returns
+  exact ⟨w, x, by omega, nontrivial, accept⟩
 
 /-- A positive finite-circle cycle provides a legal nontrivial word, and
 the word-length estimate is available from the returned standard clock. -/
