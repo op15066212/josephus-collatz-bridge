@@ -207,30 +207,57 @@ section ScreenedCoverage
 
 open Accelerated
 
-/-- A screened floor for undropped, nonterminal shortcut trajectories
-also certifies coverage below that floor, without assuming periodicity. -/
+/-- A lower bound on a forward minimum avoiding one applies to the
+minimum of any orbit that avoids one, not just the minimum of a cycle. -/
+theorem reaches_one_below_screened_floor {M n : Nat} (pos : 0 < n) (small : n < M)
+    (screen : ∀ x, 0 < x → (∀ j, x ≤ TcIter j x) → (∀ j, TcIter j x ≠ 1) → M ≤ x) :
+    ∃ t, citer t n = 1 := by
+  classical
+  by_contra! none
+  have h : ∃ m, ∃ i, TcIter i n = m := ⟨n, 0, rfl⟩
+  let m := Nat.find h
+  obtain ⟨i, hit⟩ := Nat.find_spec h
+  change TcIter i n = m at hit
+  have below : m ≤ n := Nat.find_min' h ⟨0, rfl⟩
+  have mp : 0 < m := by
+    rw [← hit, TcIter_eq_citer]
+    exact CycleMinimal.citer_pos n pos _
+  have least (j : Nat) : m ≤ TcIter j m := by
+    apply Nat.find_min' h
+    exact ⟨i + j, by rw [TcIter_add_bridge, hit]⟩
+  have avoids (j : Nat) : TcIter j m ≠ 1 := by
+    rw [← hit, ← TcIter_add_bridge, TcIter_eq_citer]
+    exact none _
+  exact (Nat.not_le_of_gt (lt_of_le_of_lt below small)) (screen m mp least avoids)
+
+/-- A screened finite range is forbidden to every orbit avoiding one,
+at every standard time, including interior states of odd shortcuts. -/
+theorem screened_floor_along_orbit_avoiding_one {M : Nat}
+    (screen : ∀ x, 0 < x → (∀ j, x ≤ TcIter j x) → (∀ j, TcIter j x ≠ 1) → M ≤ x)
+    {n : Nat} (pos : 0 < n) (no : ∀ t, citer t n ≠ 1) :
+    ∀ t, M ≤ citer t n := by
+  intro t
+  by_contra! small
+  obtain ⟨u, hit⟩ := reaches_one_below_screened_floor (CycleMinimal.citer_pos n pos t) small screen
+  exact no (t + u) (by rw [CollatzLeastCounterexample.citer_add, hit])
+
+theorem reaches_one_below_330752 {n : Nat} (pos : 0 < n) (small : n < 330752) :
+    ∃ t, citer t n = 1 :=
+  reaches_one_below_screened_floor pos small (fun _ => forward_minimum_avoiding_one_floor330752)
+
+/-- A finite standard path to one supplies a fixed covering circle for its
+entire orbit, using exact common-tail coverage. -/
+theorem fits_of_reaches_one {n t : Nat} (reach : citer t n = 1) : Fits n := by
+  have one : Fits 1 := (fits_iff_stay (by decide : 1 % 2 = 1)).mpr ⟨1, by decide⟩
+  exact fits_of_meeting (a := t) (b := 0) (m := 1) reach one
+
+/-- A screened floor certifies circle coverage for every positive seed
+below it, without assuming that the trajectory is periodic. -/
 theorem fits_below_screened_floor {M : Nat}
     (screen : ∀ x, 0 < x → (∀ j, x ≤ TcIter j x) → (∀ j, TcIter j x ≠ 1) → M ≤ x)
     {n : Nat} (pos : 0 < n) (small : n < M) : Fits n := by
-  have one : Fits 1 := (fits_iff_stay (by decide : 1 % 2 = 1)).mpr ⟨1, by decide⟩
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_contra uncovered
-    have least (j : Nat) : n ≤ TcIter j n := by
-      by_contra! drop
-      have reached : 0 < TcIter j n := by
-        rw [TcIter_eq_citer]
-        exact CycleMinimal.citer_pos n pos _
-      have covered := ih (TcIter j n) drop reached (drop.trans small)
-      apply uncovered
-      apply fits_of_meeting (n := n) (m := TcIter j n) (a := j + Accelerated.oddCount j n) (b := 0) _ covered
-      exact (TcIter_eq_citer j n).symm
-    have avoids (j : Nat) : TcIter j n ≠ 1 := by
-      intro reached
-      apply uncovered
-      apply fits_of_meeting (n := n) (m := 1) (a := j + Accelerated.oddCount j n) (b := 0) _ one
-      exact (TcIter_eq_citer j n).symm.trans reached
-    exact (Nat.not_le_of_gt small) (screen n pos least avoids)
+  obtain ⟨t, hit⟩ := reaches_one_below_screened_floor pos small screen
+  exact fits_of_reaches_one hit
 
 theorem fits_below_330752 {n : Nat} (pos : 0 < n) (small : n < 330752) : Fits n :=
   fits_below_screened_floor (fun _ => forward_minimum_avoiding_one_floor330752) pos small
