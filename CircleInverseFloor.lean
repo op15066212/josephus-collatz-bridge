@@ -380,4 +380,58 @@ theorem positive_lift_prefix_cutoff (j k e u w : Nat) (jp : 0 < j) (ep : 0 < e)
   obtain ⟨eh, cap⟩ := positive_lift_residual_clock j h e u w jp ep up wp wit drop
   omega
 
+private theorem pow_three_succ_lower (n : Nat) : n+1 ≤ (3:Nat)^n := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [pow_succ]
+    omega
+
+/-- A known power of three dividing the normalized seed increases the lower
+bound for the lift after an initial paired prefix. -/
+theorem positive_lift_residual_divisor_cutoff (j h e u w s : Nat)
+    (jp : 0 < j) (ep : 0 < e) (up : 0 < u) (wp : 0 < w)
+    (du : (3:Nat)^s ∣ u)
+    (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^(j+h)*w)
+    (drop : 2^(j+h)*w-1 < 2^j*u-1) :
+    s < h ∧ 2*3^(j+s-1) ∣ e ∧ j+2*3^(j+s-1)+1 ≤ (2^j*u-1).log2 := by
+  obtain ⟨eh, cap⟩ := positive_lift_residual_clock j h e u w jp ep up wp wit drop
+  rw [paired_inverse_chain j u up] at wit
+  have hp : 0 < (3:Nat)^j*u := Nat.mul_pos (by positivity) up
+  have lin := Nat.mul_add (2^e) ((3:Nat)^j*u-1) 1
+  rw [show (3:Nat)^j*u-1+1 = 3^j*u by omega, Nat.mul_one] at lin
+  have eq : (2:Nat)^e-1 = (3^j*u)*2^e-3^(j+h)*w := by
+    rw [Nat.mul_comm (3^j*u) (2^e)]
+    omega
+  have div (m : Nat) (ms : m ≤ s) (mh : m ≤ h) : 2*3^(j+m-1) ∣ e := by
+    apply ternary_lift_period (j+m) e (by omega) ep
+    rw [eq]
+    apply Nat.dvd_sub
+    · rw [pow_add]
+      exact dvd_mul_of_dvd_left (Nat.mul_dvd_mul_left _ (dvd_trans (Nat.pow_dvd_pow 3 ms) du)) _
+    · exact dvd_mul_of_dvd_left (Nat.pow_dvd_pow 3 (by omega)) _
+  have sh : s<h := by
+    by_contra! hs
+    have emin := Nat.le_of_dvd ep (div h hs le_rfl)
+    have p := pow_three_succ_lower (j+h-1)
+    omega
+  have de := div s le_rfl sh.le
+  have emin := Nat.le_of_dvd ep de
+  exact ⟨sh, de, by omega⟩
+
+/-- Apply the divisor cutoff without assuming in advance that the witness
+has depth exceeding the paired prefix. -/
+theorem positive_lift_prefix_divisor_cutoff (j k e u w s : Nat)
+    (jp : 0 < j) (ep : 0 < e) (up : 0 < u) (wp : 0 < w)
+    (du : (3:Nat)^s ∣ u)
+    (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^k*w)
+    (drop : 2^k*w-1 < 2^j*u-1) :
+    j+s < k ∧ 2*3^(j+s-1) ∣ e ∧ j+2*3^(j+s-1)+1 ≤ (2^j*u-1).log2 := by
+  have jk : j < k := by
+    by_contra! kj
+    exact (not_lt_of_ge (shallow_lift_no_drop j k e u w up ep kj wit)) drop
+  obtain ⟨h, rfl⟩ := Nat.exists_eq_add_of_le jk.le
+  obtain ⟨sh, de, cap⟩ := positive_lift_residual_divisor_cutoff j h e u w s jp ep up wp du wit drop
+  exact ⟨by omega, de, cap⟩
+
 end JosephusCircleRecovery.CircleReduction
