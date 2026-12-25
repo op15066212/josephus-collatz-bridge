@@ -132,6 +132,31 @@ def check_sparse_convergence() -> None:
     print(f"Three-family closure: {len(seen)} outside seeds, "
           f"depth counts {counts_by_depth}; largest {max(seen)}")
 
+    frontier = 1 << 20
+    current = {n for m in range(1, frontier) for n in parents(m) if n >= frontier}
+    seen = set()
+    counts_by_depth = []
+    for depth in range(1, 6):
+        counts_by_depth.append(len(current))
+        for n in current:
+            if not forward_depth(n, depth) or forward_depth(n, depth - 1):
+                raise ValueError(f"incorrect million-base depth: {n=}, {depth=}")
+            x = n
+            for _ in range(FUEL):
+                if x == 1:
+                    break
+                x = standard_step(x)
+            if x != 1:
+                raise ValueError(f"million-base convergence failed: {n=}, {x=}")
+        if not current.isdisjoint(seen):
+            raise ValueError("overlapping million-base levels")
+        seen.update(current)
+        current = {n for m in current for n in parents(m)} - seen
+    if counts_by_depth != [2082, 111, 10, 1, 0] or max(seen) != 4428187:
+        raise ValueError(f"million-base closure changed: {counts_by_depth=}")
+    print(f"Million-base closure: {len(seen)} outside seeds, "
+          f"depth counts {counts_by_depth}; largest {max(seen)}")
+
 
 def check_screened_million() -> None:
     """Recheck the new interval using actual standard iterates, not the Lean mask."""
