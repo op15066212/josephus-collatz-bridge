@@ -103,6 +103,28 @@ def check_terminal_even_blocks(limit: int = 3000, clock: int = 22) -> int:
                         raise ValueError(
                             f"bad terminal even block: {n=}, {m=}, {a=}, {b=}, {bits=}"
                         )
+                    # Replay standard time independently, including the odd
+                    # step that a shortcut folds into its following halving.
+                    t = last_odd + sum(bits[:last_odd])
+                    T = b + odd_count
+                    standard = [m]
+                    for _ in range(T):
+                        standard.append(standard_step(standard[-1]))
+                    entry = n
+                    for _ in range(a - trailing_odds):
+                        entry = shortcut_step(entry)
+                    first_even = t + 2
+                    end_even = first_even + block_length
+                    if not (
+                        0 <= t < t + 1 < T and end_even <= T
+                        and standard[-1] == x
+                        and standard[end_even] == entry
+                        and standard[first_even] == (1 << block_length) * entry
+                        and standard[first_even] >= 6 * n + 2
+                        and standard[t] % 2 == 1 and standard[t] >= 4 * n + 1
+                        and standard[t + 1] >= 12 * n + 4
+                    ):
+                        raise ValueError(f"cancelled entry or standard spike mismatch: {n=}, {m=}, {a=}, {b=}")
                     checked += 1
                 x = shortcut_step(x)
         x, odd_count, bits = n, 0, []

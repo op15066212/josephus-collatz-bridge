@@ -68,4 +68,23 @@ theorem bounded_clock_reductions_fail (A B : Nat) :
   rintro ⟨m, _, hm, a, ha, b, hb, meet⟩
   exact noMeeting a ha b hb m hm meet
 
+/-- For a competing orbit meeting an all-odd shortcut prefix from a multiple
+of three, the earlier odd spike costs a seat. Its following even spike does not. -/
+theorem competing_prefix_capacity_lower_bound {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (CollatzShortcut.step^[a]) n = (CollatzShortcut.step^[b]) m) :
+    6 * n + 1 ≤ circleOddSeatSegmentCapacity m (b + CollatzShortcut.stepOddCount b m) := by
+  obtain ⟨t, beforeEnd, odd, high, _⟩ :=
+    ShortcutClockBarrier.smaller_meeting_standard_spike small dyadic triadic meet
+  unfold circleOddSeatSegmentCapacity
+  have cap := Finset.le_sup
+    (f := fun i ↦ if citer i m % 2 = 1 then firstSweepSeat 3 (citer i m) else 0)
+    (Finset.mem_range.mpr (by omega :
+      t < b + CollatzShortcut.stepOddCount b m + 1))
+  rw [if_pos odd] at cap
+  have seat : 6 * n + 1 ≤ firstSweepSeat 3 (citer t m) := by
+    unfold firstSweepSeat
+    omega
+  exact seat.trans cap
+
 end JosephusCircleRecovery.CircleReduction

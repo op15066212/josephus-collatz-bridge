@@ -692,4 +692,128 @@ theorem smaller_meeting_has_even_terminal_block {a b n m : Nat}
 
 #print axioms smaller_meeting_has_even_terminal_block
 
+/-- Every state strictly before the end of the dyadic window is odd. -/
+theorem oddRun_of_dyadic {a n : Nat} (dyadic : 2 ^ a ∣ n + 1) : OddRun a n := by
+  intro i hi
+  have hd : 2 ^ (i + 1) ∣ n + 1 :=
+    dvd_trans (Nat.pow_dvd_pow 2 (by omega)) dyadic
+  obtain ⟨q, hq⟩ := hd
+  have hh : n + 1 = 2 ^ i * (2 * q) := by rw [hq, pow_succ]; ring
+  have hy := all_odd_shift i n (2 * q) hh
+  rw [show 3 ^ i * (2 * q) = 2 * (3 ^ i * q) by ring] at hy
+  omega
+
+/-- An odd-only suffix can be cancelled on its actual parity domain. -/
+theorem oddRun_cancel {e u v : Nat} (hu : OddRun e u) (hv : OddRun e v)
+    (meet : (step^[e]) u = (step^[e]) v) : u = v := by
+  have h₁ := odd_run_scale e u hu
+  have h₂ := odd_run_scale e v hv
+  rw [meet, h₂] at h₁
+  have eq := Nat.eq_of_mul_eq_mul_left (show 0 < (3 : Nat) ^ e by positivity) h₁
+  omega
+
+/-- As long as a shortcut prefix is odd, its next state strictly increases. -/
+private theorem oddRun_mono {a n j k : Nat} (h : OddRun a n) (jk : j ≤ k) (ka : k ≤ a) :
+    (step^[j]) n ≤ (step^[k]) n := by
+  induction k with
+  | zero =>
+    have eq : j = 0 := by omega
+    subst j
+    exact le_rfl
+  | succ k ih =>
+    by_cases eq : j = k + 1
+    · subst j; rfl
+    have lo := ih (by omega) (by omega)
+    have inc := two_mul_step_odd _ (h k (by omega))
+    rw [Function.iterate_succ_apply']
+    omega
+
+/-- A smaller start meeting an all-odd prefix from a multiple of three must
+enter it at a positive left clock from an even block on the right.
+The common odd suffix can be cancelled exactly, and the first state of the
+even block is at least four times the entry value. In particular the right
+orbit must reach at least `6 * n + 2` before the claimed meeting. -/
+theorem smaller_meeting_even_entry {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (step^[a]) n = (step^[b]) m) :
+    ∃ d l s, 0 < d ∧ d ≤ a ∧ 0 < l ∧ l < b ∧ 0 < s ∧ s % 2 = 0 ∧
+      b = l + s + (a - d) ∧ (step^[d]) n = (step^[l+s]) m ∧
+      (step^[l-1]) m % 2 = 1 ∧ (step^[l]) m = 2 ^ s * (step^[d]) n ∧
+      6 * n + 2 ≤ (step^[l]) m := by
+  obtain ⟨l, s, e, lp, sp, se, ea, be, prevOdd, hs, he⟩ :=
+    smaller_meeting_has_even_terminal_block small dyadic triadic meet
+  let d := a - e
+  have da : d + e = a := by dsimp [d]; omega
+  have dp : 0 < d := by dsimp [d]; omega
+  have ho := oddRun_of_dyadic dyadic
+  have ht : OddRun e ((step^[d]) n) := by
+    intro i hi
+    rw [shift_iter]
+    exact ho (d + i) (by omega)
+  have last : (step^[e]) ((step^[d]) n) = (step^[e]) ((step^[l+s]) m) := by
+    rw [shift_iter, shift_iter, da, ← be, meet]
+  have join := oddRun_cancel ht he last
+  have block := even_run_scale s _ hs
+  rw [shift_iter, ← join] at block
+  have four : 4 ≤ (2 : Nat) ^ s := by
+    have ss : 2 ≤ s := by omega
+    exact Nat.pow_le_pow_right (show 0 < (2 : Nat) by decide) ss
+  have peak := Nat.mul_le_mul_right ((step^[d]) n) four
+  have rise := oddRun_mono ho (show 1 ≤ d by omega) (show d ≤ a by omega)
+  have first : 2 * step n = 3 * n + 1 := by
+    apply two_mul_step_odd
+    simpa using ho 0 (by omega)
+  have one : (step^[1]) n = step n := by simp
+  rw [one] at rise
+  refine ⟨d, l, s, dp, by omega, lp, by omega, sp, se, ?_, join, prevOdd, block.symm, ?_⟩
+  · have : a - d = e := by omega
+    omega
+  · omega
+
+#print axioms smaller_meeting_even_entry
+
+/-- The exact standard clock of a shortcut state, including its odd surcharges. -/
+theorem citer_at_shortcut (k n : Nat) :
+    citer (k + stepOddCount k n) n = (step^[k]) n := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', step, stepOddCount]
+    split
+    · rename_i odd
+      have clock : k + 1 + (stepOddCount k n + 1) = (k + stepOddCount k n) + 2 := by omega
+      rw [clock, citer, citer, ih]
+      rfl
+    · rename_i even
+      have clock : k + 1 + (stepOddCount k n + 0) = (k + stepOddCount k n) + 1 := by omega
+      rw [clock, citer, ih]
+      rfl
+
+/-- The odd transition entering the competing even block passes through an
+intermediate standard state twice as large as the first shortcut even state. -/
+theorem smaller_meeting_standard_spike {a b n m : Nat}
+    (small : m < n) (dyadic : 2 ^ a ∣ n + 1) (triadic : n % 3 = 0)
+    (meet : (step^[a]) n = (step^[b]) m) :
+    ∃ t, t + 1 < b + stepOddCount b m ∧ citer t m % 2 = 1 ∧
+      4 * n + 1 ≤ citer t m ∧ 12 * n + 4 ≤ citer (t + 1) m := by
+  obtain ⟨_, l, _, _, _, lp, lb, _, _, _, _, ho, _, hsize⟩ :=
+    smaller_meeting_even_entry small dyadic triadic meet
+  let j := l - 1
+  have leq : l = j + 1 := by dsimp [j]; omega
+  have hj : j + 1 ≤ b := by omega
+  have hod : (step^[j]) m % 2 = 1 := ho
+  rw [leq, Function.iterate_succ_apply'] at hsize
+  have hs := two_mul_step_odd _ hod
+  have counts := oddCount_mono m hj
+  rw [stepOddCount, ite_eq_left hod] at counts
+  refine ⟨j + stepOddCount j m, by omega, ?_, ?_, ?_⟩
+  · rw [citer_at_shortcut]
+    exact hod
+  · rw [citer_at_shortcut]
+    omega
+  · rw [citer, citer_at_shortcut, collatz_odd hod]
+    omega
+
+#print axioms smaller_meeting_standard_spike
+
 end ShortcutClockBarrier
