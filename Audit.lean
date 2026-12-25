@@ -37,6 +37,7 @@ import CircleAffineChain
 import CircleAffineClosure
 import CircleAffineMillion
 import CircleOrbitBarrier
+import CircleLogClock
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1888,6 +1889,8 @@ import SelectedResidueDescent
 #print axioms ShortcutClockBarrier.standard_clock_barrier_progression
 #check ShortcutClockBarrier.standard_clock_barrier_bounded_witness
 #print axioms ShortcutClockBarrier.standard_clock_barrier_bounded_witness
+#check ShortcutClockBarrier.standard_clock_barrier_log2_three_quarters
+#print axioms ShortcutClockBarrier.standard_clock_barrier_log2_three_quarters
 #check ShortcutClockBarrier.odd_count_gap_of_smaller_meeting
 #print axioms ShortcutClockBarrier.odd_count_gap_of_smaller_meeting
 #check ShortcutClockBarrier.trailing_even_block_of_pure_odd_meeting
