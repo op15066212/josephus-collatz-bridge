@@ -1,4 +1,5 @@
 import CircleOrbitBarrier
+import Mathlib.NumberTheory.Multiplicity
 import CircleScreenedDouble
 
 namespace JosephusCircleRecovery.CircleReduction
@@ -227,6 +228,156 @@ theorem positive_lift_after_paired_step (q : Nat) :
   have c : 3 ∣ 2^e*(273+4374*q) := dvd_mul_of_dvd_right b _
   obtain ⟨i, hi⟩ := dvd_trans a wit
   obtain ⟨j, hj⟩ := c
+  omega
+
+/-- Subtract the paired prefix from a lifted inverse witness. The strict
+comparison is with the original seed, not with the last orbit point. -/
+theorem positive_lift_residual (j h e u w : Nat) (jp : 0 < j) (ep : 0 < e)
+    (up : 0 < u) (wp : 0 < w)
+    (wit : 2^e * (citer (2*j) (2^j*u-1)) + 1 = 3^(j+h)*w) :
+    (2^(j+h)*w-1 < 2^j*u-1 ↔ (2:Nat)^h*2^e < 3^h) := by
+  rw [paired_inverse_chain j u up] at wit
+  let a : Nat := 3^j
+  let b : Nat := 3^h
+  let l : Nat := 2^e
+  let c : Nat := 2^h
+  have ap : 0 < a := by dsimp [a]; positivity
+  have lp : 0 < l := by dsimp [l]; positivity
+  have hp : 0 < a*u := Nat.mul_pos ap up
+  have ah : 1 < a := by dsimp [a]; exact Nat.one_lt_pow (by omega) (by decide)
+  have lh : 1 < l := by dsimp [l]; exact Nat.one_lt_pow (by omega) (by decide)
+  have eq : a*(l*u)+1 = a*(b*w)+l := by
+    have lin := Nat.mul_add l (a*u-1) 1
+    rw [show a*u-1+1 = a*u by omega, Nat.mul_one] at lin
+    rw [pow_add, Nat.mul_assoc] at wit
+    change l*(a*u-1)+1 = a*(b*w) at wit
+    rw [show a*(l*u) = l*(a*u) by ring]
+    omega
+  have seeds : (2^(j+h)*w-1 < 2^j*u-1) ↔ c*w < u := by
+    rw [pow_add, Nat.mul_assoc]
+    change 2^j*(c*w)-1 < 2^j*u-1 ↔ c*w < u
+    have hu : 0 < (2:Nat)^j*u := Nat.mul_pos (by positivity) up
+    have hw : 0 < (2:Nat)^j*(c*w) := Nat.mul_pos (by positivity) (Nat.mul_pos (by dsimp [c]; positivity) wp)
+    rw [show (2^j*(c*w)-1 < 2^j*u-1) ↔ 2^j*(c*w) < 2^j*u by omega]
+    exact ⟨Nat.lt_of_mul_lt_mul_left, fun lt => Nat.mul_lt_mul_of_pos_left lt (by positivity)⟩
+  rw [seeds]
+  change c*w < u ↔ c*l < b
+  have ac : a*l+1 > l := by
+    have mul := Nat.mul_le_mul_right l (show 1 ≤ a by omega)
+    simp only [Nat.one_mul] at mul
+    omega
+  have compare : (a*l)*(c*w) = a*((c*l)*w) := by ring
+  constructor
+  · intro lt
+    have le := Nat.mul_le_mul_left (a*l) (Nat.succ_le_of_lt lt)
+    rw [Nat.mul_succ, compare, show (a*l)*u = a*(l*u) by ring] at le
+    have strict : a*((c*l)*w) < a*(b*w) := by omega
+    exact Nat.lt_of_mul_lt_mul_right (Nat.lt_of_mul_lt_mul_left strict)
+  · intro lt
+    by_contra! le
+    have q := Nat.mul_le_mul_left (a*l) le
+    rw [compare, Nat.mul_assoc] at q
+    have s := Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_right lt wp) ap
+    omega
+
+/-- A contracting witness of depth j+h leaves more residual depth than
+lift steps, and its total depth is bounded by the seed's binary logarithm. -/
+theorem positive_lift_residual_clock (j h e u w : Nat) (jp : 0 < j) (ep : 0 < e)
+    (up : 0 < u) (wp : 0 < w)
+    (wit : 2^e * citer (2*j) (2^j*u-1) + 1 = 3^(j+h)*w)
+    (drop : 2^(j+h)*w-1 < 2^j*u-1) :
+    e < h ∧ j+h ≤ (2^j*u-1).log2 := by
+  have gain := (positive_lift_residual j h e u w jp ep up wp wit).mp drop
+  constructor
+  · by_contra! le
+    have p := Nat.pow_le_pow_right (by decide : 0 < (2:Nat)) le
+    have comp : (3:Nat)^h ≤ 4^h := Nat.pow_le_pow_left (by decide) h
+    have eq : (4:Nat)^h = 2^h*2^h := by rw [← mul_pow]; norm_num
+    exact (not_lt_of_ge ((comp.trans_eq eq).trans (Nat.mul_le_mul_left _ p))) gain
+  · have lo := Nat.le_mul_of_pos_right ((2:Nat)^(j+h)) wp
+    have p : 0 < (2:Nat)^(j+h) := by positivity
+    exact (Nat.le_log2 (by omega : 2^j*u-1 ≠ 0)).mpr (by omega)
+
+
+private theorem ternary_lift_period (j e : Nat) (jp : 0 < j) (ep : 0 < e)
+    (dv : (3:Nat)^j ∣ 2^e-1) : 2*3^(j-1) ∣ e := by
+  have d3 : 3 ∣ (2:Nat)^e-1 := dvd_trans (by simpa using Nat.pow_dvd_pow 3 jp) dv
+  have modPow : ∀ t : Nat, (4:Nat)^t % 3 = 1 := by
+    intro t
+    induction t with
+    | zero => decide
+    | succ t ih => rw [pow_succ, Nat.mul_mod, ih]
+  have evenE : e%2 = 0 := by
+    by_contra! ne
+    have rep := Nat.mod_add_div e 2
+    have repr : e = 2*(e/2)+1 := by omega
+    have m : (2:Nat)^e % 3 = 2 := by
+      rw [repr, pow_succ, pow_mul, Nat.mul_mod]
+      change (4^(e/2)%3*(2%3))%3 = 2
+      rw [modPow]
+    have p : 0 < (2:Nat)^e := by positivity
+    have z := Nat.mod_eq_zero_of_dvd d3
+    omega
+  let t := e/2
+  have et : e = 2*t := by dsimp [t]; omega
+  have tp : t ≠ 0 := by omega
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have lte := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1)
+    (by decide) (by decide) (by decide) (by decide) tp
+  have value : padicValNat 3 ((4:Nat)^t-1) = 1 + padicValNat 3 t := by
+    simpa using lte
+  have nt : (4:Nat)^t-1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow tp (by decide))
+  rw [et, pow_mul] at dv
+  change (3:Nat)^j ∣ 4^t-1 at dv
+  have le := (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) nt).mp dv
+  have divt : (3:Nat)^(j-1) ∣ t :=
+    (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) tp).mpr (by omega)
+  rw [et]
+  exact Nat.mul_dvd_mul_left 2 divt
+
+private theorem prefix_lift_dvd (j k e u w m : Nat) (up : 0 < u)
+    (mj : m ≤ j) (mk : m ≤ k)
+    (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^k*w) : (3:Nat)^m ∣ 2^e-1 := by
+  rw [paired_inverse_chain j u up] at wit
+  have hp : 0 < (3:Nat)^j*u := Nat.mul_pos (by positivity) up
+  have lin := Nat.mul_add (2^e) ((3:Nat)^j*u-1) 1
+  rw [show (3:Nat)^j*u-1+1 = 3^j*u by omega, Nat.mul_one] at lin
+  have eq : (2:Nat)^e-1 = 3^j*(u*2^e)-3^k*w := by
+    rw [show (3:Nat)^j*(u*2^e) = 2^e*(3^j*u) by ring]
+    omega
+  rw [eq]
+  exact Nat.dvd_sub (dvd_mul_of_dvd_left (Nat.pow_dvd_pow 3 mj) _)
+    (dvd_mul_of_dvd_left (Nat.pow_dvd_pow 3 mk) _)
+
+private theorem shallow_lift_no_drop (j k e u w : Nat) (up : 0 < u) (ep : 0 < e)
+    (kj : k ≤ j) (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^k*w) :
+    2^j*u-1 ≤ 2^k*w-1 := by
+  have div := prefix_lift_dvd j k e u w k up kj le_rfl wit
+  have big : 1 < (2:Nat)^e := Nat.one_lt_pow (by omega) (by decide)
+  have le : (3:Nat)^k ≤ 2^e := (Nat.le_of_dvd (by omega) div).trans (Nat.sub_le ..)
+  rw [paired_inverse_chain j u up] at wit
+  have bound := Nat.mul_le_mul_right ((3:Nat)^j*u-1) le
+  have strict : (3:Nat)^k*(3^j*u-1) < 3^k*w := by omega
+  have ww := Nat.lt_of_mul_lt_mul_left strict
+  have p := Nat.pow_le_pow_left (by decide : (2:Nat) ≤ 3) j
+  have cmp := Nat.mul_le_mul_right u p
+  have seed : 2^j*u ≤ w := by omega
+  exact Nat.sub_le_sub_right (seed.trans (Nat.le_mul_of_pos_left w (by positivity))) 1
+
+/-- A contracting positive lift after j≥1 paired steps needs at least
+j+2⋅3^(j−1)+1 bits in the floor-logarithm of the original seed. -/
+theorem positive_lift_prefix_cutoff (j k e u w : Nat) (jp : 0 < j) (ep : 0 < e)
+    (up : 0 < u) (wp : 0 < w)
+    (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^k*w)
+    (drop : 2^k*w-1 < 2^j*u-1) :
+    j+2*3^(j-1)+1 ≤ (2^j*u-1).log2 := by
+  have jk : j < k := by
+    by_contra! kj
+    exact (not_lt_of_ge (shallow_lift_no_drop j k e u w up ep kj wit)) drop
+  have dv := prefix_lift_dvd j k e u w j up le_rfl jk.le wit
+  have eMin : 2*3^(j-1) ≤ e := Nat.le_of_dvd ep (ternary_lift_period j e jp ep dv)
+  obtain ⟨h, rfl⟩ := Nat.exists_eq_add_of_le jk.le
+  obtain ⟨eh, cap⟩ := positive_lift_residual_clock j h e u w jp ep up wp wit drop
   omega
 
 end JosephusCircleRecovery.CircleReduction
