@@ -73,6 +73,15 @@ class AuditTests(unittest.TestCase):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
                 rows[0] = dict(row, data=f'{name}{suffix} {body}')
                 self.check(rows)
+    def test_type_report_wrap_after_name(self):
+        rows = list(self.rows)
+        row = rows[0]
+        name, body = row['data'].split(' ', 1)
+        rows[0] = dict(row, data=f'{name}\n  {body}')
+        self.check(rows)
+        rows[0] = dict(row, data=f'{name}Extra\n  {body}')
+        with self.assertRaisesRegex(ValueError, '类型报告不匹配'):
+            self.check(rows)
 
     def test_missing_duplicate_and_extra(self):
         for rows in ([], self.rows[1:], self.rows[:-1], self.rows + [self.none],

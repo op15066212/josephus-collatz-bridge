@@ -206,6 +206,8 @@
 
 **[全局问题的精确拆分](https://github.com/op15066212/josephus-collatz-bridge/blob/a4c0624848d1b5df1034790fbbe75051fbca794b/JosephusCircleRecovery.lean#L2212)。** 考拉兹猜想等价于两条同时成立：每个奇数起点都存在一个永不越界的有限报三圆环；每个有限报三圆环都没有非平凡奇周期。前者提供全轨道覆盖，后者排除周期反例。证明把两种待解决的问题分开，不证明其中任何一条。
 
+**在任意无界圈长族中排除周期。** [形式化源码](JosephusCircleRecovery.lean)中的 `circleOddCycleCheck_clear_iff_cofinal` 证明：只要所选圈长能超过任意给定圈长（例如只取 2 的幂），在这些圈上都排除了非平凡奇周期，就等价于在所有圈上排除。理由是小圈中的周期见证在大圈仍然能放下，且不依赖周期检查器内部如何筛候选。这个结论只改变周期排除的验收范围；验证任意有限批圈长既不能替代无界族上的证明，也不能证明轨道覆盖。
+
 **[一次记录把所有首次越界的圈长划成不重叠区间](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2266)。** 固定奇起点，记第 `t` 步前见到的最大奇数座号为 `C`（无则为零）。若该步是奇数且对应座号为 `s`，则首次越界恰发生于所有满足 `C≤N<s` 的圈长；其他时刻没有区间。比如从 3 出发，第 2 步从原座号 4 对应的奇数走到原座号 7 对应的奇数，恰好让 4、5、6 人圈同时首次越界。[正时刻的记录落点](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2309)模 9 余 7；若整条轨道的[最小覆盖圈](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2419)大于初始座号，圈长也模 9 余 7。[给定奇起点没有任何有限覆盖圈](https://github.com/op15066212/josephus-collatz-bridge/blob/5140e3ed19a65f2b700f0de03e10018be8864e9a/JosephusCircleRecovery.lean#L2339)，则其标准考拉兹状态趋于无穷，反之亦然；这里的“趋于”强于只在某些时刻任意高，并不证明这样的起点存在。
 
 **[精确合流可以复用后缀的首次越界检查](https://github.com/op15066212/josephus-collatz-bridge/blob/211100fd9133b1cb6ec421722676a5ba3dfc59e8/JosephusCircleRecovery.lean#L2481)。** 两条考拉兹轨道在各自第 `a`、`b` 步到达同一个标准状态。若圈长至少容纳两段合流前缀的所有奇座号，那么第一条在 `a+t` 步首次越界，当且仅当第二条在 `b+t` 步首次越界；合流点可以是偶数。[任一时刻切开轨道，整段所需圈长是前后两段所需圈长的最大值](https://github.com/op15066212/josephus-collatz-bridge/blob/211100fd9133b1cb6ec421722676a5ba3dfc59e8/JosephusCircleRecovery.lean#L2450)。对奇数起点，只要两段前缀都容得下，[是否永不越界的布尔检查也相同](https://github.com/op15066212/josephus-collatz-bridge/blob/211100fd9133b1cb6ec421722676a5ba3dfc59e8/JosephusCircleRecovery.lean#L2510)。不能删去前缀条件：3 在第 7 步到达 1，但对 6 人圈，3 在合流前就已越界，1 则始终留在圈内。
@@ -230,7 +232,7 @@
 
 **模 48 的合流族也已迁移。** `48q+3` 在五步后与 `18q+1` 的一步后相遇，因此最小无覆盖奇数不能落在 `3 mod 48`。这条结论与模 576 余 207 的排除共用同一个“较小正起点合流即传递覆盖”引理，证明不依赖考拉兹猜想。[Lean 定理](https://github.com/op15066212/josephus-collatz-bridge/blob/main/JosephusCircleRecovery.lean#L2950)。
 
-复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（879 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
+复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（881 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
 
 **[逆层的前两大起点可以直接读出](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L376)。** 固定正整数终点 `y` 和加速深度 `n`，考察恰走 `n` 步到 `y` 的所有起点（不要求首次到达）。最大值是 `M=2^n·y`，由全折半路径实现；[其余起点都严格小于 `M/3`](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L252)。[若 `3 | y`，每一层只有最大项](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L302)；若 `3 ∤ y` 且 `n ≥ 2`，第二大值恰为 `⌊M/3⌋`。证明把末端的 `n−2` 步选为折半，再依剩余类构造前两步，达到上界。例如终点 5 的第二逆层是 `{6,20}`。

@@ -738,6 +738,7 @@ theorem exists_circleSweepRealizesOrbit_iff_eventually_periodic (x : ℕ) :
           exact ih (i+m) lt
     exact ⟨_,exists_circleSweepRealizesOrbit_of_bounded small⟩
 
+
 /-- If the largest odd rank is attained, its original seat is exactly
 the least circle size that realizes all odd steps of this orbit. -/
 theorem circleSweepRealizesOrbit_minimum_size {x R N : ℕ}
@@ -2104,6 +2105,31 @@ theorem circleOddCycleCheck_iff (N : ℕ) :
     · rw [eq]
       exact (circleOddCyclePeakCheck_iff _).mpr ⟨p,peak⟩
 
+
+/-- Cycle exclusion is downward closed. A cycle witness in a smaller circle
+still fits in a larger one, regardless of the implementation's candidate pruning. -/
+theorem circleOddCycleCheck_clear_of_le {N M : ℕ} (le : N ≤ M)
+    (clear : circleOddCycleCheck M = false) : circleOddCycleCheck N = false := by
+  cases h : circleOddCycleCheck N with
+  | false => rfl
+  | true =>
+      obtain ⟨r,p,odd,big,pos,ret,fits⟩ := (circleOddCycleCheck_iff N).mp h
+      have hit : circleOddCycleCheck M = true := (circleOddCycleCheck_iff M).mpr
+        ⟨r,p,odd,big,pos,ret,fun t ht ot ↦ (fits t ht ot).trans le⟩
+      simp [clear] at hit
+
+/-- Any cofinal family of circle sizes suffices for the cycle-exclusion half
+of the global bridge; testing only a bounded family does not give this criterion. -/
+theorem circleOddCycleCheck_clear_iff_cofinal (size : ℕ → ℕ)
+    (cofinal : ∀ N, ∃ k, N ≤ size k) :
+    (∀ N, circleOddCycleCheck N = false) ↔
+      ∀ k, circleOddCycleCheck (size k) = false := by
+  constructor
+  · intro clear k
+    exact clear (size k)
+  · intro clear N
+    obtain ⟨k, hk⟩ := cofinal N
+    exact circleOddCycleCheck_clear_of_le hk (clear k)
 theorem circleOddCycleCheck_examples :
     circleOddCyclePeakCheck 1=false ∧ circleOddCyclePeakCheck 5=false ∧
     circleOddCycleCheck 96=false := by

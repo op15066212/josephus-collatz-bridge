@@ -812,6 +812,8 @@ REQUIRED = (
     'JosephusCircleRecovery.circleOddCyclePeak_short_return',
     'JosephusCircleRecovery.circleOddCyclePeakCheck_iff',
     'JosephusCircleRecovery.circleOddCycleCheck_iff',
+    'JosephusCircleRecovery.circleOddCycleCheck_clear_of_le',
+    'JosephusCircleRecovery.circleOddCycleCheck_clear_iff_cofinal',
     'JosephusCircleRecovery.circleOddCycleCheck_examples',
     'JosephusCircleRecovery.circleOddCycleCheck_clear_iff_staying_hits_one',
     'JosephusCircleRecovery.circleOddCyclePeakResidueReject_witness',
@@ -952,7 +954,7 @@ def check(source: str, output: str) -> None:
             raise ValueError(f'{name}: 报告缺少文本')
         if op == '#check':
             # Lean annotates universe-polymorphic names with .{u_1, u_2}.
-            prefix = rf'{re.escape(name)}(?:\.\{{\w+(?:, \w+)*\}})? '
+            prefix = rf'{re.escape(name)}(?:\.\{{\w+(?:, \w+)*\}})?\s'
             if not re.match(prefix, text) or ':' not in text:
                 raise ValueError(f'{name}: 类型报告不匹配: {text}')
         else:
