@@ -573,6 +573,108 @@ theorem liftMeetingHalvings_check_iff (n m a b : Nat) :
   · rintro ⟨pos, small, clocks, slopes, hit⟩
     exact ⟨⟨pos, small, slopes, clocks⟩, by rw [hit]⟩
 
+/-- A halving consumes one binary factor, whereas an odd step only tests
+for an even slope. The empty word imposes no parity constraint. -/
+def dyadicNeed : List Bool → Nat
+    | [] => 0
+    | false :: w => dyadicNeed w + 1
+    | true :: w => max 1 (dyadicNeed w)
+
+theorem replay_clockWord_iff_exact_dyadic (k n s : Nat) :
+    (∃ g, replay ⟨s, n⟩ (clockWord k n) = some g) ↔
+      2^dyadicNeed (clockWord k n) ∣ s := by
+  induction k generalizing n s with
+  | zero => simp [clockWord, pattern, replay, dyadicNeed]
+  | succ k ih =>
+    by_cases h : n % 2 = 0
+    · have w : clockWord (k+1) n = false :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, h]
+      rw [w]
+      let d := dyadicNeed (clockWord k (collatz n))
+      change (∃ g, replay ⟨s,n⟩ (false :: clockWord k (collatz n)) = some g) ↔ 2^(d+1) ∣ s
+      have two : (2 : Nat) ∣ 2^(d+1) := by
+        simpa only [pow_one] using Nat.pow_dvd_pow 2 (by omega : 1 ≤ d+1)
+      by_cases h2 : s % 2 = 0
+      · have one : 2 * (s/2) = s := by omega
+        have path : replay ⟨s,n⟩ (false :: clockWord k (collatz n)) =
+            replay ⟨s/2,collatz n⟩ (clockWord k (collatz n)) := by
+          simp [replay, Form.step, h, h2, collatz_even h]
+        rw [path, ih]
+        change 2^d ∣ s/2 ↔ 2^(d+1) ∣ s
+        rw [pow_succ']
+        constructor
+        · rintro ⟨q, eq⟩
+          refine ⟨q, one.symm.trans ?_⟩
+          rw [eq, Nat.mul_assoc]
+        · rintro ⟨q, eq⟩
+          refine ⟨q, Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) ?_⟩
+          exact one.trans (eq.trans (Nat.mul_assoc ..))
+      · have hn : ¬ 2^(d+1) ∣ s := fun div => h2 (Nat.dvd_iff_mod_eq_zero.mp (two.trans div))
+        have sOdd : s % 2 = 1 := by omega
+        simp [replay, Form.step, sOdd, hn]
+    · have ho : n%2 = 1 := by omega
+      have w : clockWord (k+1) n = true :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, h]
+      rw [w]
+      let d := dyadicNeed (clockWord k (collatz n))
+      change (∃ g, replay ⟨s,n⟩ (true :: clockWord k (collatz n)) = some g) ↔ 2^(max 1 d) ∣ s
+      have two : (2 : Nat) ∣ 2^(max 1 d) := by
+        simpa only [pow_one] using Nat.pow_dvd_pow 2 (le_max_left 1 d)
+      by_cases h2 : s % 2 = 0
+      · have path : replay ⟨s,n⟩ (true :: clockWord k (collatz n)) =
+            replay ⟨3*s,collatz n⟩ (clockWord k (collatz n)) := by
+          simp [replay, Form.step, h2, ho, collatz_odd ho]
+        rw [path, ih]
+        change 2^d ∣ 3*s ↔ 2^(max 1 d) ∣ s
+        have cop := (show Nat.Coprime 2 3 by decide).pow_left d
+        constructor
+        · intro div
+          have hd := cop.dvd_of_dvd_mul_left div
+          by_cases p : 1 ≤ d
+          · simpa only [max_eq_right p] using hd
+          · simpa only [max_eq_left (by omega : d ≤ 1), pow_one] using Nat.dvd_iff_mod_eq_zero.mpr h2
+        · intro div
+          have hd := (Nat.pow_dvd_pow 2 (le_max_right 1 d)).trans div
+          exact dvd_mul_of_dvd_right hd 3
+      · have hn : ¬ 2^(max 1 d) ∣ s := fun div => h2 (Nat.dvd_iff_mod_eq_zero.mp (two.trans div))
+        have sOdd : s % 2 = 1 := by omega
+        simp [replay, Form.step, sOdd, hn]
+
+/-- Every successful replay preserves the exact rational slope amplification,
+with the denominator cleared by the actual total number of halvings. -/
+theorem replay_clockWord_exact_output_slope {k n s : Nat} {g : Form}
+    (h : replay ⟨s,n⟩ (clockWord k n) = some g) :
+    2^countEven k n * g.slope = 3^countOdd k n * s := by
+  induction k generalizing n s with
+  | zero =>
+    have eq : (⟨s,n⟩ : Form) = g := by simpa [clockWord, pattern, replay] using h
+    simp [countEven, countOdd, ← eq]
+  | succ k ih =>
+    have evenSlope : s % 2 = 0 := by
+      by_contra! ne
+      have odd : s%2 = 1 := by omega
+      simp [clockWord, pattern, replay, Form.step, odd] at h
+    by_cases even : n%2 = 0
+    · have w : clockWord (k+1) n = false :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [w] at h
+      have h' : replay ⟨s/2,collatz n⟩ (clockWord k (collatz n)) = some g := by
+        simpa [replay, Form.step, even, evenSlope, collatz_even even] using h
+      have scale := ih h'
+      rw [countEven, countOdd, ite_eq_left even, ite_eq_left even, zero_add, pow_add, pow_one,
+        Nat.mul_assoc, scale]
+      have twice : 2*(s/2) = s := by omega
+      rw [← Nat.mul_left_comm, twice]
+    · have odd : n%2 = 1 := by omega
+      have w : clockWord (k+1) n = true :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [w] at h
+      have h' : replay ⟨3*s,collatz n⟩ (clockWord k (collatz n)) = some g := by
+        simpa [replay, Form.step, odd, evenSlope, collatz_odd odd] using h
+      rw [countEven, countOdd, ite_eq_right even, ite_eq_right even, zero_add, ih h',
+        pow_add, pow_one]
+      ac_rfl
+
 def mod48 : Certificate := ⟨⟨48, 3⟩, ⟨18, 1⟩, [true, false, true, false, false], [true]⟩
 def mod576 : Certificate := ⟨⟨576, 207⟩, ⟨486, 175⟩, [true, false, true, false, true, false, true, false, false], [true]⟩
 def mod64 : Certificate := ⟨⟨64, 15⟩, ⟨54, 13⟩, [true, false, true, false, true, false, true, false, false], [true]⟩

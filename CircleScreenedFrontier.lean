@@ -192,4 +192,79 @@ theorem fits_below_583424 {n : Nat} (pos : 0 < n) (small : n < 583424) : Fits n 
   obtain ⟨t, hit⟩ := reaches_one_below_583424 pos small
   exact fits_of_reaches_one hit
 
+def middle287 : AffineMeeting.Certificate :=
+  ⟨⟨512, 287⟩, ⟨486, 273⟩, [true, false, true, false, true, false, true, false, true, false, false, true, false, false],
+    [true]⟩
+
+def middle411 : AffineMeeting.Certificate :=
+  ⟨⟨512, 411⟩, ⟨288, 231⟩, [true, false, true, false, false, true, false, true, false, true, false, true, false, false],
+    [true, false, true, false, true, false, false, true]⟩
+
+def middle487 : AffineMeeting.Certificate :=
+  ⟨⟨512, 487⟩, ⟨432, 411⟩, [true, false, true, false, true, false, false, true, false, true, false, true, false, false],
+    [true, false, true, false, false, true]⟩
+
+theorem middle_all_checked :
+    middle287.check = true ∧ middle411.check = true ∧ middle487.check = true := by decide
+
+/-- A verified affine meeting transfers reaching one from the smaller
+seed, including when the larger seed is outside a contiguous verified range. -/
+theorem reaches_one_of_affine {c : AffineMeeting.Certificate} (checked : c.check = true)
+    (q : Nat) (smaller : ∃ t, citer t (c.small.eval q) = 1) :
+    ∃ t, citer t (c.large.eval q) = 1 :=
+  CollatzBridgeNoMeet.reaches_one_of_common_iterate _ _ _ _ ((c.sound checked q).2.2.2) smaller
+
+/-- Each of these exact residue classes reduces at every parameter, with
+no bound on the input. Termination is only propagated from verified children. -/
+theorem middle_residues_reduce {x : Nat}
+    (which : x % 512 = 287 ∨ x % 512 = 411 ∨ x % 512 = 487) :
+    ∃ m, Reduces x m := by
+  have h := Nat.mod_add_div x 512
+  rcases which with r | r | r
+  · have xeq : x = 512 * (x / 512) + 287 := by omega
+    rw [xeq]
+    exact ⟨_, reduces_of_affine (c := middle287) middle_all_checked.1 _⟩
+  · have xeq : x = 512 * (x / 512) + 411 := by omega
+    rw [xeq]
+    exact ⟨_, reduces_of_affine (c := middle411) middle_all_checked.2.1 _⟩
+  · have xeq : x = 512 * (x / 512) + 487 := by omega
+    rw [xeq]
+    exact ⟨_, reduces_of_affine (c := middle487) middle_all_checked.2.2 _⟩
+
+theorem middle287_reaches_one_beyond_frontier (q : Nat) (hq : q ≤ 1199) :
+    ∃ t, citer t (512*q+287) = 1 := by
+  apply reaches_one_of_affine (c := middle287) middle_all_checked.1 q
+  change ∃ t, citer t (486*q+273) = 1
+  exact reaches_one_below_583424 (by omega) (by omega)
+
+theorem middle411_reaches_one_beyond_frontier (q : Nat) (hq : q ≤ 2024) :
+    ∃ t, citer t (512*q+411) = 1 := by
+  apply reaches_one_of_affine (c := middle411) middle_all_checked.2.1 q
+  change ∃ t, citer t (288*q+231) = 1
+  exact reaches_one_below_583424 (by omega) (by omega)
+
+theorem middle487_reaches_one_beyond_frontier (q : Nat) (hq : q ≤ 1349) :
+    ∃ t, citer t (512*q+487) = 1 := by
+  apply reaches_one_of_affine (c := middle487) middle_all_checked.2.2 q
+  change ∃ t, citer t (432*q+411) = 1
+  exact reaches_one_below_583424 (by omega) (by omega)
+
+/-- A second reduction is possible on a subprogression of the 411 class:
+its smaller seed is on the verified 487 progression. -/
+theorem middle411_reaches_one_two_meetings (u : Nat) (hu : u ≤ 149) :
+    ∃ t, citer t (512*(16*u+8)+411) = 1 := by
+  apply reaches_one_of_affine (c := middle411) middle_all_checked.2.1 (16*u+8)
+  change ∃ t, citer t (288*(16*u+8)+231) = 1
+  rw [show 288*(16*u+8)+231 = 512*(9*u+4)+487 by omega]
+  exact middle487_reaches_one_beyond_frontier _ (by omega)
+
+/-- The other composition sends the indicated 487 subprogression into
+the verified 411 progression. -/
+theorem middle487_reaches_one_two_meetings (u : Nat) (hu : u ≤ 74) :
+    ∃ t, citer t (512*(32*u)+487) = 1 := by
+  apply reaches_one_of_affine (c := middle487) middle_all_checked.2.2 (32*u)
+  change ∃ t, citer t (432*(32*u)+411) = 1
+  rw [show 432*(32*u)+411 = 512*(27*u)+411 by omega]
+  exact middle411_reaches_one_beyond_frontier _ (by omega)
+
 end JosephusCircleRecovery.CircleReduction

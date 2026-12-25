@@ -315,6 +315,29 @@ def check_lifted_meetings() -> None:
     print(f"Lifted affine meetings through seed 50 and clock 12: {accepted} ordered, {rejected} reversed")
     print(f"First diagonal and compressed stride: {accepted + rejected} bounded meetings checked")
 
+    checked = 0
+    for seed in range(1, 51):
+        for clock in range(13):
+            _, word = run(seed, clock)
+            need = 0
+            for odd in reversed(word):
+                need = max(1, need) if odd else need + 1
+            for stride in range(129):
+                slope, offset = stride, seed
+                for odd in word:
+                    if slope % 2:
+                        break
+                    slope, offset = (3 * slope, 3 * offset + 1) if odd else (slope // 2, offset // 2)
+                else:
+                    if stride % (2**need) or (2 ** (clock - sum(word))) * slope != 3 ** sum(word) * stride:
+                        raise ValueError(f"dyadic slope check failed: {seed=}, {clock=}, {stride=}")
+                    checked += 1
+                    continue
+                if stride % (2**need) == 0:
+                    raise ValueError(f"dyadic budget rejected a legal stride: {seed=}, {clock=}, {stride=}")
+                checked += 1
+    print(f"Exact dyadic budget and slope: {checked} replay inputs checked")
+
 
 def main() -> None:
     check_lifted_meetings()
