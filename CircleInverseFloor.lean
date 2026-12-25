@@ -143,4 +143,59 @@ theorem lifted_inverse_strict_iff {x k e w : Nat} (wp : 0 < w)
     have lo := Nat.le_of_mul_le_mul_left le (by positivity : 0 < (2:Nat)^e)
     omega
 
+/-- At the end of the paired prefix from 2^j*u−1, any exact zero-lift
+inverse that goes deeper than j is already an inverse of the original seed. -/
+theorem paired_inverse_prefix_cancel (j h u w : Nat) (up : 0 < u)
+    (witness : citer (2*j) (2^j*u-1)+1 = 3^(j+h)*w) :
+    (2^j*u-1)+1 = 3^h*(2^j*w) ∧
+      2^(j+h)*w-1 = 2^h*(2^j*w)-1 := by
+  rw [paired_inverse_chain j u up] at witness
+  have positive : 0 < (3:Nat)^j*u := Nat.mul_pos (by positivity) up
+  have eq : (3:Nat)^j*u = 3^(j+h)*w := by omega
+  rw [pow_add, Nat.mul_assoc] at eq
+  have cancel : u = 3^h*w := Nat.eq_of_mul_eq_mul_left (by positivity) eq
+  have p2 : 0 < (2:Nat)^j*u := Nat.mul_pos (by positivity) up
+  constructor
+  · rw [show (2:Nat)^j*u-1+1 = 2^j*u by omega, cancel]
+    ring
+  · rw [pow_add]
+    congr 1
+    ring
+
+/-- A zero-lift inverse of depth at most the paired prefix length returns
+to an already visited state, and therefore cannot reduce the seed. -/
+theorem paired_inverse_prefix_retrace (k d u w : Nat) (up : 0 < u)
+    (witness : citer (2*(k+d)) (2^(k+d)*u-1)+1 = 3^k*w) :
+    2^k*w-1 = citer (2*d) (2^(k+d)*u-1) ∧ 2^(k+d)*u-1 ≤ 2^k*w-1 := by
+  rw [paired_inverse_chain (k+d) u up] at witness
+  have hp : 0 < (3:Nat)^(k+d)*u := Nat.mul_pos (by positivity) up
+  have eq : (3:Nat)^(k+d)*u = 3^k*w := by omega
+  rw [pow_add, Nat.mul_assoc] at eq
+  have cancel : 3^d*u = w := Nat.eq_of_mul_eq_mul_left (by positivity) eq
+  have seed : (2:Nat)^(k+d)*u = 2^d*(2^k*u) := by rw [pow_add]; ring
+  constructor
+  · rw [seed, paired_inverse_chain d (2^k*u) (Nat.mul_pos (by positivity) up), ← cancel]
+    congr 1
+    ring
+  · rw [seed, ← cancel]
+    have le : (2:Nat)^d ≤ 3^d := Nat.pow_le_pow_left (by decide) d
+    apply Nat.sub_le_sub_right
+    calc
+      (2:Nat)^d*(2^k*u) ≤ 3^d*(2^k*u) := Nat.mul_le_mul_right _ le
+      _ = 2^k*(3^d*u) := by ring
+
+/-- Searching the entire zero-lift inverse family after a paired prefix adds
+no strictly smaller predecessor that was unavailable at the original seed. -/
+theorem paired_inverse_prefix_no_new_smaller (j k u w : Nat) (up : 0 < u)
+    (witness : citer (2*j) (2^j*u-1)+1 = 3^k*w)
+    (drop : 2^k*w-1 < 2^j*u-1) :
+    ∃ h > 0, ∃ z : Nat, (2^j*u-1)+1 = 3^h*z ∧ 2^k*w-1 = 2^h*z-1 := by
+  by_cases short : k ≤ j
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le short
+    exact (not_lt_of_ge (paired_inverse_prefix_retrace k d u w up witness).2 drop).elim
+  · have le : j ≤ k := by omega
+    obtain ⟨h, rfl⟩ := Nat.exists_eq_add_of_le le
+    obtain ⟨eq, val⟩ := paired_inverse_prefix_cancel j h u w up witness
+    exact ⟨h, by omega, 2^j*w, eq, val⟩
+
 end JosephusCircleRecovery.CircleReduction
