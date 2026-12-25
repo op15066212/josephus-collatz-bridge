@@ -1,4 +1,6 @@
 """Bounded exact-integer discovery and replay; the Lean theorems are the evidence."""
+from dataclasses import dataclass
+import re
 from itertools import product
 from pathlib import Path
 from runpy import run_path
@@ -28,6 +30,75 @@ def smaller_one_step_meeting(
             if d % 2 == 1 and c <= modulus and 0 < d < residue:
                 return clock, c, d
     return None
+
+
+@dataclass(frozen=True)
+class Meeting:
+    large: tuple[int, int]
+    small: tuple[int, int]
+    left: tuple[bool, ...]
+    right: tuple[bool, ...]
+
+
+def forward(a: int, b: int, limit: int):
+    word: tuple[bool, ...] = ()
+    for _ in range(limit):
+        if a % 2:
+            return
+        odd = bool(b % 2)
+        word += (odd,)
+        a, b = (3 * a, 3 * b + 1) if odd else (a // 2, b // 2)
+        yield a, b, word
+
+
+def backward(a: int, b: int, limit: int):
+    layer = [(a, b, ())]
+    for _ in range(limit):
+        next_layer = []
+        for slope, offset, suffix in layer:
+            if offset > 0:
+                next_layer.append((2 * slope, 2 * offset, (False,) + suffix))
+            # For all q the inverse must be a positive odd integer.
+            if slope % 6 == 0 and offset % 6 == 4:
+                next_layer.append((slope // 3, (offset - 1) // 3, (True,) + suffix))
+        yield from next_layer
+        layer = next_layer
+
+
+def search_meetings(modulus: int, residue: int, left_limit: int, right_limit: int):
+    for a, b, left in forward(modulus, residue, left_limit):
+        for c, d, right in backward(a, b, right_limit):
+            if len(left) != len(right) and c <= modulus and 0 < d < residue:
+                yield Meeting((modulus, residue), (c, d), left, right)
+
+
+def certificate_rows() -> dict[str, Meeting]:
+    path = Path(__file__).resolve().parents[1] / "AffineMeeting.lean"
+    regex = r"^def (mod\d+) : Certificate := ⟨⟨(\d+), (\d+)⟩, ⟨(\d+), (\d+)⟩, \[([^\]]+)\], \[([^\]]+)\]⟩$"
+
+    def bits(text: str) -> tuple[bool, ...]:
+        words = text.split(", ")
+        if any(x not in {"true", "false"} for x in words):
+            raise ValueError(f"bad fixture word: {text}")
+        return tuple(x == "true" for x in words)
+
+    result = {}
+    for name, a, b, c, d, left, right in re.findall(regex, path.read_text(encoding="utf8"), re.M):
+        if name in result:
+            raise ValueError(f"duplicate fixture: {name}")
+        result[name] = Meeting((int(a), int(b)), (int(c), int(d)), bits(left), bits(right))
+    return result
+
+
+def normal_form(word: tuple[int, ...]) -> tuple[int, ...]:
+    """Shortest repeated root, then the lexicographically least rotation."""
+    if not word:
+        raise ValueError("empty word has no positive period")
+    for length in range(1, len(word) + 1):
+        root = word[:length]
+        if len(word) % length == 0 and root * (len(word) // length) == word:
+            return min(root[i:] + root[:i] for i in range(length))
+    raise AssertionError("whole word is always a root")
 
 
 def word_affine(word: tuple[int, ...]) -> tuple[int, int, int]:
@@ -87,8 +158,50 @@ def main() -> None:
     a, d, c = word_affine(obstruction)
     if (a, d, c, c % (d - a)) != (6561, 32768, 116492, 11664):
         raise ValueError("wrong seven-edge affine certificate")
+    fixtures = certificate_rows()
+    if set(fixtures) != {"mod48", "mod576", "mod64", "mod512"}:
+        raise ValueError("missing or unexpected affine fixture")
+    for name, cert in fixtures.items():
+        if cert not in search_meetings(*cert.large, 14, 3):
+            raise ValueError(f"exact search did not reproduce {name}")
+        for q in (0, 1, 7, 137, 2**200):
+            x, y = (a * q + b for a, b in (cert.large, cert.small))
+            for n, word in ((x, cert.left), (y, cert.right)):
+                for bit in word:
+                    if bool(n % 2) != bit:
+                        raise ValueError(f"{name}: incorrect parity at q={q}")
+                    n = step(n)
+            if not (0 < y < x and iterate(x, len(cert.left)) == iterate(y, len(cert.right))):
+                raise ValueError(f"{name}: replay mismatch at q={q}")
+    base = fixtures["mod64"]
+    shared_even_step = Meeting(base.large, base.small, base.left + (False,), base.right + (False,))
+    if shared_even_step not in search_meetings(*base.large, 10, 2):
+        raise ValueError("failed a genuine two-step right-hand replay")
+    audited_lists = (*audited_lists, (98304, "leastUncoveredBadResidues98304"))
+    excluded = {m: set(read_nat_list(source, name)) for m, name in audited_lists}
+    allowed288 = {7, 15, 27, 39, 63, 79, 91, 111, 123, 127, 135,
+                  159, 187, 199, 207, 219, 223, 231, 255, 271}
+    survivors = [
+        n for n in range(1, 4096, 2)
+        if n % 96 in previous["ALLOWED_MOD96"] and n % 288 in allowed288
+        and n % 64 != 15 and n % 384 not in (7, 15, 135, 187, 271, 315)
+        and n % 576 != 207 and n % 9 != 4
+        and all(n % m not in banned for m, banned in excluded.items())
+        and all(iterate(n, t) >= n for t in range(34))
+    ]
+    discovered = {r: set(search_meetings(512, r, 14, 3)) for r in {n % 512 for n in survivors}}
+    if 3951 not in survivors or fixtures["mod512"] not in discovered.get(3951 % 512, set()):
+        raise ValueError("new fixture missing from the independent survivor search")
+    print(f"affine certificates: four replayed; {len(survivors)} old-screen survivors below 4096"
+          f", new meetings for {sum(bool(v) for v in discovered.values())} residue classes mod 512")
+
+    samples = tuple(product(range(3), repeat=7))
+    canonical = {normal_form(w) for w in samples}
+    if (len(canonical) != 315 or normal_form((2, 1, 2, 1)) != (1, 2)
+        or normal_form((1, 1, 1)) != (1,) or replay_word(4, (1,))):
+        raise ValueError("primitive rotation or step-parity control failed")
     real = []
-    for word in product(range(3), repeat=7):
+    for word in sorted(canonical):
         gain, denominator, offset = word_affine(word)
         gap = denominator - gain
         if gap <= 0:
@@ -99,10 +212,10 @@ def main() -> None:
         if not replay_word(quotient - 2, word):
             raise ValueError(f"integer candidate failed parity replay: {word}")
         real.append((word, quotient - 2))
-    if real != [((1,) * 7, 2)] or replay_word(2, obstruction):
+    if real != [((1,), 2)] or replay_word(2, obstruction):
         raise ValueError("seven-edge positive/negative controls failed")
     print(f"coverage: {len(meetings)} affine meetings, residues mod 64, clock <= 9")
-    print("cycle: 2187 seven-edge words, labels 0..2, exactly one replayed candidate")
+    print(f"cycle: {len(samples)} seven-edge words, {len(canonical)} primitive rotation classes, one replayed candidate")
 
 
 if __name__ == "__main__":

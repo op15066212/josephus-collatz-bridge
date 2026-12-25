@@ -25,6 +25,7 @@ import ForwardSeatOffsetBound
 import ForwardSeatBoundedBranch
 import JosephusOrbitChart
 import JosephusCircleRecovery
+import CircleClockSystem
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -284,6 +285,8 @@ import SelectedResidueDescent
 #print axioms ChainReading.oddWordCycleStart_rotate_iff
 #check ChainReading.oddWordCycleStart_power_eq_some
 #print axioms ChainReading.oddWordCycleStart_power_eq_some
+#check ChainReading.oddWordCycleStart_normalForm_iff
+#print axioms ChainReading.oddWordCycleStart_normalForm_iff
 #check ChainReading.oddWord_no_cycle_rotation_power_of_not_dvd
 #print axioms ChainReading.oddWord_no_cycle_rotation_power_of_not_dvd
 #check ChainReading.oddWord_seven_affine_obstruction
@@ -1752,6 +1755,38 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.common_iterate_mod64_fifteen
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_not_fifteen_mod64
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_not_fifteen_mod64
+#check JosephusCircleRecovery.circleOddSeat_least_uncovered_not_367_mod512
+#print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_not_367_mod512
+#check AffineMeeting.Form.step_sound
+#print axioms AffineMeeting.Form.step_sound
+#check AffineMeeting.replay_sound
+#print axioms AffineMeeting.replay_sound
+#check AffineMeeting.replay_follows
+#print axioms AffineMeeting.replay_follows
+#check AffineMeeting.Certificate.sound
+#print axioms AffineMeeting.Certificate.sound
+#check AffineMeeting.Certificate.follows
+#print axioms AffineMeeting.Certificate.follows
+#check AffineMeeting.reference_checks
+#print axioms AffineMeeting.reference_checks
+#check AffineMeeting.rejected_checks
+#print axioms AffineMeeting.rejected_checks
+#check JosephusCircleRecovery.CircleClockSystem.Path.inStage_iff
+#print axioms JosephusCircleRecovery.CircleClockSystem.Path.inStage_iff
+#check JosephusCircleRecovery.CircleClockSystem.Path.restrict_iff
+#print axioms JosephusCircleRecovery.CircleClockSystem.Path.restrict_iff
+#check JosephusCircleRecovery.CircleClockSystem.Path.lift
+#print axioms JosephusCircleRecovery.CircleClockSystem.Path.lift
+#check JosephusCircleRecovery.CircleClockSystem.batch_iff
+#print axioms JosephusCircleRecovery.CircleClockSystem.batch_iff
+#check JosephusCircleRecovery.CircleClockSystem.batch_cofinal_iff
+#print axioms JosephusCircleRecovery.CircleClockSystem.batch_cofinal_iff
+#check JosephusCircleRecovery.CircleClockSystem.meeting_iff
+#print axioms JosephusCircleRecovery.CircleClockSystem.meeting_iff
+#check JosephusCircleRecovery.CircleClockSystem.inverseLayer_restrict
+#print axioms JosephusCircleRecovery.CircleClockSystem.inverseLayer_restrict
+#check JosephusCircleRecovery.CircleClockSystem.firstExit_lifts
+#print axioms JosephusCircleRecovery.CircleClockSystem.firstExit_lifts
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144

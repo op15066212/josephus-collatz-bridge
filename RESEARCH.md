@@ -178,6 +178,8 @@
 
 **圈长迁移的精确边界。** [路径限制与有向并](JosephusCircleRecovery.lean)用 `circleOddSeatWalk_restrict` 证明：增大圈长保留路径和标准时钟；缩小圈长则当且仅当路径上**每个奇状态**的座位都能放进去。例如 `3 → 10 → 5 → 16 → 8 → 4 → 2 → 1` 的两端座位为 4 和 1，最小圈长却由中途的座位 7 决定。逆层按同一个条件裁剪全部前驱。有限族的容量是各段容量的最大值。任何无界圈长族的并恰好恢复全体有限奇端点整数路径；两条路径若到同一奇状态，有一个圈同时承载原来的两套时钟。这是按实际路径取并，不将越界视为终止。
 
+[同一个带时钟的圈长接口](CircleClockSystem.lean)将候选路径是否真实与所需容量分开；有限族用同一个最大容量上移，共同终点的合流保留两套时钟，逆层按路径容量缩回。越界证书表示在当前圈放不下，但同一条路径可在增大后的圈恢复。
+
 **两个不能跨过的边界。** 同一条自然数后继路径的每段前缀都有圈，但整条路径没有统一圈长；这是量词交换的反例，**不是**一条已找到的无界考拉兹轨道。实际奇数回归 `5 → 1` 则在模 4 投影成自环，但五个标准步以后的整数是 1，不是 5。两条反例都已形式化。
 **回绕和逆层区分两套数据。** [逆层从同一个终点坐标递推](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L236)：双倍高度为 `v` 时一定有前驱 `2v`，且恰在 `v ≡ 4 (mod 6)` 时另有奇数高度前驱，其双倍高度为 `(2v-2)/3`。这恢复的是考拉兹前驱，不是圆环淘汰史。[首圈后原圈长的商和余数](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/JosephusOrbitChart.lean#L223) 恢复圈长，进而恢复带计数游标的[旋转幸存排名列](https://github.com/op15066212/josephus-collatz-bridge/blob/86078f1641fc4d8403bf9ad27de4c8b16593af35/ChainReadingCollatz.lean#L3024)。只给余数也不够：四人圈与七人圈同余、首个后续淘汰相同，第二个却不同。
 
@@ -237,8 +239,12 @@
 
 **不加深模数也能排除候选。** [模 64 余 15 的精确合流](JosephusCircleRecovery.lean)把 `64q+15` 的第 9 步与 `54q+13` 的第 1 步对齐，二者都是 `162q+40`，所以最小无覆盖奇数不可能落在该类。这一类包含未被上一轮前向余类表排除的 1743；逐步复算表明它前 33 步未低于自己。逐点实验是对比，不是余类证明。
 
+**同一检查器，四个仿射族。** [`AffineMeeting`](AffineMeeting.lean)对任意自然参数逐步核验整条奇偶词、两段标准时钟、较小正起点及精确相遇；模 48、模 576 和模 64 的旧族均能复验。新证书给出 `512q+367` 的第 14 步与 `486q+349` 的第 1 步同为 `1458q+1048`，排除最小无覆盖奇数的 `367 mod 512` 类，原模 64 引理已改用通用检查器。搜索对四份样例的边界是左钟至多 14、右钟至多 3；3951 通过旧余类筛及 33 步无首降检查，它在整个新定理中只是一个对照点。
+
 **周期字的整数否决。** [七边标签字的仿射障碍](ChainReadingWords.lean)对 `[1,2,1,1,1,1,1]` 给出差 `32768−6561=26207`，偏移 `116492` 除它余 `11664`。因此该字、任意循环移位和任意正次重复都不能闭合。一般的接受条件仍是整数回返与逐步奇偶路径的等价，不是只判同余。独立[发现与复算脚本](scripts/check-bridge-certificates.py)只扫模 64、至多 9 步，以及标签 0 到 2 的 2187 个七边词；Lean 的两个定理分别量化全部 `q`、全部旋转与正次重复。它们都不证明全局有界或排除所有非平凡周期。
-复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（892 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
+
+周期搜索把同一原始周期字的正次重复、各循环切口归为一类。标签 0 到 2 的 2187 个七边词得到 315 个代表，唯一经逐步奇偶和整数回返复验通过的代表是 `[1]`（偶记录态 2）。[`oddWordCycleStart_normalForm_iff`](ChainReadingWords.lean)对任意已核验的旋转与正次幂分解证明闭路存在性等价；315 只是这次搜索的规模，不是全局周期上界。
+复现：`lake build JosephusCircleRecovery`；`python -B verify.py`（909 项声明审计）；`python -B scripts/check-josephus-orbit-chart.py`；余类发现复算：`python -B scripts/search-least-uncovered-residues.py --selftest` 与 `python -B scripts/search-least-uncovered-residues.py`。后者是有界发现/清单对照，不替代 Lean 证明。
 复现：`lake build JosephusOrbitChart`；`python -B scripts/check-josephus-orbit-chart.py`。
 
 **[逆层的前两大起点可以直接读出](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L376)。** 固定正整数终点 `y` 和加速深度 `n`，考察恰走 `n` 步到 `y` 的所有起点（不要求首次到达）。最大值是 `M=2^n·y`，由全折半路径实现；[其余起点都严格小于 `M/3`](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L252)。[若 `3 | y`，每一层只有最大项](https://github.com/op15066212/josephus-collatz-bridge/blob/f8ae0524b27fca07deac91fe40f7cac6a31a6e0d/JosephusOrbitChart.lean#L302)；若 `3 ∤ y` 且 `n ≥ 2`，第二大值恰为 `⌊M/3⌋`。证明把末端的 `n−2` 步选为折半，再依剩余类构造前两步，达到上界。例如终点 5 的第二逆层是 `{6,20}`。

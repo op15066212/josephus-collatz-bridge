@@ -1,5 +1,6 @@
 import ChainReadingCollatz
 import CollatzBoundedOrbit
+import AffineMeeting
 
 /-! A full Josephus observation includes the ordered remaining circle.
 The observed victim and resumed circle retain the counting cursor and
@@ -3110,40 +3111,10 @@ theorem circleOddSeat_least_uncovered_not_207_mod576 {r : ℕ} (odd : r % 2 = 1)
     CollatzBridgeNoMeet.common_iterate_mod576_207 r res
   exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower meet
 
-/-- A fixed nine-step affine word meets a smaller odd seed in one step.
-No forward descent or eventual hit of one is assumed. -/
+/-- The earlier nine-step affine meeting now uses the common certificate checker. -/
 theorem common_iterate_mod64_fifteen (q : ℕ) :
-    citer 9 (64 * q + 15) = citer 1 (54 * q + 13) := by
-  change collatz (collatz (collatz (collatz (collatz (collatz (collatz (collatz (collatz (64 * q + 15))))))))) = collatz (54 * q + 13)
-  have h0 : collatz (64 * q + 15) = 192 * q + 46 := by
-    rw [collatz_odd (by omega)]
-    omega
-  have h1 : collatz (192 * q + 46) = 96 * q + 23 := by
-    rw [collatz_even (by omega)]
-    omega
-  have h2 : collatz (96 * q + 23) = 288 * q + 70 := by
-    rw [collatz_odd (by omega)]
-    omega
-  have h3 : collatz (288 * q + 70) = 144 * q + 35 := by
-    rw [collatz_even (by omega)]
-    omega
-  have h4 : collatz (144 * q + 35) = 432 * q + 106 := by
-    rw [collatz_odd (by omega)]
-    omega
-  have h5 : collatz (432 * q + 106) = 216 * q + 53 := by
-    rw [collatz_even (by omega)]
-    omega
-  have h6 : collatz (216 * q + 53) = 648 * q + 160 := by
-    rw [collatz_odd (by omega)]
-    omega
-  have h7 : collatz (648 * q + 160) = 324 * q + 80 := by
-    rw [collatz_even (by omega)]
-    omega
-  have h8 : collatz (324 * q + 80) = 162 * q + 40 := by
-    rw [collatz_even (by omega)]
-    omega
-  rw [h0, h1, h2, h3, h4, h5, h6, h7, h8, collatz_odd (by omega)]
-  omega
+    citer 9 (64 * q + 15) = citer 1 (54 * q + 13) :=
+  (AffineMeeting.Certificate.sound AffineMeeting.reference_checks.2.2.1 q).2.2.2
 
 /-- One affine identity excludes a whole class from the least-uncovered
 seed, rather than only checking more individual residues. -/
@@ -3157,6 +3128,22 @@ theorem circleOddSeat_least_uncovered_not_fifteen_mod64 {r : ℕ} (odd : r % 2 =
   exact circleOddSeat_least_uncovered_no_smaller_positive_meeting
     (s := 54 * q + 13) odd (by omega) (by omega) none lower
     (by rw [h]; exact common_iterate_mod64_fifteen q)
+
+/-- New class found by the bounded search and checked for all natural parameters. -/
+theorem circleOddSeat_least_uncovered_not_367_mod512 {r : ℕ} (odd : r % 2 = 1)
+    (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
+    (lower : ∀ s < r, s % 2 = 1 → ∃ N, circleOddSeatStayCheck N s = true) :
+    r % 512 ≠ 367 := by
+  intro hr
+  let q := r / 512
+  have split : r = AffineMeeting.mod512.large.eval q := by
+    change r = 512 * q + 367
+    dsimp [q]
+    omega
+  obtain ⟨pos, small, _, meet⟩ :=
+    AffineMeeting.Certificate.sound AffineMeeting.reference_checks.2.2.2 q
+  rw [← split] at small meet
+  exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower meet
 
 /-- A published five-step predecessor family also excludes whole
 classes for finite-circle coverage, without assuming convergence. -/

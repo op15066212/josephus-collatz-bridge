@@ -956,6 +956,22 @@ theorem oddWordCycleStart_power_eq_some (w : List ℕ) (n x : ℕ) :
       exact hw (List.append_eq_nil_iff.mp e).1
     exact (oddWordCycleStart_eq_some _ _).mpr ⟨ne, xp, xe, paths (n+1)⟩
 
+/-- A checked factorization as a positive power of a rotated word preserves
+the existence of a genuine closed path. This is the transport rule used after
+computing a primitive rotation representative; minimality is not assumed. -/
+theorem oddWordCycleStart_normalForm_iff (u v w : List ℕ) (n : ℕ)
+    (factor : w = oddWordPower (v ++ u) (n + 1)) :
+    (∃ x, oddWordCycleStart w = some x) ↔
+      ∃ x, oddWordCycleStart (u ++ v) = some x := by
+  subst w
+  constructor
+  · rintro ⟨x, closed⟩
+    exact (oddWordCycleStart_rotate_iff u v).mpr
+      ⟨x, (oddWordCycleStart_power_eq_some (v ++ u) n x).mp closed⟩
+  · intro closed
+    obtain ⟨x, hx⟩ := (oddWordCycleStart_rotate_iff u v).mp closed
+    exact ⟨x, (oddWordCycleStart_power_eq_some (v ++ u) n x).mpr hx⟩
+
 /-- Failure of the exact affine divisibility test rules out every
 positive power of any rotation; a residue loop is not a substitute. -/
 theorem oddWord_no_cycle_rotation_power_of_not_dvd (u v : List ℕ)
