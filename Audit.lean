@@ -35,6 +35,7 @@ import CirclePairedCycleGain
 import CircleAffineChain
 import CircleAffineClosure
 import CircleAffineMillion
+import CircleOrbitBarrier
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -2096,6 +2097,22 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.CircleReduction.millionCatalogue_bounds
 #check JosephusCircleRecovery.CircleReduction.millionCatalogue_range_barrier
 #print axioms JosephusCircleRecovery.CircleReduction.millionCatalogue_range_barrier
+#check JosephusCircleRecovery.CircleReduction.leastEscape_exists
+#print axioms JosephusCircleRecovery.CircleReduction.leastEscape_exists
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.meeting_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.meeting_floor
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.orbit_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.orbit_floor
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.odd
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.odd
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.million_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.million_floor
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.affine_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.affine_floor
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.middle_visit
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.middle_visit
+#check JosephusCircleRecovery.CircleReduction.affineChain_fixed_catalogue_fails
+#print axioms JosephusCircleRecovery.CircleReduction.affineChain_fixed_catalogue_fails
 #check JosephusCircleRecovery.CircleReduction.fits_of_reaches_one
 #print axioms JosephusCircleRecovery.CircleReduction.fits_of_reaches_one
 #check JosephusCircleRecovery.CircleCycleNormalization.nontrivial_word_standard_clock_ge_4229
