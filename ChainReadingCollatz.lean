@@ -199,7 +199,8 @@ private theorem even_unit_entry (n : ℕ) (hn : 0 < n) :
     rw [collatz_odd (by omega)]
     omega
 
-private theorem chain_from {x : ℕ} (hx : 0 < x) (he : x % 2 = 0) :
+/-- A positive even seed starts an infinite sequence of exact even-return edges. -/
+theorem chain_from {x : ℕ} (hx : 0 < x) (he : x % 2 = 0) :
     ∃ v : ℕ → ℕ, v 0 = x ∧ ∀ i, Next (v i) (v (i+1)) := by
   let E := {n : ℕ // 0 < n ∧ n % 2 = 0}
   have successor (a : E) : ∃ b : E, Next a.val b.val := by
@@ -2210,7 +2211,8 @@ private theorem small_positive_citer_stable (x : ℕ) (lt : x < 300)
   have row := List.all_eq_true.mp ok x (List.mem_range.mpr lt)
   simpa [show x ≠ 0 by omega, or_assoc] using row
 
-private theorem closedOddWord_eq_two_of_hits_one {w : List ℕ} {x : ℕ}
+/-- A checked nonempty even-return cycle that reaches 1 starts at 2. -/
+theorem closedOddWord_eq_two_of_hits_one {w : List ℕ} {x : ℕ}
     (hw : w ≠ []) (xe : x % 2 = 0) (path : OddWordPath w x x)
     (onCycle : ∃ m, citer m x = 1) : x = 2 := by
   let t := w.length+2*w.sum

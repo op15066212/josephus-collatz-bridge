@@ -2255,7 +2255,8 @@ theorem circleOddCycleCheck_examples :
     circleOddCycleCheck 96=false := by
   decide +kernel
 
-private theorem circleCycle_hits_odd (y : ℕ) (pos : 0<y) :
+/-- Every positive standard trajectory has an odd state. -/
+theorem circleCycle_hits_odd (y : ℕ) (pos : 0<y) :
     ∃ t, citer t y%2=1 := by
   induction y using Nat.strong_induction_on with
   | h y ih =>
@@ -2268,7 +2269,8 @@ private theorem circleCycle_hits_odd (y : ℕ) (pos : 0<y) :
       change citer t (collatz y)%2=1
       rwa [step]
 
-private theorem circleCycle_never_one {r p : ℕ} (odd : r%2=1) (big : 1<r)
+/-- A standard period at an odd state greater than 1 cannot contain 1. -/
+theorem circleCycle_never_one {r p : ℕ} (odd : r%2=1) (big : 1<r)
     (pos : 0<p) (ret : citer p r=r) : ∀ t, citer t r≠1 := by
   have mult (k : ℕ) : citer (p*k) r=r := by
     induction k with
