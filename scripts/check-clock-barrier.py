@@ -15,15 +15,21 @@ def predecessors(n: int) -> tuple[int, ...]:
     return (2 * n,)
 
 
+def obstruction_progression(left: int, right: int) -> tuple[int, int]:
+    # An odd shortcut charges two standard steps; a meeting can cost one
+    # extra standard step to align the endpoints at shortcut boundaries.
+    two = 2 ** ((left + 1) // 2 + 1)
+    three = 3 ** ((right + 1) // 2)
+    period = two * three
+    residue = three * ((-pow(three, -1, two)) % two)
+    if not (0 < residue < period and residue % 2 and (residue + 1) % two == 0):
+        raise ValueError("invalid CRT progression")
+    return residue, period
+
+
 def obstruction_seed(left: int, right: int) -> int:
-    # Standard endpoints either coincide at shortcut boundaries or can be
-    # advanced once to boundaries. Use the shortcut bounds left+1, right+1.
-    two, three = 2 ** (left + 2), 3 ** (right + 1)
-    q = (-pow(three, -1, two)) % two
-    n = three * (q + 2 * two)
-    if not (n > 1 and n % 2 and (n + 1) % two == 0 and n % three == 0):
-        raise ValueError("invalid CRT witness")
-    return n
+    residue, period = obstruction_progression(left, right)
+    return residue + period
 
 
 def first_reduction(n: int, left: int, right: int) -> tuple[int, int, int] | None:
@@ -61,12 +67,22 @@ def main() -> None:
             raise ValueError(f"inverse/forward mismatch: {n=}, {a=}, {b=}")
     if first_reduction(3, 5, 1) != (5, 1, 1):
         raise ValueError("known unequal-clock meeting failed")
-    budgets = [*product(range(9), repeat=2), (24, 1), (1, 24), (24, 24), (32, 32)]
+    budgets = [*product(range(21), repeat=2), (24, 1), (1, 24), (24, 24), (32, 32), (64, 16)]
+    checked = 0
     for left, right in budgets:
-        n = obstruction_seed(left, right)
-        if (meeting := first_reduction(n, left, right)) is not None:
-            raise ValueError(f"unexpected reduction: {n=}, {left=}, {right=}, {meeting=}")
-    print(f"Clock barrier: {len(budgets)} exact CRT witnesses (up to 32/32 clocks)")
+        residue, period = obstruction_progression(left, right)
+        seed = obstruction_seed(left, right)
+        if not 1 < seed < 2 * period:
+            raise ValueError(f"out of range: {seed=}, {period=}")
+        # Check several members independently, not only the first witness.
+        for q in (0, 1, 3):
+            n = residue + period * q
+            if n <= 1:
+                continue
+            if (meeting := first_reduction(n, left, right)) is not None:
+                raise ValueError(f"unexpected reduction: {n=}, {left=}, {right=}, {meeting=}")
+            checked += 1
+    print(f"Clock barrier: {checked} exact progression probes across {len(budgets)} budgets")
 
 
 if __name__ == "__main__":

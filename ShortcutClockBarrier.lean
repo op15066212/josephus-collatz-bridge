@@ -88,9 +88,9 @@ theorem oddCount_add (i j n : Nat) :
     omega
 
 /-- No smaller seed can meet a prescribed pure-odd prefix with this pair of clocks
-when the source is sufficiently large and carries the complementary factor of 3. -/
-theorem no_meet_of_divisibility {a b n m : Nat} (small : m < n)
-    (dyadic : 2 ^ a ∣ n + 1) (triadic : 3 ^ b ∣ n) (large : 3 ^ b ≤ n) :
+when the source carries the factor of 3 dictated by the competing odd-count. -/
+theorem no_meet_of_odd_count_divisibility {a b n m : Nat} (small : m < n)
+    (dyadic : 2 ^ a ∣ n + 1) (triadic : 3 ^ stepOddCount b m ∣ n) :
     (step^[a]) n ≠ (step^[b]) m := by
   obtain ⟨q, hq⟩ := dyadic
   intro meet
@@ -124,8 +124,7 @@ theorem no_meet_of_divisibility {a b n m : Nat} (small : m < n)
     let G := 3 ^ o
     let Q := 2 ^ k * 3 ^ a
     have hG : 0 < G := by dsimp [G]; positivity
-    obtain ⟨u, hu⟩ : G ∣ n :=
-      dvd_trans (Nat.pow_dvd_pow 3 (stepOddCount_le b m)) triadic
+    obtain ⟨u, hu⟩ : G ∣ n := triadic
     let s := 3 ^ a * u
     let D := 2 ^ k * s
     have dprod : G * D = Q * n := by rw [hu]; dsimp [D, s, Q]; ring
@@ -133,22 +132,15 @@ theorem no_meet_of_divisibility {a b n m : Nat} (small : m < n)
       calc
         _ = 2 ^ b * ((step^[b]) m + 1) := (shifted_iterate b m).symm
         _ = _ := by rw [out, hq, hb, pow_add]; dsimp [Q]; ring
-    have bd := shiftBias_lt b m
     have smaller : m < D := by
-      by_cases hlt : G < Q
-      · have hprod := Nat.mul_le_mul_right n (show G + 1 ≤ Q by omega)
-        have hm := Nat.mul_le_mul_left G (show m + 1 ≤ n by omega)
-        rw [Nat.mul_add Q n 1, Nat.mul_one] at full
-        simp only [Nat.add_mul, Nat.one_mul] at hprod
+      by_cases hle : G ≤ Q
+      · have hprod := Nat.mul_le_mul_right n hle
+        rw [← dprod] at hprod
+        exact small.trans_le (Nat.le_of_mul_le_mul_left hprod hG)
+      · by_contra! hn
+        have ht := Nat.mul_le_mul_left G (show D + 1 ≤ m + 1 by omega)
+        simp only [Nat.mul_add, Nat.mul_one, dprod] at ht full
         omega
-      · by_cases heq : G = Q
-        · rw [← heq] at dprod
-          have hh := Nat.eq_of_mul_eq_mul_left hG dprod
-          omega
-        · by_contra hn
-          have ht := Nat.mul_le_mul_left G (show D + 1 ≤ m + 1 by omega)
-          simp only [Nat.mul_add, Nat.mul_one, dprod] at ht full
-          omega
     let v := (step^[k]) m
     have tailOut : (step^[a]) v + 1 = 3 ^ a * q := by
       rwa [hb, Function.iterate_add_apply] at out
@@ -173,6 +165,13 @@ theorem no_meet_of_divisibility {a b n m : Nat} (small : m < n)
     rw [tailOut, limit] at tailAff
     have tailBias := shiftBias_lt a v
     omega
+
+/-- The coarser shortcut-clock bound remains available to callers. -/
+theorem no_meet_of_divisibility {a b n m : Nat} (small : m < n)
+    (dyadic : 2 ^ a ∣ n + 1) (triadic : 3 ^ b ∣ n) (_large : 3 ^ b ≤ n) :
+    (step^[a]) n ≠ (step^[b]) m :=
+  no_meet_of_odd_count_divisibility small dyadic
+    (dvd_trans (Nat.pow_dvd_pow 3 (stepOddCount_le b m)) triadic)
 
 /-- Fixed uniform budgets for the two (possibly unequal) shortcut clocks
 cannot cover all seeds, even with arbitrary smaller starting points. -/
@@ -219,53 +218,69 @@ theorem no_uniform_shortcut_clocks (A B : Nat) :
 
 open CollatzIterate
 
-/-- A standard prefix stops either at a shortcut boundary or one step into an
-odd-then-even block. In the second case its current value is even. -/
+/-- A standard prefix stops at a shortcut boundary, or one standard
+step into an odd-then-even block. The clock includes every odd surcharge. -/
 private theorem standard_prefix (t n : Nat) :
-    (∃ k ≤ t, citer t n = (step^[k]) n) ∨
-      ∃ k < t, (step^[k]) n % 2 = 1 ∧ citer t n = collatz ((step^[k]) n) := by
+    (∃ k, t = k + stepOddCount k n ∧ citer t n = (step^[k]) n) ∨
+      ∃ k, t = k + stepOddCount k n + 1 ∧
+        (step^[k]) n % 2 = 1 ∧ citer t n = collatz ((step^[k]) n) := by
   induction t with
-  | zero => exact Or.inl ⟨0, le_rfl, rfl⟩
+  | zero => exact Or.inl ⟨0, rfl, rfl⟩
   | succ t ih =>
     rcases ih with ⟨k, ht, hk⟩ | ⟨k, ht, odd, hk⟩
     · by_cases odd : (step^[k]) n % 2 = 1
       · exact Or.inr ⟨k, by omega, odd, by rw [citer, hk]⟩
-      · refine Or.inl ⟨k + 1, by omega, ?_⟩
-        rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_right odd]
+      · refine Or.inl ⟨k + 1, ?_, ?_⟩
+        · rw [stepOddCount, ite_eq_right odd]
+          omega
+        · rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_right odd]
+          rfl
+    · refine Or.inl ⟨k + 1, ?_, ?_⟩
+      · rw [stepOddCount, ite_eq_left odd]
+        omega
+      · rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_left odd]
         rfl
-    · refine Or.inl ⟨k + 1, by omega, ?_⟩
-      rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_left odd]
-      rfl
 
 private theorem odd_endpoint_boundary {t n : Nat} (h : citer t n % 2 ≠ 0) :
-    ∃ i ≤ t, citer t n = (step^[i]) n := by
+    ∃ i, t = i + stepOddCount i n ∧ citer t n = (step^[i]) n := by
   rcases standard_prefix t n with atBoundary | ⟨k, _, odd, ht⟩
   · exact atBoundary
   · rw [ht, collatz_odd odd] at h
     omega
 
 private theorem advance_even_endpoint {t n : Nat} (h : citer t n % 2 = 0) :
-    ∃ i ≤ t + 1, citer (t + 1) n = (step^[i]) n := by
+    ∃ i, t + 1 = i + stepOddCount i n ∧ citer (t + 1) n = (step^[i]) n := by
   rcases standard_prefix t n with ⟨k, ht, hk⟩ | ⟨k, ht, odd, hk⟩
   · have notOdd : (step^[k]) n % 2 ≠ 1 := by rw [hk] at h; omega
-    refine ⟨k + 1, by omega, ?_⟩
-    rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_right notOdd]
-    rfl
-  · refine ⟨k + 1, by omega, ?_⟩
-    rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_left odd]
-    rfl
+    refine ⟨k + 1, ?_, ?_⟩
+    · rw [stepOddCount, ite_eq_right notOdd]
+      omega
+    · rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_right notOdd]
+      rfl
+  · refine ⟨k + 1, ?_, ?_⟩
+    · rw [stepOddCount, ite_eq_left odd]
+      omega
+    · rw [citer, hk, Function.iterate_succ_apply', step, ite_eq_left odd]
+      rfl
+
+/-- Conversion to shortcut clocks with their exact odd surcharges. -/
+theorem standard_meeting_with_costs {a b n m : Nat} (h : citer a n = citer b m) :
+    ∃ i j, i + stepOddCount i n ≤ a + 1 ∧ j + stepOddCount j m ≤ b + 1 ∧
+      (step^[i]) n = (step^[j]) m := by
+  by_cases even : citer a n % 2 = 0
+  · obtain ⟨i, hi, left⟩ := advance_even_endpoint even
+    obtain ⟨j, hj, right⟩ := advance_even_endpoint (h ▸ even)
+    exact ⟨i, j, by omega, by omega, by rw [← left, ← right, citer, citer, h]⟩
+  · obtain ⟨i, hi, left⟩ := odd_endpoint_boundary even
+    obtain ⟨j, hj, right⟩ := odd_endpoint_boundary (h ▸ even)
+    exact ⟨i, j, by omega, by omega, left.symm.trans (h.trans right)⟩
 
 /-- Converting a meeting to shortcut clocks costs at most one extra step on each
 side: if the common value is even, advance both clocks once. -/
 theorem standard_meeting_to_shortcut {a b n m : Nat} (h : citer a n = citer b m) :
     ∃ i ≤ a + 1, ∃ j ≤ b + 1, (step^[i]) n = (step^[j]) m := by
-  by_cases even : citer a n % 2 = 0
-  · obtain ⟨i, hi, left⟩ := advance_even_endpoint even
-    obtain ⟨j, hj, right⟩ := advance_even_endpoint (h ▸ even)
-    exact ⟨i, hi, j, hj, by rw [← left, ← right, citer, citer, h]⟩
-  · obtain ⟨i, hi, left⟩ := odd_endpoint_boundary even
-    obtain ⟨j, hj, right⟩ := odd_endpoint_boundary (h ▸ even)
-    exact ⟨i, by omega, j, by omega, left.symm.trans (h.trans right)⟩
+  obtain ⟨i, j, hi, hj, meets⟩ := standard_meeting_with_costs h
+  exact ⟨i, by omega, j, by omega, meets⟩
 
 /-- Neither direct descent nor exact coalescence with any smaller seed has
 uniformly bounded clocks. This is a restriction on the proof method, not an
@@ -278,5 +293,97 @@ theorem no_uniform_standard_clocks (A B : Nat) :
   intro a ha b hb m hm h
   obtain ⟨i, hi, j, hj, meet⟩ := standard_meeting_to_shortcut h
   exact noMeeting i (by omega) j (by omega) m hm meet
+
+private theorem oddCount_mono (n : Nat) {i j : Nat} (h : i ≤ j) :
+    stepOddCount i n ≤ stepOddCount j n := by
+  rw [show j = i + (j - i) by omega, oddCount_add]
+  omega
+
+private theorem oddCount_all_odd (k n : Nat) (hd : 2 ^ k ∣ n + 1) :
+    stepOddCount k n = k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have der : 2 ^ k ∣ n + 1 := dvd_trans (Nat.pow_dvd_pow 2 (by omega)) hd
+    obtain ⟨q, hq⟩ := hd
+    have fixed := all_odd_shift k n (2 * q)
+      (by simpa [pow_succ, Nat.mul_assoc] using hq)
+    have parity : (step^[k]) n % 2 = 1 := by
+      rw [show 3 ^ k * (2 * q) = 2 * (3 ^ k * q) by ring] at fixed
+      omega
+    rw [stepOddCount, ite_eq_left parity, ih der]
+
+/-- Each odd shortcut costs two standard steps. Counting actual odd steps
+on the competing path is enough; its total shortcut length is not needed. -/
+theorem standard_no_meet_of_half_clocks {A B n m : Nat} (small : m < n)
+    (dyadic : 2 ^ ((A + 1) / 2 + 1) ∣ n + 1) (triadic : 3 ^ ((B + 1) / 2) ∣ n)
+    {a b : Nat} (ha : a ≤ A) (hb : b ≤ B) : citer a n ≠ citer b m := by
+  intro meet
+  obtain ⟨i, j, hi, hj, equal⟩ := standard_meeting_with_costs meet
+  let L := (A + 1) / 2 + 1
+  have ilt : i < L := by
+    by_contra! h
+    have hl := oddCount_mono n h
+    rw [oddCount_all_odd L n dyadic] at hl
+    dsimp [L] at *
+    omega
+  have jbound : stepOddCount j m ≤ (B + 1) / 2 := by
+    have := stepOddCount_le j m
+    omega
+  exact no_meet_of_odd_count_divisibility small
+    (dvd_trans (Nat.pow_dvd_pow 2 ilt.le) dyadic)
+    (dvd_trans (Nat.pow_dvd_pow 3 jbound) triadic) equal
+
+/-- The full arithmetic progression of obstructions, in the tighter clock
+units. Its least representative is smaller than the modulus itself. -/
+theorem standard_clock_barrier_progression (A B : Nat) :
+    let M := 2 ^ ((A + 1) / 2 + 1) * 3 ^ ((B + 1) / 2)
+    ∃ r < M, ∀ q, (r + M * q) % 2 = 1 ∧
+      ∀ a ≤ A, ∀ b ≤ B, ∀ m < r + M * q, citer a (r + M * q) ≠ citer b m := by
+  let U := (A + 1) / 2 + 1
+  let V := (B + 1) / 2
+  let D := 2 ^ U
+  let E := 3 ^ V
+  have dp : 0 < D := by dsimp [D]; positivity
+  have ep : 0 < E := by dsimp [E]; positivity
+  have co : D.Coprime E := ((show Nat.Coprime 2 3 by decide).pow_left U).pow_right V
+  let r := Nat.chineseRemainder co (D - 1) 0
+  change ∃ r < D * E, _
+  refine ⟨r.val, Nat.chineseRemainder_lt_mul co _ _ dp.ne' ep.ne', ?_⟩
+  intro q
+  let n := r.val + D * E * q
+  have dwD : D ∣ D * E * q := ⟨E * q, by ring⟩
+  have dwE : E ∣ D * E * q := ⟨D * q, by ring⟩
+  have modD := (r.property.1.add (Nat.modEq_zero_iff_dvd.mpr dwD)).add_right 1
+  have modE := r.property.2.add (Nat.modEq_zero_iff_dvd.mpr dwE)
+  have hD : D ∣ n + 1 := by
+    have e : D - 1 + 0 + 1 = D := by omega
+    exact Nat.modEq_zero_iff_dvd.mp (modD.trans (by rw [e]; simp [Nat.ModEq]))
+  have hE : E ∣ n := Nat.modEq_zero_iff_dvd.mp (by simpa [n] using modE)
+  have heven : 2 ∣ n + 1 :=
+    dvd_trans (Nat.pow_dvd_pow 2 (show 1 ≤ U by dsimp [U]; omega)) hD
+  have hodd : n % 2 = 1 := by
+    have := Nat.dvd_iff_mod_eq_zero.mp heven
+    omega
+  exact ⟨hodd, fun _ ha _ hb _ hm => standard_no_meet_of_half_clocks hm hD hE ha hb⟩
+
+/-- A short witness: below twice the explicit modulus there is already
+an odd exceptional seed greater than one. -/
+theorem standard_clock_barrier_bounded_witness (A B : Nat) :
+    ∃ n > 1, n < 2 * (2 ^ ((A + 1) / 2 + 1) * 3 ^ ((B + 1) / 2)) ∧ n % 2 = 1 ∧
+      ∀ a ≤ A, ∀ b ≤ B, ∀ m < n, citer a n ≠ citer b m := by
+  let M := 2 ^ ((A + 1) / 2 + 1) * 3 ^ ((B + 1) / 2)
+  obtain ⟨r, hr, rule⟩ := standard_clock_barrier_progression A B
+  have hM : 2 ≤ M := by
+    dsimp [M]
+    have left : 2 ≤ (2 : Nat) ^ ((A + 1) / 2 + 1) := by
+      rw [pow_succ]
+      have h : 0 < (2 : Nat) ^ ((A + 1) / 2) := by positivity
+      omega
+    have right : 0 < (3 : Nat) ^ ((B + 1) / 2) := by positivity
+    exact left.trans (Nat.le_mul_of_pos_right _ right)
+  have qr := rule 1
+  rw [Nat.mul_one] at qr
+  exact ⟨r + M, by omega, by omega, qr⟩
 
 end ShortcutClockBarrier
