@@ -37,6 +37,7 @@ import CircleAffineChain
 import CircleAffineClosure
 import CircleAffineMillion
 import CircleOrbitBarrier
+import CircleInverseFloor
 import CircleLogClock
 import ChainReadingWords
 import SelectedResidueDescent
@@ -2133,6 +2134,12 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.million_floor
 #check JosephusCircleRecovery.CircleReduction.LeastEscape.affine_floor
 #print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.affine_floor
+#check JosephusCircleRecovery.CircleReduction.paired_inverse_chain
+#print axioms JosephusCircleRecovery.CircleReduction.paired_inverse_chain
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.paired_inverse_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.paired_inverse_floor
+#check JosephusCircleRecovery.CircleReduction.LeastEscape.double_floor
+#print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.double_floor
 #check JosephusCircleRecovery.CircleReduction.LeastEscape.middle_visit
 #print axioms JosephusCircleRecovery.CircleReduction.LeastEscape.middle_visit
 #check JosephusCircleRecovery.CircleReduction.affineChain_fixed_catalogue_fails
