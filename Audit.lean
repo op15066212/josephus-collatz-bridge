@@ -1771,6 +1771,18 @@ import SelectedResidueDescent
 #print axioms AffineMeeting.Certificate.sound
 #check AffineMeeting.Certificate.follows
 #print axioms AffineMeeting.Certificate.follows
+#check AffineMeeting.replay_clockWord_scaled
+#print axioms AffineMeeting.replay_clockWord_scaled
+#check AffineMeeting.liftMeeting_check_iff
+#print axioms AffineMeeting.liftMeeting_check_iff
+#check AffineMeeting.liftMeeting_meets_iff
+#print axioms AffineMeeting.liftMeeting_meets_iff
+#check AffineMeeting.liftMeeting_slope_iff
+#print axioms AffineMeeting.liftMeeting_slope_iff
+#check AffineMeeting.liftMeeting_clock_order_fixture
+#print axioms AffineMeeting.liftMeeting_clock_order_fixture
+#check AffineMeeting.liftMeeting_check_of_gain
+#print axioms AffineMeeting.liftMeeting_check_of_gain
 #check AffineMeeting.reference_checks
 #print axioms AffineMeeting.reference_checks
 #check AffineMeeting.rejected_checks
@@ -1806,6 +1818,8 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.CircleReduction.reduces_of_descent
 #check JosephusCircleRecovery.CircleReduction.reduces_of_affine
 #print axioms JosephusCircleRecovery.CircleReduction.reduces_of_affine
+#check JosephusCircleRecovery.CircleReduction.reduces_of_liftMeeting
+#print axioms JosephusCircleRecovery.CircleReduction.reduces_of_liftMeeting
 #check JosephusCircleRecovery.CircleReduction.global_fits_of_step
 #print axioms JosephusCircleRecovery.CircleReduction.global_fits_of_step
 #check JosephusCircleRecovery.CircleReduction.bounded_clock_reductions_fail

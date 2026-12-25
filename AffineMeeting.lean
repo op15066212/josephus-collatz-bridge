@@ -1,4 +1,5 @@
 import CollatzIterate
+import Mathlib.Tactic.Ring
 
 /-! Replay finite standard Collatz clock words on whole affine families.
 An odd coefficient is rejected: in that case parity is not uniform in the parameter. -/
@@ -171,6 +172,144 @@ theorem Certificate.follows {c : Certificate} (h : c.check = true) (q : Nat) :
   cases hl : replay c.large c.left <;> cases hr : replay c.small c.right <;>
     simp [hl, hr] at paths
   exact ⟨replay_follows hl q, replay_follows hr q⟩
+
+/-- Turn the standard trace (true = even) into the replay convention
+(true = odd). -/
+def clockWord (k n : Nat) : List Bool := (pattern k n).map (!·)
+
+theorem clockWord_length (k n : Nat) : (clockWord k n).length = k := by
+  simp [clockWord, pattern_length]
+
+private theorem citer_head (k n : Nat) : citer (k+1) n = citer k (collatz n) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change collatz (citer (k+1) n) = collatz (citer k (collatz n))
+    rw [ih]
+
+/-- Run a concrete trace on an affine input with a dyadic parity allowance.
+Allocating one dyadic factor per standard step gives terminal gain
+`2 * 6^(odd count)` in this choice of input parameter. -/
+theorem replay_clockWord_scaled (k n u : Nat) :
+    replay ⟨2^(k+1) * u, n⟩ (clockWord k n) =
+      some ⟨2 * 6^countOdd k n * u, citer k n⟩ := by
+  induction k generalizing n u with
+  | zero => simp [clockWord, pattern, replay, countOdd, citer]
+  | succ k ih =>
+    let L := 2^(k+1)
+    have coef : 2^(k+1+1) * u = 2 * (L * u) := by
+      dsimp [L]
+      rw [pow_succ (2 : Nat) (k+1)]
+      ring
+    have parity : (2 * (L * u)) % 2 = 0 := by omega
+    by_cases even : n % 2 = 0
+    · have hstep : Form.step ⟨2^(k+1+1) * u, n⟩ false =
+          some ⟨L*u, collatz n⟩ := by
+        rw [coef, collatz_even even]
+        have half : 2 * (L * u) / 2 = L * u := by omega
+        simp [Form.step, parity, even, half]
+      have hword : clockWord (k+1) n = false :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [hword, replay, hstep]
+      simp only [Option.bind_some, citer_head, countOdd, ite_eq_left even, zero_add]
+      exact ih _ _
+    · have odd : n % 2 = 1 := by omega
+      have hstep : Form.step ⟨2^(k+1+1) * u, n⟩ true =
+          some ⟨L * (6*u), collatz n⟩ := by
+        rw [coef, collatz_odd odd]
+        have left : 3 * (2 * (L * u)) = L * (6*u) := by ring
+        simp [Form.step, parity, odd, left]
+      have hword : clockWord (k+1) n = true :: clockWord k (collatz n) := by
+        simp [clockWord, pattern, even]
+      rw [hword, replay, hstep]
+      simp only [Option.bind_some, citer_head, countOdd, ite_eq_right even]
+      have trans := ih (collatz n) (6*u)
+      change replay ⟨L * (6*u), collatz n⟩ (clockWord k (collatz n)) = _ at trans
+      rw [trans, pow_add, pow_one]
+      congr 2
+      ring
+
+/-- Balance the common output slopes using the opposite odd counts. -/
+def liftMeeting (n m a b : Nat) : Certificate :=
+  ⟨⟨2^(a+1)*6^countOdd b m, n⟩, ⟨2^(b+1)*6^countOdd a n, m⟩,
+    clockWord a n, clockWord b m⟩
+
+/-- For this explicit two-sided affine lift, the entire certificate succeeds
+exactly when the concrete meeting and directional slope inequality hold. -/
+theorem liftMeeting_check_iff (n m a b : Nat) :
+    (liftMeeting n m a b).check = true ↔
+      0 < m ∧ m < n ∧ a ≠ b ∧
+      2^(b+1)*6^countOdd a n ≤ 2^(a+1)*6^countOdd b m ∧ citer a n = citer b m := by
+  have swap : 2*6^countOdd a n*6^countOdd b m =
+      2*6^countOdd b m*6^countOdd a n := by ring
+  unfold Certificate.check liftMeeting
+  simp only [clockWord_length, replay_clockWord_scaled, swap, Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨⟨pos, small, order, clocks⟩, eq⟩
+    exact ⟨pos, small, clocks, order, congrArg Form.offset eq⟩
+  · rintro ⟨pos, small, clocks, order, hit⟩
+    exact ⟨⟨pos, small, order, clocks⟩, by rw [hit]⟩
+
+/-- Exact coalescence lifts for every parameter even when order does not.
+The slope condition checks the additional requirement for a reduction. -/
+theorem liftMeeting_meets_iff (n m a b q : Nat) :
+    citer a ((liftMeeting n m a b).large.eval q) =
+        citer b ((liftMeeting n m a b).small.eval q) ↔ citer a n = citer b m := by
+  have left := replay_sound (replay_clockWord_scaled a n (6^countOdd b m)) q
+  have right := replay_sound (replay_clockWord_scaled b m (6^countOdd a n)) q
+  simp only [clockWord_length] at left right
+  change citer a ((liftMeeting n m a b).large.eval q) = _ at left
+  change citer b ((liftMeeting n m a b).small.eval q) = _ at right
+  rw [left, right]
+  simp only [Form.eval]
+  rw [show 2*6^countOdd a n*6^countOdd b m = 2*6^countOdd b m*6^countOdd a n by ring]
+  omega
+
+/-- The two input slopes are in the required order precisely when the
+left prefix's gain is at most the right prefix's gain (cross-multiplied). -/
+theorem liftMeeting_slope_iff (n m a b : Nat) :
+    (liftMeeting n m a b).small.slope ≤ (liftMeeting n m a b).large.slope ↔
+      3^countOdd a n * 2^countEven b m ≤ 3^countOdd b m * 2^countEven a n := by
+  let u := countOdd a n
+  let v := countOdd b m
+  let e := countEven a n
+  let d := countEven b m
+  have sa : a = e + u := (count_add n a).symm
+  have sb : b = d + v := (count_add m b).symm
+  change 2^(b+1)*6^u ≤ 2^(a+1)*6^v ↔ 3^u*2^d ≤ 3^v*2^e
+  let M : Nat := 2^(1+u+v)
+  have Mp : 0 < M := Nat.pow_pos (by decide)
+  have left : (2 : Nat)^(b+1)*6^u = M*(3^u*2^d) := by
+    rw [sb, show (6 : Nat) = 2 * 3 by decide, mul_pow]
+    dsimp [M]
+    simp only [pow_add]
+    ring
+  have right : (2 : Nat)^(a+1)*6^v = M*(3^v*2^e) := by
+    rw [sa, show (6 : Nat) = 2 * 3 by decide, mul_pow]
+    dsimp [M]
+    simp only [pow_add]
+    ring
+  rw [left, right]
+  exact ⟨fun h => Nat.le_of_mul_le_mul_left h Mp, Nat.mul_le_mul_left M⟩
+
+/-- Delaying the right clock by two visits to the trivial cycle preserves
+the meeting at 4 but changes the directional lift: the later right slope
+is larger, and already parameter one reverses the seed order. -/
+theorem liftMeeting_clock_order_fixture :
+    (liftMeeting 5 3 3 5).check = true ∧
+    (liftMeeting 5 3 3 11).check = false ∧
+    citer 3 5 = citer 11 3 ∧
+    (liftMeeting 5 3 3 11).large.eval 1 < (liftMeeting 5 3 3 11).small.eval 1 := by decide
+
+/-- Public bridge from one directed unequal-clock witness to a certificate:
+the only numerical compatibility condition beyond that witness is the
+cross-multiplied gain comparison. -/
+theorem liftMeeting_check_of_gain {n m a b : Nat}
+    (pos : 0 < m) (small : m < n) (clocks : a ≠ b) (hit : citer a n = citer b m)
+    (gain : 3^countOdd a n * 2^countEven b m ≤ 3^countOdd b m * 2^countEven a n) :
+    (liftMeeting n m a b).check = true :=
+  (liftMeeting_check_iff n m a b).mpr
+    ⟨pos, small, clocks, (liftMeeting_slope_iff n m a b).mpr gain, hit⟩
 
 def mod48 : Certificate := ⟨⟨48, 3⟩, ⟨18, 1⟩, [true, false, true, false, false], [true]⟩
 def mod576 : Certificate := ⟨⟨576, 207⟩, ⟨486, 175⟩, [true, false, true, false, true, false, true, false, false], [true]⟩

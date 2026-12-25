@@ -207,7 +207,69 @@ def check_standard_clock_catalogue() -> None:
     print(f"Standard clock catalogue: {total} words through clock 16; only trivial returns")
 
 
+def check_lifted_meetings() -> None:
+    """Compare balanced slopes with direct integer replay, including rejection."""
+    def run(seed: int, clock: int) -> tuple[int, tuple[int, ...]]:
+        word = []
+        for _ in range(clock):
+            word.append(seed % 2)
+            seed = step(seed)
+        return seed, tuple(word)
+
+    def check(n: int, m: int, a: int, b: int, positive: bool | None = None) -> bool:
+        left_end, left_word = run(n, a)
+        right_end, right_word = run(m, b)
+        if left_end != right_end or not 0 < m < n or a == b:
+            raise ValueError(f"not a smaller unequal-clock meeting: {n=}, {m=}, {a=}, {b=}")
+        left_odd, right_odd = sum(left_word), sum(right_word)
+        left_slope = 2 ** (a + 1) * 6 ** right_odd
+        right_slope = 2 ** (b + 1) * 6 ** left_odd
+        cross_left = 3 ** left_odd * 2 ** (b - right_odd)
+        cross_right = 3 ** right_odd * 2 ** (a - left_odd)
+        uniform_order = right_slope <= left_slope
+        if uniform_order != (cross_left <= cross_right) or (
+            positive is not None and positive != uniform_order
+        ):
+            raise ValueError(f"unexpected lifted gain order: {n=}, {m=}, {a=}, {b=}")
+
+        for q in (1, n - m + 1):
+            large, small = n + left_slope * q, m + right_slope * q
+            x, w = run(large, a)
+            y, v = run(small, b)
+            if x != y or (w, v) != (left_word, right_word):
+                raise ValueError(f"lifted meeting changed: {n=}, {m=}, {a=}, {b=}, {q=}")
+            if q == n - m + 1 and (0 < small < large) != uniform_order:
+                raise ValueError(f"lifted order changed unexpectedly: {n=}, {m=}, {a=}, {b=}, {q=}")
+        return uniform_order
+
+    for cert in certificate_rows().values():
+        check(cert.large[1], cert.small[1], len(cert.left), len(cert.right), True)
+    check(5, 3, 3, 5, True)
+    check(5, 3, 3, 11, False)
+
+    by_endpoint: dict[int, list[tuple[int, int]]] = {}
+    accepted = rejected = 0
+    for n in range(1, 51):
+        x = n
+        for a in range(13):
+            for m, b in by_endpoint.get(x, []):
+                if a != b:
+                    if check(n, m, a, b):
+                        accepted += 1
+                    else:
+                        rejected += 1
+            x = step(x)
+        x = n
+        for a in range(13):
+            by_endpoint.setdefault(x, []).append((n, a))
+            x = step(x)
+    if not accepted or not rejected:
+        raise ValueError("expected both slope-order cases")
+    print(f"Lifted affine meetings through seed 50 and clock 12: {accepted} ordered, {rejected} reversed")
+
+
 def main() -> None:
+    check_lifted_meetings()
     accepted, rejected = check_exact_word_clocks()
     if (accepted, rejected) != (21712, 39788):
         raise ValueError(f"exact word clock fixture count changed: {accepted=}, {rejected=}")

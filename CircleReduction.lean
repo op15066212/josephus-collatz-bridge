@@ -42,6 +42,16 @@ theorem reduces_of_affine {c : AffineMeeting.Certificate} (checked : c.check = t
   obtain ⟨pos, smaller, _, meet⟩ := c.sound checked q
   exact ⟨pos, smaller, c.left.length, c.right.length, meet⟩
 
+/-- A single concrete meeting whose gain order is compatible gives a
+well-founded reduction for every member of its balanced affine family. -/
+theorem reduces_of_liftMeeting {n m a b : Nat}
+    (pos : 0 < m) (small : m < n) (clocks : a ≠ b) (hit : citer a n = citer b m)
+    (gain : 3^countOdd a n * 2^countEven b m ≤ 3^countOdd b m * 2^countEven a n)
+    (q : Nat) :
+    Reduces ((AffineMeeting.liftMeeting n m a b).large.eval q)
+      ((AffineMeeting.liftMeeting n m a b).small.eval q) :=
+  reduces_of_affine (AffineMeeting.liftMeeting_check_of_gain pos small clocks hit gain) q
+
 theorem fits_of_reduces {n m : Nat} (reduce : Reduces n m) (covered : Fits m) : Fits n := by
   obtain ⟨_, _, a, b, meet⟩ := reduce
   exact fits_of_meeting meet covered
