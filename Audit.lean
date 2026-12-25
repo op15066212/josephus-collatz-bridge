@@ -1783,6 +1783,14 @@ import SelectedResidueDescent
 #print axioms AffineMeeting.liftMeeting_clock_order_fixture
 #check AffineMeeting.liftMeeting_check_of_gain
 #print axioms AffineMeeting.liftMeeting_check_of_gain
+#check AffineMeeting.liftMeeting_complete_of_positive_stride
+#print axioms AffineMeeting.liftMeeting_complete_of_positive_stride
+#check AffineMeeting.liftMeeting_check_iff_exists_positive_lift
+#print axioms AffineMeeting.liftMeeting_check_iff_exists_positive_lift
+#check AffineMeeting.no_positive_lift_for_late_fixture
+#print axioms AffineMeeting.no_positive_lift_for_late_fixture
+#check AffineMeeting.liftMeeting_check_iff_append_common_tail
+#print axioms AffineMeeting.liftMeeting_check_iff_append_common_tail
 #check AffineMeeting.reference_checks
 #print axioms AffineMeeting.reference_checks
 #check AffineMeeting.rejected_checks

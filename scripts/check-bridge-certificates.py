@@ -247,6 +247,34 @@ def check_lifted_meetings() -> None:
     check(5, 3, 3, 5, True)
     check(5, 3, 3, 11, False)
 
+    for t in range(1, 25):
+        check(5, 3, 3 + t, 5 + t, True)
+        check(5, 3, 3 + t, 11 + t, False)
+    print("Common-tail invariance: 48 replays over unchanged clock offsets")
+
+    # Search alternate positive strides independently of the balanced formula.
+    # Return affine coefficients only when every parity is parameter-independent.
+    def alternatives(seed: int, clock: int) -> dict[tuple[int, int], int]:
+        endpoints = {}
+        for stride in range(1, 2049):
+            slope, offset = stride, seed
+            for _ in range(clock):
+                if slope % 2:
+                    break
+                slope, offset = (3 * slope, 3 * offset + 1) if offset % 2 else (slope // 2, offset // 2)
+            else:
+                endpoints[(slope, offset)] = stride
+        return endpoints
+
+    lhs = alternatives(5, 3)
+    for clock, expect in ((5, (170, 170)), (11, (8, 0))):
+        rhs = alternatives(3, clock)
+        pairs = lhs.keys() & rhs.keys()
+        actual = len(pairs), sum(rhs[k] <= lhs[k] for k in pairs)
+        if actual != expect:
+            raise ValueError(f"alternate positive stride fixture changed: {clock=}, {actual=}")
+    print("Alternate positive strides through 2048: early 170 ordered, late 8 matching but none ordered")
+
     by_endpoint: dict[int, list[tuple[int, int]]] = {}
     accepted = rejected = 0
     for n in range(1, 51):

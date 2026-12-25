@@ -311,6 +311,147 @@ theorem liftMeeting_check_of_gain {n m a b : Nat}
   (liftMeeting_check_iff n m a b).mpr
     ⟨pos, small, clocks, (liftMeeting_slope_iff n m a b).mpr gain, hit⟩
 
+/-- Any certified lift with a positive smaller-side stride implies that the
+canonical lift from the same concrete meeting and clocks is certified.
+Thus changing strides cannot rescue failure of the gain-order test. -/
+theorem liftMeeting_complete_of_positive_stride {c : Certificate}
+    (h : c.check = true) (stride : 0 < c.small.slope) :
+    (liftMeeting c.large.offset c.small.offset c.left.length c.right.length).check = true := by
+  let n := c.large.offset
+  let m := c.small.offset
+  let a := c.left.length
+  let b := c.right.length
+  have base : 0 < m ∧ m < n ∧ a ≠ b ∧ citer a n = citer b m := by
+    simpa [Form.eval, n, m, a, b] using c.sound h 0
+  obtain ⟨pos, smaller, clocks, hit⟩ := base
+  apply (liftMeeting_check_iff n m a b).mpr
+  refine ⟨pos, smaller, clocks, ?_, hit⟩
+  have order : c.small.slope ≤ c.large.slope := by
+    have hc := h
+    unfold Certificate.check at hc
+    simp only [Bool.and_eq_true] at hc
+    exact (of_decide_eq_true hc.1).2.2.1
+  have translated := (c.sound h (2^(a+b+1))).2.2.2
+  change citer a (c.large.eval (2^(a+b+1))) = citer b (c.small.eval (2^(a+b+1))) at translated
+  have lform : c.large.eval (2^(a+b+1)) =
+      (Form.mk (2^(a+1)*(2^b*c.large.slope)) n).eval 1 := by
+    unfold Form.eval n
+    rw [show a+b+1 = (a+1)+b by omega, pow_add]
+    ring
+  have rform : c.small.eval (2^(a+b+1)) =
+      (Form.mk (2^(b+1)*(2^a*c.small.slope)) m).eval 1 := by
+    unfold Form.eval m
+    rw [show a+b+1 = (b+1)+a by omega, pow_add]
+    ring
+  have left := replay_sound (replay_clockWord_scaled a n (2^b*c.large.slope)) 1
+  have right := replay_sound (replay_clockWord_scaled b m (2^a*c.small.slope)) 1
+  simp only [clockWord_length] at left right
+  rw [lform, rform, left, right] at translated
+  simp only [Form.eval, mul_one] at translated
+  rw [hit] at translated
+  have slopes : (2^(b+1)*6^countOdd a n)*c.large.slope =
+      (2^(a+1)*6^countOdd b m)*c.small.slope := by
+    have l : (2^(b+1)*6^countOdd a n)*c.large.slope =
+        2*6^countOdd a n*(2^b*c.large.slope) := by rw [pow_succ (2 : Nat) b]; ring
+    have r : (2^(a+1)*6^countOdd b m)*c.small.slope =
+        2*6^countOdd b m*(2^a*c.small.slope) := by rw [pow_succ (2 : Nat) a]; ring
+    rw [l, r]
+    omega
+  have hle := Nat.mul_le_mul_left (2^(b+1)*6^countOdd a n) order
+  rw [slopes] at hle
+  exact Nat.le_of_mul_le_mul_right hle stride
+
+/-- Existence at fixed offsets and clocks reduces to this one
+canonical check. Zero-slope constant records are deliberately excluded. -/
+theorem liftMeeting_check_iff_exists_positive_lift (n m a b : Nat) :
+    (liftMeeting n m a b).check = true ↔
+      ∃ c : Certificate, c.check = true ∧ 0 < c.small.slope ∧
+        c.large.offset = n ∧ c.small.offset = m ∧ c.left.length = a ∧ c.right.length = b := by
+  constructor
+  · intro h
+    refine ⟨liftMeeting n m a b, h, ?_, rfl, rfl, clockWord_length a n, clockWord_length b m⟩
+    exact Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))
+  · rintro ⟨c, checked, stride, hn, hm, ha, hb⟩
+    simpa only [hn, hm, ha, hb] using liftMeeting_complete_of_positive_stride checked stride
+
+/-- This genuine meeting cannot be rescued by any other positive strides
+with the same seed offsets and clocks. -/
+theorem no_positive_lift_for_late_fixture :
+    ¬ ∃ c : Certificate, c.check = true ∧ 0 < c.small.slope ∧
+      c.large.offset = 5 ∧ c.small.offset = 3 ∧ c.left.length = 3 ∧ c.right.length = 11 := by
+  intro witness
+  have invalid := liftMeeting_clock_order_fixture.2.1
+  have valid := (liftMeeting_check_iff_exists_positive_lift 5 3 3 11).mpr witness
+  rw [invalid] at valid
+  nomatch valid
+
+private theorem clockCounts_append (a b x : Nat) :
+    countOdd (a+b) x = countOdd a x + countOdd b (citer a x) ∧
+    countEven (a+b) x = countEven a x + countEven b (citer a x) := by
+  have head (k n : Nat) : citer (k+1) n = citer k (collatz n) := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      change collatz (citer (k+1) n) = collatz (citer k (collatz n))
+      rw [ih]
+  induction a generalizing x with
+  | zero => simp [countOdd, countEven, citer]
+  | succ a ih =>
+    obtain ⟨odd, even⟩ := ih (collatz x)
+    rw [Nat.succ_add, head]
+    constructor
+    · rw [countOdd, countOdd, odd, Nat.add_assoc]
+    · rw [countEven, countEven, even, Nat.add_assoc]
+
+/-- Simultaneous continuation of a meeting preserves the relative gain:
+both prefix gains are multiplied by the gain of the very same suffix. -/
+theorem liftMeeting_check_iff_append_common_tail {n m a b : Nat}
+    (meet : citer a n = citer b m) (t : Nat) :
+    (liftMeeting n m (a+t) (b+t)).check = true ↔
+      (liftMeeting n m a b).check = true := by
+  have tail (k l x : Nat) : citer (k+l) x = citer l (citer k x) := by
+    induction l with
+    | zero => rfl
+    | succ l ih =>
+      rw [Nat.add_succ]
+      change collatz (citer (k+l) x) = collatz (citer l (citer k x))
+      rw [ih]
+  have hnext : citer (a+t) n = citer (b+t) m := by rw [tail, tail, meet]
+  have clauses (u v : Nat) (h : citer u n = citer v m) :
+      (liftMeeting n m u v).check = true ↔
+       0 < m ∧ m < n ∧ u ≠ v ∧
+       3^countOdd u n * 2^countEven v m ≤ 3^countOdd v m * 2^countEven u n := by
+    rw [liftMeeting_check_iff]
+    have gain := liftMeeting_slope_iff n m u v
+    change (2^(v+1)*6^countOdd u n ≤ 2^(u+1)*6^countOdd v m ↔ _) at gain
+    rw [gain]
+    simp only [h, and_true]
+  rw [clauses _ _ hnext, clauses _ _ meet]
+  have clock : a+t ≠ b+t ↔ a ≠ b := by omega
+  rw [clock]
+  obtain ⟨lo, le⟩ := clockCounts_append a t n
+  obtain ⟨ro, re⟩ := clockCounts_append b t m
+  rw [lo, le, ro, re, meet]
+  let u := countOdd t (citer b m)
+  let v := countEven t (citer b m)
+  let g := 3^u * 2^v
+  have pos : 0 < g := Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))
+  have l : 3^(countOdd a n+u)*2^(countEven b m+v) =
+      g * (3^countOdd a n*2^countEven b m) := by
+    dsimp [g]
+    rw [pow_add, pow_add]
+    ac_rfl
+  have r : 3^(countOdd b m+u)*2^(countEven a n+v) =
+      g * (3^countOdd b m*2^countEven a n) := by
+    dsimp [g]
+    rw [pow_add, pow_add]
+    ac_rfl
+  change (0 < m ∧ m < n ∧ a ≠ b ∧
+      3^(countOdd a n+u)*2^(countEven b m+v) ≤ 3^(countOdd b m+u)*2^(countEven a n+v)) ↔ _
+  rw [l, r]
+  exact and_congr_right (fun _ => and_congr_right (fun _ => and_congr_right (fun _ =>
+    ⟨fun h => Nat.le_of_mul_le_mul_left h pos, Nat.mul_le_mul_left g⟩)))
+
 def mod48 : Certificate := ⟨⟨48, 3⟩, ⟨18, 1⟩, [true, false, true, false, false], [true]⟩
 def mod576 : Certificate := ⟨⟨576, 207⟩, ⟨486, 175⟩, [true, false, true, false, true, false, true, false, false], [true]⟩
 def mod64 : Certificate := ⟨⟨64, 15⟩, ⟨54, 13⟩, [true, false, true, false, true, false, true, false, false], [true]⟩
