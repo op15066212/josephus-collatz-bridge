@@ -49,6 +49,8 @@ def check_sparse_convergence() -> None:
     )
     first = set()
     for residue, slope, offset, a, b, bound in fixtures:
+        if bound != (frontier - 1 - offset) // slope:
+            raise ValueError(f"sparse child bound is not exact: {residue=}, {bound=}")
         for q in range(bound + 1):
             large, small = 512 * q + residue, slope * q + offset
             if not (0 < small < frontier and small < large and run(large, a) == run(small, b)):
@@ -86,6 +88,49 @@ def check_sparse_convergence() -> None:
             raise ValueError(f"sparse convergence did not replay: {seed=}, {x=}")
     print(f"Sparse convergence beyond {frontier - 1}: {len(union)} seeds "
           f"({len(second - first)} via two meetings); largest {max(union)}")
+
+    # Invert each affine child on the residue family.  Every outside
+    # predecessor of the base is in first (bounded exactly by the child).
+    # The empty fourth frontier exhausts this fixed catalogue, not all
+    # standard-orbit reductions.
+    def parents(m: int):
+        for residue, slope, offset, a, b, _ in fixtures:
+            q, rem = divmod(m - offset, slope)
+            if q >= 0 and rem == 0:
+                n = 512 * q + residue
+                if not (n > m and run(n, a) == run(m, b)):
+                    raise ValueError(f"invalid inverse sparse edge: {n=}, {m=}")
+                yield n
+
+    def forward_depth(n: int, fuel: int) -> bool:
+        if n < frontier:
+            return n > 0
+        return fuel > 0 and any(
+            n >= r and (n - r) % 512 == 0
+            and forward_depth(s * ((n - r) // 512) + o, fuel - 1)
+            for r, s, o, _, _, _ in fixtures
+        )
+
+    current = first
+    seen = set()
+    counts_by_depth = []
+    for depth in range(1, 5):
+        counts_by_depth.append(len(current))
+        for n in current:
+            if not forward_depth(n, depth) or forward_depth(n, depth - 1):
+                raise ValueError(f"incorrect minimum sparse depth: {n=}, {depth=}")
+            if n not in union and not any(run(n, t) == 1 for t in (FUEL, FUEL + 1, FUEL + 2)):
+                raise ValueError(f"additional sparse convergence did not replay: {n=}")
+        seen.update(current)
+        current = {n for m in current for n in parents(m) if n >= frontier and n not in seen}
+    if counts_by_depth != [1158, 59, 5, 0] or max(seen) != 2068891:
+        raise ValueError(f"fixed-catalogue depth fixture changed: {counts_by_depth=}")
+    if seen - union != {
+        642847, 773919, 904991, 1036063, 1282459, 1442279, 1544603, 1806747, 2068891
+    }:
+        raise ValueError("fixed-catalogue extra-seed fixture changed")
+    print(f"Three-family closure: {len(seen)} outside seeds, "
+          f"depth counts {counts_by_depth}; largest {max(seen)}")
 
 
 if __name__ == "__main__":
