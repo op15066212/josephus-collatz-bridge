@@ -857,6 +857,8 @@ REQUIRED = (
     'JosephusCircleRecovery.circleOddSeat_has_cover_iff_of_meet',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_no_smaller_meeting',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_not_four_mod_nine',
+    'JosephusCircleRecovery.circleOddSeat_least_uncovered_no_smaller_positive_meeting',
+    'JosephusCircleRecovery.circleOddSeat_least_uncovered_not_207_mod576',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144',
     'JosephusCircleRecovery.circleOddSeat_least_uncovered_mod288',

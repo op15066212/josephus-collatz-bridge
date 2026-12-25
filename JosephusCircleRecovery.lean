@@ -2928,6 +2928,34 @@ theorem circleOddSeat_least_uncovered_no_smaller_meeting {r s a b : ℕ}
   exact none ((circleOddSeat_has_cover_iff_of_meet oddR oddS meet).mpr
     (lower s small oddS))
 
+/-- A positive smaller seed is enough to exclude a common tail.
+An even smaller seed can first be divided down to an odd seed. -/
+theorem circleOddSeat_least_uncovered_no_smaller_positive_meeting {r s a b : ℕ}
+    (odd : r % 2 = 1) (pos : 0 < s) (small : s < r)
+    (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
+    (lower : ∀ u < r, u % 2 = 1 → ∃ N, circleOddSeatStayCheck N u = true) :
+    citer a r ≠ citer b s := by
+  intro meet
+  obtain ⟨N, fit⟩ := circleOddOrbitFit_of_smaller_odd lower s pos small
+  have tail := ((circleOddOrbitFit_add_iff (a := b)).mp fit).2
+  rw [← meet] at tail
+  let M := max N (circleOddPrefixCapacity r a)
+  apply none
+  refine ⟨M, (circleOddSeatStayCheck_iff odd).mpr
+    ((circleOddOrbitFit_add_iff (a := a)).mpr ⟨le_max_right _ _, ?_⟩)⟩
+  exact fun k ok ↦ (tail k ok).trans (le_max_left _ _)
+
+/-- Transfer the published mod-576 meeting certificate to finite-circle
+coverage, without assuming that either trajectory reaches one. -/
+theorem circleOddSeat_least_uncovered_not_207_mod576 {r : ℕ} (odd : r % 2 = 1)
+    (none : ¬ ∃ N, circleOddSeatStayCheck N r = true)
+    (lower : ∀ s < r, s % 2 = 1 → ∃ N, circleOddSeatStayCheck N s = true) :
+    r % 576 ≠ 207 := by
+  intro res
+  obtain ⟨s, a, b, pos, small, meet⟩ :=
+    CollatzBridgeNoMeet.common_iterate_mod576_207 r res
+  exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower meet
+
 /-- A published five-step predecessor family also excludes whole
 classes for finite-circle coverage, without assuming convergence. -/
 theorem circleOddSeat_least_uncovered_not_four_mod_nine {r : ℕ} (odd : r%2=1)
@@ -2935,11 +2963,9 @@ theorem circleOddSeat_least_uncovered_not_four_mod_nine {r : ℕ} (odd : r%2=1)
     (lower : ∀ s<r, s%2=1 → ∃ N, circleOddSeatStayCheck N s=true) :
     r%9≠4 := by
   intro hr
-  obtain ⟨s,hs,small,enter⟩ := CollatzBridgeNoMeet.smaller_predecessor_mod_nine r hr
-  obtain ⟨N,fit⟩ := circleOddOrbitFit_of_smaller_odd lower s hs small
-  apply none
-  refine ⟨N,(circleOddSeatStayCheck_iff odd).mpr ?_⟩
-  simpa only [enter] using ((circleOddOrbitFit_add_iff (a:=5)).mp fit).2
+  obtain ⟨s, pos, small, enter⟩ := CollatzBridgeNoMeet.smaller_predecessor_mod_nine r hr
+  exact circleOddSeat_least_uncovered_no_smaller_positive_meeting odd pos small none lower
+    (show citer 0 r = citer 5 s from enter.symm)
 
 /-- Combining the inverse predecessor test with two exact forward
 descents restricts the least uncovered seed to six classes mod 48. -/
