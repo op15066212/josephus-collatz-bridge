@@ -1,0 +1,71 @@
+import AffineMeeting
+import CircleClockSystem
+import ShortcutClockBarrier
+
+/-! A direct drop and a clocked meeting with a smaller seed both transfer coverage
+back to the starting seed. The induction uses the seed, not the clock or the circle size. -/
+namespace JosephusCircleRecovery.CircleReduction
+
+open CollatzIterate ChainReading
+
+/-- All odd states on this orbit fit in some single circle. The initial
+seed may be even; for an odd seed this is exactly the existing stay check. -/
+def Fits (n : Nat) : Prop :=
+  ∃ N, ∀ t, citer t n % 2 = 1 → firstSweepSeat 3 (citer t n) ≤ N
+
+theorem fits_iff_stay {n : Nat} (odd : n % 2 = 1) :
+    Fits n ↔ ∃ N, circleOddSeatStayCheck N n = true := by
+  constructor <;> rintro ⟨N, h⟩
+  · exact ⟨N, (circleOddSeatStayCheck_iff odd).mpr h⟩
+  · exact ⟨N, (circleOddSeatStayCheck_iff odd).mp h⟩
+
+/-- Pull back the common tail and enlarge its circle by the actual prefix capacity. -/
+theorem fits_of_meeting {n m a b : Nat} (meet : citer a n = citer b m)
+    (covered : Fits m) : Fits n := by
+  obtain ⟨N, hm⟩ := covered
+  have tail := ((circleOddOrbitFit_add_iff (a := b)).mp hm).2
+  rw [← meet] at tail
+  exact ⟨max N (circleOddPrefixCapacity n a),
+    (circleOddOrbitFit_add_iff (a := a)).mpr
+      ⟨le_max_right _ _, fun t odd => (tail t odd).trans (le_max_left _ _)⟩⟩
+
+def Reduces (n m : Nat) : Prop :=
+  0 < m ∧ m < n ∧ ∃ a b, citer a n = citer b m
+
+theorem reduces_of_descent {n t : Nat} (pos : 0 < citer t n) (drop : citer t n < n) :
+    Reduces n (citer t n) :=
+  ⟨pos, drop, t, 0, rfl⟩
+
+theorem reduces_of_affine {c : AffineMeeting.Certificate} (checked : c.check = true)
+    (q : Nat) : Reduces (c.large.eval q) (c.small.eval q) := by
+  obtain ⟨pos, smaller, _, meet⟩ := c.sound checked q
+  exact ⟨pos, smaller, c.left.length, c.right.length, meet⟩
+
+theorem fits_of_reduces {n m : Nat} (reduce : Reduces n m) (covered : Fits m) : Fits n := by
+  obtain ⟨_, _, a, b, meet⟩ := reduce
+  exact fits_of_meeting meet covered
+
+/-- Isolate the remaining universal obligation: each positive seed must either
+come with a coverage proof or reduce to a smaller positive seed. -/
+theorem global_fits_of_step
+    (step : ∀ n, 0 < n → Fits n ∨ ∃ m, Reduces n m) :
+    ∀ n, 0 < n → Fits n := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro pos
+    rcases step n pos with covered | ⟨m, reduce⟩
+    · exact covered
+    · exact fits_of_reduces reduce (ih m reduce.2.1 reduce.1)
+
+/-- The proof above does not supply its universal premise. In fact, no single
+pair of clock bounds works for the reduction alternative on all odd seeds. -/
+theorem bounded_clock_reductions_fail (A B : Nat) :
+    ∃ n > 1, n % 2 = 1 ∧
+      ¬ ∃ m, 0 < m ∧ m < n ∧ ∃ a ≤ A, ∃ b ≤ B, citer a n = citer b m := by
+  obtain ⟨n, hn, odd, noMeeting⟩ := ShortcutClockBarrier.no_uniform_standard_clocks A B
+  refine ⟨n, hn, odd, ?_⟩
+  rintro ⟨m, _, hm, a, ha, b, hb, meet⟩
+  exact noMeeting a ha b hb m hm meet
+
+end JosephusCircleRecovery.CircleReduction

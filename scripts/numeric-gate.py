@@ -4,7 +4,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-REQUIRED = {"check-bridge-certificates.py", "check-paired-classes.py", "rounding_chains.py"}
+REQUIRED = {"check-bridge-certificates.py", "check-clock-barrier.py", "check-paired-classes.py", "rounding_chains.py"}
 
 
 def run(folder, required=REQUIRED, timeout=90):

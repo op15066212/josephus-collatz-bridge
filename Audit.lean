@@ -26,6 +26,7 @@ import ForwardSeatBoundedBranch
 import JosephusOrbitChart
 import JosephusCircleRecovery
 import CircleClockSystem
+import CircleReduction
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -1787,6 +1788,25 @@ import SelectedResidueDescent
 #print axioms JosephusCircleRecovery.CircleClockSystem.inverseLayer_restrict
 #check JosephusCircleRecovery.CircleClockSystem.firstExit_lifts
 #print axioms JosephusCircleRecovery.CircleClockSystem.firstExit_lifts
+
+#check ShortcutClockBarrier.no_meet_of_divisibility
+#print axioms ShortcutClockBarrier.no_meet_of_divisibility
+#check ShortcutClockBarrier.standard_meeting_to_shortcut
+#print axioms ShortcutClockBarrier.standard_meeting_to_shortcut
+#check ShortcutClockBarrier.no_uniform_shortcut_clocks
+#print axioms ShortcutClockBarrier.no_uniform_shortcut_clocks
+#check ShortcutClockBarrier.no_uniform_standard_clocks
+#print axioms ShortcutClockBarrier.no_uniform_standard_clocks
+#check JosephusCircleRecovery.CircleReduction.fits_of_meeting
+#print axioms JosephusCircleRecovery.CircleReduction.fits_of_meeting
+#check JosephusCircleRecovery.CircleReduction.reduces_of_descent
+#print axioms JosephusCircleRecovery.CircleReduction.reduces_of_descent
+#check JosephusCircleRecovery.CircleReduction.reduces_of_affine
+#print axioms JosephusCircleRecovery.CircleReduction.reduces_of_affine
+#check JosephusCircleRecovery.CircleReduction.global_fits_of_step
+#print axioms JosephusCircleRecovery.CircleReduction.global_fits_of_step
+#check JosephusCircleRecovery.CircleReduction.bounded_clock_reductions_fail
+#print axioms JosephusCircleRecovery.CircleReduction.bounded_clock_reductions_fail
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #print axioms JosephusCircleRecovery.circleOddSeat_least_uncovered_mod48
 #check JosephusCircleRecovery.circleOddSeat_least_uncovered_mod144
