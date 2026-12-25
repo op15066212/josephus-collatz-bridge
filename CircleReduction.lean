@@ -1,4 +1,5 @@
 import AffineMeeting
+import ForwardSeatCycleBound
 import CircleClockSystem
 import ShortcutClockBarrier
 
@@ -201,5 +202,39 @@ theorem sharp_capacity_family (q : Nat) :
     exact h
 
 end SharpCapacityFamily
+
+section ScreenedCoverage
+
+open Accelerated
+
+/-- A screened floor for undropped, nonterminal shortcut trajectories
+also certifies coverage below that floor, without assuming periodicity. -/
+theorem fits_below_screened_floor {M : Nat}
+    (screen : ∀ x, 0 < x → (∀ j, x ≤ TcIter j x) → (∀ j, TcIter j x ≠ 1) → M ≤ x)
+    {n : Nat} (pos : 0 < n) (small : n < M) : Fits n := by
+  have one : Fits 1 := (fits_iff_stay (by decide : 1 % 2 = 1)).mpr ⟨1, by decide⟩
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_contra uncovered
+    have least (j : Nat) : n ≤ TcIter j n := by
+      by_contra! drop
+      have reached : 0 < TcIter j n := by
+        rw [TcIter_eq_citer]
+        exact CycleMinimal.citer_pos n pos _
+      have covered := ih (TcIter j n) drop reached (drop.trans small)
+      apply uncovered
+      apply fits_of_meeting (n := n) (m := TcIter j n) (a := j + Accelerated.oddCount j n) (b := 0) _ covered
+      exact (TcIter_eq_citer j n).symm
+    have avoids (j : Nat) : TcIter j n ≠ 1 := by
+      intro reached
+      apply uncovered
+      apply fits_of_meeting (n := n) (m := 1) (a := j + Accelerated.oddCount j n) (b := 0) _ one
+      exact (TcIter_eq_citer j n).symm.trans reached
+    exact (Nat.not_le_of_gt small) (screen n pos least avoids)
+
+theorem fits_below_330752 {n : Nat} (pos : 0 < n) (small : n < 330752) : Fits n :=
+  fits_below_screened_floor (fun _ => forward_minimum_avoiding_one_floor330752) pos small
+
+end ScreenedCoverage
 
 end JosephusCircleRecovery.CircleReduction

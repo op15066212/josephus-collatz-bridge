@@ -482,9 +482,9 @@ private theorem word_shortcut_counts {w : List Nat} {x y : Nat} (path : OddWordP
 
 /-- Transports the strengthened screened bound on accelerated cycles to the
 weighted standard clock of every accepted nontrivial word. -/
-theorem nontrivial_word_standard_clock_ge_2510 {w : List Nat} {x : Nat}
+theorem nontrivial_word_standard_clock_ge_4229 {w : List Nat} {x : Nat}
     (nontrivial : ∃ k ∈ w, k ≠ 1) (found : oddWordCycleStart w = some x) :
-    2510 ≤ standardWordClock w := by
+    4229 ≤ standardWordClock w := by
   obtain ⟨ne, pos, even, path⟩ := (oddWordCycleStart_eq_some w x).mp found
   obtain ⟨k, km, kn⟩ := nontrivial
   have x2 : x ≠ 2 := fun hx => kn ((oddWordPath_two_iff_all_one w).mp (hx ▸ path) k km)
@@ -498,24 +498,33 @@ theorem nontrivial_word_standard_clock_ge_2510 {w : List Nat} {x : Nat}
     apply x2
     rw [TcIter_eq_citer] at h
     exact closedOddWord_eq_two_of_hits_one ne even path ⟨_, h⟩
-  obtain ⟨oddBound, lengthBound⟩ := forward_nonterminal_return_screened_clock_bounds_2510 pos Kp close avoids
+  obtain ⟨oddBound, lengthBound⟩ := forward_nonterminal_return_screened_clock_bounds_4229 pos Kp close avoids
   rw [adaptiveRawOrderClock_eq, Nat.add_sub_cancel_left, count] at oddBound
   dsimp [K] at lengthBound
   unfold standardWordClock
   omega
 
 /-- This is a transport of the existing Lean bound, not a brute force
-enumeration of the catalogue at budget 2509. -/
-theorem standardCycleClockCheck_clear_before_2510 {B : Nat} (small : B < 2510) :
+enumeration of the catalogue at budget 4228. -/
+theorem standardCycleClockCheck_clear_before_4229 {B : Nat} (small : B < 4229) :
     standardCycleClockCheck B = false := by
   cases h : standardCycleClockCheck B with
   | false => rfl
   | true =>
     obtain ⟨r, p, odd, big, pos, bound, ret⟩ := (standardCycleClockCheck_iff B).mp h
     obtain ⟨w, x, clk, nontrivial, found⟩ := exact_word_of_nontrivial_return odd big pos ret
-    have lower := nontrivial_word_standard_clock_ge_2510 nontrivial found
+    have lower := nontrivial_word_standard_clock_ge_4229 nontrivial found
     unfold standardWordClock at lower
     omega
+
+theorem nontrivial_word_standard_clock_ge_2510 {w : List Nat} {x : Nat}
+    (nontrivial : ∃ k ∈ w, k ≠ 1) (found : oddWordCycleStart w = some x) :
+    2510 ≤ standardWordClock w :=
+  (by decide : 2510 ≤ 4229).trans (nontrivial_word_standard_clock_ge_4229 nontrivial found)
+
+theorem standardCycleClockCheck_clear_before_2510 {B : Nat} (small : B < 2510) :
+    standardCycleClockCheck B = false :=
+  standardCycleClockCheck_clear_before_4229 (by omega)
 
 /-- The earlier bound is retained as a compatible corollary. -/
 theorem nontrivial_word_standard_clock_ge_791 {w : List Nat} {x : Nat}

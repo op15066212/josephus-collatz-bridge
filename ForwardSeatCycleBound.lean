@@ -1,5 +1,6 @@
 import ChainReadingCollatz
 import Mathlib.Data.Nat.Log
+import Mathlib.Tactic.Ring
 open Accelerated
 namespace ChainReading
 
@@ -292,52 +293,81 @@ theorem forward_minimum_avoiding_one_floor131072 {y : Nat}
   obtain ⟨k, found⟩ := terminalWithin_sound v
   exact avoids k found
 
-set_option exponentiation.threshold 6500 in
-/-- Exact neighbors `1054/665` and `485/306` bound the ratio `K/q`.
-Their determinant is 1, so any strict intermediate ratio needs
-denominator at least `665+306`. This uses two power comparisons. -/
-theorem floor131072_farey_clock {q K : Nat} (kp : 0 < K)
-    (strict : 3 ^ q < 2 ^ K)
-    (growth : 2 ^ K * 131072 ^ q ≤ 393217 ^ q) :
-    971 ≤ q ∧ 1539 ≤ K := by
-  have low : (2 : Nat)^1054 ≤ 3^665 := by decide
-  have high : (393217 : Nat)^306 < 2^(485 + 17*306) := by decide
-  have gp : 0 < q := by
-    by_contra! nq
-    have q0 : q = 0 := by omega
-    have lower : (2 : Nat)^1 ≤ 2^K := Nat.pow_le_pow_right (by decide) (by omega)
-    simp [q0] at growth
-    simp at lower
-    omega
-  have loMul : 1054*q < 665*K := by
+/-- Transport a positive Collatz growth window at any integer floor through
+a pair of adjacent rational bounds. No logarithms or exponent table are trusted. -/
+theorem floor_growth_farey_transfer
+    {L q K A B C D : Nat} (qpos : 0 < q) (bpos : 0 < B) (dpos : 0 < D)
+    (strict : 3 ^ q < 2 ^ K) (growth : 2 ^ K * L ^ q ≤ (3 * L + 1) ^ q)
+    (low : 2 ^ A ≤ 3 ^ B) (high : (3 * L + 1) ^ D < 2 ^ C * L ^ D)
+    (adjacent : B * C = D * A + 1) : B + D ≤ q ∧ A*q < B*K ∧ D*K < C*q := by
+  have lo : A*q < B*K := by
     have pow1 := Nat.pow_le_pow_left low q
-    have pow2 : ((3 : Nat)^q)^665 < (2^K)^665 := by
-      exact Nat.pow_lt_pow_left strict (by decide)
-    have chain : (2 : Nat)^(1054*q) < 2^(665*K) := by
+    have pow2 := Nat.pow_lt_pow_left strict (by omega : B ≠ 0)
+    have chain : (2 : Nat)^(A*q) < 2^(B*K) := by
       calc
-        (2 : Nat)^(1054*q) = (2^1054)^q := pow_mul _ _ _
-        _ ≤ ((3 : Nat)^665)^q := pow1
-        _ = ((3 : Nat)^q)^665 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm 665 q]
-        _ < (2^K)^665 := pow2
-        _ = 2^(665*K) := by rw [← pow_mul, Nat.mul_comm K 665]
+        (2 : Nat)^(A*q) = (2^A)^q := pow_mul _ _ _
+        _ ≤ ((3 : Nat)^B)^q := pow1
+        _ = ((3 : Nat)^q)^B := by rw [← pow_mul, ← pow_mul, Nat.mul_comm B q]
+        _ < (2^K)^B := pow2
+        _ = 2^(B*K) := by rw [← pow_mul, Nat.mul_comm K B]
     by_contra! le
     exact (Nat.not_lt_of_ge (Nat.pow_le_pow_right (by decide) le)) chain
-  have hiMul : 306*K < 485*q := by
-    have normalized : (2 : Nat)^(K+17*q) ≤ 393217^q := by
-      simpa only [show (131072 : Nat) = 2^17 by decide, ← pow_mul, ← pow_add] using growth
-    have pow1 := Nat.pow_le_pow_left normalized 306
-    have pow2 : ((393217 : Nat)^306)^q < (2^(485+17*306))^q :=
-      Nat.pow_lt_pow_left high (by omega)
-    have chain : (2 : Nat)^((K+17*q)*306) < 2^((485+17*306)*q) := by
-      rw [pow_mul, pow_mul]
-      exact pow1.trans_lt (by simpa only [← pow_mul, Nat.mul_comm q 306] using pow2)
-    have exp : (K+17*q)*306 < (485+17*306)*q := by
-      by_contra! le
-      exact (Nat.not_lt_of_ge (Nat.pow_le_pow_right (by decide) le)) chain
-    omega
-  have large : 971 ≤ q := by omega
-  refine ⟨large, ?_⟩
+  have hi : D*K < C*q := by
+    have pow1 := Nat.pow_le_pow_left growth D
+    have pow2 := Nat.pow_lt_pow_left high (by omega : q ≠ 0)
+    have cancel : (2 : Nat)^(D*K) * L^(D*q) < 2^(C*q) * L^(D*q) := by
+      calc
+        (2 : Nat)^(D*K) * L^(D*q) = (2^K * L^q)^D := by
+          rw [mul_pow, ← pow_mul, ← pow_mul, Nat.mul_comm D K, Nat.mul_comm D q]
+        _ ≤ ((3*L+1)^q)^D := pow1
+        _ = ((3*L+1)^D)^q := by rw [← pow_mul, ← pow_mul, Nat.mul_comm q D]
+        _ < (2^C * L^D)^q := pow2
+        _ = 2^(C*q) * L^(D*q) := by rw [mul_pow, pow_mul, pow_mul]
+    have chain := Nat.lt_of_mul_lt_mul_right cancel
+    by_contra! le
+    exact (Nat.not_lt_of_ge (Nat.pow_le_pow_right (by decide) le)) chain
+  have gap : D*(A*q+1)+B ≤ B*(C*q) := by
+    calc
+      _ ≤ D*(B*K)+B :=
+        Nat.add_le_add_right (Nat.mul_le_mul_left D (Nat.succ_le_of_lt lo)) _
+      _ = B*(D*K+1) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left B (Nat.succ_le_of_lt hi)
+  rw [show D*(A*q+1)+B = (D*A)*q+(B+D) by ring,
+    show B*(C*q) = (D*A)*q+q by rw [← Nat.mul_assoc, adjacent, Nat.add_mul, one_mul]] at gap
+  exact ⟨by omega, lo, hi⟩
+
+set_option exponentiation.threshold 21000 in
+/-- This arithmetic illustration assumes the floor: it does not establish
+that a hypothetical cycle stays above it. -/
+theorem floor330750_conditional_clock {q K : Nat} (qpos : 0 < q)
+    (strict : 3 ^ q < 2 ^ K) (growth : 2^K * 330750^q ≤ 992251^q) :
+    1636 ≤ q ∧ 2593 ≤ K := by
+  obtain ⟨qbig, lo, _⟩ := floor_growth_farey_transfer
+    (L := 330750) (A := 1054) (B := 665) (C := 1539) (D := 971)
+    qpos (by decide) (by decide) strict growth (by decide) (by decide) (by decide)
+  exact ⟨qbig, by omega⟩
+
+/-- The growth inequality at a positive clock is impossible with zero odd
+steps: it would require `2^K ≤ 1`. -/
+private theorem oddClock_pos_of_growth {L q K : Nat}
+    (kp : 0 < K) (growth : 2^K * L^q ≤ (3*L+1)^q) : 0 < q := by
+  by_contra! nq
+  have q0 : q = 0 := by omega
+  have lower : (2 : Nat)^1 ≤ 2^K := Nat.pow_le_pow_right (by decide) (by omega)
+  simp [q0] at growth
+  simp at lower
   omega
+
+set_option exponentiation.threshold 6500 in
+/-- The special adjacent window for the first enlarged floor. -/
+theorem floor131072_farey_clock {q K : Nat} (kp : 0 < K)
+    (strict : 3^q < 2^K) (growth : 2^K * 131072^q ≤ 393217^q) :
+    971 ≤ q ∧ 1539 ≤ K := by
+  obtain ⟨big, lo, _⟩ := floor_growth_farey_transfer
+    (L := 131072) (A := 1054) (B := 665) (C := 485) (D := 306)
+    (oddClock_pos_of_growth (L := 131072) kp growth) (by decide) (by decide)
+    strict growth (by decide) (by decide) (by decide)
+  exact ⟨big, by omega⟩
 
 /-- The screened floor lifts the respective odd and accelerated clocks
 to 971 and 1539; their sum is the standard clock. -/
@@ -362,6 +392,88 @@ theorem forward_nonterminal_return_screened_clock_bounds_2510 {x K : Nat}
     rw [closed] at h
     exact Nat.le_of_mul_le_mul_right h xp
   obtain ⟨big, long⟩ := floor131072_farey_clock kp strict growth
+  rw [adaptiveRawOrderClock_eq,Nat.add_sub_cancel_left]
+  exact ⟨big,long⟩
+
+
+private def dropsWithin (fuel low x : Nat) : Bool :=
+  if x < low then true else
+  match fuel with
+  | 0 => false
+  | k+1 => dropsWithin k low (Tc x)
+
+private theorem dropsWithin_sound {fuel low x : Nat} (h : dropsWithin fuel low x = true) :
+    ∃ j, TcIter j x < low := by
+  induction fuel generalizing x with
+  | zero =>
+    by_cases hx : x < low
+    · exact ⟨0, hx⟩
+    · simp [dropsWithin, hx] at h
+  | succ fuel ih =>
+    by_cases hx : x < low
+    · exact ⟨0, hx⟩
+    · have next : dropsWithin fuel low (Tc x) = true := by simpa [dropsWithin, hx] using h
+      obtain ⟨j, drop⟩ := ih next
+      exact ⟨1+j, by rw [TcIter_add_bridge]; exact drop⟩
+
+private def page330752 (p : Nat) : Bool :=
+  (List.range 60).all fun t => seatMinimumResidues8.all fun r =>
+    let x := 256 * (512 + 60 * p + t) + r
+    dropsWithin 164 x x
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 16000000 in
+private theorem page330752_check (p : Nat) (hp : p < 13) : page330752 p = true := by
+  interval_cases p <;> decide +kernel
+
+theorem forward_minimum_avoiding_one_floor330752 {y : Nat}
+    (pos : 0 < y) (least : ∀ j, y ≤ TcIter j y) (avoids : ∀ j, TcIter j y ≠ 1) :
+    330752 ≤ y := by
+  by_contra! top
+  have low := forward_minimum_avoiding_one_floor131072 pos least avoids
+  have mem := seatMinimumResidues8_necessary (by omega : 256 ≤ y) least
+  let i := y / 256 - 512
+  let p := i / 60
+  let t := i % 60
+  have hp : p < 13 := by dsimp [p, i]; omega
+  have ht : t ∈ List.range 60 := List.mem_range.mpr (Nat.mod_lt _ (by decide))
+  have eq := Nat.mod_add_div i 60
+  have hy := Nat.mod_add_div y 256
+  have rep : 256 * (512 + 60 * p + t) + y % 256 = y := by
+    change t + 60 * p = i at eq
+    dsimp [i] at eq
+    omega
+  have all := page330752_check p hp
+  unfold page330752 at all
+  have h := List.all_eq_true.mp (List.all_eq_true.mp all t ht) _ mem
+  change dropsWithin 164 (256 * (512 + 60*p + t) + y%256) (256 * (512 + 60*p + t) + y%256) = true at h
+  rw [rep] at h
+  obtain ⟨j, drop⟩ := dropsWithin_sound h
+  exact (Nat.not_lt_of_ge (least j)) drop
+
+/-- The new screen checks first strict descents, not full paths to one.
+The weaker floor 330750 already suffices for the adjacent window. -/
+theorem forward_nonterminal_return_screened_clock_bounds_4229 {x K : Nat}
+    (xp : 0 < x) (kp : 0 < K) (closed : TcIter K x = x)
+    (avoids : ∀ j < K, TcIter j x ≠ 1) :
+    1636 ≤ adaptiveRawOrderClock x K - K ∧ 2593 ≤ K := by
+  have no (j : Nat) : TcIter j x ≠ 1 := by
+    rw [forward_track_index_mod kp closed j]
+    exact avoids _ (Nat.mod_lt j kp)
+  obtain ⟨y,i,yi,_,least,bound⟩ := forward_closed_minimum closed
+  have pos : 0 < y := by
+    rw [← yi,TcIter_eq_citer]
+    exact CycleMinimal.citer_pos x xp _
+  have fy := forward_minimum_avoiding_one_floor330752 pos least
+    (fun j ↦ by rw [← yi,← TcIter_add_bridge]; exact no (i+j))
+  have floor (j : Nat) : 330750 ≤ TcIter j x := (by decide : 330750 ≤ 330752).trans (fy.trans (bound j))
+  let q := oddCount K x
+  have strict : 3^q < 2^K := forward_return_odd_ratio_subcritical xp kp closed
+  have growth : 2^K * 330750^q ≤ 992251^q := by
+    have h := forward_oddCount_upper_of_floor (fun j (_ : j < K) ↦ floor j)
+    rw [closed] at h
+    exact Nat.le_of_mul_le_mul_right h xp
+  obtain ⟨big, long⟩ := floor330750_conditional_clock (oddClock_pos_of_growth (L := 330750) kp growth) strict growth
   rw [adaptiveRawOrderClock_eq,Nat.add_sub_cancel_left]
   exact ⟨big,long⟩
 

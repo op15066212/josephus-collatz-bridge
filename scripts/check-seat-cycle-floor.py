@@ -24,6 +24,20 @@ def slowest_to_one(starts, fuel):
     return slowest
 
 
+def slowest_first_drop(starts, fuel):
+    slowest = (0, 0)
+    for start in starts:
+        x = start
+        for depth in range(1, fuel + 1):
+            x = step(x)
+            if x < start:
+                slowest = max(slowest, (depth, start))
+                break
+        else:
+            raise AssertionError(("failed to drop", start, fuel))
+    return slowest
+
+
 def first_not_excluded(floor, depth_limit):
     q = 0
     for depth in range(1, depth_limit + 1):
@@ -523,6 +537,20 @@ def main():
         raise AssertionError((len(enlarged), slowest3, first3, low, high, determinant))
     print(f"floor 131072: {len(enlarged)} additional starts hit 1; slowest {slowest3}")
     print(f"floor 131072: exact ratio window, first feasible counts K={first3[0]}, q={first3[1]}")
+
+    drop_candidates = [256 * t + r for t in range(512, 1292) for r in mask]
+    slowest_drop = slowest_first_drop(drop_candidates, 164)
+    first4 = first_not_excluded(330750, 2593)
+    floor = 330750
+    upper = (3 * floor + 1)**971 < 2**1539 * floor**971
+    boundary = (3 * (floor - 1) + 1)**971 >= 2**1539 * (floor - 1)**971
+    adjacent = 1539 * 665 - 1054 * 971 == 1
+    if (len(drop_candidates), slowest_drop, first4, upper, boundary, adjacent) != (
+        14820, (164, 270271), (2593, 1636), True, True, True
+    ):
+        raise AssertionError((len(drop_candidates), slowest_drop, first4, upper, boundary, adjacent))
+    print(f"floor 330752: {len(drop_candidates)} additional starts strictly drop; slowest {slowest_drop}")
+    print(f"floor 330750: exact ratio window, first feasible counts K={first4[0]}, q={first4[1]}")
 
 
 if __name__ == "__main__":
