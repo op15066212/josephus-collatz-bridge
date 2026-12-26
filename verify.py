@@ -1067,6 +1067,8 @@ REQUIRED = (
     'JosephusCircleRecovery.CircleReduction.positive_lift_prefix_divisor_cutoff',
     'JosephusCircleRecovery.CircleReduction.positive_lift_prefix_exact_divisor',
     'JosephusCircleRecovery.CircleReduction.inverse_exists_smaller_iff_max_depth',
+    'JosephusCircleRecovery.CircleReduction.inverse_numerator_le_of_seed_lt',
+    'JosephusCircleRecovery.CircleReduction.inverse_numerator_sharp',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.paired_inverse_floor',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.double_floor',
     'JosephusCircleRecovery.CircleReduction.LeastEscape.lifted_inverse_floor',

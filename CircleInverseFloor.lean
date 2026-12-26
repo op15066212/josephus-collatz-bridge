@@ -513,4 +513,41 @@ theorem inverse_exists_smaller_iff_max_depth (n r : Nat) (hn : 0 < n) :
   · rintro ⟨kp, lt⟩
     exact ⟨K, W, kp, wp, exactK, lt⟩
 
+/-- Every numerator of an exact inverse with a seed strictly below a
+threshold of at most L+1 bits is bounded by 3^L. -/
+theorem inverse_numerator_le_of_seed_lt (L r k w : Nat) (hw : 0 < w)
+    (hr : r < 2^(L+1)) (h : 2^k*w-1 < r) : 3^k*w ≤ 3^L := by
+  have pk : 0 < (2:Nat)^k := Nat.pow_pos (by decide)
+  have hn : (2:Nat)^k*w < 2^(L+1) := by omega
+  have boundk : k ≤ L := by
+    by_contra! noise
+    have p := Nat.pow_le_pow_right (by decide : 0 < (2:Nat)) (show L+1 ≤ k by omega)
+    exact (not_lt_of_ge (p.trans (Nat.le_mul_of_pos_right _ hw))) hn
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le boundk
+  have hwlt : w < (2:Nat)^(d+1) := by
+    rw [show k+d+1 = k+(d+1) by omega, pow_add] at hn
+    exact Nat.lt_of_mul_lt_mul_left hn
+  have comp (d : Nat) : (2:Nat)^(d+1) ≤ 3^d + 1 := by
+    induction d with
+    | zero => decide
+    | succ d ih =>
+      rw [pow_succ 2 (d+1), pow_succ 3 d]
+      have hp : 0 < (3:Nat)^d := Nat.pow_pos (by decide)
+      omega
+  rw [pow_add]
+  exact Nat.mul_le_mul_left _ (by have h := comp d; omega)
+
+/-- The numerator bound is attained when the threshold straddles the two
+consecutive binary powers. This is sharp for unrestricted numerators, not for a fixed orbit. -/
+theorem inverse_numerator_sharp (L r : Nat) (low : 2^L ≤ r)
+    (high : r < 2^(L+1)) :
+    (∃ k w : Nat, 0 < w ∧ 2^k*w-1 < r ∧ 3^k*w = 3^L) ∧
+    (∀ k w : Nat, 0 < w → 2^k*w-1 < r → 3^k*w ≤ 3^L) := by
+  refine ⟨⟨L, 1, Nat.one_pos, ?_, by simp⟩, ?_⟩
+  · have p : 0 < (2:Nat)^L := Nat.pow_pos (by decide)
+    rw [Nat.mul_one]
+    omega
+  · intro k w wp h
+    exact inverse_numerator_le_of_seed_lt L r k w wp high h
+
 end JosephusCircleRecovery.CircleReduction
