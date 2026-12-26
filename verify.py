@@ -1143,6 +1143,14 @@ REQUIRED = (
     'OddMeetingCapacity.replay_clock_need',
     'PaddedCycleCatalogue.trim_zero_suffix',
     'PaddedCycleCatalogue.clears_iff_last_positive_cores',
+    'CircleMeetingSearch.representative_at_horizon',
+    'CircleMeetingSearch.boundedCircleMeeting_iff',
+    'CircleMeetingSearch.boundedSmallerCircleMeeting_iff',
+    'CircleMeetingSearch.collatz_iff_exhaustive_capacity_search',
+    'CircleMeetingSearch.budget_fixtures',
+    'CircleMeetingSearch.mem_scanUntilExit_iff',
+    'CircleMeetingSearch.meetingScan_iff',
+    'CircleMeetingSearch.compact_meeting_fixtures',
 )
 
 

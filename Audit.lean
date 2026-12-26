@@ -45,6 +45,7 @@ import InverseClockChecker
 import PaddedCycleCore
 import OddMeetingCapacity
 import PaddedCycleCatalogue
+import CircleMeetingSearch
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -2319,3 +2320,20 @@ import SelectedResidueDescent
 #print axioms PaddedCycleCatalogue.trim_zero_suffix
 #check PaddedCycleCatalogue.clears_iff_last_positive_cores
 #print axioms PaddedCycleCatalogue.clears_iff_last_positive_cores
+
+#check CircleMeetingSearch.representative_at_horizon
+#print axioms CircleMeetingSearch.representative_at_horizon
+#check CircleMeetingSearch.boundedCircleMeeting_iff
+#print axioms CircleMeetingSearch.boundedCircleMeeting_iff
+#check CircleMeetingSearch.boundedSmallerCircleMeeting_iff
+#print axioms CircleMeetingSearch.boundedSmallerCircleMeeting_iff
+#check CircleMeetingSearch.collatz_iff_exhaustive_capacity_search
+#print axioms CircleMeetingSearch.collatz_iff_exhaustive_capacity_search
+#check CircleMeetingSearch.budget_fixtures
+#print axioms CircleMeetingSearch.budget_fixtures
+#check CircleMeetingSearch.mem_scanUntilExit_iff
+#print axioms CircleMeetingSearch.mem_scanUntilExit_iff
+#check CircleMeetingSearch.meetingScan_iff
+#print axioms CircleMeetingSearch.meetingScan_iff
+#check CircleMeetingSearch.compact_meeting_fixtures
+#print axioms CircleMeetingSearch.compact_meeting_fixtures
