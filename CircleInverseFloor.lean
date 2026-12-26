@@ -434,4 +434,51 @@ theorem positive_lift_prefix_divisor_cutoff (j k e u w s : Nat)
   obtain ⟨sh, de, cap⟩ := positive_lift_residual_divisor_cutoff j h e u w s jp ep up wp du wit drop
   exact ⟨by omega, de, cap⟩
 
+/-- A shrinking positive inverse lift has the same exact ternary factor in
+its lift quotient as in the normalized seed. -/
+theorem positive_lift_prefix_exact_divisor (j k e u w s : Nat)
+    (jp : 0 < j) (ep : 0 < e) (up : 0 < u) (wp : 0 < w)
+    (du : (3:Nat)^s ∣ u) (un : ¬ (3:Nat)^(s+1) ∣ u)
+    (wit : 2^e*citer (2*j) (2^j*u-1)+1 = 3^k*w)
+    (drop : 2^k*w-1 < 2^j*u-1) :
+    2*3^(j+s-1) ∣ e ∧ ¬ 2*3^(j+s) ∣ e := by
+  obtain ⟨depth, lower, _⟩ := positive_lift_prefix_divisor_cutoff j k e u w s jp ep up wp du wit drop
+  refine ⟨lower, ?_⟩
+  rintro ⟨m, em⟩
+  let t := (3:Nat)^(j+s)*m
+  have et : e = 2*t := by rw [em]; dsimp [t]; ring
+  have tp : t ≠ 0 := by intro hz; rw [hz] at et; omega
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have hv : padicValNat 3 ((4:Nat)^t-1) = 1 + padicValNat 3 t := by
+    simpa using padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1)
+      (by decide) (by decide) (by decide) (by decide) tp
+  have vt : j+s ≤ padicValNat 3 t :=
+    (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) tp).mp (dvd_mul_right _ _)
+  have nt : (4:Nat)^t-1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow tp (by decide))
+  have de : (3:Nat)^(j+(s+1)) ∣ 2^e-1 := by
+    rw [et, pow_mul]
+    change (3:Nat)^(j+(s+1)) ∣ 4^t-1
+    exact (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) nt).mpr (by omega)
+  rw [paired_inverse_chain j u up] at wit
+  have hp : 0 < (3:Nat)^j*u := Nat.mul_pos (by positivity) up
+  have lin := Nat.mul_add (2^e) ((3:Nat)^j*u-1) 1
+  rw [show (3:Nat)^j*u-1+1 = 3^j*u by omega, Nat.mul_one] at lin
+  have epow : 0 < (2:Nat)^e := by positivity
+  have sub : (2:Nat)^e - 1 + 1 = 2^e := Nat.sub_add_cancel epow
+  have eq : (3:Nat)^j*(u*2^e) = (2^e-1)+3^k*w := by
+    rw [show (3:Nat)^j*(u*2^e) = 2^e*(3^j*u) by ring]
+    omega
+  have db : (3:Nat)^(j+(s+1)) ∣ 3^j*(u*2^e) := by
+    rw [eq]
+    exact Nat.dvd_add de (dvd_mul_of_dvd_left (Nat.pow_dvd_pow 3 (by omega)) _)
+  rw [pow_add] at db
+  obtain ⟨q, hq⟩ := db
+  have dprod : (3:Nat)^(s+1) ∣ u*2^e := by
+    refine ⟨q, ?_⟩
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < (3:Nat)^j by positivity)
+    simpa only [Nat.mul_assoc] using hq
+  have co : Nat.Coprime ((3:Nat)^(s+1)) ((2:Nat)^e) :=
+    Nat.coprime_pow_primes _ _ (by decide) (by decide) (by decide)
+  exact un (co.dvd_of_dvd_mul_right dprod)
+
 end JosephusCircleRecovery.CircleReduction
