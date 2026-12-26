@@ -39,6 +39,12 @@ import CircleAffineMillion
 import CircleOrbitBarrier
 import CircleInverseFloor
 import CircleLogClock
+import SingleRunCycles
+import IntegerClockBudget
+import InverseClockChecker
+import PaddedCycleCore
+import OddMeetingCapacity
+import PaddedCycleCatalogue
 import ChainReadingWords
 import SelectedResidueDescent
 
@@ -2246,3 +2252,70 @@ import SelectedResidueDescent
 #print axioms ChainReading.seatMixedResidue_word
 #check ChainReading.seatMixedResidue_large_lifts
 #print axioms ChainReading.seatMixedResidue_large_lifts
+
+#check SingleRunCycles.singleRun_cycle_iff
+#print axioms SingleRunCycles.singleRun_cycle_iff
+#check SingleRunCycles.singleRun_clock_coprime
+#print axioms SingleRunCycles.singleRun_clock_coprime
+#check SingleRunCycles.singleRun_unique_zero_tail
+#print axioms SingleRunCycles.singleRun_unique_zero_tail
+#check SingleRunCycles.singleRun_rotation_power_forbidden
+#print axioms SingleRunCycles.singleRun_rotation_power_forbidden
+#check SingleRunCycles.even_run_odd_zero_tail_forbidden
+#print axioms SingleRunCycles.even_run_odd_zero_tail_forbidden
+#check SingleRunCycles.replay_fixtures
+#print axioms SingleRunCycles.replay_fixtures
+#check ShortcutClockBarrier.has_log_clock_weights_iff
+#print axioms ShortcutClockBarrier.has_log_clock_weights_iff
+#check ShortcutClockBarrier.log_clock_barrier_of_integer_budget
+#print axioms ShortcutClockBarrier.log_clock_barrier_of_integer_budget
+#check ShortcutClockBarrier.log_clock_barrier_symmetric_188_243
+#print axioms ShortcutClockBarrier.log_clock_barrier_symmetric_188_243
+#check ShortcutClockBarrier.no_weights_symmetric_188_242
+#print axioms ShortcutClockBarrier.no_weights_symmetric_188_242
+#check InverseClockChecker.boundedSmallerMeeting_iff
+#print axioms InverseClockChecker.boundedSmallerMeeting_iff
+#check InverseClockChecker.boundedSmallerMeeting_false_iff
+#print axioms InverseClockChecker.boundedSmallerMeeting_false_iff
+#check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
+#print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
+#check InverseClockChecker.witness_replay
+#print axioms InverseClockChecker.witness_replay
+
+#check PaddedCycleCore.padded_start_iff
+#print axioms PaddedCycleCore.padded_start_iff
+#check PaddedCycleCore.padded_cycle_iff
+#print axioms PaddedCycleCore.padded_cycle_iff
+#check PaddedCycleCore.padded_den_bound_screened
+#print axioms PaddedCycleCore.padded_den_bound_screened
+#check PaddedCycleCore.small_core_excludes_all_padding
+#print axioms PaddedCycleCore.small_core_excludes_all_padding
+#check PaddedCycleCore.short_core_excludes_all_padding
+#print axioms PaddedCycleCore.short_core_excludes_all_padding
+#check PaddedCycleCore.zero_tail_le_screened_budget
+#print axioms PaddedCycleCore.zero_tail_le_screened_budget
+#check PaddedCycleCore.finiteCoreCheck_iff
+#print axioms PaddedCycleCore.finiteCoreCheck_iff
+#check PaddedCycleCore.sample_two_runs_all_padding
+#print axioms PaddedCycleCore.sample_two_runs_all_padding
+#check PaddedCycleCore.padded_fixtures
+#print axioms PaddedCycleCore.padded_fixtures
+
+#check OddMeetingCapacity.capacity_add
+#print axioms OddMeetingCapacity.capacity_add
+#check OddMeetingCapacity.capacity_repeat
+#print axioms OddMeetingCapacity.capacity_repeat
+#check OddMeetingCapacity.exists_odd_meeting_same_capacity
+#print axioms OddMeetingCapacity.exists_odd_meeting_same_capacity
+#check OddMeetingCapacity.circle_meeting_iff_standard_budget
+#print axioms OddMeetingCapacity.circle_meeting_iff_standard_budget
+#check OddMeetingCapacity.smaller_positive_meeting_to_circle
+#print axioms OddMeetingCapacity.smaller_positive_meeting_to_circle
+#check OddMeetingCapacity.collatz_iff_exhaustive_circle_meetings
+#print axioms OddMeetingCapacity.collatz_iff_exhaustive_circle_meetings
+#check OddMeetingCapacity.replay_clock_need
+#print axioms OddMeetingCapacity.replay_clock_need
+#check PaddedCycleCatalogue.trim_zero_suffix
+#print axioms PaddedCycleCatalogue.trim_zero_suffix
+#check PaddedCycleCatalogue.clears_iff_last_positive_cores
+#print axioms PaddedCycleCatalogue.clears_iff_last_positive_cores
