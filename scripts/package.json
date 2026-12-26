@@ -7,9 +7,9 @@
     "test": "node build-reader.mjs --check && node test-ranking.mjs"
   },
   "devDependencies": {
-    "@tanstack/table-core": "8.21.3",
+    "@tanstack/table-core": "9.3.8",
     "axe-core": "4.14.1",
-    "markdown-it": "15.1.1",
+    "markdown-it": "15.2.1",
     "playwright": "1.66.1"
   }
 }

@@ -1,8 +1,12 @@
 // 浏览器回归：node scripts/test-ranking.mjs [页面路径或网址 ...]
 // 在 scripts/ 执行 npm ci --ignore-scripts，测试使用本机 Chrome。
 import assert from 'node:assert/strict';
-import {createTable, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues,
-  getFilteredRowModel} from '@tanstack/table-core';
+import {
+  constructTable, tableFeatures, columnFacetingFeature, columnFilteringFeature,
+  createCoreRowModel, createFilteredRowModel, createFacetedRowModel,
+  createFacetedUniqueValues, filterFns,
+} from '@tanstack/table-core';
+import {storeReactivityBindings} from '@tanstack/table-core/store-reactivity-bindings';
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -85,12 +89,16 @@ async function compareFacets(frame) {
     {level:'4',direction:'下降与停时'}, {level:'5'}, {kind:'应用'}, {time:true,level:'3'}];
   if (isPublic) samples.push({recent:true}, {recent:true, time:true});
   for (const {time,...chosen} of samples) {
-    const table = createTable({
+    const table = constructTable({
       data: time ? data.filter(c=>['topic-31','topic-45'].includes(c.id)) : data,
       columns: ['direction','kind','recent','level'].map(accessorKey=>({accessorKey,filterFn:'equals'})),
       state: {columnFilters:Object.entries(chosen).map(([id,value])=>({id,value}))},
-      getCoreRowModel:getCoreRowModel(), getFilteredRowModel:getFilteredRowModel(),
-      getFacetedRowModel:getFacetedRowModel(), getFacetedUniqueValues:getFacetedUniqueValues(),
+      features: tableFeatures({
+        coreReactivityFeature:storeReactivityBindings(), columnFilteringFeature, columnFacetingFeature,
+        filterFns: {equals:filterFns.equals},
+        coreRowModel:createCoreRowModel(), filteredRowModel:createFilteredRowModel(),
+        facetedRowModel:createFacetedRowModel(), facetedUniqueValues:createFacetedUniqueValues(),
+      }),
     });
     const actual = await frame.evaluate(({time,chosen}) => {
       document.querySelector('#reset').click();
@@ -108,7 +116,8 @@ async function compareFacets(frame) {
     for(const id of ['direction','kind']) {
       const col=table.getColumn(id), counts=col.getFacetedUniqueValues();
       assert.equal(actual[id][''],col.getFacetedRowModel().rows.length);
-      for (const [value,n] of Object.entries(actual[id])) if(value) assert.equal(n,counts.get(value)||0);
+      for (const [value,n] of Object.entries(actual[id])) if(value)
+        assert.equal(n,counts.get(value)||0, JSON.stringify({time, chosen, id, value, expected:[...counts]}));
     }
   }
   await frame.locator('#reset').click();
