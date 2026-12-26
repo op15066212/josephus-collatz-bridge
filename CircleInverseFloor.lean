@@ -481,4 +481,36 @@ theorem positive_lift_prefix_exact_divisor (j k e u w s : Nat)
     Nat.coprime_pow_primes _ _ (by decide) (by decide) (by decide)
   exact un (co.dvd_of_dvd_mul_right dprod)
 
+/-- Among exact inverses of one positive lifted numerator, the maximal
+ternary depth minimizes the seed. Thus testing a fixed lift needs one depth. -/
+theorem inverse_exists_smaller_iff_max_depth (n r : Nat) (hn : 0 < n) :
+    (∃ k w : Nat, 0 < k ∧ 0 < w ∧ n = 3^k*w ∧ 2^k*w-1 < r) ↔
+    0 < padicValNat 3 n ∧ 2^(padicValNat 3 n)*(n/3^(padicValNat 3 n))-1 < r := by
+  let K := padicValNat 3 n
+  let W := n/3^K
+  change (∃ k w : Nat, 0 < k ∧ 0 < w ∧ n = 3^k*w ∧ 2^k*w-1 < r) ↔
+    0 < K ∧ 2^K*W-1 < r
+  have exactK : n = 3^K*W := (Nat.mul_div_cancel' (pow_padicValNat_dvd (p := 3) (n := n))).symm
+  have wp : 0 < W := by
+    apply Nat.pos_of_ne_zero
+    intro hz
+    rw [hz, Nat.mul_zero] at exactK
+    exact (Nat.ne_of_gt hn) exactK
+  constructor
+  · rintro ⟨k, w, kp, _, hk, lt⟩
+    have divk : (3:Nat)^k ∣ n := ⟨w, hk⟩
+    have le : k ≤ K := (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) (by omega : n ≠ 0)).mp divk
+    have Kp : 0 < K := by omega
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le le
+    have mul_eq : (3:Nat)^k*w = 3^k*(3^d*W) := by rw [← hk, exactK, hd, pow_add, Nat.mul_assoc]
+    have p3 : 0 < (3:Nat)^k := Nat.pow_pos (by decide)
+    have eq := Nat.eq_of_mul_eq_mul_left p3 mul_eq
+    have cmp : (2:Nat)^d*W ≤ 3^d*W := Nat.mul_le_mul_right W (Nat.pow_le_pow_left (by decide) d)
+    have bound : (2:Nat)^K*W ≤ 2^k*w := by
+      rw [eq, hd, pow_add, Nat.mul_assoc]
+      exact Nat.mul_le_mul_left _ cmp
+    exact ⟨Kp, (Nat.sub_le_sub_right bound 1).trans_lt lt⟩
+  · rintro ⟨kp, lt⟩
+    exact ⟨K, W, kp, wp, exactK, lt⟩
+
 end JosephusCircleRecovery.CircleReduction
