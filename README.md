@@ -36,7 +36,9 @@
 
 ## 复现与限制
 
-推荐使用 [Git](https://git-scm.com/)、[elan 4.5.0](https://github.com/leanprover/elan/releases/tag/v4.5.0) 与 [CPython 3.15.3](https://www.python.org/downloads/release/python-3153/)。Lean、Lake 与 Mathlib 按 [工具链](lean-toolchain) 和 [精确锁文件](lake-manifest.json) 配套加载，无需手改全局默认值。重建阅读页另用 Node.js 26.15.1 LTS 和 npm 12.2.3。克隆后在仓库根目录运行：
+推荐使用 [Git](https://git-scm.com/)、[elan 4.5.0](https://github.com/leanprover/elan/releases/tag/v4.5.0) 与 [CPython 3.15.3](https://www.python.org/downloads/release/python-3153/)。Lean、Lake 与 Mathlib 按 [工具链](lean-toolchain) 和 [精确锁文件](lake-manifest.json) 配套加载，无需手改全局默认值。重建阅读页另用 Node.js 26.15.1 LTS 和 npm 12.2.3。
+
+以下命令在仓库根目录运行。Windows 若 `python3` 指向应用商店，改用已验证的 Python 解释器路径。若已由 mise 管理 Python，可先运行 `mise exec python -- python --version` 核实版本，再将下方的 `python3` 替换为 `mise exec python -- python`。
 
     lake exe cache get
     lake build
