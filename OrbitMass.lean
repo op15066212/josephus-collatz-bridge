@@ -4293,6 +4293,24 @@ private theorem avoid100000 {x : ℕ} (pos : 0 < x) (avoid : ∀ t, citer t x �
     omega
 #print axioms avoid100000
 
+-- 先对任意指数证明实数对数界，只让内核计算封闭的自然数不等式。
+-- 这样 elaborator 和正性检查都不必展开数万次实数乘法。
+private theorem log_pow_ratio_upper (a b i j p q : ℕ) (ha : 0 < a) (hb : 0 < b)
+    (hq : 0 < q) (cert : a^i * q < p * b^j) :
+    (i:ℝ) * log a - (j:ℝ) * log b < (p:ℝ) / q - 1 := by
+  have h := log_le_sub_one_of_pos (show (0:ℝ) < (a:ℝ)^i / (b:ℝ)^j by positivity)
+  rw [log_div (by positivity) (by positivity), log_pow, log_pow] at h
+  have u : (a:ℝ)^i / (b:ℝ)^j < (p:ℝ) / q := by
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    exact_mod_cast cert
+  exact h.trans_lt (sub_lt_sub_right u 1)
+
+private theorem log_pow_compare (i j : ℕ) (cert : (2:ℕ)^i < 3^j) :
+    (i:ℝ) * log 2 < (j:ℝ) * log 3 := by
+  have h := log_lt_log (by positivity) (show (2:ℝ)^i < 3^j by exact_mod_cast cert)
+  rw [log_pow, log_pow] at h
+  exact h
+
 /-- 25 块至多比基准多一次，26 块至少多一次。 -/
 theorem reset_band_25 {x o y : ℕ} (w : Walk x o (25*38) y) (pos : 0 < x)
     (avoid : ∀ t, citer t x ≠ 1) : resets (o+25*38) x ≤ 276 := by
@@ -4302,16 +4320,12 @@ theorem reset_band_25 {x o y : ℕ} (w : Walk x o (25*38) y) (pos : 0 < x)
   have u := reset_window_bound w (by decide : 0 < 67000) high
   have d : 0 < log 3-log 2 := sub_pos.mpr (log_lt_log (by norm_num) (by norm_num))
   have eq : resetRate*(log 3-log 2) = 2*(log 3-log 2)-log 2 := by unfold resetRate;field_simp
-  have g := log_le_sub_one_of_pos (show (0:ℝ)<3^1624/2^2574 by positivity)
-  rw [log_div (by positivity) (by positivity),log_pow,log_pow] at g
+  have l := log_pow_ratio_upper 3 2 1624 2574 9857 10000
+    (by decide) (by decide) (by decide) (by decide +kernel)
   by_contra! many
   have v := mul_le_mul_of_nonneg_right (show (277:ℝ) ≤ resets (o+25*38) x by exact_mod_cast many) d.le
-  have r : (3:ℝ)^1624/2^2574 < 9857/10000 := by
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    exact_mod_cast (by decide +kernel : (3:ℕ)^1624*10000 < 9857*2^2574)
-  push_cast at g
+  push_cast at l
   norm_num at u v
-  have l := g.trans_lt (sub_lt_sub_right r 1)
   linarith only [u,v,l,eq]
 #print axioms reset_band_25
 
@@ -4338,8 +4352,7 @@ theorem short_band {x o y k : ℕ} (w : Walk x o (k*38) y) (pos : 0 < x)
 
 private theorem rate26 : (11:ℝ)*26+1 < resetRate*(26*38) := by
   have d : 0 < log 3-log 2 := sub_pos.mpr (log_lt_log (by norm_num) (by norm_num))
-  have v := log_lt_log (by positivity) (show (2:ℝ)^2677 < 3^1689 by exact_mod_cast (by decide +kernel : (2:ℕ)^2677 < 3^1689))
-  rw [log_pow,log_pow] at v
+  have v := log_pow_compare 2677 1689 (by decide +kernel)
   push_cast at v
   unfold resetRate;field_simp;linarith only [v]
 
@@ -5881,17 +5894,10 @@ private theorem gap179 : 102/100000 < 485*log 2-306*log 3 ∧ 485*log 2-306*log 
 
 
 private theorem gap389 : 436/10000000 < 665*log 3-1054*log 2 ∧ 665*log 3-1054*log 2 < 437/10000000 := by
-  have a := log_le_sub_one_of_pos (show (0:ℝ)<2^1054/3^665 by positivity)
-  have b := log_le_sub_one_of_pos (show (0:ℝ)<3^665/2^1054 by positivity)
-  rw [log_div (by positivity) (by positivity),log_pow,log_pow] at a b
-  have u : (2:ℝ)^1054/3^665 < 9999564/10000000 := by
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    exact_mod_cast (by decide +kernel : (2:ℕ)^1054*10000000 < 9999564*3^665)
-  have v : (3:ℝ)^665/2^1054 < 10000437/10000000 := by
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    exact_mod_cast (by decide +kernel : (3:ℕ)^665*10000000 < 10000437*2^1054)
-  have e := a.trans_lt (sub_lt_sub_right u 1)
-  have f := b.trans_lt (sub_lt_sub_right v 1)
+  have e := log_pow_ratio_upper 2 3 1054 665 9999564 10000000
+    (by decide) (by decide) (by decide) (by decide +kernel)
+  have f := log_pow_ratio_upper 3 2 665 1054 10000437 10000000
+    (by decide) (by decide) (by decide) (by decide +kernel)
   push_cast at e f
   constructor <;> linarith only [e,f]
 
@@ -9448,21 +9454,15 @@ theorem overrun_minimum {x o s y M : ℕ} (w : Walk x o s y) (mp : 0<M)
 
 set_option exponentiation.threshold 80000 in
 private theorem gap27767 : 109/10000000 < 75235*log 2-47468*log 3 := by
-  have h := log_le_sub_one_of_pos (show (0:ℝ)<3^47468/2^75235 by positivity)
-  rw [log_div (by positivity) (by positivity),log_pow,log_pow] at h
-  have u : (3:ℝ)^47468/2^75235 < 9999891/10000000 := by
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    exact_mod_cast (by decide +kernel : (3:ℕ)^47468*10000000 < 9999891*2^75235)
-  push_cast at h;linarith only [h,u]
+  have h := log_pow_ratio_upper 3 2 47468 75235 9999891 10000000
+    (by decide) (by decide) (by decide) (by decide +kernel)
+  push_cast at h; linarith only [h]
 
 set_option exponentiation.threshold 80000 in
 private theorem gap18641 : 72/10000000 < 31867*log 3-50508*log 2 := by
-  have h := log_le_sub_one_of_pos (show (0:ℝ)<2^50508/3^31867 by positivity)
-  rw [log_div (by positivity) (by positivity),log_pow,log_pow] at h
-  have u : (2:ℝ)^50508/3^31867 < 9999928/10000000 := by
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    exact_mod_cast (by decide +kernel : (2:ℕ)^50508*10000000 < 9999928*3^31867)
-  push_cast at h;linarith only [h,u]
+  have h := log_pow_ratio_upper 2 3 50508 31867 9999928 10000000
+    (by decide) (by decide) (by decide) (by decide +kernel)
+  push_cast at h; linarith only [h]
 
 private theorem next_gap_cost {s a : ℕ} (sp : 0<s) (short : s<46408)
     (lo : -(1/1000000:ℝ) ≤ (s:ℝ)*log 2-a*(log 3-log 2))
