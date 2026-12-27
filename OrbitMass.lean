@@ -18,6 +18,10 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 用 k 步加速轨道的奇数轮计数二分：奇数轮多的起点由加权和控制；
 其余按奇数轮数、终点联合编码。本节不使用无理性指数假设。 -/
 namespace OrbitMass
+
+-- 4.37.1 下，多处实数幂的类型转换、正性判定与检查器超过默认递归深度。
+-- 仅增加本模块的 elaborator 深度；不关闭 lint，也不改变内核与公理检查。
+set_option maxRecDepth 8192
 open Accelerated CollatzIterate Finset
 
 private theorem shift (k x u : ℕ) :
