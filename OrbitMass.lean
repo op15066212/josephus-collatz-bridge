@@ -528,7 +528,7 @@ private theorem cross {r : ℕ} (rp : 0 < r) {s h : ℕ} (low : (10*r+3)*3^h ≤
     (lo : ((20*r)-n)*x ≤ (10*r)*D 3 i) (base : x ≤ D 3 i) (hi : D 3 i ≤ 2*x) :
     ∃ t, (r-1)*citer t x ≤ r*J 3 (citer t x) := by
   induction n using Nat.strong_induction_on generalizing x i with
-  | h n ih =>
+  | _ n ih =>
     obtain ⟨o,y,w⟩ := blocks s x
     let j := i+o-h
     have idx : i+o=j+h := by unfold j; omega
@@ -1056,7 +1056,7 @@ theorem collatz_iff_reset_descent :
   intro desc n pos
   have solve (x : ℕ) (hp : 0 < x) (r : reset x) : ∃ t, citer t x = 1 := by
     induction x using Nat.strong_induction_on with
-    | h x ih =>
+    | _ x ih =>
       by_cases one : x=1
       · exact ⟨0,one⟩
       obtain ⟨y,t,hy,lt,ry,e⟩ := desc x (by omega) r
@@ -1678,7 +1678,7 @@ theorem excess_deadline {x o s y : ℕ} (w : Walk x o s y) (pos : 0 < x)
 private theorem odd_end_walk (t x : ℕ) (hit : citer t x % 2 = 1) :
     ∃ o s, Walk x o s (citer t x) ∧ 2*o+s=t := by
   induction t using Nat.strong_induction_on generalizing x with
-  | h t ih =>
+  | _ t ih =>
     cases t with
     | zero => exact ⟨0,0,.done x,rfl⟩
     | succ t =>
@@ -3235,7 +3235,7 @@ theorem repeat_after_trim {x o s y a b z i j p : ℕ} (pos : 0 < x)
 #print axioms repeat_after_trim
 private theorem half_count (p x : ℕ) : p ≤ 2*countEven p x+1 := by
   induction p using Nat.strong_induction_on generalizing x with
-  | h p ih =>
+  | _ p ih =>
     match p with
     | 0 => omega
     | 1 => omega
@@ -3276,7 +3276,7 @@ theorem pattern_spacing {x o s y a b z i j p : ℕ} (pos : 0 < x)
 
 private theorem digit_floor (p x : ℕ) : p ≤ 2*bits p x := by
   induction p using Nat.strong_induction_on generalizing x with
-  | h p ih =>
+  | _ p ih =>
     match p with
     | 0 => omega
     | 1 => have h : 0 < bits 1 x := bits_pos 0 x; omega
@@ -3347,7 +3347,7 @@ private theorem two_steps (x : ℕ) :
 private theorem orbit_ceiling (p x : ℕ) :
     2^p*(citer p x+2)^2 ≤ 6*3^p*(x+2)^2 := by
   induction p using Nat.strong_induction_on generalizing x with
-  | h p ih =>
+  | _ p ih =>
     match p with
     | 0 => simp [citer]
     | 1 =>
@@ -3515,7 +3515,7 @@ theorem collatz_iff_shadow :
     exact ⟨t,t+9,by omega,by rw [e]⟩
   intro h x pos
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | _ x ih =>
     by_cases e : x=1
     · exact ⟨0,e⟩
     obtain ⟨i,r,len,v⟩ := h x (by omega)
@@ -3913,7 +3913,7 @@ theorem exception_approx {i r x : ℕ} (big : 2 ≤ x) (rp : 0 < r)
 private theorem pair_loss (s : ℕ) (h : 2 ≤ s) :
     2^s*2^((s+1)/2)*3 ≤ 3^s*3^(s/2)*2 := by
   induction s using Nat.strong_induction_on with
-  | h s ih =>
+  | _ s ih =>
     by_cases z : s < 4
     · interval_cases s <;> decide
     obtain ⟨j,e⟩ := Nat.exists_eq_add_of_le (show 2 ≤ s by omega)
@@ -4270,7 +4270,7 @@ set_option maxHeartbeats 1200000 in
 private theorem avoid100000 {x : ℕ} (pos : 0 < x) (avoid : ∀ t, citer t x ≠ 1) : 100000 ≤ x := by
   have test : ∀ a : Fin 100, ∀ b : Fin 250, let n := 4*(a.val*250+b.val)+3; drops n 220 n = true := by decide +kernel
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | _ x ih =>
     by_contra! small
     have ne : x ≠ 1 := avoid 0
     have down : ∃ t, citer t x < x := by
@@ -6307,7 +6307,7 @@ theorem return_lattice {x n : ℕ} (pos : 0 < x) (avoid : ∀ t, citer t x ≠ 1
       resets (485*u+1054*v) (citer i x) = 52*u+113*v := by
   have ex (z : ℕ) (p : 0<z) : ∃ i, citer i z%2=1 := by
     induction z using Nat.strong_induction_on with
-    | h z ih =>
+    | _ z ih =>
       by_cases odd : z%2=1
       · exact ⟨0,odd⟩
       obtain ⟨i,h⟩ := ih (z/2) (by omega) (by omega)
@@ -6484,7 +6484,7 @@ private theorem trim_walk (n x : ℕ) :
     (∃ o s y, Walk x o s y ∧ 2*o+s=n) ∨
     (∃ o s y, Walk x o s y ∧ 2*o+s+1=n ∧ y%2=1) := by
   induction n using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  | _ n ih =>
     cases n with
     | zero => exact Or.inl ⟨0,0,x,.done _,rfl⟩
     | succ n =>
@@ -6900,7 +6900,7 @@ private theorem tiling_gain {x : ℕ} {t : ℕ → ℕ} (til : GainTiling x t) (
   apply (gain_iff_coeff _).mpr
   intro n
   induction n using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | _ n ih =>
     intro np
     have w := til.2.2 k
     let d := t (k+1)-t k
@@ -9836,7 +9836,7 @@ theorem record_slope {u N : ℕ} (up : 0<u)
     (best : ∀ j, 0<j → j≤N → resetFrac j ≤ resetFrac u) {s : ℕ} (sp : 0<s) (le : s≤N) :
     (s:ℝ)*(1-resetFrac u) ≤ u*(1-resetFrac s) := by
   induction s using Nat.strong_induction_on with
-  | h s ih =>
+  | _ s ih =>
     have a := best s sp le
     by_cases sm : s≤u
     · exact mul_le_mul (by exact_mod_cast sm) (sub_le_sub_left a 1)

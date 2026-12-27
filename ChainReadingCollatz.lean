@@ -1782,7 +1782,7 @@ theorem periodic_labels_realized_iff_stem_cycle (label : ℕ → ℕ) {a p : ℕ
       simp only [tag, eq]
     have agree (n : ℕ) : tag n = label n := by
       induction n using Nat.strong_induction_on with
-      | h n ih =>
+      | _ n ih =>
         by_cases na : n < a
         · have eq := List.ofFn_inj.mp ut
           exact (congrFun eq (⟨n, na⟩ : Fin a)).symm
@@ -1920,7 +1920,7 @@ theorem folded_orbit_eventually_unit {v label : ℕ → ℕ}
     ∃ a, ∀ i ≥ a, v i % 3 ≠ 0 := by
   have enter (n : ℕ) : ∀ i, v i = n → ∃ j ≥ i, v j % 3 ≠ 0 := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
       intro i e
       by_cases unit : v i % 3 ≠ 0
       · exact ⟨i, le_rfl, unit⟩

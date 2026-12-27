@@ -111,7 +111,7 @@ theorem seatBlock_repeats_iff_fixed (w : ℕ → Bool) (K x : ℕ) (hk : 0 < K) 
     have period := (forward_seat_order_period_iff_return x K).mpr back
     intro i
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | _ i ih =>
       by_cases h : i < K
       · rw [Nat.mod_eq_of_lt h,adaptiveOriginalSeat_rises_iff,pref i h]
         cases w i <;> decide

@@ -729,7 +729,7 @@ theorem exists_circleSweepRealizesOrbit_iff_eventually_periodic (x : ℕ) :
     have small : ∀ t, citer t x≤B := by
       intro t
       induction t using Nat.strong_induction_on with
-      | h t ih =>
+      | _ t ih =>
         by_cases ht : t<j
         · exact Finset.le_sup (f := fun t ↦ citer t x) (Finset.mem_range.mpr ht)
         · let m := t-j
@@ -999,7 +999,7 @@ private theorem circleOddSeatWalk_complete (N k r : ℕ)
     (fits : ∀ i≤k, (citer i r)%2=1 → firstSweepSeat 3 (citer i r)≤N) :
     CircleOddSeatWalk N (firstSweepSeat 3 r) (firstSweepSeat 3 (citer k r)) k := by
   induction k using Nat.strong_induction_on generalizing r with
-  | h k ih =>
+  | _ k ih =>
     have fit := fits 0 (Nat.zero_le _) odd
     by_cases zero : k=0
     · subst k
@@ -1325,7 +1325,7 @@ private theorem circleOddSeat_no_exit_of_repeat {N r T i j : ℕ}
     ∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | _ t ih =>
     intro ot
     by_cases before : t<j
     · exact fits t (by omega) ot
@@ -2166,7 +2166,7 @@ private theorem circleOddCyclePeak_all_odd_le {r p : ℕ} (h : CircleOddCyclePea
   rcases h with ⟨_,_,pos,ret,fit⟩
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | _ t ih =>
     intro ot
     by_cases early : t<p
     · exact fit t (by omega) ot
@@ -2259,7 +2259,7 @@ theorem circleOddCycleCheck_examples :
 theorem circleCycle_hits_odd (y : ℕ) (pos : 0<y) :
     ∃ t, citer t y%2=1 := by
   induction y using Nat.strong_induction_on with
-  | h y ih =>
+  | _ y ih =>
     by_cases odd : y%2=1
     · exact ⟨0,odd⟩
     · have step : collatz y=y/2 := collatz_even (by omega)
@@ -2344,7 +2344,7 @@ theorem circleOddCycleCheck_clear_iff_staying_hits_one (N : ℕ) :
       have fits : ∀ t, citer t r%2=1 → firstSweepSeat 3 (citer t r)≤N := by
         intro t
         induction t using Nat.strong_induction_on with
-        | h t ih =>
+        | _ t ih =>
           intro ot
           by_cases early : t<p
           · exact fit t (by omega) ot
@@ -2678,7 +2678,7 @@ every later state occurs strictly before the closing clock. -/
 theorem circleRepeat_representative {r i j : ℕ} (lt : i<j)
     (eq : citer i r=citer j r) (t : ℕ) : ∃ k<j, citer k r=citer t r := by
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | _ t ih =>
     by_cases small : t<j
     · exact ⟨t,small,rfl⟩
     · have join : j+(t-j)=t := by omega
@@ -3017,7 +3017,7 @@ private theorem circleOddOrbitFit_of_smaller_odd {r : ℕ}
     (y : ℕ) (pos : 0<y) (lt : y<r) :
     ∃ N, ∀ i, citer i y%2=1 → firstSweepSeat 3 (citer i y)≤N := by
   induction y using Nat.strong_induction_on with
-  | h y ih =>
+  | _ y ih =>
     by_cases oy : y%2=1
     · obtain ⟨N,yes⟩ := lower y lt oy
       exact ⟨N,(circleOddSeatStayCheck_iff oy).mp yes⟩

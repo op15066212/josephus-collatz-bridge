@@ -534,7 +534,7 @@ theorem bounded_of_repeat {n : ℕ} (dup : ¬ Function.Injective fun i => citer 
   refine ⟨(Finset.range b).sup (fun t => citer t n),?_⟩
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | _ t ih =>
     by_cases small : t < b
     · exact Finset.le_sup (f:=fun t => citer t n) (Finset.mem_range.mpr small)
     obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le (by omega : b ≤ t)

@@ -69,7 +69,7 @@ theorem seatBalancedWord_prefix_safe {k r : ℕ} (initial : seatPrefixSafe k r)
   change ∀ j≤N, 2^j ≤ 3^oddCount j x
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | _ j ih =>
     intro hN
     by_cases stem : j≤k
     · have same : SameForwardParity x r j := by

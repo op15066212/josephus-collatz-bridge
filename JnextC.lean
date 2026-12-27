@@ -225,7 +225,7 @@ theorem josephus_step_collatz_two_iterate_reaches_stable (n : Nat) :
     ∃ k, josephus_step_collatz_two_iterate k n = 0 ∨
       josephus_step_collatz_two_iterate k n % 4 ≠ 0 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     by_cases hn0 : n = 0
     · exact ⟨0, Or.inl (by simp [josephus_step_collatz_two_iterate, hn0])⟩
     by_cases hstable : n % 4 ≠ 0

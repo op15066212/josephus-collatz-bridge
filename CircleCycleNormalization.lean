@@ -122,7 +122,7 @@ theorem exact_word_of_even_boundary (t x : Nat) (pos : 0 < x) (even : x % 2 = 0)
     (last : citer t x % 2 = 0) (halving : t = 0 ∨ citer (t - 1) x % 2 = 0) :
     ∃ w, w.length + 2 * w.sum = t ∧ OddWordPath w x (citer t x) := by
   induction t using Nat.strong_induction_on generalizing x with
-  | h t ih =>
+  | _ t ih =>
     by_cases tz : t = 0
     · subst t
       exact ⟨[], rfl, rfl, even⟩

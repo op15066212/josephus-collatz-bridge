@@ -102,7 +102,7 @@ theorem forward_nonterminal_return_clock_bounds {x K : ℕ}
 private theorem forward_track_index_mod {x K : ℕ} (hk : 0 < K)
     (closed : TcIter K x = x) (j : ℕ) : TcIter j x = TcIter (j%K) x := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | _ j ih =>
     by_cases small : j < K
     · rw [Nat.mod_eq_of_lt small]
     · have eq : K+(j-K) = j := by omega

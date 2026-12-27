@@ -56,7 +56,7 @@ private theorem cross (n x i : Nat) (hx : 100000 ≤ x) (odd : x%2=1)
     (lo : (40000-n)*x ≤ 20000*D 3 i) (base : x ≤ D 3 i) (hi : D 3 i ≤ 2*x) :
     ∃ y k, x ≤ y ∧ y%4=1 ∧ 999*y ≤ 1000*J 3 y ∧ citer k y = citer 1 x := by
   induction n using Nat.strong_induction_on generalizing x i with
-  | h n ih =>
+  | _ n ih =>
     obtain ⟨a,b⟩ := advance hx base hi
     obtain ⟨o,g,h⟩ := merge odd 389
     by_cases pos : 2*lift x 389 < D 3 (i+1330)
@@ -124,7 +124,7 @@ theorem collatz_iff_tail (L : Nat) :
     exact all y (by omega)
   intro tail x
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | _ x ih =>
     intro pos
     by_cases odd : x%2=1
     · obtain ⟨y,k,ge,o,near,eq⟩ := representative x L odd
@@ -221,7 +221,7 @@ theorem collatz_iff_transfer :
     exact ⟨y,k,t,ge,o,near,hit,by omega⟩
   intro transfer x
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | _ x ih =>
     intro pos
     by_cases one : x=1
     · exact ⟨0,one⟩

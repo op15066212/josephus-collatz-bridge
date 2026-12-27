@@ -389,7 +389,7 @@ theorem repeatsSeatPrefix_iff_return_and_word {x K y : ℕ} (pos : 0 < K) :
     have period := (forward_seat_order_period_iff_return y K).mpr back
     intro i
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | _ i ih =>
       by_cases h : i < K
       · simpa only [Nat.mod_eq_of_lt h] using (word i h).symm
       · let j := i-K

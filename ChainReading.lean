@@ -24,7 +24,7 @@ theorem root_jnext (n : ℕ) : root (jnext n) = root n := by
 /-- 链根不超过输入。 -/
 theorem root_le (n : ℕ) : root n ≤ n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     rw [root.eq_1]
     split
     · exact Nat.le_refl _
@@ -34,7 +34,7 @@ theorem root_le (n : ℕ) : root n ≤ n := by
 theorem root_spec (n : ℕ) (pos : 0 < n) :
     root n % 3 = 1 ∧ ∃ k : ℕ, jnext^[k] (root n) = n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     by_cases h : n % 3 = 1
     · rw [root.eq_1, ite_eq_left (Or.inr h)]
       exact ⟨h, 0, rfl⟩
@@ -1597,7 +1597,7 @@ theorem state_bounded_iff_eventually_periodic {v : ℕ → ℕ}
       Finset.single_le_sum (f := v) (fun j _ => Nat.zero_le (v j)) (Finset.mem_range.mpr hi)
     have hv (i : ℕ) : v i ≤ B := by
       induction i using Nat.strong_induction_on with
-      | h i ih =>
+      | _ i ih =>
         by_cases hi : i < b
         · exact hb i hi
         · have e := h (i-b)

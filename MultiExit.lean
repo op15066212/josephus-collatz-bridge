@@ -87,7 +87,7 @@ private theorem cap {y a : ℕ → ℕ} {m : ℕ} (w : Trace y a m) (big : 100*2
     (t : ℕ) (ht : t ≤ m) : 3*(∑ i ∈ range t, flag (y (i+1))) ≤ t+2 := by
   have unit : ∀ i, flag (y i) ≤ 1 := by intro i; unfold flag; split <;> omega
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | _ t ih =>
     by_cases low : t < 3
     · interval_cases t
       · simp
