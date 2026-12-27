@@ -19,4 +19,4 @@
 
 ## 如何核验
 
-从[核验入口](Audit.lean)开始。导入文件含辅助引理、例子和研究笔记。说明与形式陈述有差异时，以 Lean 声明中的全部前提和量词为准。复现不需要私人研究记录或其他外部证明库。[数学库 Mathlib](https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679)由 Lake 单独获取。
+从[核验入口](Audit.lean)开始。导入文件含辅助引理、例子和研究笔记。说明与形式陈述有差异时，以 Lean 声明中的全部前提和量词为准。复现不需要私人研究记录或其他外部证明库。[数学库 Mathlib](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)由 Lake 单独获取。

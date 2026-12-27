@@ -8,4 +8,4 @@ roots = ["AcceleratedBridge", "AcceleratedIter", "AcceleratedWordAffine", "Colla
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
