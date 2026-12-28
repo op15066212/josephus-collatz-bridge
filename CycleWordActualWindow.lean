@@ -1,0 +1,75 @@
+import ChainReadingCollatz
+import JosephusCircleRecovery
+import CycleActualCounts
+
+namespace JosephusCircleRecovery.CycleWordActualWindow
+
+open CollatzIterate ChainReading
+
+/-- A closed folded word transfers the actual standard-clock power window
+to its label length and label sum. -/
+theorem closed_word_actual_power_window {w : List Nat} {x F : Nat}
+    (path : OddWordPath w x x) (nonempty : w ≠ [])
+    (hx : 0 < x)
+    (floor : ∀ t < w.length + 2*w.sum,
+      citer t x % 2 = 1 → F ≤ citer t x) :
+    3 ^ w.sum < 2 ^ (w.length+w.sum) ∧
+      F ^ w.sum * 2 ^ (w.length+w.sum) ≤ (3*F+1)^w.sum := by
+  let p := w.length + 2*w.sum
+  have hp : 0<p := by
+    dsimp [p]
+    cases w with
+    | nil => contradiction
+    | cons k tail => simp only [List.length_cons,List.sum_cons]; omega
+  have hcounts := oddWordPath_standard_counts path
+  have ret : citer p x=x := by
+    dsimp [p]
+    exact hcounts.1
+  have ho : countOdd p x=w.sum := by
+    dsimp [p]
+    exact hcounts.2.1
+  have he : countEven p x=w.length+w.sum := by
+    dsimp [p]
+    exact hcounts.2.2
+  have window := CollatzIterate.cycle_actual_counts_power_window hx hp ret (by
+    intro t ht odd
+    exact floor t (by simpa [p] using ht) odd)
+  rw [ho,he] at window
+  exact window
+
+/-- Every accepted closed word inherits a stronger odd-label-sum density
+bound from the actual standard-clock branch counts. -/
+theorem cycle_word_sum_lt_53_length {w : List Nat} {x : Nat}
+    (found : oddWordCycleStart w = some x) : 31*w.sum < 53*w.length := by
+  obtain ⟨nonempty, hx, _, path⟩ := (oddWordCycleStart_eq_some w x).mp found
+  let p := w.length + 2*w.sum
+  have hp : 0<p := by
+    dsimp [p]
+    cases w with
+    | nil => contradiction
+    | cons k tail => simp only [List.length_cons,List.sum_cons]; omega
+  have counts := oddWordPath_standard_counts path
+  have ret : citer p x=x := by dsimp [p]; exact counts.1
+  have ho : countOdd p x=w.sum := by dsimp [p]; exact counts.2.1
+  have he : countEven p x=w.length+w.sum := by dsimp [p]; exact counts.2.2
+  have bound := CollatzIterate.cycle_actual_odd_density_137 hx hp ret
+  rw [ho] at bound
+  dsimp [p] at bound
+  omega
+
+/-- Every positive nontrivial-cycle witness admitted by the circle checker
+inherits the strict actual-count density constraint. -/
+theorem circle_check_cycle_density {N : Nat} (found : circleOddCycleCheck N = true) :
+    ∃ r p, r%2=1 ∧ 1<r ∧ 0<p ∧ citer p r=r ∧
+      137*countOdd p r < 53*p := by
+  obtain ⟨r,p,hr,h1,hp,ret,_⟩ :=
+    (JosephusCircleRecovery.circleOddCycleCheck_iff N).mp found
+  refine ⟨r,p,hr,h1,hp,ret,?_⟩
+  have hrpos : 0<r := by omega
+  exact CollatzIterate.cycle_actual_odd_density_137 hrpos hp ret
+
+end JosephusCircleRecovery.CycleWordActualWindow
+
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_53_length
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_cycle_density
