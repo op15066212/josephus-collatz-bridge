@@ -5,7 +5,7 @@ import CycleActualCounts
 
 namespace JosephusCircleRecovery.CycleWordActualWindow
 
-open CollatzIterate ChainReading
+open CollatzIterate ChainReading ChainReading.CycleWordNormalForm JosephusCircleRecovery.CircleCycleNormalization
 
 /-- A closed folded word transfers the actual standard-clock power window
 to its label length and label sum. -/
@@ -80,9 +80,27 @@ theorem circle_check_has_density_word {N : Nat} (found : circleOddCycleCheck N =
   exact cycle_word_sum_lt_53_length accepted
 
 
+/-- A least or nonleast odd return admits a normalized nontrivial word
+whose clock divides the return period and whose labels satisfy the density bound. -/
+theorem normalized_cycle_density_window {n p : Nat}
+    (odd : n%2=1) (big : 1<n) (hp : 0<p) (ret : citer p n=n) :
+    ∃ w y, (∃ k ∈ normalize w, k≠1) ∧
+      oddWordCycleStart (normalize w)=some y ∧
+      0 < standardWordClock (normalize w) ∧
+      standardWordClock (normalize w) ∣ p ∧
+      31*(normalize w).sum < 53*(normalize w).length ∧
+      ((∀ d, 0<d → citer d n=n → p≤d) →
+        standardWordClock (normalize w)=p) := by
+  obtain ⟨w,y,nontrivial,accepted,clockPos,divides,least⟩ :=
+    JosephusCircleRecovery.CircleCycleNormalization.normalized_word_of_standard_return
+      odd big hp ret
+  exact ⟨w,y,nontrivial,accepted,clockPos,divides,
+    cycle_word_sum_lt_53_length accepted,least⟩
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_53_length
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_cycle_density
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_has_density_word
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.normalized_cycle_density_window
