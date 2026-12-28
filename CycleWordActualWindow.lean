@@ -1,5 +1,6 @@
 import ChainReadingCollatz
 import JosephusCircleRecovery
+import CircleCycleNormalization
 import CycleActualCounts
 
 namespace JosephusCircleRecovery.CycleWordActualWindow
@@ -67,9 +68,21 @@ theorem circle_check_cycle_density {N : Nat} (found : circleOddCycleCheck N = tr
   refine ⟨r,p,hr,h1,hp,ret,?_⟩
   have hrpos : 0<r := by omega
   exact CollatzIterate.cycle_actual_odd_density_137 hrpos hp ret
+/-- Every nontrivial circle-check witness yields an accepted word satisfying
+the strict count-density obstruction. -/
+theorem circle_check_has_density_word {N : Nat} (found : circleOddCycleCheck N = true) :
+    ∃ r p w x, r%2=1 ∧ 1<r ∧ 0<p ∧ citer p r=r ∧
+      w.length ≤ p ∧ (∃ k ∈ w, k ≠ 1) ∧
+      oddWordCycleStart w = some x ∧ 31*w.sum < 53*w.length := by
+  obtain ⟨r,p,w,x,odd,big,hp,ret,len,nontrivial,accepted⟩ :=
+    JosephusCircleRecovery.CircleCycleNormalization.word_detects_circle found
+  refine ⟨r,p,w,x,odd,big,hp,ret,len,nontrivial,accepted,?_⟩
+  exact cycle_word_sum_lt_53_length accepted
+
 
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_53_length
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_cycle_density
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_has_density_word
