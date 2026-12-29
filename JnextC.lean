@@ -1021,6 +1021,20 @@ theorem jiter_odd_prefix_iff (k x : Nat) :
       rw [heq ho, ← pow_succ']
       exact dvd_trans hx (Nat.dvd_mul_left _ _)
 
+/-- A divisor split index at which the Jnext state is even is unique:
+it is exactly the first even state after the odd prefix. -/
+theorem first_even_split_index_unique {x k l : Nat}
+    (hk : 2 ^ k ∣ x + 1) (hek : jiter k x % 2 = 0)
+    (hl : 2 ^ l ∣ x + 1) (hel : jiter l x % 2 = 0) :
+    k = l := by
+  by_contra hne
+  have hkl : k < l ∨ l < k := by omega
+  rcases hkl with hkl | hlk
+  · have hodd := (jiter_odd_prefix_iff l x).2 hl k hkl
+    omega
+  · have hodd := (jiter_odd_prefix_iff k x).2 hk l hlk
+    omega
+
 /-- 在全奇前缀对应的剩余类上，每个约瑟夫步对应两个标准考拉兹步。 -/
 theorem jiter_eq_citer_two_mul_of_dvd (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     jiter k x = citer (2 * k) x := by
