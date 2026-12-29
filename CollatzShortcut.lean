@@ -938,6 +938,43 @@ theorem shortcut_iterate_eq_iff (k x : Nat) (hx : 0 < x) :
   · intro hd
     exact step_iterate_eq_jiter_of_odd_prefix k x ((JnextC.jiter_odd_prefix_iff k x).2 hd)
 
+/-- Once a Josephus iterate is even, the accelerated Collatz iterate from the same start is strictly smaller at every later time. Equality holds exactly on the initial all-odd prefix. -/
+theorem shortcut_iterate_strict_after_even {x : Nat} (hx : 0 < x) (k : Nat)
+    (heven : JnextC.jiter k x % 2 = 0) :
+    ∀ m, k < m → (step^[m]) x < JnextC.jiter m x := by
+  intro m hkm
+  have hnot : ¬ 2 ^ (k + 1) ∣ x + 1 := by
+    intro hd
+    have hprefix := (JnextC.jiter_odd_prefix_iff (k + 1) x).2 hd
+    have hkodd := hprefix k (by omega)
+    omega
+  have hnotm : ¬ 2 ^ m ∣ x + 1 := by
+    intro hm
+    apply hnot
+    exact dvd_trans (Nat.pow_dvd_pow 2 (by omega : k + 1 ≤ m)) hm
+  have hne : (step^[m]) x ≠ JnextC.jiter m x := by
+    intro heq
+    exact hnotm ((shortcut_iterate_eq_iff m x hx).1 heq)
+  exact lt_of_le_of_ne (shortcut_iterate_le_jiter m x) hne
+/-- The first even split provides both an exact cross-layer coordinate transition and a permanent strict orbit gap. -/
+theorem split_coordinate_transition_permanent_gap {x : Nat} (hx : 0 < x) :
+    ∃ k q k' q', q % 2 = 1 ∧ x + 1 = 2 ^ k * q ∧
+      JnextC.jiter k x + 1 = 3 ^ k * q ∧ q' % 2 = 1 ∧
+      JnextC.jiter (k + 1) x + 1 = 2 ^ k' * q' ∧
+      2 ^ (k' + 1) * q' + 1 = 3 ^ (k + 1) * q ∧
+      ∀ m, k < m → (step^[m]) x < JnextC.jiter m x := by
+  obtain ⟨k,q,k',q',hqodd,hxq,hyq,hqodd',hwq,hrec⟩ :=
+    split_coordinate_transition hx
+  have heven : JnextC.jiter k x % 2 = 0 := by
+    have hodd : (JnextC.jiter k x + 1) % 2 = 1 := by
+      rw [hyq]
+      rw [Nat.mul_mod, Nat.pow_mod]
+      simp [hqodd]
+    omega
+  refine ⟨k,q,k',q',hqodd,hxq,hyq,hqodd',hwq,hrec,?_⟩
+  intro m hkm
+  exact shortcut_iterate_strict_after_even hx k heven m hkm
+
 /-- 非负常数无法掩盖斜率未严格收缩的事实。 -/
 theorem nat_mul_coeff_lt {a b r c : Nat} (_hr : 0 < r) (_hc : 0 ≤ c)
     (h : 3 ^ b * r + c < 2 ^ a * r) : 3 ^ b < 2 ^ a := by

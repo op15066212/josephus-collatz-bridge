@@ -120,3 +120,16 @@ Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局�
 - [Jnext 整数化损耗与奇前缀桥](../JnextC.lean) · [每个正起点的唯一首偶分岔](../CollatzShortcut.lean)
 - [全局归约与容量 checker](../JosephusCircleRecovery.lean)
 - [标签块、标准时钟及仿射恒等式](../ChainReadingWords.lean) · [轨道对应](../ChainReadingCollatz.lean)
+
+## 首个偶分岔后的永久严格分离
+
+新增 Lean 定理 `CollatzShortcut.split_coordinate_transition_permanent_gap` 把已有的跨层坐标递推和两轨道比较合并成一条对每个正起点成立的定理。存在首偶分岔层 `k` 与奇数 `q,q'`，满足
+`x+1=2^k q`、`JnextC.jiter k x+1=3^k q`，并有下一层坐标递推
+`2^(k'+1) q' + 1 = 3^(k+1) q`。从该层起，对每个 `m>k`，
+`(CollatzShortcut.step^[m]) x < JnextC.jiter m x`。
+
+这里 `k` 是首个偶的 Josephus 输入：`x+1=2^k q` 与奇数 `q` 给出前 `k` 个输入全奇；端点式给出第 `k` 个输入为偶。结合 `shortcut_iterate_eq_iff`，两种迭代在 `m≤k` 时相等，在所有 `m>k` 时严格分开，因此一旦分岔便永不重合。对象、分岔位置、跨层坐标和全程比较均有 Lean 证明。
+
+这座桥仍未给出 Collatz 轨道有界或最终到 1，也未排除非平凡周期；永久严格分离本身不决定差距会否有界。下一义务仍是从这些逐层递推推出所有起点的轨道结论，或独立排除全部非平凡周期。
+
+可复核证明入口：[CollatzShortcut.lean](../CollatzShortcut.lean)，定理 `split_coordinate_transition_permanent_gap`；底层相等充要条件为 `shortcut_iterate_eq_iff`。
