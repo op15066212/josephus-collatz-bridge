@@ -960,6 +960,13 @@ theorem jiter_expand (k x : Nat) : 2 ^ k * jiter k x = 3 ^ k * x + lost k x := b
     rw [Nat.mul_add 3 (3 ^ k * x) (lost k x)]
     ac_rfl
 
+/-- At k=2, x=2, the concrete guess jiter 2 2 = 3 * citer 3 2 fails;
+the exact loss correction cannot be discarded. -/
+theorem jiter_two_two_factor_counterexample :
+    jiter 2 2 = 5 ∧ CollatzIterate.citer 3 2 = 2 ∧
+      jiter 2 2 ≠ 3 * CollatzIterate.citer 3 2 := by
+  decide
+
 
 /-- 每个约瑟夫迭代步都可构造出对应的考拉兹奇偶分支。 -/
 theorem jiter_succ_branch (k x : Nat) :
