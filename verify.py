@@ -1151,6 +1151,17 @@ REQUIRED = (
     'CircleMeetingSearch.mem_scanUntilExit_iff',
     'CircleMeetingSearch.meetingScan_iff',
     'CircleMeetingSearch.compact_meeting_fixtures',
+    'JnextC.jiter_prefix_endpoint_range',
+    'JnextC.first_even_endpoint_odd_quotient_range',
+    'CollatzShortcut.unique_positive_split_coordinates',
+    'CollatzShortcut.split_coordinate_transition',
+    'CollatzShortcut.split_coordinate_transition_permanent_gap',
+    'CollatzIterate.cycle_actual_odd_density_1719',
+    'JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389',
+    'JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic',
+    'JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_periodic_and_no_normalized_cycle_word',
+    'ChainReading.no_uniform_noncontracting_horizon',
+    'ChainReading.no_uniform_standard_noncontracting_horizon',
 )
 
 

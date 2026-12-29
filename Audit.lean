@@ -48,6 +48,10 @@ import PaddedCycleCatalogue
 import CircleMeetingSearch
 import ChainReadingWords
 import SelectedResidueDescent
+import JnextC
+import CollatzShortcut
+import CycleActualCounts
+import CycleWordActualWindow
 
 #check OrbitMass.index_balance
 #print axioms OrbitMass.index_balance
@@ -2337,3 +2341,27 @@ import SelectedResidueDescent
 #print axioms CircleMeetingSearch.meetingScan_iff
 #check CircleMeetingSearch.compact_meeting_fixtures
 #print axioms CircleMeetingSearch.compact_meeting_fixtures
+
+-- Global correspondence: split coordinates, orbit separation, and cycle translations.
+#check JnextC.jiter_prefix_endpoint_range
+#print axioms JnextC.jiter_prefix_endpoint_range
+#check JnextC.first_even_endpoint_odd_quotient_range
+#print axioms JnextC.first_even_endpoint_odd_quotient_range
+#check CollatzShortcut.unique_positive_split_coordinates
+#print axioms CollatzShortcut.unique_positive_split_coordinates
+#check CollatzShortcut.split_coordinate_transition
+#print axioms CollatzShortcut.split_coordinate_transition
+#check CollatzShortcut.split_coordinate_transition_permanent_gap
+#print axioms CollatzShortcut.split_coordinate_transition_permanent_gap
+#check CollatzIterate.cycle_actual_odd_density_1719
+#print axioms CollatzIterate.cycle_actual_odd_density_1719
+#check JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389
+#check JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
+#check JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_periodic_and_no_normalized_cycle_word
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_periodic_and_no_normalized_cycle_word
+#check ChainReading.no_uniform_noncontracting_horizon
+#print axioms ChainReading.no_uniform_noncontracting_horizon
+#check ChainReading.no_uniform_standard_noncontracting_horizon
+#print axioms ChainReading.no_uniform_standard_noncontracting_horizon

@@ -46,7 +46,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.run_lean) ||
       (github.event_name == 'push' && contains(github.event.head_commit.message, '[lean]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       LEAN_NUM_THREADS: '3'
     steps:
@@ -77,7 +77,7 @@ jobs:
           timeout 10m "$HOME/.elan/bin/lake" exe cache get
       - name: Lean 构建（带超时）
         shell: bash
-        run: timeout 20m "$HOME/.elan/bin/lake" build
+        run: timeout --kill-after=30s 35m "$HOME/.elan/bin/lake" -q --log-level=error --fail-fast build
       - name: 核对首降分类、整列证书、有限窗与检查器正反例
         run: python3 -B -m unittest discover -v
       - name: 检查公开声明和公理依赖
