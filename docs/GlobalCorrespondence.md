@@ -77,15 +77,15 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 
 ## 总命题与尚未接通的桥
 
-`JosephusCircleRecovery.collatz_iff_circleOddCoverage_and_cycleClear` 已证明：
+Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局目标精确拆为：
 
 `所有正整数标准轨道命中 1`
 
 当且仅当
 
-`每个正奇起点有有限容量覆盖，且每个容量都没有非平凡周期见证`.
+`每个正奇起点的标准轨道最终周期，且每个容量都没有非平凡周期见证`。
 
-结合新容量定理，覆盖分支等价于每个正奇起点的标准轨道有界。该等价归约没有证明任一侧的两个全称条件。
+其中“每个正奇起点最终周期”由固定起点定理等价翻译成“每个正奇起点能被某个有限容量覆盖”。这是两项全称证明义务的无条件 iff，不是对任一义务的证明。周期必须是 1 的平凡轨道才导出命中 1；非平凡周期排除仍是独立缺口。
 
 闭周期还必须满足计数密度界，包括规范闭字的 `389 * sum(w) < 665 * length(w)`。这不提供统一字长上界。已形式化的 `density_bound_alone_has_unbounded_nontrivial_words` 说明密度与非平凡标签条件单独不足；其构造不保证是闭合接受路径，不是 Collatz 反例。
 

@@ -215,6 +215,25 @@ theorem firstSweepSeat_three_succ_eq_three_collatz_of_even {x : Nat}
   rw [ChainReading.firstSweepSeat_three_succ_eq_jnext (r:=x) hp]
   exact JnextC.jnext_even x even
 
+/-- The global Collatz claim decomposes into eventual periodicity of every
+odd-seed orbit and absence of any nontrivial finite-circle cycle witness. -/
+theorem collatz_iff_all_odd_eventually_periodic_and_cycle_clear :
+    (∀ n, 0<n → ∃ t, citer t n=1) ↔
+      ((∀ r, r%2=1 →
+          ∃ i j, i<j ∧ citer i r=citer j r ∧
+            ∀ m, citer (j+m) r=citer (i+m) r) ∧
+        ∀ N, circleOddCycleCheck N=false) := by
+  rw [JosephusCircleRecovery.collatz_iff_circleOddCoverage_and_cycleClear]
+  constructor
+  · rintro ⟨covered,clear⟩
+    refine ⟨?_,clear⟩
+    intro r odd
+    exact (fixed_odd_circle_iff_eventually_periodic odd).mp (covered r odd)
+  · rintro ⟨periodic,clear⟩
+    refine ⟨?_,clear⟩
+    intro r odd
+    exact (fixed_odd_circle_iff_eventually_periodic odd).mpr (periodic r odd)
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -228,5 +247,6 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_circle_forces_eventual_periodic
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_eventually_periodic_and_cycle_clear
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_citer_two_of_odd
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_three_collatz_of_even
