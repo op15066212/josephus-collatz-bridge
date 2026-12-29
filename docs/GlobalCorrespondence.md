@@ -74,6 +74,9 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 `den(w) * (y+2) = gain(w) * (x+2) + offset(w)`.
 
 当 y=x 时它成为闭路固定点条件。非平凡闭路可被某个容量的 checker 检出；反向也已证明从 checker 周期构造闭合非平凡字。因此字表示保留了轨道顺序和标准时钟，不只是计数近似。
+### 5. 加速 Tc 时钟与标准考拉兹时钟
+
+Accelerated.Tc 在偶态走一个标准 Collatz 步，在奇态走两个标准步；TcIter_eq_citer 给出精确时钟换算 TcIter j x = citer (j + oddCount j x) x。新定理 accelerated_prefix_noncontractive_implies_standard_prefix 证明：若前 N 个加速状态都不低于固定起点 x，那么前 N 个标准状态也都不低于 x。奇态时钟跳过的唯一中间态是 3x+1 型，严格大于奇态本身。逐个 N 另选起点的有限前缀例子不能替代某个固定起点的无限轨道结论。
 
 ## 总命题与尚未接通的桥
 

@@ -245,6 +245,74 @@ theorem collatz_iff_all_odd_periodic_and_no_normalized_cycle_word :
   rw [collatz_iff_all_odd_eventually_periodic_and_cycle_clear]
   rw [← JosephusCircleRecovery.CircleCycleNormalization.clear_iff_excludes_normalized_words]
 
+/-- A noncontracting prefix in the accelerated Tc clock implies the same
+noncontracting prefix in the standard Collatz clock. Odd Tc steps skip only
+the intermediate value 3y+1, which is larger than the odd state y. -/
+theorem accelerated_prefix_noncontractive_implies_standard_prefix
+    {x N : Nat} (hacc : ∀ j≤N, x≤Accelerated.TcIter j x) :
+    ∀ t≤N, x≤citer t x := by
+  let clk : Nat → Nat := fun j => j + Accelerated.oddCount j x
+  have clock_eq (j : Nat) : citer (clk j) x = Accelerated.TcIter j x := by
+    simpa [clk] using (Accelerated.TcIter_eq_citer j x).symm
+  have step (a : Nat) : citer (a+1) x = collatz (citer a x) := by rfl
+  have step2 (a : Nat) : citer (a+2) x = collatz (collatz (citer a x)) := by
+    have h : a+2=(a+1)+1 := by omega
+    rw [h,step,step]
+  have clock_step (j : Nat) :
+      clk (j+1) = clk j +
+        (if Accelerated.TcIter j x % 2 = 0 then 1 else 2) := by
+    unfold clk
+    rw [Accelerated.oddCount_succ]
+    by_cases he : Accelerated.TcIter j x % 2 = 0 <;> simp [he] <;> omega
+  have all (j : Nat) (hj : j≤N) : ∀ t≤clk j, x≤citer t x := by
+    induction j with
+    | zero =>
+        intro t ht
+        have hz : t=0 := by simp [clk,Accelerated.oddCount] at ht; omega
+        subst t
+        simp [citer]
+    | succ j ih =>
+        intro t ht
+        have prev := ih (by omega)
+        by_cases hprev : t≤clk j
+        · exact prev t hprev
+        · by_cases he : Accelerated.TcIter j x % 2 = 0
+          · have hstep := clock_step j
+            simp [he] at hstep
+            have ht1 : t=clk j+1 := by omega
+            have hjb : j+1≤N := by omega
+            have hval := hacc (j+1) hjb
+            have hstate : citer (clk j+1) x = Accelerated.TcIter (j+1) x := by
+              rw [step (clk j),clock_eq]
+              calc
+                collatz (Accelerated.TcIter j x) = Accelerated.Tc (Accelerated.TcIter j x) :=
+                  (Accelerated.Tc_eq_collatz_of_even he).symm
+                _ = Accelerated.TcIter (j+1) x := (Accelerated.TcIter_succ j x).symm
+            rw [ht1,hstate]
+            exact hval
+          · have ho : Accelerated.TcIter j x % 2 = 1 := by omega
+            have hstep := clock_step j
+            simp [he] at hstep
+            have htcase : t=clk j+1 ∨ t=clk j+2 := by omega
+            have hjb : j+1≤N := by omega
+            have hval := hacc (j+1) hjb
+            rcases htcase with ht1 | ht2
+            · rw [ht1,step (clk j),clock_eq,CollatzIterate.collatz_odd ho]
+              have hy := hacc j (by omega)
+              omega
+            · have hstate : citer (clk j+2) x = Accelerated.TcIter (j+1) x := by
+                rw [step2 (clk j),clock_eq]
+                calc
+                  collatz (collatz (Accelerated.TcIter j x)) =
+                      Accelerated.Tc (Accelerated.TcIter j x) :=
+                    (Accelerated.Tc_eq_collatz_collatz_of_odd ho).symm
+                  _ = Accelerated.TcIter (j+1) x :=
+                    (Accelerated.TcIter_succ j x).symm
+              rw [ht2,hstate]
+              exact hval
+  intro t ht
+  exact all N (Nat.le_refl N) t (by dsimp [clk]; omega)
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -260,5 +328,6 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_eventually_periodic_and_cycle_clear
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_periodic_and_no_normalized_cycle_word
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.accelerated_prefix_noncontractive_implies_standard_prefix
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_citer_two_of_odd
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_three_collatz_of_even
