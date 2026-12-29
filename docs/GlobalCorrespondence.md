@@ -23,6 +23,7 @@ flowchart LR
     P -->|"奇态有界；奇步至多 3B+1，偶步下降"| B
     B -->|"有限状态鸽笼"| T
   end
+  S -->|"odd s: φ(s)+1=citer(2,s); even s: φ(s)+1=3*collatz(s)"| X
 
   N <-->|"对固定 r：有限容量覆盖 iff 整轨道有界"| B
   X -->|"circleSweepRealizesOrbit：每个奇步读出后两态"| Q["有效单圈摘要 obs"]
@@ -42,7 +43,7 @@ flowchart LR
 
 固定报 3 的首圈幸存者排名 s>0 对应原座号
 `φ(s)=firstSweepSeat(3,s)=s+floor((s-1)/2)`。
-`firstSweepSeat_spec` 证明该座号存活且排名为 s；`firstSweepSeat_count` 给出反向恢复。已有 `firstSweepSeat_three_succ_eq_jnext` 证明 `φ(s)+1=Jnext(s)`。所以首圈座号和约瑟夫下一项有精确的 +1 位移，不可直接混同。
+`firstSweepSeat_spec` 证明该座号存活且排名为 s；`firstSweepSeat_count` 给出反向恢复。`firstSweepSeat_three_succ_eq_jnext` 证明 `φ(s)+1=Jnext(s)`。再结合 `JnextC.jnext_odd`，对正奇 s 有 `φ(s)+1=citer(2,s)`；对正偶 s 则是 `φ(s)+1=3*collatz(s)`。所以它只在奇态对应标准考拉兹两步；偶态是不同的加速变换，不能把约瑟夫递推全域等同于考拉兹轨道。两条分支已形式化在 `CycleWordActualWindow.lean`。
 
 ### 2. 固定起点容量覆盖等价于整条轨道有界
 

@@ -199,6 +199,22 @@ theorem fixed_odd_circle_iff_eventually_periodic {r : Nat} (odd : r%2=1) :
     obtain ⟨_,check⟩ := (circleSweepRealizesOrbit_iff_check odd).mp realizes
     exact ⟨circleSweepDecode 3 obs,check⟩
 
+/-- On positive odd states, the report-three survivor seat plus one is
+exactly the state after two standard Collatz steps. -/
+theorem firstSweepSeat_three_succ_eq_citer_two_of_odd {x : Nat}
+    (odd : x%2=1) : firstSweepSeat 3 x + 1 = citer 2 x := by
+  have hp : 0<x := by omega
+  rw [ChainReading.firstSweepSeat_three_succ_eq_jnext (r:=x) hp]
+  simpa [citer] using JnextC.jnext_odd x odd
+
+/-- On positive even states, the same Josephus successor is three times
+one Collatz step, so the odd-state two-step correspondence does not extend. -/
+theorem firstSweepSeat_three_succ_eq_three_collatz_of_even {x : Nat}
+    (hp : 0<x) (even : x%2=0) :
+    firstSweepSeat 3 x + 1 = 3 * collatz x := by
+  rw [ChainReading.firstSweepSeat_three_succ_eq_jnext (r:=x) hp]
+  exact JnextC.jnext_even x even
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -212,3 +228,5 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_circle_forces_eventual_periodic
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_citer_two_of_odd
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_three_collatz_of_even
