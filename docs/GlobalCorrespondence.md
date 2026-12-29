@@ -77,6 +77,9 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 ### 5. 加速 Tc 时钟与标准考拉兹时钟
 
 Accelerated.Tc 在偶态走一个标准 Collatz 步，在奇态走两个标准步；TcIter_eq_citer 给出精确时钟换算 TcIter j x = citer (j + oddCount j x) x。新定理 accelerated_prefix_noncontractive_implies_standard_prefix 证明：若前 N 个加速状态都不低于固定起点 x，那么前 N 个标准状态也都不低于 x。奇态时钟跳过的唯一中间态是 3x+1 型，严格大于奇态本身。逐个 N 另选起点的有限前缀例子不能替代某个固定起点的无限轨道结论。
+定理 `accelerated_never_below_iff_standard_never_below` 把结论提升为整条轨道的双向对应：固定起点 x 的所有 TcIter 状态都不小于 x，当且仅当所有 citer 状态都不小于 x。标准时钟中的奇态跳过值 3x+1 高于该奇态，故加速前缀到标准前缀的方向不丢下界；反向在精确时刻 `j + oddCount j x` 取样即可。它消除了“两个时钟对这项全称轨道性质是否一致”的桥接义务，但没有证明任一起点最终低于自身；逐个有限 N 选出的高起点也仍不构成一个不下降的无限轨道。
+新增 `collatz_iff_every_start_has_strict_drop`：考拉兹全局命中 1 等价于每个 x>1 都有某个标准时刻 t 使 `citer t x < x`。反向证明对起点作强归纳，在下降后的正整数上继续，并以 `citer` 的时钟拼接合成命中时刻。结合上一条双向时钟定理，未解决义务可等价表述为：每个 x>1 的 Tc 轨道必须有状态低于 x；这仍是需要证明的全称下降断言，不是已有结论。
+`accelerated_drop_iff_josephus_split_descent` 再把这个全称下降义务与现有 `CollatzBridgeNoMeet.reaches_one_iff_split_descent` 合并：每个 x>1 的 Tc 轨道有低于 x 的状态，当且仅当对每个 x>1、每个满足 `2^k ∣ x+1` 且 `JnextC.jiter k x` 为偶数的分岔，标准轨道都能从该半值降到 x 以下。它明确了从约瑟夫分岔到整条加速轨道下降的双向接点；两边全称命题尚未证明。
 
 ## 总命题与尚未接通的桥
 

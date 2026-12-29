@@ -1,9 +1,11 @@
 import ForwardSeatPrefixCount
+import CycleWordActualWindow
 
 /-! An entire family of bounded-run noncontracting seat words. A
 diagonal choice excludes all natural starts, with no long odd runs. -/
 namespace ChainReading
 open Accelerated
+open _root_.JosephusCircleRecovery.CycleWordActualWindow
 
 private def seatBalancedBit (b : Bool) (i : ℕ) : Bool :=
   decide (i<3) || (if b then i==3 else i==4)
@@ -167,5 +169,42 @@ theorem seatBalancedWord_large_lifts {k r : ℕ} (initial : seatPrefixSafe k r)
     let x := seatWordRepresentative (seatBalancedWord k r b) N+2^N*t
     ∀ j≤N, x ≤ TcIter j x :=
   (seat_window_stable_lifts _ _ _ large).mpr (seatBalancedWord_prefix_safe initial b N)
+
+/-- No uniform finite prefix forces a decrease: above any threshold H,
+one can choose a positive start that does not decrease for the first N Tc steps.
+This is a finite-prefix obstruction only; it asserts no infinite nondecreasing orbit. -/
+theorem no_uniform_noncontracting_horizon :
+    ∀ N H : ℕ, ∃ x, H≤x ∧ 0<x ∧ ∀ j≤N, x≤TcIter j x := by
+  intro N H
+  let b : ℕ → Bool := fun _ => false
+  have initial : seatPrefixSafe 0 0 := by
+    intro j hj
+    have : j=0 := by omega
+    subst j
+    simp [oddCount]
+  let t := N+H+1
+  let x := seatWordRepresentative (seatBalancedWord 0 0 b) N + 2^N*t
+  refine ⟨x, ?_, ?_, ?_⟩
+  · have hp : 1≤2^N := Nat.one_le_pow N 2 (by decide)
+    have hm : H≤2^N*t := by
+      have ht : H≤t := by dsimp [t]; omega
+      calc
+        H ≤ 1*t := by simpa only [one_mul] using ht
+        _ ≤ 2^N*t := Nat.mul_le_mul_right t hp
+    dsimp [x]
+    omega
+  · dsimp [x]
+    positivity
+  · dsimp [x,t]
+    exact seatBalancedWord_large_lifts initial b N (N+H+1) (by omega)
+
+/-- The same absence of a uniform finite noncontracting horizon holds in
+the standard Collatz clock, by the exact Tc-to-citer prefix transfer. -/
+theorem no_uniform_standard_noncontracting_horizon :
+    ∀ N H : ℕ, ∃ x, H≤x ∧ 0<x ∧
+      ∀ t≤N, x≤CollatzIterate.citer t x := by
+  intro N H
+  obtain ⟨x,hx,pos,hacc⟩ := no_uniform_noncontracting_horizon N H
+  exact ⟨x,hx,pos, accelerated_prefix_noncontractive_implies_standard_prefix hacc⟩
 
 end ChainReading

@@ -313,6 +313,95 @@ theorem accelerated_prefix_noncontractive_implies_standard_prefix
   intro t ht
   exact all N (Nat.le_refl N) t (by dsimp [clk]; omega)
 
+/-- The accelerated and standard clocks agree on the global property of never
+dropping below the starting value. The forward implication inserts skipped odd
+intermediate states; the reverse implication samples the standard orbit at the
+exact accelerated clock. -/
+theorem accelerated_never_below_iff_standard_never_below {x : Nat} :
+    (∀ j, x ≤ Accelerated.TcIter j x) ↔ (∀ t, x ≤ citer t x) := by
+  constructor
+  · intro hacc t
+    exact accelerated_prefix_noncontractive_implies_standard_prefix
+      (N := t) (fun j _ => hacc j) t (Nat.le_refl t)
+  · intro hstd j
+    rw [Accelerated.TcIter_eq_citer]
+    exact hstd (j + Accelerated.oddCount j x)
+
+/-- Collatz convergence is equivalent to every start above 1 eventually
+visiting a state strictly below that same start. The reverse direction is
+well-founded descent on the starting value. -/
+theorem collatz_iff_every_start_has_strict_drop :
+    (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) ↔
+    (∀ x : Nat, 1 < x → ∃ t, citer t x < x) := by
+  constructor
+  · intro h x hx
+    obtain ⟨t, ht⟩ := h x (by omega)
+    exact ⟨t, by rw [ht]; omega⟩
+  · intro h x
+    induction x using Nat.strongRecOn with
+    | ind x ih =>
+      intro hx
+      by_cases hx1 : x = 1
+      · subst x
+        exact ⟨0, rfl⟩
+      · obtain ⟨t, ht⟩ := h x (by omega)
+        obtain ⟨s, hs⟩ := ih (citer t x) ht (CycleMinimal.citer_pos x hx t)
+        exact ⟨s+t, (Accelerated.citer_add s t x).symm.trans hs⟩
+
+/-- An individual start drops below itself in one clock exactly when it does
+so in the other. Negating either existential gives the all-time lower bound,
+which is equivalent across clocks. -/
+theorem accelerated_drop_iff_standard_drop {x : Nat} :
+    (∃ j, Accelerated.TcIter j x < x) ↔ (∃ t, citer t x < x) := by
+  constructor
+  · intro ⟨j, hj⟩
+    by_contra hstd
+    have hall : ∀ t, x ≤ citer t x := by
+      intro t
+      exact Nat.le_of_not_gt ((not_exists.mp hstd) t)
+    have hacc :=
+      accelerated_never_below_iff_standard_never_below (x := x) |>.mpr hall
+    have h := hacc j
+    omega
+  · intro ⟨t, ht⟩
+    by_contra hacc
+    have hall : ∀ j, x ≤ Accelerated.TcIter j x := by
+      intro j
+      exact Nat.le_of_not_gt ((not_exists.mp hacc) j)
+    have hstd :=
+      accelerated_never_below_iff_standard_never_below (x := x) |>.mp hall
+    have h := hstd t
+    omega
+
+/-- The global conjecture is equivalent to strict descent in the accelerated
+clock at every start above one. -/
+theorem collatz_iff_every_accelerated_start_has_strict_drop :
+    (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) ↔
+    (∀ x : Nat, 1 < x → ∃ j, Accelerated.TcIter j x < x) := by
+  rw [collatz_iff_every_start_has_strict_drop]
+  constructor
+  · intro h x hx
+    exact (accelerated_drop_iff_standard_drop (x := x)).2 (h x hx)
+  · intro h x hx
+    exact (accelerated_drop_iff_standard_drop (x := x)).1 (h x hx)
+
+/-- Josephus split descent and global accelerated-clock descent are equivalent.
+Thus the unresolved universal obligation can be stated in either orbit language. -/
+theorem accelerated_drop_iff_josephus_split_descent :
+    (∀ x : Nat, 1 < x → ∃ j, Accelerated.TcIter j x < x) ↔
+    (∀ x : Nat, 1 < x → ∀ k : Nat, 2 ^ k ∣ x + 1 →
+      JnextC.jiter k x % 2 = 0 →
+      ∃ s, citer s (JnextC.jiter k x / 2) < x) := by
+  calc
+    (∀ x : Nat, 1 < x → ∃ j, Accelerated.TcIter j x < x) ↔
+        (∀ x : Nat, 0 < x → ∃ t, citer t x = 1) :=
+      collatz_iff_every_accelerated_start_has_strict_drop.symm
+    _ ↔
+        (∀ x : Nat, 1 < x → ∀ k : Nat, 2 ^ k ∣ x + 1 →
+          JnextC.jiter k x % 2 = 0 →
+          ∃ s, citer s (JnextC.jiter k x / 2) < x) :=
+      CollatzBridgeNoMeet.reaches_one_iff_split_descent
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
