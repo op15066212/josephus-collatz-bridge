@@ -47,7 +47,7 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 
 已有 checker 定理把左侧展开为每个奇态座号满足 `firstSweepSeat 3 (citer t r) ≤ N`。因 s≤φ(s)≤2s，容量界先界住所有奇态。奇态下一步至多 3N+1，偶态折半下降，归纳得整条轨道上界 3N+1。反过来，若整条轨道不超过 B，则每个奇态座号不超过 2B，取容量 N=2B 即可。
 
-这座双向桥刻画的是覆盖，不推出命中 1：有界轨道仍可能进入非平凡周期。
+这座双向桥刻画的是覆盖，不推出命中 1：有界轨道仍可能进入非平凡周期。另有 `fixed_circle_forces_eventual_periodic` 将有界 + 有限值鸽笼接上：每个容量覆盖的固定轨道最终重复，且重复后整段循环。因此“排除非平凡周期”正是覆盖能升级为全局收敛所需的另一环；最终周期也可能是 1 的平凡周期。
 
 ### 3. 标签字保持精确块演化
 

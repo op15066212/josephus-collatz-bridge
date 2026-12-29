@@ -175,6 +175,16 @@ theorem fixed_odd_orbit_circle_iff_orbit_bounded {r : Nat} (odd : r%2=1) :
     apply (fixed_odd_orbit_fits_some_circle_iff_bounded odd).mpr
     exact ⟨B, fun t ht => bounded t⟩
 
+/-- Any finite-circle cover of a fixed odd seed forces its standard orbit
+to become periodic, by boundedness and finite-state pigeonhole. -/
+theorem fixed_circle_forces_eventual_periodic {r : Nat} (odd : r%2=1)
+    (covered : ∃ N, circleOddSeatStayCheck N r = true) :
+    ∃ i j, i<j ∧ citer i r=citer j r ∧
+      ∀ m, citer (j+m) r=citer (i+m) r := by
+  obtain ⟨B,bounded⟩ :=
+    (fixed_odd_orbit_circle_iff_orbit_bounded odd).mp covered
+  exact CollatzBoundedOrbit.bounded_orbit_eventually_periodic r B bounded
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -186,3 +196,4 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_fits_some_circle_iff_bounded
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_circle_forces_eventual_periodic
