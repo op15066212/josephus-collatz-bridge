@@ -81,7 +81,14 @@ Accelerated.Tc 在偶态走一个标准 Collatz 步，在奇态走两个标准�
 定理 `accelerated_never_below_iff_standard_never_below` 把结论提升为整条轨道的双向对应：固定起点 x 的所有 TcIter 状态都不小于 x，当且仅当所有 citer 状态都不小于 x。标准时钟中的奇态跳过值 3x+1 高于该奇态，故加速前缀到标准前缀的方向不丢下界；反向在精确时刻 `j + oddCount j x` 取样即可。它消除了“两个时钟对这项全称轨道性质是否一致”的桥接义务，但没有证明任一起点最终低于自身；逐个有限 N 选出的高起点也仍不构成一个不下降的无限轨道。
 新增 `collatz_iff_every_start_has_strict_drop`：考拉兹全局命中 1 等价于每个 x>1 都有某个标准时刻 t 使 `citer t x < x`。反向证明对起点作强归纳，在下降后的正整数上继续，并以 `citer` 的时钟拼接合成命中时刻。结合上一条双向时钟定理，未解决义务可等价表述为：每个 x>1 的 Tc 轨道必须有状态低于 x；这仍是需要证明的全称下降断言，不是已有结论。
 `accelerated_drop_iff_josephus_split_descent` 再把这个全称下降义务与现有 `CollatzBridgeNoMeet.reaches_one_iff_split_descent` 合并：每个 x>1 的 Tc 轨道有低于 x 的状态，当且仅当对每个 x>1、每个满足 `2^k ∣ x+1` 且 `JnextC.jiter k x` 为偶数的分岔，标准轨道都能从该半值降到 x 以下。它明确了从约瑟夫分岔到整条加速轨道下降的双向接点；两边全称命题尚未证明。
-这里的分岔下标不是额外自由参数：`jiter_odd_prefix_iff` 把 `2^k ∣ x+1` 精确翻译成前 k 个约瑟夫输入全奇；若第 k 项偶，则 k 是首个偶项。`first_even_split_index_unique` 证明这样的 k 至多一个，`CollatzShortcut.exists_first_orbit_split` 给出存在性。因此每个起点恰有一个待处理的首分岔。
+这里的分岔下标不是额外自由参数：`jiter_odd_prefix_iff` 把 `2^k ∣ x+1` 精确翻译成前 k 个约瑟夫输入全奇；若第 k 项偶，则 k 是首个偶项。新定理 `CollatzShortcut.unique_first_even_split_index` 对每个 x>0 证明这样的 k 存在且唯一。于是起点到首分岔下标是一个全域单值映射，且 `JnextC.jiter_even_split_next_eq_three_citer` 给出分岔后的下一态精确关系。
+`JnextC.jiter_even_split_next_eq_three_citer` 补上首个偶分岔后的相邻态映射：若前 k 个输入全奇且第 k 态偶，则 `jiter (k+1) x = 3 * citer (2*k+1) x`。分岔态 y 的 Josephus 下一态是 `3*(y/2)`，标准轨道下一态是 `y/2`，因此两边此处有精确的因子 3 对应；该式本身不提供下降或收敛。
+再结合前缀损耗闭式 `lost_eq_three_pow_sub_two_pow_of_odd_prefix`，已将首分岔提升为单值精确端点公式：`CollatzShortcut.unique_first_even_split_affine_and_successor` 对每个 x>0 给出唯一 k，并给出商态 `jiter k x = (3^k*(x+1))/2^k - 1`、仿射式 `2^k*(jiter k x+1)=3^k*(x+1)`，以及后继式 `jiter (k+1) x=3*citer (2*k+1) x`。这是全域定义的分段编码及其端点/后继对应；它仍未给出逐段轨道有界、下降或排除非平凡周期的结论。
+更强地，`JnextC.jiter_prefix_endpoint_range` 证明固定 k 时端点映射的像恰好是 `3^k ∣ y+1` 的数：`(∃ x, 2^k ∣ x+1 ∧ jiter k x = y) ↔ 3^k ∣ y+1`。反向构造取 `x=2^k q−1`（其中 `y+1=3^k q`），再用精确仿射式消去公共的 `2^k`。因此每个固定奇前缀长度的映射在其 2-adic 输入层与 3-adic 输出层之间是满射；这不是所有起点轨道全局收敛的结论，也没有推出各层拼接后保持下降。
+进一步，`JnextC.first_even_endpoint_odd_quotient_range` 把输入限制到精确首偶层：`x+1=2^k q` 且 q 奇，当且仅当对应端点 `jiter k x=y` 满足 `y+1=3^k q` 且同一个 q 奇。于是首分岔下标 k 不变，剩余奇商 q 在 Josephus 的 2-adic 输入编码与端点的 3-adic 编码间保持不变。这是该层的双向参数化，但没有连接不同 k 层的后续状态下降。
+与之配套，`CollatzShortcut.unique_positive_split_coordinates` 把每个正起点唯一编码为 `(k,q)`（q 奇），并且 `positive_start_of_split_coordinates` 反向重建每个满足 `2^k q>1` 的这类坐标。排除的唯一边界对 `(0,1)` 对应自然数起点 0。因此正整数与首分岔坐标之间是精确双射，且块端点保持同一个 q；该双射尚未给出跨块迭代的下降不变量。
+更进一步，`CollatzShortcut.split_coordinate_transition` 把跨层一步也精确编码：若当前首分岔坐标为 `(k,q)`，下一 Jnext 状态自身的唯一坐标 `(k',q')` 满足 `2^(k'+1)q'+1=3^(k+1)q`。这给出了层间更新的整除/商约束，连接不同 k 层；但尚未从该递推证明全局 q 或轨道高度下降，核心 Collatz 缺口仍在。
+同时，`split_coordinate_transition_growth` 证明每次坐标更新都严格增大编码输入尺度：`3^k q < 2^k' q'`。这排除了该编码状态自身的重复，给出一个可用的单调量；但编码尺度增长不等于标准 Collatz 数值下降，尚不能据此推出命中 1。
 
 ## 总命题与尚未接通的桥
 
@@ -110,5 +117,6 @@ Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局�
 
 - [容量—有界等价与周期字定理](../CycleWordActualWindow.lean)
 - [实际奇偶步计数与密度界](../CycleActualCounts.lean)
+- [Jnext 整数化损耗与奇前缀桥](../JnextC.lean) · [每个正起点的唯一首偶分岔](../CollatzShortcut.lean)
 - [全局归约与容量 checker](../JosephusCircleRecovery.lean)
 - [标签块、标准时钟及仿射恒等式](../ChainReadingWords.lean) · [轨道对应](../ChainReadingCollatz.lean)

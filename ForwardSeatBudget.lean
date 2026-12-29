@@ -16,7 +16,7 @@ private theorem mem_forwardOddHeights {x k y : ℕ} :
   | zero => simp [forwardOddHeights]
   | succ k ih =>
     rw [forwardOddHeights]
-    split_ifs with even
+    dsimp; split_ifs with even
     · rw [ih]
       constructor
       · rintro ⟨i,hi,eq,odd⟩

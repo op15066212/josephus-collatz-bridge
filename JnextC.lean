@@ -968,6 +968,54 @@ theorem jiter_two_two_factor_counterexample :
   decide
 
 
+/-- Along an all-odd Jnext prefix, the exact correction is 3^k - 2^k. -/
+theorem lost_eq_three_pow_sub_two_pow_of_odd_prefix {k x : Nat}
+    (h : ∀ i < k, jiter i x % 2 = 1) :
+    lost k x = 3 ^ k - 2 ^ k := by
+  induction k generalizing x with
+  | zero => simp [lost]
+  | succ k ih =>
+    have hlast : jiter k x % 2 = 1 := h k (by omega)
+    have hprefix : ∀ i < k, jiter i x % 2 = 1 := fun i hi => h i (by omega)
+    have hpow : 2 ^ k ≤ 3 ^ k := Nat.pow_le_pow_left (by decide) k
+    rw [lost, ih hprefix, hlast, Nat.pow_succ, Nat.pow_succ]
+    omega
+
+/-- The all-odd prefix has the exact affine endpoint relation. -/
+theorem jiter_add_one_of_odd_prefix {k x : Nat}
+    (h : ∀ i < k, jiter i x % 2 = 1) :
+    2 ^ k * (jiter k x + 1) = 3 ^ k * (x + 1) := by
+  have hlost := lost_eq_three_pow_sub_two_pow_of_odd_prefix h
+  have hpow : 2 ^ k ≤ 3 ^ k := Nat.pow_le_pow_left (by decide) k
+  rw [Nat.mul_add, jiter_expand, hlost, Nat.mul_add]
+  omega
+
+/-- Every all-odd Jnext prefix ends at a state whose successor is
+divisible by the corresponding power of three. -/
+theorem jiter_prefix_endpoint_add_one_dvd_three_pow {k x : Nat}
+    (h : ∀ i < k, jiter i x % 2 = 1) :
+    3 ^ k ∣ jiter k x + 1 := by
+  have he := jiter_add_one_of_odd_prefix h
+  have hmul : 3 ^ k ∣ 2 ^ k * (jiter k x + 1) := by
+    rw [he]
+    exact ⟨x + 1, rfl⟩
+  have hc : Nat.Coprime (3 ^ k) (2 ^ k) :=
+    (Nat.Coprime.pow_left k (by decide : Nat.Coprime 3 2)).pow_right k
+  exact hc.dvd_of_dvd_mul_left hmul
+
+/-- The all-odd prefix state is the exact quotient of 3^k*(x+1) by 2^k. -/
+theorem jiter_prefix_as_exact_quotient {k x : Nat}
+    (h : ∀ i < k, jiter i x % 2 = 1) :
+    jiter k x = (3 ^ k * (x + 1)) / 2 ^ k - 1 := by
+  have he := jiter_add_one_of_odd_prefix h
+  have hp : 0 < 2 ^ k := Nat.pow_pos (by decide)
+  have hquot : (2 ^ k * (jiter k x + 1)) / 2 ^ k = jiter k x + 1 :=
+    Nat.mul_div_cancel_left _ hp
+  have hdiv : (3 ^ k * (x + 1)) / 2 ^ k = jiter k x + 1 := by
+    rw [← he]
+    exact hquot
+  omega
+
 /-- 每个约瑟夫迭代步都可构造出对应的考拉兹奇偶分支。 -/
 theorem jiter_succ_branch (k x : Nat) :
     jiter (k + 1) x =
@@ -1020,6 +1068,92 @@ theorem jiter_odd_prefix_iff (k x : Nat) :
       refine ⟨ho, Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) ?_⟩
       rw [heq ho, ← pow_succ']
       exact dvd_trans hx (Nat.dvd_mul_left _ _)
+/-- For a fixed all-odd prefix length, the Jnext endpoint map has exact image:
+its outputs are precisely the states whose successor is divisible by 3^k. -/
+theorem jiter_prefix_endpoint_range (k y : Nat) :
+    (∃ x, 2 ^ k ∣ x + 1 ∧ jiter k x = y) ↔ 3 ^ k ∣ y + 1 := by
+  constructor
+  · rintro ⟨x, hd, hxy⟩
+    have hodd := (jiter_odd_prefix_iff k x).2 hd
+    have he := jiter_add_one_of_odd_prefix hodd
+    rw [hxy] at he
+    have hmul : 3 ^ k ∣ 2 ^ k * (y + 1) := by
+      rw [he]
+      exact ⟨x + 1, rfl⟩
+    have hc : Nat.Coprime (3 ^ k) (2 ^ k) :=
+      (Nat.Coprime.pow_left k (by decide : Nat.Coprime 3 2)).pow_right k
+    exact hc.dvd_of_dvd_mul_left hmul
+  · intro hd
+    obtain ⟨q, hq⟩ := hd
+    have hqprod : 0 < 3 ^ k * q := by
+      rw [← hq]
+      exact Nat.succ_pos y
+    have hqpos : 0 < q := Nat.pos_of_mul_pos_left hqprod
+    let x := 2 ^ k * q - 1
+    have hxprod : 0 < 2 ^ k * q :=
+      Nat.mul_pos (Nat.pow_pos (by decide : 0 < (2 : Nat))) hqpos
+    have hxp : x + 1 = 2 ^ k * q := by
+      dsimp [x]
+      omega
+    have hdiv : 2 ^ k ∣ x + 1 := ⟨q, hxp⟩
+    have hodd := (jiter_odd_prefix_iff k x).2 hdiv
+    have he := jiter_add_one_of_odd_prefix hodd
+    have hmul : 2 ^ k * (jiter k x + 1) = 2 ^ k * (3 ^ k * q) := by
+      calc
+        2 ^ k * (jiter k x + 1) = 3 ^ k * (x + 1) := he
+        _ = 3 ^ k * (2 ^ k * q) := by rw [hxp]
+        _ = 2 ^ k * (3 ^ k * q) := by
+          calc
+            3 ^ k * (2 ^ k * q) = (3 ^ k * 2 ^ k) * q :=
+              (Nat.mul_assoc _ _ _).symm
+            _ = (2 ^ k * 3 ^ k) * q := by rw [Nat.mul_comm (3 ^ k) (2 ^ k)]
+            _ = 2 ^ k * (3 ^ k * q) := Nat.mul_assoc _ _ _
+    have hcancel := Nat.mul_left_cancel
+      (Nat.pow_pos (by decide : 0 < (2 : Nat))) hmul
+    refine ⟨x, hdiv, ?_⟩
+    omega
+
+/-- On the exact first-even layer, the same odd quotient parameter is preserved:
+x+1=2^k*q iff jiter k x+1=3^k*q, with q odd. -/
+theorem first_even_endpoint_odd_quotient_range (k y : Nat) :
+    (∃ q, q % 2 = 1 ∧ ∃ x, x + 1 = 2 ^ k * q ∧ jiter k x = y) ↔
+      ∃ q, q % 2 = 1 ∧ y + 1 = 3 ^ k * q := by
+  constructor
+  · rintro ⟨q, hqodd, x, hxp, hxy⟩
+    have hdiv : 2 ^ k ∣ x + 1 := ⟨q, hxp⟩
+    have hodd := (jiter_odd_prefix_iff k x).2 hdiv
+    have he := jiter_add_one_of_odd_prefix hodd
+    rw [hxy] at he
+    have hcancel := Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+      (calc
+        2 ^ k * (y + 1) = 3 ^ k * (x + 1) := he
+        _ = 3 ^ k * (2 ^ k * q) := by rw [hxp]
+        _ = 2 ^ k * (3 ^ k * q) := by
+          simp [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm])
+    exact ⟨q, hqodd, hcancel⟩
+  · rintro ⟨q, hqodd, hqy⟩
+    let x := 2 ^ k * q - 1
+    have hqpos : 1 ≤ q := by omega
+    have hpow : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+    have hprod : 1 ≤ 2 ^ k * q := Nat.mul_le_mul hpow hqpos
+    have hxp : x + 1 = 2 ^ k * q := by
+      dsimp [x]
+      exact Nat.sub_add_cancel hprod
+    have hdiv : 2 ^ k ∣ x + 1 := ⟨q, hxp⟩
+    have hodd := (jiter_odd_prefix_iff k x).2 hdiv
+    have he := jiter_add_one_of_odd_prefix hodd
+    have hcancel := Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+      (calc
+        2 ^ k * (jiter k x + 1) = 3 ^ k * (x + 1) := he
+        _ = 3 ^ k * (2 ^ k * q) := by rw [hxp]
+        _ = 2 ^ k * (3 ^ k * q) := by
+          simp [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm])
+    have hend : jiter k x + 1 = y + 1 := by
+      calc
+        jiter k x + 1 = 3 ^ k * q := hcancel
+        _ = y + 1 := hqy.symm
+    exact ⟨q, hqodd, x, hxp, by omega⟩
+
 
 /-- A divisor split index at which the Jnext state is even is unique:
 it is exactly the first even state after the odd prefix. -/
@@ -1047,6 +1181,18 @@ theorem jiter_eq_citer_two_mul_of_dvd (k x : Nat) (h : 2 ^ k ∣ x + 1) :
     change jnext (jiter k x) = collatz (collatz (citer (2 * k) x))
     have ho := (jiter_odd_prefix_iff (k + 1) x).mpr h k (by omega)
     rw [jnext_odd _ ho, ih hs]
+/-- At an even split after an all-odd prefix, the next Josephus state is
+exactly three times the corresponding next standard Collatz state. -/
+theorem jiter_even_split_next_eq_three_citer (k x : Nat)
+    (hdiv : 2 ^ k ∣ x + 1) (he : jiter k x % 2 = 0) :
+    jiter (k + 1) x = 3 * CollatzIterate.citer (2 * k + 1) x := by
+  have hstate := jiter_eq_citer_two_mul_of_dvd k x hdiv
+  have hodd : ¬ jiter k x % 2 = 1 := by omega
+  rw [jiter_succ_branch]
+  simp only [hodd, ite_false]
+  rw [hstate]
+  congr 1
+
 
 /-- 按时间排列的约瑟夫奇偶字。与 `pattern` 不同，`true` 表示奇数。 -/
 def josephusPattern : Nat → Nat → List Bool

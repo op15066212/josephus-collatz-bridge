@@ -56,7 +56,7 @@ theorem circleRestore_delete {q : ℕ} {seats live : List α} {a : α}
     simp only [List.length_append,List.length_cons]
     omega
   have cut : (right++left).length-left.length=right.length := by simp
-  rw [circleRestore,resume,len,idx,cut,List.drop_left,List.take_left,← initial]
+  rw [circleRestore, resume, len, idx]; simp [cut, initial]
 
 theorem circleRestore_length (q : ℕ) (a : α) (live : List α) :
     (circleRestore q a live).length=live.length+1 := by

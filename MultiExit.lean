@@ -457,7 +457,7 @@ private theorem scan_spec (k t : ℕ) :
   induction t with
   | zero => simp [scan]
   | succ t ih =>
-    rw [scan,ih,sum_range_succ,← Nat.choose_succ_right_eq]
+    rw [scan, ih, sum_range_succ]; simp only [Prod.mk.injEq]; constructor; · rw [← Nat.choose_succ_right_eq, Nat.mul_div_cancel _ (Nat.succ_pos t)]
     simp
 
 set_option maxRecDepth 4096 in
@@ -1061,14 +1061,14 @@ private theorem scan_ok {x k : ℕ} (n i : ℕ)
     rw [scanDrop] at h
     rw [← e,← pow_succ',← TcIter_succ] at h
     intro j lo hi
-    split at h
-    · have r := all (i+1) (by omega)
+    by_cases bad : 3^oddCount (i+1) x < 2^(i+1)
+    · simp only [if_pos bad] at h
+      have r := all (i+1) (by omega)
       exact False.elim ((not_lt.mpr r) (of_decide_eq_true h))
-    · next ge =>
-      by_cases eq : j=i+1
-      · rw [eq];omega
-      exact ih (i+1) h j (by omega) hi
-
+    · simp only [if_neg bad] at h
+      by_cases eq : j = i+1
+      · rw [eq]; omega
+      · exact ih (i+1) h j (by omega) hi
 private theorem via_scan {k x : ℕ} (ok : verify x = true) :
     Cut.live powerCut k x = true ↔ ∀ j ≤ k, x ≤ TcIter j x := by
   induction k with

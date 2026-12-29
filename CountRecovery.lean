@@ -1111,7 +1111,7 @@ theorem pairEnd_succ (a y : ℕ) :
       (y%3 = 2 ∨ y%6 = 4) ∧ x = Josephus32.step y := by
     change ((oddBit x + (oddBit (collatz x) + 0)) = 1 ∧ collatz (collatz x) = y) ↔ _
     unfold oddBit Josephus32.step collatz
-    split_ifs <;> omega
+    split_ifs <;> simp_all <;> omega
   constructor
   · rintro ⟨x,u,v⟩
     rw [show 2*(a+1) = 2*a+2 by omega, odd_append] at u

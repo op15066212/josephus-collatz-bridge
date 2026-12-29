@@ -500,6 +500,225 @@ theorem exists_first_orbit_split {x : Nat} (hx : 0 < x) :
   have hp := hpos k
   omega
 
+/-- Every positive start has exactly one first even Jnext state. Its
+index is the unique k whose prefix is all odd and whose k-th Jnext state is even. -/
+theorem unique_first_even_split_index {x : Nat} (hx : 0 < x) :
+    ∃! k, 2 ^ k ∣ x + 1 ∧ JnextC.jiter k x % 2 = 0 := by
+  obtain ⟨k, hdiv, _, _, heven, _, _, _⟩ := exists_first_orbit_split hx
+  refine ⟨k, ⟨hdiv, heven⟩, ?_⟩
+  intro l hl
+  exact (JnextC.first_even_split_index_unique hdiv heven hl.1 hl.2).symm
+
+/-- The unique first-even split also has a unique exact affine endpoint:
+2^k*(jiter k x+1)=3^k*(x+1). -/
+theorem unique_first_even_split_affine_endpoint {x : Nat} (hx : 0 < x) :
+    ∃! k, 2 ^ k ∣ x + 1 ∧ JnextC.jiter k x % 2 = 0 ∧
+      2 ^ k * (JnextC.jiter k x + 1) = 3 ^ k * (x + 1) := by
+  obtain ⟨k, hdiv, _, _, heven, _, _, _⟩ := exists_first_orbit_split hx
+  have hodd := (JnextC.jiter_odd_prefix_iff k x).2 hdiv
+  have hend := JnextC.jiter_add_one_of_odd_prefix hodd
+  refine ⟨k, ⟨hdiv, heven, hend⟩, ?_⟩
+  intro l hl
+  have heq := (JnextC.first_even_split_index_unique hdiv heven hl.1 hl.2.1).symm
+  subst l
+  rfl
+/-- The unique first-even split gives the exact quotient state, affine endpoint,
+and successor relation in the standard Collatz clock. -/
+theorem unique_first_even_split_affine_and_successor {x : Nat} (hx : 0 < x) :
+    ∃! k, 2 ^ k ∣ x + 1 ∧ JnextC.jiter k x % 2 = 0 ∧
+      2 ^ k * (JnextC.jiter k x + 1) = 3 ^ k * (x + 1) ∧
+      JnextC.jiter k x = (3 ^ k * (x + 1)) / 2 ^ k - 1 ∧
+      JnextC.jiter (k + 1) x = 3 * CollatzIterate.citer (2 * k + 1) x := by
+  obtain ⟨k, ⟨hdiv, heven, hend⟩, _⟩ :=
+    unique_first_even_split_affine_endpoint hx
+  have hodd := (JnextC.jiter_odd_prefix_iff k x).2 hdiv
+  have hquot := JnextC.jiter_prefix_as_exact_quotient hodd
+  have hnext := JnextC.jiter_even_split_next_eq_three_citer k x hdiv heven
+  refine ⟨k, ⟨hdiv, heven, hend, hquot, hnext⟩, ?_⟩
+  intro l hl
+  have heq := JnextC.first_even_split_index_unique hdiv heven hl.1 hl.2.1
+  subst l
+  rfl
+
+/-- Every positive start has a unique odd-quotient coordinate (k,q):
+x+1=2^k*q, and its first-even Jnext endpoint satisfies jiter k x+1=3^k*q. -/
+theorem unique_positive_split_coordinates {x : Nat} (hx : 0 < x) :
+    ∃! c : Nat × Nat,
+      c.2 % 2 = 1 ∧ x + 1 = 2 ^ c.1 * c.2 ∧
+        JnextC.jiter c.1 x + 1 = 3 ^ c.1 * c.2 := by
+  obtain ⟨k, hprop⟩ := exists_first_orbit_split hx
+  rcases hprop with ⟨hdiv, hprop⟩
+  rcases hprop with ⟨hnot, hprop⟩
+  rcases hprop with ⟨hprefix, hprop⟩
+  rcases hprop with ⟨heven, hrest⟩
+  have hdivk := hdiv
+  obtain ⟨q, hq⟩ := hdiv
+  have hqodd : q % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one q with hz | ho
+    · have hqdiv : 2 ∣ q := (Nat.dvd_iff_mod_eq_zero).2 hz
+      obtain ⟨r, hr⟩ := hqdiv
+      exfalso
+      apply hnot
+      refine ⟨r, ?_⟩
+      calc
+        x + 1 = 2 ^ k * q := hq
+        _ = 2 ^ k * (2 * r) := by rw [hr]
+        _ = 2 ^ (k + 1) * r := by simp [Nat.pow_succ, Nat.mul_assoc]
+    · exact ho
+  have hodd := (JnextC.jiter_odd_prefix_iff k x).2 hdivk
+  have hend := JnextC.jiter_add_one_of_odd_prefix hodd
+  have hcancel := Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+    (calc
+      2 ^ k * (JnextC.jiter k x + 1) = 3 ^ k * (x + 1) := hend
+      _ = 3 ^ k * (2 ^ k * q) := by rw [hq]
+      _ = 2 ^ k * (3 ^ k * q) := by simp [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm])
+  refine ⟨(k,q), ⟨hqodd,hq,hcancel⟩, ?_⟩
+  intro c hc
+  rcases c with ⟨l,r⟩
+  rcases hc with ⟨hrodd, hrx, hro⟩
+  simp at hrodd hrx hro
+  have hdiv' : 2 ^ l ∣ x + 1 := ⟨r, hrx⟩
+  have hnot' : ¬ 2 ^ (l + 1) ∣ x + 1 := by
+    intro h
+    obtain ⟨s, hs⟩ := h
+    have hrs : r = 2 * s := by
+      apply Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+      calc
+        2 ^ l * r = x + 1 := hrx.symm
+        _ = 2 ^ (l + 1) * s := hs
+        _ = 2 ^ l * (2 * s) := by simp [Nat.pow_succ, Nat.mul_assoc]
+    rw [hrs] at hrodd
+    simp at hrodd
+  have hprefix' := (JnextC.jiter_odd_prefix_iff l x).2 hdiv'
+  have heven' : JnextC.jiter l x % 2 = 0 := by
+    by_contra hn
+    have ho : JnextC.jiter l x % 2 = 1 := by omega
+    have hlong : ∀ i < l + 1, JnextC.jiter i x % 2 = 1 := by
+      intro i hi
+      by_cases hlt : i < l
+      · exact hprefix' i hlt
+      · have eq : i = l := by omega
+        subst i
+        exact ho
+    exact hnot' ((JnextC.jiter_odd_prefix_iff (l + 1) x).1 hlong)
+  have heqk := JnextC.first_even_split_index_unique hdivk heven hdiv' heven'
+  subst l
+  have heqr : q = r := by
+    apply Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+    calc
+      2 ^ k * q = x + 1 := hq.symm
+      _ = 2 ^ k * r := hrx
+  subst r
+  rfl
+
+/-- Every odd quotient coordinate with 2^k*q>1 reconstructs a positive
+start whose first-even split is exactly k and whose endpoint has quotient q. -/
+theorem positive_start_of_split_coordinates (k q : Nat)
+    (hqodd : q % 2 = 1) (hlarge : 1 < 2 ^ k * q) :
+    ∃ x, 0 < x ∧ x + 1 = 2 ^ k * q ∧
+      ¬ 2 ^ (k + 1) ∣ x + 1 ∧
+      JnextC.jiter k x + 1 = 3 ^ k * q := by
+  let x := 2 ^ k * q - 1
+  have hxp : x + 1 = 2 ^ k * q := by dsimp [x]; omega
+  have hx : 0 < x := by dsimp [x]; omega
+  have hdiv : 2 ^ k ∣ x + 1 := ⟨q, hxp⟩
+  have hnot : ¬ 2 ^ (k + 1) ∣ x + 1 := by
+    intro hd
+    obtain ⟨r, hr⟩ := hd
+    have hqeq : q = 2 * r := by
+      apply Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+      calc
+        2 ^ k * q = x + 1 := hxp.symm
+        _ = 2 ^ (k + 1) * r := hr
+        _ = 2 ^ k * (2 * r) := by simp [Nat.pow_succ, Nat.mul_assoc]
+    rw [hqeq] at hqodd
+    simp at hqodd
+  have hprefix := (JnextC.jiter_odd_prefix_iff k x).2 hdiv
+  have he := JnextC.jiter_add_one_of_odd_prefix hprefix
+  have hcancel := Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < (2 : Nat)))
+    (calc
+      2 ^ k * (JnextC.jiter k x + 1) = 3 ^ k * (x + 1) := he
+      _ = 3 ^ k * (2 ^ k * q) := by rw [hxp]
+      _ = 2 ^ k * (3 ^ k * q) := by
+        simp [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm])
+  exact ⟨x, hx, hxp, hnot, hcancel⟩
+
+/-- One split-coordinate step induces an exact recurrence to the next
+coordinate: 2^(k'+1)*q'+1 = 3^(k+1)*q. -/
+theorem split_coordinate_transition {x : Nat} (hx : 0 < x) :
+    ∃ k q k' q', q % 2 = 1 ∧ x + 1 = 2 ^ k * q ∧
+      JnextC.jiter k x + 1 = 3 ^ k * q ∧ q' % 2 = 1 ∧
+      JnextC.jiter (k + 1) x + 1 = 2 ^ k' * q' ∧
+      2 ^ (k' + 1) * q' + 1 = 3 ^ (k + 1) * q := by
+  obtain ⟨c, hc, _⟩ := unique_positive_split_coordinates hx
+  rcases c with ⟨k,q⟩
+  rcases hc with ⟨hqodd,hxq,hyq⟩
+  have hdiv : 2 ^ k ∣ x+1 := ⟨q,hxq⟩
+  have hnot : ¬ 2^(k+1) ∣ x+1 := by
+    intro hd
+    obtain ⟨r,hr⟩ := hd
+    have hqr : q=2*r := by
+      apply Nat.mul_left_cancel (Nat.pow_pos (by decide : 0<(2:Nat)))
+      calc
+        2^k*q = x+1 := hxq.symm
+        _ = 2^(k+1)*r := hr
+        _ = 2^k*(2*r) := by simp [Nat.pow_succ,Nat.mul_assoc]
+    rw [hqr] at hqodd
+    simp at hqodd
+  have heven : JnextC.jiter k x % 2 = 0 := by
+    by_contra hn
+    have ho : JnextC.jiter k x % 2 = 1 := by omega
+    have hpref : ∀ i<k+1, JnextC.jiter i x%2=1 := by
+      intro i hi
+      by_cases lt : i<k
+      · exact (JnextC.jiter_odd_prefix_iff k x).2 hdiv i lt
+      · have eq : i=k := by omega
+        subst i
+        exact ho
+    exact hnot ((JnextC.jiter_odd_prefix_iff (k+1) x).1 hpref)
+  let w := JnextC.jiter (k+1) x
+  have hwpos : 0<w := by
+    have hge := JnextC.jiter_ge_start (k+1) x
+    dsimp [w]
+    omega
+  obtain ⟨c',hc',_⟩ := unique_positive_split_coordinates hwpos
+  rcases c' with ⟨k',q'⟩
+  rcases hc' with ⟨hqodd',hwq,hout⟩
+  have hstate := JnextC.jiter_eq_citer_two_mul_of_dvd k x hdiv
+  have hnext := JnextC.jiter_even_split_next_eq_three_citer k x hdiv heven
+  have hstep : CollatzIterate.citer (2*k+1) x = JnextC.jiter k x / 2 := by
+    change CollatzIterate.collatz (CollatzIterate.citer (2*k) x) = _
+    rw [← hstate, CollatzIterate.collatz_even heven]
+  have hwcalc : 2*(w+1)+1 = 3*(JnextC.jiter k x+1) := by
+    dsimp [w]
+    rw [hnext,hstep]
+    omega
+  have hrel : 2 * (2 ^ k' * q') + 1 = 3 * (3 ^ k * q) := by
+    rw [hwq,hyq] at hwcalc
+    exact hwcalc
+  refine ⟨k,q,k',q',hqodd,hxq,hyq,hqodd',hwq,?_⟩
+  simpa [Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hrel
+
+/-- The coordinate recurrence strictly increases the encoded input size
+from 3^k*q to 2^k'*q'. -/
+theorem split_coordinate_transition_growth {x : Nat} (hx : 0 < x) :
+    ∃ k q k' q', q % 2 = 1 ∧ x + 1 = 2 ^ k * q ∧
+      JnextC.jiter k x + 1 = 3 ^ k * q ∧ q' % 2 = 1 ∧
+      JnextC.jiter (k + 1) x + 1 = 2 ^ k' * q' ∧
+      2 ^ (k' + 1) * q' + 1 = 3 ^ (k + 1) * q ∧
+      3 ^ k * q < 2 ^ k' * q' := by
+  obtain ⟨k,q,k',q',hqodd,hxq,hyq,hqodd',hwq,hrec⟩ :=
+    split_coordinate_transition hx
+  have hpos : 0 < JnextC.jiter k x := by
+    exact lt_of_lt_of_le hx (JnextC.jiter_ge_start k x)
+  have htwo := JnextC.two_jnext (JnextC.jiter k x)
+  have hlt : JnextC.jiter k x < JnextC.jiter (k+1) x := by
+    change JnextC.jiter k x < JosephusW.jnext (JnextC.jiter k x)
+    omega
+  refine ⟨k,q,k',q',hqodd,hxq,hyq,hqodd',hwq,hrec,?_⟩
+  omega
+
+
 /-- 全奇约瑟夫前缀的每个提升上，标准考拉兹迭代的斜率为 `3^k`。 -/
 theorem collatz_iterate_add_odd_prefix_lift (k x q : Nat)
     (h : 2 ^ k ∣ x + 1) :
