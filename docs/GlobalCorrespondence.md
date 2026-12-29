@@ -85,7 +85,8 @@ Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局�
 
 `每个正奇起点的标准轨道最终周期，且每个容量都没有非平凡周期见证`。
 
-其中“每个正奇起点最终周期”由固定起点定理等价翻译成“每个正奇起点能被某个有限容量覆盖”。这是两项全称证明义务的无条件 iff，不是对任一义务的证明。周期必须是 1 的平凡轨道才导出命中 1；非平凡周期排除仍是独立缺口。
+其中“每个正奇起点最终周期”由固定起点定理等价翻译成“每个正奇起点能被某个有限容量覆盖”。进一步，`collatz_iff_all_odd_periodic_and_no_normalized_cycle_word` 用 `clear_iff_excludes_normalized_words` 把第二项双向翻译为：每个含非 1 标签的规范字都被周期起点检查器拒绝。这是全局目标和规范字对象的精确 iff，不是对任一全称义务的证明；终证仍须证明两项全称条件。
+
 
 闭周期还必须满足计数密度界，包括规范闭字的 `389 * sum(w) < 665 * length(w)`。这不提供统一字长上界。已形式化的 `density_bound_alone_has_unbounded_nontrivial_words` 说明密度与非平凡标签条件单独不足；其构造不保证是闭合接受路径，不是 Collatz 反例。
 

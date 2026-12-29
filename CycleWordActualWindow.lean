@@ -234,6 +234,17 @@ theorem collatz_iff_all_odd_eventually_periodic_and_cycle_clear :
     intro r odd
     exact (fixed_odd_circle_iff_eventually_periodic odd).mpr (periodic r odd)
 
+/-- Global Collatz convergence is equivalent to eventual periodicity from
+every odd seed plus rejection of every nontrivial normalized cycle word. -/
+theorem collatz_iff_all_odd_periodic_and_no_normalized_cycle_word :
+    (∀ n, 0<n → ∃ t, citer t n=1) ↔
+      ((∀ r, r%2=1 →
+          ∃ i j, i<j ∧ citer i r=citer j r ∧
+            ∀ m, citer (j+m) r=citer (i+m) r) ∧
+        JosephusCircleRecovery.CircleCycleNormalization.ExcludesNontrivialWords) := by
+  rw [collatz_iff_all_odd_eventually_periodic_and_cycle_clear]
+  rw [← JosephusCircleRecovery.CircleCycleNormalization.clear_iff_excludes_normalized_words]
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -248,5 +259,6 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_circle_forces_eventual_periodic
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_eventually_periodic_and_cycle_clear
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.collatz_iff_all_odd_periodic_and_no_normalized_cycle_word
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_citer_two_of_odd
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.firstSweepSeat_three_succ_eq_three_collatz_of_even
