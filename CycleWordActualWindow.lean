@@ -128,6 +128,53 @@ theorem cycle_word_sum_lt_665_389 {w : List Nat} {x : Nat}
   dsimp [p] at bound
   omega
 
+/-- For a fixed odd seed, admission of every odd orbit state to some
+finite report-three circle is equivalent to boundedness of the odd subsequence. -/
+theorem fixed_odd_orbit_fits_some_circle_iff_bounded {r : Nat} (odd : r%2=1) :
+    (∃ N, circleOddSeatStayCheck N r = true) ↔
+      ∃ B, ∀ t, citer t r % 2 = 1 → citer t r ≤ B := by
+  constructor
+  · rintro ⟨N,check⟩
+    refine ⟨N,?_⟩
+    intro t ht
+    have fits := (circleOddSeatStayCheck_iff odd).mp check t ht
+    change citer t r + (citer t r - 1)/2 ≤ N at fits
+    omega
+  · rintro ⟨B,bounded⟩
+    refine ⟨2*B, (circleOddSeatStayCheck_iff odd).mpr ?_⟩
+    intro t ht
+    have h := bounded t ht
+    change citer t r + (citer t r - 1)/2 ≤ 2*B
+    omega
+
+/-- For a fixed odd seed, some finite report-three circle contains every
+odd-state readout exactly when the entire standard Collatz orbit is bounded. -/
+theorem fixed_odd_orbit_circle_iff_orbit_bounded {r : Nat} (odd : r%2=1) :
+    (∃ N, circleOddSeatStayCheck N r = true) ↔
+      ∃ B, ∀ t, citer t r ≤ B := by
+  constructor
+  · rintro ⟨N,check⟩
+    refine ⟨3*N+1,?_⟩
+    intro t
+    induction t with
+    | zero =>
+        have fits := (circleOddSeatStayCheck_iff odd).mp check 0 odd
+        change r+(r-1)/2 ≤ N at fits
+        change r ≤ 3*N+1
+        omega
+    | succ t ih =>
+        by_cases ho : citer t r % 2 = 1
+        · have fits := (circleOddSeatStayCheck_iff odd).mp check t ho
+          change citer t r+(citer t r-1)/2 ≤ N at fits
+          rw [show citer (t+1) r=collatz (citer t r) from rfl, collatz_odd ho]
+          omega
+        · have he : citer t r % 2 = 0 := by omega
+          rw [show citer (t+1) r=collatz (citer t r) from rfl, collatz_even he]
+          omega
+  · rintro ⟨B,bounded⟩
+    apply (fixed_odd_orbit_fits_some_circle_iff_bounded odd).mpr
+    exact ⟨B, fun t ht => bounded t⟩
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -137,3 +184,5 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.normalized_cycle_density_window
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.density_bound_alone_has_unbounded_nontrivial_words
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_fits_some_circle_iff_bounded
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded

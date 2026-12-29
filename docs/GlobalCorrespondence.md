@@ -1,0 +1,91 @@
+# 约瑟夫与考拉兹：对象对应、已证桥与缺口
+
+**范围。** 这张图记录仓库里已经证明的对应关系，不宣称两个递推在所有对象上完全等价。座号、轨道有界和命中 1 是不同命题；每条桥都标明方向和条件。
+
+## 对象图
+
+```mermaid
+flowchart LR
+  subgraph J["约瑟夫一侧：固定报 3 的首圈"]
+    R["幸存者排名 s"]
+    S["首圈原座号 φ(s)=s+floor((s−1)/2)"]
+    N["有限圆环容量 N"]
+    R -->|"firstSweepSeat；排名可逆恢复"| S
+    S -->|"φ(s)≤N"| N
+  end
+
+  subgraph C["考拉兹一侧：固定起点 r 的标准轨道"]
+    X["状态 n_t=citer(t,r)"]
+    P["奇态时刻 O_r={t | n_t 奇}"]
+    B["整条标准轨道有统一上界 B"]
+    X -->|"标准迭代：奇步 3n+1；偶步 n/2"| P
+    P -->|"奇态有界；奇步至多 3B+1，偶步下降"| B
+  end
+
+  N <-->|"对固定 r：有限容量覆盖 iff 整轨道有界"| B
+  X -->|"奇轮标签 k；NextWithOddCount"| W["有限标签字 w"]
+  W -->|"gain、den、offset 仿射恒等式"| F["闭字固定点 / 周期"]
+  F -->|"非平凡周期给出某容量的 checker 见证"| N
+  G["全局命中 1"] <-->|"已证等价归约"| A["每个奇起点有限圈覆盖<br/>且所有容量无非平凡周期"]
+```
+
+全局覆盖的量词是“对每个正奇起点 r，存在容量 N(r)”，不要求一个容量覆盖所有起点。下面的轨道—容量等价逐个固定 r。
+
+## 已证明的桥
+
+### 1. 首圈排名与座号互逆
+
+固定报 3 的首圈幸存者排名 s>0 对应原座号
+`φ(s)=firstSweepSeat(3,s)=s+floor((s-1)/2)`。
+`firstSweepSeat_spec` 证明该座号存活且排名为 s；`firstSweepSeat_count` 给出反向恢复。已有 `firstSweepSeat_three_succ_eq_jnext` 证明 `φ(s)+1=Jnext(s)`。所以首圈座号和约瑟夫下一项有精确的 +1 位移，不可直接混同。
+
+### 2. 固定起点容量覆盖等价于整条轨道有界
+
+Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded` 证明：对固定正奇起点 r，
+
+`(∃ N, circleOddSeatStayCheck N r = true) ↔ (∃ B, ∀ t, citer t r ≤ B)`.
+
+已有 checker 定理把左侧展开为每个奇态座号满足 `firstSweepSeat 3 (citer t r) ≤ N`。因 s≤φ(s)≤2s，容量界先界住所有奇态。奇态下一步至多 3N+1，偶态折半下降，归纳得整条轨道上界 3N+1。反过来，若整条轨道不超过 B，则每个奇态座号不超过 2B，取容量 N=2B 即可。
+
+这座双向桥刻画的是覆盖，不推出命中 1：有界轨道仍可能进入非平凡周期。
+
+### 3. 标签字保持精确块演化
+
+`NextWithOddCount x y k` 记录两个偶端点间的折半次数及其间奇态；`OddWordPath w x y` 按顺序拼接这些块。`oddWordPath_standard_counts` 把标签字接到标准时钟
+
+`p = length(w) + 2 * sum(w)`，
+
+并精确给出奇步数 `sum(w)`、偶步数 `length(w)+sum(w)` 和末状态。闭字还满足仿射恒等式
+
+`den(w) * (y+2) = gain(w) * (x+2) + offset(w)`.
+
+当 y=x 时它成为闭路固定点条件。非平凡闭路可被某个容量的 checker 检出；反向也已证明从 checker 周期构造闭合非平凡字。因此字表示保留了轨道顺序和标准时钟，不只是计数近似。
+
+## 总命题与尚未接通的桥
+
+`JosephusCircleRecovery.collatz_iff_circleOddCoverage_and_cycleClear` 已证明：
+
+`所有正整数标准轨道命中 1`
+
+当且仅当
+
+`每个正奇起点有有限容量覆盖，且每个容量都没有非平凡周期见证`.
+
+结合新容量定理，覆盖分支等价于每个正奇起点的标准轨道有界。该等价归约没有证明任一侧的两个全称条件。
+
+闭周期还必须满足计数密度界，包括规范闭字的 `389 * sum(w) < 665 * length(w)`。这不提供统一字长上界。已形式化的 `density_bound_alone_has_unbounded_nontrivial_words` 说明密度与非平凡标签条件单独不足；其构造不保证是闭合接受路径，不是 Collatz 反例。
+
+**距离无条件终证仍缺：**
+
+1. 对每个正奇起点证明整条标准轨道有界，亦即找到某个有限圈容量覆盖该轨道。
+2. 排除任意容量上的非平凡周期，或给出等价的任意周期长度排除证明。
+3. 将两项汇合为全体正整数的奇 3n+1、偶 n/2 迭代必到 1，并独立核实证明依赖。
+
+因此目前已给出对象图、一座固定起点容量—整轨道有界双向桥，以及闭字的精确轨道桥；完整无条件全局理论和考拉兹终证尚未完成。
+
+## 可复核入口
+
+- [容量—有界等价与周期字定理](../CycleWordActualWindow.lean)
+- [实际奇偶步计数与密度界](../CycleActualCounts.lean)
+- [全局归约与容量 checker](../JosephusCircleRecovery.lean)
+- [标签块、标准时钟及仿射恒等式](../ChainReadingWords.lean) · [轨道对应](../ChainReadingCollatz.lean)
