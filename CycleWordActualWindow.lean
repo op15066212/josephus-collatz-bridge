@@ -110,6 +110,24 @@ theorem density_bound_alone_has_unbounded_nontrivial_words :
   · simp
 
 
+/-- A sharper label-sum density bound inherited by every accepted closed word. -/
+theorem cycle_word_sum_lt_665_389 {w : List Nat} {x : Nat}
+    (found : oddWordCycleStart w = some x) : 389*w.sum < 665*w.length := by
+  obtain ⟨nonempty, hx, _, path⟩ := (oddWordCycleStart_eq_some w x).mp found
+  let p := w.length + 2*w.sum
+  have hp : 0<p := by
+    dsimp [p]
+    cases w with
+    | nil => contradiction
+    | cons k tail => simp only [List.length_cons,List.sum_cons]; omega
+  have counts := oddWordPath_standard_counts path
+  have ret : citer p x=x := by dsimp [p]; exact counts.1
+  have ho : countOdd p x=w.sum := by dsimp [p]; exact counts.2.1
+  have bound := CollatzIterate.cycle_actual_odd_density_1719 hx hp ret
+  rw [ho] at bound
+  dsimp [p] at bound
+  omega
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -118,3 +136,4 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_has_density_word
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.normalized_cycle_density_window
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.density_bound_alone_has_unbounded_nontrivial_words
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.cycle_word_sum_lt_665_389

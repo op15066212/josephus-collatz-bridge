@@ -1,4 +1,6 @@
 import CollatzIterate
+set_option exponentiation.threshold 1200
+set_option maxRecDepth 4096
 
 /-! Actual parity counts for the standard-clock cycle witness used by
 `JosephusCircleRecovery.circleOddCycleCheck_iff`. No odd-time compression is required. -/
@@ -94,9 +96,32 @@ theorem cycle_actual_counts_power_window {F p n : Nat} (hn : 0 < n) (hp : 0 < p)
   rw [ret] at h
   exact Nat.le_of_mul_le_mul_right h hn
 
+/-- A sharper strict density constraint for actual counts of a positive return. -/
+
+theorem cycle_actual_odd_density_1719 {n p : Nat} (hn : 0 < n) (hp : 0 < p)
+    (hret : citer p n = n) : 1719 * countOdd p n < 665 * p := by
+  let a := countEven p n
+  let b := countOdd p n
+  have hsum : a + b = p := count_add n p
+  have hpow : 3 ^ b < 2 ^ a := cycle_actual_counts_power hn hp hret
+  have hbase : 2 ^ 1054 < 3 ^ 665 := by decide
+  have hratio : 1054 * b < 665 * a := by
+    by_cases hb : b = 0
+    · omega
+    · have hl : 2 ^ (1054 * b) < 3 ^ (665 * b) := by
+        simpa [Nat.pow_mul] using Nat.pow_lt_pow_left hbase hb
+      have hr : 3 ^ (665 * b) < 2 ^ (665 * a) := by
+        simpa [Nat.pow_mul, Nat.mul_comm] using
+          Nat.pow_lt_pow_left hpow (by decide : 665 ≠ 0)
+      have hh := Nat.lt_trans hl hr
+      exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hh
+  change 1719 * b < 665 * p
+  omega
+
 end CollatzIterate
 
 #print axioms CollatzIterate.cycle_actual_counts_power
 #print axioms CollatzIterate.cycle_actual_odd_density_137
 #print axioms CollatzIterate.citer_actual_counts_floor_bound
 #print axioms CollatzIterate.cycle_actual_counts_power_window
+#print axioms CollatzIterate.cycle_actual_odd_density_1719
