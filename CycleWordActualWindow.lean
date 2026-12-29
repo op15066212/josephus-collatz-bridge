@@ -185,6 +185,20 @@ theorem fixed_circle_forces_eventual_periodic {r : Nat} (odd : r%2=1)
     (fixed_odd_orbit_circle_iff_orbit_bounded odd).mp covered
   exact CollatzBoundedOrbit.bounded_orbit_eventually_periodic r B bounded
 
+/-- For a fixed odd seed, a finite circle covers the standard orbit exactly
+when that orbit is eventually periodic. -/
+theorem fixed_odd_circle_iff_eventually_periodic {r : Nat} (odd : r%2=1) :
+    (∃ N, circleOddSeatStayCheck N r = true) ↔
+      ∃ i j, i<j ∧ citer i r=citer j r ∧
+        ∀ m, citer (j+m) r=citer (i+m) r := by
+  constructor
+  · exact fixed_circle_forces_eventual_periodic odd
+  · intro periodic
+    obtain ⟨obs,realizes⟩ :=
+      (exists_circleSweepRealizesOrbit_iff_eventually_periodic r).mpr periodic
+    obtain ⟨_,check⟩ := (circleSweepRealizesOrbit_iff_check odd).mp realizes
+    exact ⟨circleSweepDecode 3 obs,check⟩
+
 end JosephusCircleRecovery.CycleWordActualWindow
 
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.closed_word_actual_power_window
@@ -197,3 +211,4 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_fits_some_circle_iff_bounded
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle_iff_orbit_bounded
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_circle_forces_eventual_periodic
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_circle_iff_eventually_periodic

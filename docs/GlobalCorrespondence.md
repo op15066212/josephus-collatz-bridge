@@ -58,7 +58,7 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 
 `circleSweepRealizesOrbit x obs` 记录同一份经过验证的报 3 圆环摘要 obs，并要求对每个奇态时刻 t，幸存者座位 s 同时读出 `citer (t+1) x = 2*(s+1)` 和 `citer (t+2) x = s+1`。这保留奇步及其紧随折半的两态，不是只比较一个容量数字。
 
-`circleSweepRealizesOrbit_iff_check` 将其双向化为“摘要校验通过，且所有奇态首圈座号都在摘要容量内”。更强的 `exists_circleSweepRealizesOrbit_iff_eventually_periodic` 对任意起点 x 证明：存在这样的单圈摘要，当且仅当整条标准轨道最终周期。有限上界用有限状态鸽笼产生重复；最终周期则限制轨道只取有限前缀和周期段中的值，构造一个统一容量。
+`circleSweepRealizesOrbit_iff_check` 将全轨道单圈读数双向化为“摘要校验通过，且所有奇态首圈座号都在摘要容量内”。`exists_circleSweepRealizesOrbit_iff_eventually_periodic` 对任意起点 x 证明：存在这样的摘要，当且仅当整条轨道最终周期。进一步，Lean 定理 `fixed_odd_circle_iff_eventually_periodic` 把两者合成：对固定正奇起点 r，存在 N 使 `circleOddSeatStayCheck N r = true`，当且仅当 `citer` 轨道最终周期。有限上界通过鸽笼给出重复；最终周期反过来给出有限前缀与周期段的统一容量。
 
 所以这条完整读数桥精确连接“一个圆环能承载该整条轨道”与“该轨道最终循环”，却不声称最终循环一定是 1。
 

@@ -8,7 +8,7 @@
 
 **[七个研究方向](RESEARCH.md#按研究方向找主题)** · [首尾获胜的等价](docs/LayerMinimum.md) · [分布误差的新界](docs/WinnerWindows.md) · [相遇时钟](docs/MeetingSpectrum.md)
 
-**[约瑟夫—考拉兹完整对应图、已证范围与未接通的桥](docs/GlobalCorrespondence.md)**：含固定起点容量覆盖与整条轨道有界的双向 Lean 定理。
+**[约瑟夫—考拉兹完整对应图、已证范围与未接通的桥](docs/GlobalCorrespondence.md)**：含固定起点容量覆盖、整轨道有界与最终周期的双向 Lean 定理。
 
 **近期收录：[约瑟夫淘汰与考拉兹的共同相位世界（#49）](RESEARCH.md#约瑟夫淘汰与考拉兹能不能放进同一个世界)。** 保留标准中间状态与合流，并说明首圈幸存座号能读出哪两步、为何回绕后的淘汰还须保留计数器。
 
