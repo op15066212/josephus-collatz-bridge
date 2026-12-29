@@ -96,6 +96,19 @@ theorem normalized_cycle_density_window {n p : Nat}
       odd big hp ret
   exact ⟨w,y,nontrivial,accepted,clockPos,divides,
     cycle_word_sum_lt_53_length accepted,least⟩
+/-- The density inequality and nontrivial-label condition alone admit
+words of arbitrarily large length; they cannot by themselves give a finite
+search bound for the normalized cycle obstruction. These words are not
+asserted to be accepted closed paths. -/
+theorem density_bound_alone_has_unbounded_nontrivial_words :
+    ∀ B : Nat, ∃ w : List Nat, B < w.length ∧
+      (∃ k ∈ w, k ≠ 1) ∧ 31*w.sum < 53*w.length := by
+  intro B
+  refine ⟨List.replicate (B+1) 0, ?_, ?_, ?_⟩
+  · simp
+  · exact ⟨0, by simp, by decide⟩
+  · simp
+
 
 end JosephusCircleRecovery.CycleWordActualWindow
 
@@ -104,3 +117,4 @@ end JosephusCircleRecovery.CycleWordActualWindow
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_cycle_density
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.circle_check_has_density_word
 #print axioms JosephusCircleRecovery.CycleWordActualWindow.normalized_cycle_density_window
+#print axioms JosephusCircleRecovery.CycleWordActualWindow.density_bound_alone_has_unbounded_nontrivial_words
