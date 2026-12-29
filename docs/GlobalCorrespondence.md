@@ -18,11 +18,16 @@ flowchart LR
     X["状态 n_t=citer(t,r)"]
     P["奇态时刻 O_r={t | n_t 奇}"]
     B["整条标准轨道有统一上界 B"]
+    T["标准轨道最终周期"]
     X -->|"标准迭代：奇步 3n+1；偶步 n/2"| P
     P -->|"奇态有界；奇步至多 3B+1，偶步下降"| B
+    B -->|"有限状态鸽笼"| T
   end
 
   N <-->|"对固定 r：有限容量覆盖 iff 整轨道有界"| B
+  X -->|"circleSweepRealizesOrbit：每个奇步读出后两态"| Q["有效单圈摘要 obs"]
+  Q <-->|"已证 iff"| T
+  N -->|"容量生成并校验摘要"| Q
   X -->|"奇轮标签 k；NextWithOddCount"| W["有限标签字 w"]
   W -->|"gain、den、offset 仿射恒等式"| F["闭字固定点 / 周期"]
   F -->|"非平凡周期给出某容量的 checker 见证"| N
@@ -49,7 +54,15 @@ Lean 定理 `JosephusCircleRecovery.CycleWordActualWindow.fixed_odd_orbit_circle
 
 这座双向桥刻画的是覆盖，不推出命中 1：有界轨道仍可能进入非平凡周期。另有 `fixed_circle_forces_eventual_periodic` 将有界 + 有限值鸽笼接上：每个容量覆盖的固定轨道最终重复，且重复后整段循环。因此“排除非平凡周期”正是覆盖能升级为全局收敛所需的另一环；最终周期也可能是 1 的平凡周期。
 
-### 3. 标签字保持精确块演化
+### 3. 完整单圈读数等价于最终周期
+
+`circleSweepRealizesOrbit x obs` 记录同一份经过验证的报 3 圆环摘要 obs，并要求对每个奇态时刻 t，幸存者座位 s 同时读出 `citer (t+1) x = 2*(s+1)` 和 `citer (t+2) x = s+1`。这保留奇步及其紧随折半的两态，不是只比较一个容量数字。
+
+`circleSweepRealizesOrbit_iff_check` 将其双向化为“摘要校验通过，且所有奇态首圈座号都在摘要容量内”。更强的 `exists_circleSweepRealizesOrbit_iff_eventually_periodic` 对任意起点 x 证明：存在这样的单圈摘要，当且仅当整条标准轨道最终周期。有限上界用有限状态鸽笼产生重复；最终周期则限制轨道只取有限前缀和周期段中的值，构造一个统一容量。
+
+所以这条完整读数桥精确连接“一个圆环能承载该整条轨道”与“该轨道最终循环”，却不声称最终循环一定是 1。
+
+### 4. 标签字保持精确块演化
 
 `NextWithOddCount x y k` 记录两个偶端点间的折半次数及其间奇态；`OddWordPath w x y` 按顺序拼接这些块。`oddWordPath_standard_counts` 把标签字接到标准时钟
 
