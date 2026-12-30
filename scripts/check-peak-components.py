@@ -384,6 +384,33 @@ def self_test_rank_trunk() -> None:
     print(f"{cases} pruned component minima and attached labels agree with forward walks")
 
 
+def self_test_fixed_trunk_seeds() -> None:
+    cases = 0
+    for q in range(27):
+        x = 12 * q + 7
+        h = 4 * x
+        retained, full = rank_trunk_labels(h)[x]
+        walk = set(bounded_walk(x, h))
+        sources = [w for w in range(1, x + 1, 2) if walk.intersection(bounded_walk(w, h))]
+        assert (retained, full) == (min(w for w in sources if w % 3), min(sources))
+        assert (retained < x) == (q % 3 == 2 and q % 9 != 2), (q, x)
+        assert (full < x) == (q % 3 == 2), (q, x)
+        cases += 1
+    assert rank_trunk_labels(124)[31] == (31, 27)
+    assert rank_trunk_labels(268)[67][0] < 67
+
+    for m in range(7):
+        x = 64 * m + 43
+        assert list(bounded_walk(x, 100000))[:9][-1] == 54 * m + 37 < x
+        for x, w, clock in ((32*m+23, 18*m+13, 7), (64*m+15, 54*m+13, 9)):
+            if x % 3 == 0:
+                continue
+            path = list(bounded_walk(x, 100000))
+            assert 0 < w < x and w % 2 and w % 3 and path[clock] == step(w)
+        cases += 1
+    print(f"{cases} fixed-seed residue groups agree with independent standard walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
@@ -407,6 +434,7 @@ def main() -> None:
         self_test_rank_clearances()
         self_test_explicit_rank_clearances()
         self_test_rank_trunk()
+        self_test_fixed_trunk_seeds()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")

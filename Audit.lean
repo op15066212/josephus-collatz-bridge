@@ -2337,6 +2337,12 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.trunk_covered_of_actual_descent
 #print axioms JosephusPeakBridge.reaches_one_iff_trunk_residual_after_six_step
 #print axioms JosephusPeakBridge.trunk_residual_class_count
+#print axioms JosephusPeakBridge.trunk_clearance_at_four_times_iff
+#print axioms JosephusPeakBridge.trunk_covered_mod108_sixty_seven_or_one_hundred_three
+#print axioms JosephusPeakBridge.trunk_covered_of_actual_meeting
+#print axioms JosephusPeakBridge.trunk_covered_three_binary_classes
+#print axioms JosephusPeakBridge.reaches_one_iff_remaining_trunk_seeds
+#print axioms JosephusPeakBridge.remaining_trunk_seed_class_count
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

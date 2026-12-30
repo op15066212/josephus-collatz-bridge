@@ -1852,4 +1852,295 @@ theorem trunk_residual_class_count :
 
 end Trunk
 
+section FixedSeedTrim
+
+private theorem retained_cleared_before_double_double_blocked (q : Nat)
+    (miss : q%3≠2 ∨ q%9=2) :
+    ¬ ∃ a b : RankTrunk (48*q+28), a.val.val.val=12*q+7 ∧
+      b.val.val.val<12*q+7 ∧ Relation.EqvGen TrunkEdge a b := by
+  rintro ⟨a,b,eq,small,join⟩
+  let H := 48*q+28
+  let S := {v : PeakState H // v.val%3≠0}
+  let r : S → S → Prop := fun x y => PeakEdge x.val y.val
+  let P (v : S) : Prop :=
+    v.val.val=12*q+7 ∨ v.val.val=24*q+14 ∨
+    v.val.val=36*q+22 ∨ v.val.val=18*q+11 ∨
+    v.val.val=48*q+28 ∨ v.val.val=16*q+9 ∨ v.val.val=32*q+18
+  have keep (x y : S) (e : r x y) : P x ↔ P y := by
+    have xH := x.val.property.2
+    have yH := y.val.property.2
+    change x.val.val≤48*q+28 at xH
+    change y.val.val≤48*q+28 at yH
+    have xt := x.property
+    change collatz x.val.val=y.val.val at e
+    dsimp only [P]
+    rcases Nat.mod_two_eq_zero_or_one x.val.val with even|odd
+    · rw [collatz_even even] at e
+      omega
+    · rw [collatz_odd odd] at e
+      rcases miss with m|m <;> omega
+  have pass {x y : S} (h : Relation.EqvGen r x y) : P x ↔ P y := by
+    induction h with
+    | rel x y h => exact keep x y h
+    | refl => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ u v => exact u.trans v
+  let x : S := ⟨a.val.val,a.property⟩
+  let y : S := ⟨b.val.val,b.property⟩
+  have h : Relation.EqvGen r x y := by
+    apply (forward_closed_component_iff
+      (r:=@PeakEdge H) (P:=fun v => v.val%3≠0)
+      (fun _ _ _ u v => Subtype.ext (u.symm.trans v)) (fun {u v} hu uv => ?_) x y).2
+    · exact (trunk_component_iff_peak_component a b).1 join
+    · change collatz u.val=v.val at uv
+      rw [← uv]
+      exact CollatzBridgeNoMeet.citer_preserves_not_mod_three 1 u.val hu
+  have low := (pass h).1 (Or.inl eq)
+  change b.val.val.val=12*q+7 ∨ b.val.val.val=24*q+14 ∨
+    b.val.val.val=36*q+22 ∨ b.val.val.val=18*q+11 ∨
+    b.val.val.val=48*q+28 ∨ b.val.val.val=16*q+9 ∨ b.val.val.val=32*q+18 at low
+  omega
+
+/-- At height four times the fixed seed, the full and pruned graphs
+differ precisely on q=2 mod 9 in the previously successful branch.
+At q=5 or 8 mod 9 the real smaller source is itself retained. -/
+theorem trunk_clearance_at_four_times_iff (q : Nat) :
+    (∃ a b : RankTrunk (48*q+28), a.val.val.val=12*q+7 ∧
+      b.val.val.val<12*q+7 ∧ Relation.EqvGen TrunkEdge a b) ↔
+      q%3=2 ∧ q%9≠2 := by
+  constructor
+  · intro hit
+    by_contra! miss
+    apply retained_cleared_before_double_double_blocked q _ hit
+    by_cases eq : q%3=2
+    · exact Or.inr (miss eq)
+    · exact Or.inl eq
+  · rintro ⟨hq,m⟩
+    let H := 48*q+28
+    let p := (32*q+17)/3
+    have hp : 3*p+1=32*q+18 := by dsimp [p]; omega
+    have pt : p%3≠0 := by omega
+    let u : RankTrunk H := ⟨⟨⟨p,by omega,by dsimp [H]; omega⟩,
+      by change p%2=1; omega⟩,pt⟩
+    let w : RankTrunk H := ⟨⟨⟨12*q+7,by omega,by dsimp [H]; omega⟩,
+      by change (12*q+7)%2=1; omega⟩,by change (12*q+7)%3≠0; omega⟩
+    let a : PeakState H := ⟨32*q+18,by omega,by dsimp [H]; omega⟩
+    let b : PeakState H := ⟨16*q+9,by omega,by dsimp [H]; omega⟩
+    let c : PeakState H := ⟨48*q+28,by omega,Nat.le_refl _⟩
+    let d : PeakState H := ⟨24*q+14,by omega,by dsimp [H]; omega⟩
+    have ua : PeakEdge u.val.val a := (collatz_odd (by change p%2=1; omega)).trans hp
+    have ab : PeakEdge a b := by change collatz (32*q+18)=16*q+9; rw [collatz_even (by omega)]; omega
+    have bc : PeakEdge b c := by change collatz (16*q+9)=48*q+28; rw [collatz_odd (by omega)]; omega
+    have cd : PeakEdge c d := by change collatz (48*q+28)=24*q+14; rw [collatz_even (by omega)]; omega
+    have dw : PeakEdge d w.val.val := by change collatz (24*q+14)=12*q+7; rw [collatz_even (by omega)]; omega
+    refine ⟨w,u,rfl,by change p<12*q+7; omega,(trunk_component_iff_peak_component w u).2 ?_⟩
+    exact .symm _ _ (.trans _ _ _ (.rel _ _ ua)
+      (.trans _ _ _ (.rel _ _ ab) (.trans _ _ _ (.rel _ _ bc)
+        (.trans _ _ _ (.rel _ _ cd) (.rel _ _ dw)))))
+
+theorem trunk_covered_mod108_sixty_seven_or_one_hundred_three {n : Nat}
+    (h : n%108=67 ∨ n%108=103) : TrunkCovered n := by
+  let q := n/12
+  have nx : 12*q+7=n := by dsimp [q]; rcases h with h|h <;> omega
+  have cond : q%3=2 ∧ q%9≠2 := by dsimp [q]; rcases h with h|h <;> omega
+  obtain ⟨a,b,eq,small,join⟩ := (trunk_clearance_at_four_times_iff q).2 cond
+  exact ⟨48*q+28,a,b,eq.trans nx,nx ▸ small,join⟩
+
+theorem reaches_one_iff_trunk_residual_after_retained_preimage :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, (n%12=7 ∨ n%36=23) → n%16≠3 →
+        n%108≠67 → n%108≠103 → TrunkCovered n := by
+  rw [reaches_one_iff_trunk_residual_after_six_step]
+  constructor
+  · intro all n a b _ _
+    exact all n a b
+  · intro reduced n a b
+    by_cases covered : n%108=67 ∨ n%108=103
+    · exact trunk_covered_mod108_sixty_seven_or_one_hundred_three covered
+    · exact reduced n a b (fun h => covered (Or.inl h)) (fun h => covered (Or.inr h))
+
+theorem retained_preimage_residual_count :
+    ((List.range 432).filter (fun n =>
+      decide ((n%12=7 ∨ n%36=23) ∧ n%16≠3 ∧ n%108≠67 ∧ n%108≠103))).length=30 := by
+  decide
+
+/-- Transport an actual meeting into the pruned graph using a height
+large enough for both finite paths, without assuming either converges. -/
+theorem trunk_covered_of_actual_meeting {x w a b : Nat}
+    (xo : x%2=1) (xt : x%3≠0) (wo : w%2=1) (wt : w%3≠0)
+    (small : w<x) (meet : citer a x=citer b w) : TrunkCovered x := by
+  obtain ⟨A,ax⟩ := finite_prefix_has_height (n:=x) (by omega) a
+  obtain ⟨B,bw⟩ := finite_prefix_has_height (n:=w) (by omega) b
+  let H := max A B
+  have xH : x≤H := (ax 0 (Nat.zero_le _)).2.trans (Nat.le_max_left _ _)
+  have wH : w≤H := (bw 0 (Nat.zero_le _)).2.trans (Nat.le_max_right _ _)
+  let u : RankTrunk H := ⟨⟨⟨x,by omega,xH⟩,xo⟩,xt⟩
+  let v : RankTrunk H := ⟨⟨⟨w,by omega,wH⟩,wo⟩,wt⟩
+  refine ⟨H,u,v,rfl,small,(trunk_component_iff_peak_component u v).2
+    ((peak_component_iff_common_iterate u.val.val v.val.val).2 ⟨a,b,meet,?_,?_⟩)⟩
+  · intro i h
+    exact ⟨(ax i h).1,(ax i h).2.trans (Nat.le_max_left _ _)⟩
+  · intro i h
+    exact ⟨(bw i h).1,(bw i h).2.trans (Nat.le_max_right _ _)⟩
+
+private theorem retained_trace_43 (m : Nat) : citer 8 (64*m+43)=54*m+37 := by
+  have t1 : citer 1 (64*m+43)=192*m+130 := by
+    change collatz (64*m+43)=_
+    rw [collatz_odd (by omega)]
+    omega
+  have t2 : citer 2 (64*m+43)=96*m+65 := by
+    change collatz (citer 1 (64*m+43))=_
+    rw [t1,collatz_even (by omega)]
+    omega
+  have t3 : citer 3 (64*m+43)=288*m+196 := by
+    change collatz (citer 2 (64*m+43))=_
+    rw [t2,collatz_odd (by omega)]
+    omega
+  have t4 : citer 4 (64*m+43)=144*m+98 := by
+    change collatz (citer 3 (64*m+43))=_
+    rw [t3,collatz_even (by omega)]
+    omega
+  have t5 : citer 5 (64*m+43)=72*m+49 := by
+    change collatz (citer 4 (64*m+43))=_
+    rw [t4,collatz_even (by omega)]
+    omega
+  have t6 : citer 6 (64*m+43)=216*m+148 := by
+    change collatz (citer 5 (64*m+43))=_
+    rw [t5,collatz_odd (by omega)]
+    omega
+  have t7 : citer 7 (64*m+43)=108*m+74 := by
+    change collatz (citer 6 (64*m+43))=_
+    rw [t6,collatz_even (by omega)]
+    omega
+  have t8 : citer 8 (64*m+43)=54*m+37 := by
+    change collatz (citer 7 (64*m+43))=_
+    rw [t7,collatz_even (by omega)]
+    omega
+  exact t8
+
+private theorem retained_trace_23 (m : Nat) : citer 7 (32*m+23)=54*m+40 := by
+  have t1 : citer 1 (32*m+23)=96*m+70 := by
+    change collatz (32*m+23)=_
+    rw [collatz_odd (by omega)]
+    omega
+  have t2 : citer 2 (32*m+23)=48*m+35 := by
+    change collatz (citer 1 (32*m+23))=_
+    rw [t1,collatz_even (by omega)]
+    omega
+  have t3 : citer 3 (32*m+23)=144*m+106 := by
+    change collatz (citer 2 (32*m+23))=_
+    rw [t2,collatz_odd (by omega)]
+    omega
+  have t4 : citer 4 (32*m+23)=72*m+53 := by
+    change collatz (citer 3 (32*m+23))=_
+    rw [t3,collatz_even (by omega)]
+    omega
+  have t5 : citer 5 (32*m+23)=216*m+160 := by
+    change collatz (citer 4 (32*m+23))=_
+    rw [t4,collatz_odd (by omega)]
+    omega
+  have t6 : citer 6 (32*m+23)=108*m+80 := by
+    change collatz (citer 5 (32*m+23))=_
+    rw [t5,collatz_even (by omega)]
+    omega
+  have t7 : citer 7 (32*m+23)=54*m+40 := by
+    change collatz (citer 6 (32*m+23))=_
+    rw [t6,collatz_even (by omega)]
+    omega
+  exact t7
+
+private theorem retained_trace_15 (m : Nat) : citer 9 (64*m+15)=162*m+40 := by
+  have t1 : citer 1 (64*m+15)=192*m+46 := by
+    change collatz (64*m+15)=_
+    rw [collatz_odd (by omega)]
+    omega
+  have t2 : citer 2 (64*m+15)=96*m+23 := by
+    change collatz (citer 1 (64*m+15))=_
+    rw [t1,collatz_even (by omega)]
+    omega
+  have t3 : citer 3 (64*m+15)=288*m+70 := by
+    change collatz (citer 2 (64*m+15))=_
+    rw [t2,collatz_odd (by omega)]
+    omega
+  have t4 : citer 4 (64*m+15)=144*m+35 := by
+    change collatz (citer 3 (64*m+15))=_
+    rw [t3,collatz_even (by omega)]
+    omega
+  have t5 : citer 5 (64*m+15)=432*m+106 := by
+    change collatz (citer 4 (64*m+15))=_
+    rw [t4,collatz_odd (by omega)]
+    omega
+  have t6 : citer 6 (64*m+15)=216*m+53 := by
+    change collatz (citer 5 (64*m+15))=_
+    rw [t5,collatz_even (by omega)]
+    omega
+  have t7 : citer 7 (64*m+15)=648*m+160 := by
+    change collatz (citer 6 (64*m+15))=_
+    rw [t6,collatz_odd (by omega)]
+    omega
+  have t8 : citer 8 (64*m+15)=324*m+80 := by
+    change collatz (citer 7 (64*m+15))=_
+    rw [t7,collatz_even (by omega)]
+    omega
+  have t9 : citer 9 (64*m+15)=162*m+40 := by
+    change collatz (citer 8 (64*m+15))=_
+    rw [t8,collatz_even (by omega)]
+    omega
+  exact t9
+
+/-- Three fixed-seed certificates independent of the rank clock:
+one genuine descent and two meetings with retained smaller sources. -/
+theorem trunk_covered_three_binary_classes {x : Nat} (xt : x%3≠0)
+    (h : x%64=43 ∨ x%32=23 ∨ x%64=15) : TrunkCovered x := by
+  rcases h with h|h|h
+  · have eq : x=64*(x/64)+43 := by omega
+    have drop : citer 8 x<x := by
+      conv_lhs => rw [eq,retained_trace_43]
+      omega
+    exact trunk_covered_of_actual_descent (by omega) xt drop
+  · let m := x/32
+    have eq : x=32*m+23 := by dsimp [m]; omega
+    have meet : citer 7 x=citer 1 (18*m+13) := by
+      rw [eq,retained_trace_23]
+      change 54*m+40=collatz (18*m+13)
+      rw [collatz_odd (by omega)]
+      omega
+    exact trunk_covered_of_actual_meeting (by omega) xt (by omega) (by omega) (by omega) meet
+  · let m := x/64
+    have eq : x=64*m+15 := by dsimp [m]; omega
+    have meet : citer 9 x=citer 1 (54*m+13) := by
+      rw [eq,retained_trace_15]
+      change 162*m+40=collatz (54*m+13)
+      rw [collatz_odd (by omega)]
+      omega
+    exact trunk_covered_of_actual_meeting (by omega) xt (by omega) (by omega) (by omega) meet
+
+/-- All exclusions are on the given seed, not on ranks and not on
+a replacement seed with the same residue. -/
+def RemainingTrunkSeed (n : Nat) : Prop :=
+  (n%12=7 ∨ n%36=23) ∧ n%16≠3 ∧ n%108≠67 ∧ n%108≠103 ∧
+  n%64≠43 ∧ n%32≠23 ∧ n%64≠15
+
+theorem reaches_one_iff_remaining_trunk_seeds :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, RemainingTrunkSeed n → TrunkCovered n := by
+  rw [reaches_one_iff_trunk_residual_after_retained_preimage]
+  constructor
+  · rintro all n ⟨a,b,c,d,_,_,_⟩
+    exact all n a b c d
+  · intro residual n a b c d
+    by_cases h : n%64=43 ∨ n%32=23 ∨ n%64=15
+    · exact trunk_covered_three_binary_classes (by omega) h
+    · exact residual n ⟨a,b,c,d,by omega,by omega,by omega⟩
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1000000 in
+theorem remaining_trunk_seed_class_count :
+    ((List.range 1728).filter (fun n =>
+      decide ((n%12=7 ∨ n%36=23) ∧ n%16≠3 ∧ n%108≠67 ∧ n%108≠103 ∧
+        n%64≠43 ∧ n%32≠23 ∧ n%64≠15))).length=80 := by
+  decide
+
+end FixedSeedTrim
+
 end JosephusPeakBridge
