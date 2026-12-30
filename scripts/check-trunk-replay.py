@@ -256,6 +256,34 @@ def check_forward_screen() -> None:
     print("318 binary slots, 2330 triadic slots, 740940 screened classes; "
           "954 forward walks and 12 barrier/descent samples")
 
+    late_table = text.split("def lateWindowSlots :", 1)[1].split("private def lateSlotCheck", 1)[0]
+    late_expected = set(map(int, re.findall(r"\d+", late_table)))
+    late = set()
+    for r in set(bslots) - set(selected):
+        x, slope = r, 8192
+        for j in range(65):
+            if slope <= 3 * 8192 and x < 3 * r + 1 and slope % 18 == 0 and x % 6 == 4 and x % 9 != 1:
+                late.add(r)
+                for q in (0, 1, 7):
+                    seed = y = r + 8192 * q
+                    for _ in range(j):
+                        y = step(y)
+                    w = (y - 1) // 3
+                    assert 0 < w < seed and w % 2 and w % 3 and step(w) == y
+                break
+            if slope % 2:
+                break
+            x, slope = step(x), (3 * slope if x % 2 else slope // 2)
+    assert late == late_expected and len(late) == 17
+    assert len(late) * len(tslots) == 39610 and (len(bslots) - len(selected) - len(late)) * len(tslots) == 710650
+    path = [487]
+    for _ in range(14):
+        path.append(step(path[-1]))
+    assert pending(487) and 487 not in selected and min(path) == 487
+    assert path[-1] == step(463) == 1390 and (487 - 1) == 2 * 3**5
+    print("17 later-meeting slots, 39610 screened classes; "
+          "51 concrete joins and the pre-descent contrast")
+
 
 if __name__ == "__main__":
     main()

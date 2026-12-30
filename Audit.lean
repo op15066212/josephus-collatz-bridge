@@ -2376,6 +2376,12 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.binary_front_period
 #print axioms JosephusTrunkReplay.triadic_front_period
 #print axioms JosephusTrunkReplay.odd_front_slots_unique
+#print axioms JosephusTrunkReplay.one_odd_window_sound
+#print axioms JosephusTrunkReplay.late_one_odd_search_sound
+#print axioms JosephusTrunkReplay.late_window_slots_checked
+#print axioms JosephusTrunkReplay.late_window_covers
+#print axioms JosephusTrunkReplay.reaches_one_iff_forward_window_residual
+#print axioms JosephusTrunkReplay.later_meeting_before_descent_example
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -703,4 +703,119 @@ theorem odd_front_slots_unique {a b : Nat}
 
 end ForwardScreen
 
+section LaterMeetings
+
+/-- Certificate for a retained smaller source entering an actual
+forward state in one odd step. The congruences are independent of
+the free parameter, so no additional triadic split is needed. -/
+def oneOddWindow (start target : Form) : Bool :=
+  decide (target.slope≤3*start.slope ∧ target.offset<3*start.offset+1 ∧
+    target.slope%18=0 ∧ target.offset%6=4 ∧ target.offset%9≠1)
+
+theorem one_odd_window_sound {start target : Form} (checked : oneOddWindow start target=true)
+    (q : Nat) :
+    ∃ w : Nat, 0<w ∧ w<start.eval q ∧ w%2=1 ∧ w%3≠0 ∧ collatz w=target.eval q := by
+  obtain ⟨slope,offset,modulus,six,nine⟩ := of_decide_eq_true checked
+  have div : (target.slope*q)%18=0 := by rw [Nat.mul_mod,modulus,Nat.zero_mul,Nat.zero_mod]
+  let z := target.eval q
+  have z6 : z%6=4 := by dsimp [z,Form.eval]; omega
+  have z9 : z%9≠1 := by dsimp [z,Form.eval]; omega
+  have size := Nat.mul_le_mul_right q slope
+  rw [Nat.mul_assoc] at size
+  have lt : z<3*start.eval q+1 := by
+    simp only [z,Form.eval,Nat.mul_add]
+    omega
+  let w := (z-1)/3
+  have odd : w%2=1 := by dsimp [w]; omega
+  exact ⟨w,by omega,by dsimp [w]; omega,odd,by dsimp [w]; omega,
+    (collatz_odd odd).trans (by dsimp [w]; omega)⟩
+
+/-- Follow a uniform forward prefix and test the same window at every
+state. If the prefix's parity depends on the parameter, stop rather
+than guessing a branch. -/
+def lateOneOddSearch (start : Form) : Nat → Form → Bool
+  | 0, f => oneOddWindow start f
+  | k+1, f => oneOddWindow start f ||
+      match f.step (decide (f.offset%2=1)) with
+      | none => false
+      | some g => lateOneOddSearch start k g
+
+theorem late_one_odd_search_sound {start f : Form} {fuel : Nat}
+    (checked : lateOneOddSearch start fuel f=true) (q : Nat) :
+    ∃ t≤fuel, ∃ w : Nat, 0<w ∧ w<start.eval q ∧ w%2=1 ∧ w%3≠0 ∧
+      citer t (f.eval q)=collatz w := by
+  induction fuel generalizing f with
+  | zero =>
+    obtain ⟨w,wp,small,odd,ret,eq⟩ := one_odd_window_sound checked q
+    exact ⟨0,by omega,w,wp,small,odd,ret,eq.symm⟩
+  | succ k ih =>
+    simp only [lateOneOddSearch,Bool.or_eq_true] at checked
+    rcases checked with here|later
+    · obtain ⟨w,wp,small,odd,ret,eq⟩ := one_odd_window_sound here q
+      exact ⟨0,by omega,w,wp,small,odd,ret,eq.symm⟩
+    · cases e : f.step (decide (f.offset%2=1)) with
+      | none => simp [e] at later
+      | some g =>
+        rw [e] at later
+        obtain ⟨t,tk,w,wp,small,odd,ret,eq⟩ := ih later
+        exact ⟨t+1,by omega,w,wp,small,odd,ret,
+          by rw [citer_first,(Form.step_sound e q).2,eq]⟩
+
+def lateWindowSlots : List Nat :=
+  [411,487,1511,1627,1863,1903,2459,2535,2927,3751,3951,4583,5167,5999,6555,7579,7931]
+
+private def lateSlotCheck (r : Nat) : Bool :=
+  haveI : Decidable (BinaryFront r) := by unfold BinaryFront; infer_instance
+  decide (r<8192 ∧ BinaryFront r) && !wordCheck 8192 r 64 &&
+    lateOneOddSearch ⟨8192,r⟩ 64 ⟨8192,r⟩
+
+theorem late_window_slots_checked :
+    lateWindowSlots.all lateSlotCheck=true ∧ lateWindowSlots.Nodup ∧ lateWindowSlots.length=17 := by
+  decide
+
+theorem late_window_covers {n : Nat} (old : ForwardResidual n)
+    (slot : n%8192 ∈ lateWindowSlots) : TrunkCovered n := by
+  have checked := List.all_eq_true.mp late_window_slots_checked.1 _ slot
+  simp only [lateSlotCheck,Bool.and_eq_true] at checked
+  obtain ⟨t,_,w,_,small,odd,ret,meet⟩ := late_one_odd_search_sound checked.2 (n/8192)
+  have val : (⟨8192,n%8192⟩ : Form).eval (n/8192)=n := Nat.div_add_mod n _
+  rw [val] at small meet
+  obtain ⟨binary,tri⟩ := (seven_odd_front_factorizes n).1 old.1
+  have nt : n%3≠0 := by rcases tri.1 with h|h <;> omega
+  exact trunk_covered_of_actual_meeting (a:=t) (b:=1) (by have := binary.1; omega) nt odd ret small meet
+
+def ForwardWindowResidual (n : Nat) : Prop := ForwardResidual n ∧ n%8192 ∉ lateWindowSlots
+
+theorem reaches_one_iff_forward_window_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, ForwardWindowResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_forward_residual]
+  constructor
+  · intro h n r
+    exact h n r.1
+  · intro h n r
+    by_cases hit : n%8192 ∈ lateWindowSlots
+    · exact late_window_covers r hit
+    · exact h n ⟨r,hit⟩
+
+/-- A subsequent meeting can succeed before the first descent even
+when the older direct-inverse budget is provably insufficient. -/
+theorem later_meeting_before_descent_example :
+    ForwardResidual 487 ∧ citer 14 487=1390 ∧ citer 1 463=1390 ∧
+      (∀ i≤14, 487≤citer i 487) ∧
+      ∀ w t : Nat, w<487 → countOdd t w≤5 → citer t w≠487 := by
+  have old : ForwardResidual 487 := by
+    unfold ForwardResidual ForwardBinaryHit SevenOddResidual SixOddResidual
+      ReplayTriadicResidual ReplayResidual RemainingTrunkSeed SixOddScreen
+    decide
+  refine ⟨old,by decide,by decide,?_,?_⟩
+  · intro i hi
+    have h : (List.range 15).all (fun j => decide (487≤citer j 487))=true := by decide
+    exact of_decide_eq_true (List.all_eq_true.mp h i (List.mem_range.mpr (by omega)))
+  · intro w t small clock hit
+    exact (Nat.not_le_of_gt small)
+      (no_bounded_odd_smaller_preimage (B:=5) ⟨1,by decide⟩ clock hit)
+
+end LaterMeetings
+
 end JosephusTrunkReplay
