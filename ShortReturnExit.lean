@@ -1834,4 +1834,149 @@ theorem four_halving_two_odd_obstruction :
       (by decide) (by decide) (by decide) (by decide)]
     decide
 
+/-- Reverse closure of the three terminal states below the strict
+ceiling `4*v`; no bound on the length of a competing path is needed. -/
+theorem forced_peak_before_join {v x w n : Nat} (vr : v%6=1)
+    (xv : x≤v) (wx : w<x) (meet : citer n w=3*v+1) :
+    ∃ i≤n, 4*v≤citer i w := by
+  let tail (z : Nat) : Prop := z=3*v+1 ∨ z=v ∨ z=2*v
+  have back {z : Nat} (lt : z<4*v) (hz : tail (collatz z)) : tail z := by
+    rcases Nat.mod_two_eq_zero_or_one z with h|h
+    · rw [collatz_even h] at hz
+      rcases hz with ht|ht|ht
+      · exfalso; omega
+      · exact Or.inr (Or.inr (by omega))
+      · exfalso; omega
+    · rw [collatz_odd h] at hz
+      rcases hz with ht|ht|ht
+      · exact Or.inr (Or.inl (by omega))
+      · exfalso; omega
+      · exfalso; omega
+  have cut (t : Nat) (below : ∀ i≤t, citer i w<4*v)
+      (hit : tail (citer t w)) : tail w := by
+    induction t with
+    | zero => exact hit
+    | succ t ih =>
+      exact ih (fun i hi => below i (by omega)) (back (below t (by omega)) hit)
+  by_contra! blocked
+  have h : tail (citer n w) := Or.inl meet
+  rcases cut n blocked h with ht|ht|ht <;> omega
+
+/-- A parity-preserving lift of a finite orbit trace can be certified by
+computing just the base trajectory and its perturbation coefficient. -/
+private def peakTrace (r m : Nat) : Nat → Nat × Nat
+  | 0 => (r,m)
+  | t+1 =>
+    let (a,b) := peakTrace r m t
+    (collatz a, if a%2=0 then b/2 else 3*b)
+
+private theorem peakTrace_read (r m k n : Nat)
+    (even : ∀ i<n, (peakTrace r m i).2%2=0) :
+    citer n (r+m*k)=(peakTrace r m n).1+(peakTrace r m n).2*k := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have en := even n (by omega)
+    rw [show citer (n+1) (r+m*k)=collatz (citer n (r+m*k)) from rfl,
+      ih (fun i hi => even i (by omega))]
+    cases h : peakTrace r m n with
+    | mk a b =>
+      simp only [peakTrace, h]
+      rw [h] at en
+      change b%2=0 at en
+      change collatz (a+b*k)=collatz a+(if a%2=0 then b/2 else 3*b)*k
+      have bk : b*k=2*(b/2*k) := by
+        rw [← Nat.mul_assoc, show 2*(b/2)=b by omega]
+      rcases Nat.mod_two_eq_zero_or_one a with ha|ha
+      · rw [ite_eq_left ha, collatz_even ha, collatz_even (by omega)]
+        omega
+      · rw [ite_eq_right (by omega), collatz_odd ha, collatz_odd (by omega)]
+        ring
+
+private theorem peakTrace_even_of_all {r m n : Nat}
+    (check : (List.range n).all (fun i => decide ((peakTrace r m i).2%2=0))=true) :
+    ∀ i<n, (peakTrace r m i).2%2=0 := by
+  intro i hi
+  exact of_decide_eq_true (List.all_eq_true.mp check i (List.mem_range.mpr hi))
+
+/-- The ceiling is sharp for every threshold in the displayed interval.
+The same short witness stays below or at the ceiling, while every path
+from below the threshold, with arbitrary clock, must attain it or exceed it. -/
+theorem exact_competing_peak {x k : Nat}
+    (lo : 7+32*k<x) (hi : x≤13+54*k) :
+    let v := 13+54*k
+    let u := 3*v+1
+    (∀ w n : Nat, w<x → citer n w=u → ∃ i≤n, 4*v≤citer i w) ∧
+    let w := 7+32*k
+    0<w ∧ w<x ∧ citer 8 w=u ∧
+      citer 5 w=4*v ∧ ∀ i≤8, citer i w≤4*v := by
+  dsimp only
+  have read (i : Nat) (h : i≤8) :=
+    peakTrace_read 7 32 k i (fun j hj => peakTrace_even_of_all (n:=8) (by decide)
+      j (by omega))
+  refine ⟨fun w n small eq =>
+    forced_peak_before_join (by omega) hi small eq,by omega,lo,?_,?_,?_⟩
+  · rw [read 8 (by decide)]
+    change 40+162*k=_
+    omega
+  · rw [read 5 (by decide)]
+    change 52+216*k=_
+    omega
+  · intro i h
+    rw [read i h]
+    have check : (List.range 9).all (fun j => decide
+        ((peakTrace 7 32 j).1≤52 ∧ (peakTrace 7 32 j).2≤216))=true := by decide
+    obtain ⟨h1,h2⟩ := of_decide_eq_true
+      (List.all_eq_true.mp check i (List.mem_range.mpr (by omega)))
+    have h3 := Nat.mul_le_mul_right k h2
+    omega
+
+/-- The earlier four-halving obstruction belongs to a family that meets
+a strictly smaller source farther on, before any strict descent. The
+lower bound is exact over all competing paths, not just eight steps. -/
+theorem exact_peak_family_after_four_halvings (k : Nat) :
+    let x := 927+262144*k
+    let v := 1255+354294*k
+    let w := 743+209952*k
+    let u := 991+279936*k
+    3*citer 13 x+1=16*u ∧ u%2=1 ∧ citer 18 x=u ∧
+    (¬ ∃ z v a c : Nat, 0<z ∧ z<x ∧ 0<a ∧ 0<c ∧
+      3*z+1=2^a*v ∧ 3*v+1=2^c*u) ∧ citer 29 x=3*v+1 ∧
+    (∀ i≤29, x≤citer i x) ∧ (0<w ∧ w<x) ∧
+    citer 8 w=3*v+1 ∧ citer 5 w=4*v ∧ (∀ i≤8, citer i w≤4*v) ∧
+    ∀ z n : Nat, z<x → citer n z=3*v+1 → ∃ i≤n, 4*v≤citer i z := by
+  dsimp only
+  have read (i : Nat) (h : i≤29) :=
+    peakTrace_read 927 262144 k i (fun j hj => peakTrace_even_of_all (n:=29)
+      (by decide) j (by omega))
+  have cert := exact_competing_peak (x:=927+262144*k)
+    (k:=23+6561*k) (by omega) (by omega)
+  dsimp only at cert
+  rw [show 13+54*(23+6561*k)=1255+354294*k by omega,
+    show 7+32*(23+6561*k)=743+209952*k by omega] at cert
+  rcases cert with ⟨bound,wp,ws,meet,peak,below⟩
+  have readY : citer 13 (927+262144*k)=5285+1492992*k := by
+    rw [read 13 (by decide)]
+    rfl
+  have exitEq : 3*citer 13 (927+262144*k)+1=(2:Nat)^4*(991+279936*k) := by
+    rw [readY,show (2:Nat)^4=16 by decide]
+    omega
+  refine ⟨exitEq,by omega,?_,?_,?_,?_,⟨wp,ws⟩,meet,peak,below,bound⟩
+  · rw [read 18 (by decide)]
+    rfl
+  · rw [even_exit_two_odd_source_iff (b:=4) (by omega)
+      (by rw [readY]; omega) (by decide) exitEq]
+    simp
+  · rw [read 29 (by decide)]
+    change 3766+1062882*k=_
+    omega
+  · intro i hi
+    rw [read i hi]
+    have check : (List.range 30).all (fun j => decide
+        (927≤(peakTrace 927 262144 j).1 ∧ 262144≤(peakTrace 927 262144 j).2))=true := by decide
+    obtain ⟨h1,h2⟩ := of_decide_eq_true
+      (List.all_eq_true.mp check i (List.mem_range.mpr (by omega)))
+    have h3 := Nat.mul_le_mul_right k h2
+    omega
+
 end ShortReturnExit
