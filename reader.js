@@ -11,6 +11,17 @@
   const title = document.title;
   const normalize = s => s.normalize('NFKC').trim().toLowerCase();
   const destination = (id,doc) => doc.file.endsWith('.md') ? '#'+id : doc.href;
+  // Keep pinned revisions and section links intact. Static HTML and the
+  // reader bar retain the original GitHub path when a bundled copy exists.
+  const local = new Map(entries.filter(([,doc]) => doc.file.endsWith('.md'))
+    .map(([id,doc]) => [doc.href, '#'+id]));
+  function linkBundled(root) {
+    for (const link of root.querySelectorAll('a[href]')) {
+      const target = local.get(link.getAttribute('href'));
+      if (target) link.setAttribute('href',target);
+    }
+  }
+  linkBundled(home);
   let hit, loading;
   function match() {
     const word = normalize(query.value).replace(/^文档\s*(?=d\d{5}$)/,'');
@@ -43,6 +54,50 @@
       document.head.append(script);
     });
   }
+  // The bundled correspondence diagram uses labeled edges and named groups.
+  // Keep the original code available, including if a future diagram uses new syntax.
+  function showRelations(body) {
+    const code = body.querySelector('pre[data-flow] code');
+    if (!code) return;
+    const labels = new Map(), groups = [], edges = [];
+    for (const raw of code.textContent.trim().split('\n')) {
+      const line = raw.trim();
+      if (!line || line === 'flowchart LR' || line === 'end') continue;
+      const group = line.match(/^subgraph \w+\["(.+)"\]$/);
+      if (group) { groups.push(group[1]); continue; }
+      const simple = line.replace(/(\w+)\["([^"]+)"\]/g, (_,id,label) => {
+        labels.set(id,label.replaceAll('<br/>',' '));
+        return id;
+      });
+      if (labels.has(simple)) continue;
+      const match = simple.match(/^(\w+) (<-->|-->)\|"(.+)"\| (\w+)$/);
+      if (!match) return;
+      edges.push(match.slice(1));
+    }
+    if (!edges.length || edges.some(([a,,,b]) => !labels.has(a) || !labels.has(b))) return;
+    const list = document.createElement('div');
+    list.className = 'relations';
+    const element = (tag,text) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    };
+    for (const name of groups) list.append(element('strong',name));
+    for (const [a,dir,condition,b] of edges) {
+      const item = document.createElement('div');
+      item.className = 'relation';
+      const arrow = element('span',dir === '-->' ? '→' : '↔');
+      arrow.className = 'arrow';
+      arrow.setAttribute('aria-label',dir === '-->' ? '指向' : '双向对应');
+      item.append(element('strong',labels.get(a)),arrow,element('strong',labels.get(b)),
+        element('small',condition));
+      list.append(item);
+    }
+    const pre = code.parentElement;
+    const details = document.createElement('details');
+    pre.before(list,details);
+    details.append(element('summary','查看 Mermaid 图源'),pre);
+  }
   function articleNodes(markup) {
     const parsed = new DOMParser().parseFromString(markup,'text/html');
     const allowed = new Set('a blockquote br code em h1 h2 h3 h4 h5 h6 hr li ol p pre strong table tbody td th thead tr ul s'.split(' '));
@@ -53,6 +108,8 @@
         el.setAttribute('href',node.getAttribute('href'));
       }
       if (el.localName === 'ol') el.start = node.start;
+      if (el.localName === 'pre' && node.querySelector('code.language-mermaid')) el.dataset.flow = '';
+      if (el.localName === 'th') el.scope = 'col';
       el.append(...Array.from(node.childNodes,copy));
       return el;
     }
@@ -79,6 +136,30 @@
       // Only bundled Markdown rendered with raw HTML disabled, never URL content.
       if (!window.publicBodies[id]) throw new Error(id);
       body.replaceChildren(...articleNodes(window.publicBodies[id]));
+      showRelations(body);
+      linkBundled(body);
+      for (const table of body.querySelectorAll('table')) {
+        const headings = Array.from(table.tHead?.rows[0]?.cells || [], th => th.textContent);
+        if (headings.length >= 2 && headings.length <= 4 &&
+            Array.from(table.querySelectorAll('td')).some(cell => cell.textContent.length >= 65)) {
+          table.classList.add('long-text');
+          table.setAttribute('role','table');
+          for (const row of table.rows) {
+            row.setAttribute('role','row');
+            for (const cell of row.cells) {
+              cell.setAttribute('role',cell.tagName === 'TH' ? 'columnheader' : 'cell');
+              if (cell.tagName === 'TD') {
+                const label = document.createElement('span');
+                label.className = 'column-label';
+                label.setAttribute('aria-hidden','true');
+                label.textContent = headings[cell.cellIndex];
+                cell.prepend(label);
+              }
+            }
+          }
+        }
+        if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+      }
     } catch {
       loading = undefined;
       body.textContent = '正文加载失败，请点上方 GitHub 原文。';

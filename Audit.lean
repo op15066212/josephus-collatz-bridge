@@ -43,6 +43,7 @@ import SingleRunCycles
 import IntegerClockBudget
 import InverseClockChecker
 import MeetingBarrier
+import RankDistance
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2326,6 +2327,28 @@ import CycleWordActualWindow
 #print axioms MeetingBarrier.simultaneous_clock_barrier
 #check MeetingBarrier.simultaneous_odd_barrier
 #print axioms MeetingBarrier.simultaneous_odd_barrier
+#check MeetingBarrier.rank_edge_step
+#print axioms MeetingBarrier.rank_edge_step
+#check MeetingBarrier.route_cut
+#print axioms MeetingBarrier.route_cut
+#check MeetingBarrier.walk_clock
+#print axioms MeetingBarrier.walk_clock
+#check MeetingBarrier.alternating_walk
+#print axioms MeetingBarrier.alternating_walk
+#check MeetingBarrier.Route.append
+#print axioms MeetingBarrier.Route.append
+#check MeetingBarrier.Route.flip
+#print axioms MeetingBarrier.Route.flip
+#check MeetingBarrier.rank_path_iff
+#print axioms MeetingBarrier.rank_path_iff
+#check MeetingBarrier.collatz_iff_pointwise_radius
+#print axioms MeetingBarrier.collatz_iff_pointwise_radius
+#check MeetingBarrier.walk_exists
+#print axioms MeetingBarrier.walk_exists
+#check MeetingBarrier.build_seed
+#print axioms MeetingBarrier.build_seed
+#check MeetingBarrier.exact_rank_distance
+#print axioms MeetingBarrier.exact_rank_distance
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay

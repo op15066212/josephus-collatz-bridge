@@ -16,6 +16,12 @@ for (const [,id,href,title,path] of index.matchAll(/<tr id="(D\d{5})"><td>.*?<\/
 }
 if (!ids.size || ids.size !== index.split('<tr id=').length-1) throw Error('文档目录格式有变');
 const md = new MarkdownIt({html:false});
+// CommonMark leaves CJK punctuation beside closing emphasis literal.
+// Repair only plain inline text. Code, links and raw formula content stay escaped.
+const textRenderer = md.renderer.rules.text;
+md.renderer.rules.text = (tokens, i, options, env, renderer) =>
+  textRenderer(tokens, i, options, env, renderer)
+    .replace(/\*\*([^*\n]+[：。])\*\*(?=[\p{Script=Han}])/gu, '<strong>$1</strong>');
 const blob = 'https://github.com/op15066212/josephus-collatz-bridge/blob/main/';
 const site = 'https://op15066212.github.io/josephus-collatz-bridge/';
 const bodies = {};

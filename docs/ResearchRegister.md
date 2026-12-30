@@ -133,6 +133,7 @@
 | M49-SEAT-30 | 49 | 较小起点不限步也要等到第九十五步 | 起点 27 在第 95 步首次碰到较小正起点的轨道。对方不限步。任何要求原起点至多走 94 步的统一构造都失败。 | [封闭集证书](../JosephusSourceBand.lean#L811)、[独立复算](../scripts/check-first-smaller-meeting.py)。只排除这种时限，优先权未核。 |
 | M49-SEAT-31 | 49 | 固定两边的步数后哪些起点有较小来源 | 给定两条奇偶前缀，求出所有保持合流的公差对。只固定步数为 1 和 16 时，在三的倍数中恰有 1458k+273 可行，较小来源唯一等于 1024k+191。 | [公差对](../AffineMeeting.lean#L750)、[唯一来源](../AffineMeeting.lean#L876)、[公差必要性](../AffineMeeting.lean#L909)、[正向复算](../scripts/check-meeting-strides.py)。[任意时钟](../JosephusSourceBand.lean#L850)下 256 已充分，1、2、4 各自与原猜想等价，优先权未核。 |
 | M49-SEAT-32 | 49 | 两边都给定时限会漏掉任意大的起点 | 任给原轨道标准步上限和来源奇步上限，都有任意大的起点无法在该范围与较小来源合流。来源的偶步数不限。 | [逆推不变量](../MeetingBarrier.lean#L25)、[双时限](../MeetingBarrier.lean#L122)、[仅限来源奇步](../MeetingBarrier.lean#L146)、[独立复算](../scripts/check-meeting-barrier.py)。起点随预算改变，优先权未核。 |
+| M49-SEAT-33 | 49 | 通往较小顶点的最短排名路径可以恰有任意多条边 | 给定任意长度 d≥2 和下限 N，存在大于 N 的奇起点。所有高度都排除更短的路，充分高时恰有 d 条边能到较小顶点。 | [距离定理](../RankDistance.lean#L271)、[逐点归约](../RankDistance.lean#L143)、[首圈逐座复算](../scripts/check-rank-distance.py)。没有断言每个起点都有有限距离，优先权未核。 |
 | M50-CIRCLE-01 | 50 | 桥接定理 | **固定**奇起点有一个有限容量覆盖全部奇态，当且仅当整条标准轨道有界；完整可核验的单圈读数当且仅当最终周期。 | [容量与有界](GlobalCorrespondence.md#2-固定起点容量覆盖等价于整条轨道有界)、[单圈读数](GlobalCorrespondence.md#3-完整单圈读数等价于最终周期) |
 | M50-CIRCLE-02 | 50 | 无条件归约 | 全域收敛等价于逐点最终周期加任意容量排非平凡周期，也可用规范闭字表述；两项义务未证明。 | [全称依赖链](GlobalCorrespondence.md#总命题与尚未接通的桥) |
 | M50-GAP-01 | 50 | 待证 | 不选新起点、不依赖已命中 1，证明每个固定奇起点确有一个有限覆盖容量。 | [已知方向与缺口](GlobalCorrespondence.md#总命题与尚未接通的桥) |
