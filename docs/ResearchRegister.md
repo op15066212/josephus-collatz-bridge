@@ -2,7 +2,7 @@
 
 [研究索引](../RESEARCH.md) · [全榜](../index.html#rank) · [全局对应](GlobalCorrespondence.md) · [来源与假设](../REFERENCES.md)
 
-**范围：** 49 个既有主题沿用编号，新增 #50、#51。既有主题证据仍有效；同一个数学结果在说明、Lean、计算、回执里出现，不另增主题。本表补录核对的是旧 49 项到正式仓 `b9a15bea043dadef1a4e1b2b0517243b9b17791f` 的公开成果增量，包含旧表遗漏的单奇段结果；不是整个工作区或全部文献的穷尽审计。本地仅有、未获公开授权、未核原件的结果不随公开版上传。
+**范围：** 49 个既有主题沿用编号，新增 #50、#51。既有主题证据仍有效；同一个数学结果在说明、Lean、计算、回执里出现，不另增主题。本表从旧 49 项及其后公开成果补录，包含旧表遗漏的单奇段结果及之后的短返回结果；不是整个工作区或全部文献的穷尽审计。本地仅有、未获公开授权、未核原件的结果不随公开版上传。
 
 ## 评分方法：v3.0
 
@@ -78,6 +78,7 @@
 | M08-DENSITY-02 | 8 | 反例 | 密度必要条件本身容许任意长候选非平凡字；反例不是实际 Collatz 周期。 | [density_bound_alone_has_unbounded_nontrivial_words](../CycleWordActualWindow.lean) |
 | M08-SHORTEXIT-01 | 8 | 纸笔证明＋精确整数核对 | 排除任意多个五步短块后仅接一次奇步和连续折半便闭合的非平凡周期；不排除其他返回字。 | [ShortExitCycle.md](ShortExitCycle.md)；Lean 核验闭路等式，解析上界引用 Matveev，整段未在 Lean 形式化；优先权未核。 |
 | M08-SHORTEXIT-02 | 8 | 纸笔证明＋精确整数核对 | 排除恰有两次直接折半退出（短段长度与折半数可不同）的非平凡闭字，也排除固定轨道最终反复读到这种闭字；不排除其他返回形状。 | [ShortExitCycle 第 5 节](ShortExitCycle.md#5-同一坐标再排除恰有两次直接退出的闭字)：Matveev 与同一有理区间，8 个总时钟、21 个拆分；未在 Lean 形式化，优先权未核。 |
+| M08-SHORTEXIT-03 | 8 | 纸笔证明＋精确整数核对 | 任意固定直接出口数有显式有限归约；三、四次直接出口的非平凡闭字全部排除。 | [一般出口数和三、四次排除](ShortExitCycle.md#6-任意固定出口数有限搜索归约三次与四次的完整排除)：24/47 个总时钟，830/44308 个拆分；整体未在 Lean 形式化，文献优先权未核。 |
 | M14-SINGLE-01 | 14 | 定理 | 单正折叠标签后接零标签的闭路整除、互素障碍；只覆盖该形状及其移位和正重复。 | [SingleRunCycles](../SingleRunCycles.lean) |
 | M30-SPLIT-01 | 30 | 定理 | 固定初段的像是满足三幂整除的终点；若首次偶分岔存在，索引唯一。 | [jiter_prefix_endpoint_range、first_even_split_index_unique](../JnextC.lean) |
 | M30-SPLIT-02 | 30 | 反例 | JnextC 的二步因子解释并非全局成立；首次偶分岔后仍强行使用同一对应无效。 | [jiter_two_two_factor_counterexample](../JnextC.lean) |
@@ -93,6 +94,7 @@
 | M51-RETURN-04 | 51 | 构造定理 | 每个正的首次入层时间参数都有真实层外构造起点，尾段偿还入层前涨幅，不是任意指定起点。 | [longer_return_repays_entry](../ShortReturnExit.lean)；`11d4cd7` |
 | M51-RETURN-05 | 51 | 逐点定理 | 对每个固定的 `3 mod 4` 起点确定首次入层与最大连续短块的有限切点，此前所有标准步均未下降。 | [fixed_seed_short_streak_cutoff](../ShortReturnExit.lean#L720)；`b9a15be`，隔离 Lean 核验、仅标准公理 |
 | M51-RETURN-06 | 51 | 定理内反例 | 固定首次入层时间仍不存在对全层统一的下降期限；为不同期限构造的起点不同。 | [no_uniform_descent_at_fixed_layer_entry](../ShortReturnExit.lean#L659)；`b9a15be`，同上 |
+| M51-RETURN-07 | 51 | 纸笔定理；适用范围受限 | 固定不重复的轨道若最终只读到短块与直接出口，则短块数与出口数之比的下极限至少为 `log(4/3)/log(9/8)`（特别地，最终 `5s_d>12d`）；其他字形和高密度逃逸不排除。 | [固定轨道的密度障碍](ShortExitCycle.md#7-固定的不重复轨道短块不能长期稀疏)；常数精确核对；未在 Lean 形式化，优先权未核。 |
 | M51-GAP-01 | 51 | 待证 | 在切点之后，固定原轨道能否严格跌破**原起点**，而非仅跌破新状态。 | [固定起点的短返回切点](GlobalCorrespondence.md#8-固定起点的短返回切点) |
 
 ## 核对范围与未覆盖
