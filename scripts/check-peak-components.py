@@ -1,0 +1,140 @@
+"""Find the first height at which a given Collatz seed can meet a smaller seed.
+
+The height cap bounds both walks, not their clocks. No answer below the
+supplied limit is a bounded negative result, not a Collatz counterexample.
+"""
+
+import argparse
+from collections.abc import Iterator
+from typing import NamedTuple
+
+
+class Witness(NamedTuple):
+    height: int
+    smaller: int
+    common: int
+    given_steps: int
+    smaller_steps: int
+
+
+def step(n: int) -> int:
+    return 3 * n + 1 if n % 2 else n // 2
+
+
+def bounded_walk(n: int, height: int) -> dict[int, int]:
+    clock: dict[int, int] = {}
+    while 0 < n <= height and n not in clock:
+        clock[n] = len(clock)
+        n = step(n)
+    return clock
+
+
+def component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int, int]]:
+    """Add each edge exactly when its larger endpoint enters the graph."""
+    parent = list(range(limit + 1))
+    size = [1] * (limit + 1)
+    floor = parent[:]
+
+    def root(v: int) -> int:
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    def merge(a: int, b: int) -> None:
+        a, b = root(a), root(b)
+        if a == b:
+            return
+        if size[a] < size[b]:
+            a, b = b, a
+        parent[b] = a
+        size[a] += size[b]
+        floor[a] = min(floor[a], floor[b])
+
+    for h in range(1, limit + 1):
+        if h % 2 == 0:
+            merge(h, h // 2)
+        if h % 6 == 4:
+            merge(h, (h - 1) // 3)
+        if h >= seed:
+            yield h, floor[root(seed)]
+
+
+def first_peak(seed: int, limit: int) -> Witness | None:
+    if not 1 <= seed <= limit:
+        raise ValueError("expected 1 <= seed <= limit")
+    for height, smaller in component_floor_by_height(seed, limit):
+        if smaller < seed:
+            left = bounded_walk(seed, height)
+            right = bounded_walk(smaller, height)
+            u = next(v for v in left if v in right)
+            return Witness(height, smaller, u, left[u], right[u])
+    return None
+
+
+def oracle_floor(seed: int, height: int) -> int:
+    """Independent small-case check: forward walks only, no graph unions."""
+    left = bounded_walk(seed, height)
+    return next(w for w in range(1, seed + 1)
+                if any(v in left for v in bounded_walk(w, height)))
+
+
+def verify_witness(seed: int, result: Witness) -> None:
+    walks = []
+    for start, n in ((seed, result.given_steps), (result.smaller, result.smaller_steps)):
+        walk = [start]
+        for _ in range(n):
+            z = walk[-1]
+            walk.append(3 * z + 1 if z & 1 else z >> 1)
+        walks.append(walk)
+    assert 0 < result.smaller < seed
+    assert walks[0][-1] == walks[1][-1] == result.common
+    assert max(max(walk) for walk in walks) == result.height
+
+
+def self_test() -> None:
+    cases = 0
+    for x in range(1, 66):
+        for height, floor in component_floor_by_height(x, 130):
+            assert floor == oracle_floor(x, height), (x, height, floor)
+            cases += 1
+    for x, height in ((1, 90), (11, 21), (927, 15855)):
+        assert first_peak(x, height) is None
+        assert oracle_floor(x, height) == x
+    for x, expected in (
+        (11, Witness(22, 7, 11, 0, 2)),
+        (39, Witness(304, 1, 4, 32, 1)),
+        (927, Witness(15856, 1, 4, 114, 1)),
+        (7847, Witness(15694, 3099, 7847, 0, 9)),
+    ):
+        hit = first_peak(x, expected.height)
+        assert hit == expected, (x, hit, expected)
+        assert oracle_floor(x, expected.height - 1) == x
+        assert oracle_floor(x, expected.height) == expected.smaller
+        verify_witness(x, expected)
+    print(f"{cases} bounded component floors and 7 boundary cases agree with forward walks")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("seed", nargs="?", type=int)
+    parser.add_argument("limit", nargs="?", type=int)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test and args.seed is None and args.limit is None:
+        self_test()
+        return
+    if args.self_test or args.seed is None or args.limit is None:
+        parser.error("give SEED LIMIT, or --self-test")
+    if not 1 <= args.seed <= args.limit:
+        parser.error("expected 1 <= SEED <= LIMIT")
+    result = first_peak(args.seed, args.limit)
+    if result is None:
+        print(f"no smaller source with both walks at height <= {args.limit}")
+    else:
+        verify_witness(args.seed, result)
+        print(result)
+
+
+if __name__ == "__main__":
+    main()

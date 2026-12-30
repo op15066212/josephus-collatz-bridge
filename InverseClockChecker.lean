@@ -331,4 +331,204 @@ theorem witness_replay :
     boundedSmallerMeeting 32799 11 11 = false ∧ citer 98 32799 = 1 := by decide
 
 
+section PeakComponents
+
+/-- In a deterministic partial transition system, every undirected
+zigzag can be straightened into a pair of forward paths to one vertex.
+The paths use only edges of the given relation, so edge restrictions
+such as a peak ceiling are not lost in straightening. -/
+theorem zigzag_iff_common_future {α : Type*} {r : α → α → Prop}
+    (det : Relator.RightUnique r) (x y : α) :
+    Relation.EqvGen r x y ↔
+      ∃ u, Relation.ReflTransGen r x u ∧ Relation.ReflTransGen r y u := by
+  have equiv : Equivalence (Relation.Join (Relation.ReflTransGen r)) :=
+    Relation.equivalence_join_reflTransGen (fun a b c ab ac =>
+      ⟨b, Relation.ReflGen.refl, by rw [det ab ac]⟩)
+  constructor
+  · intro h
+    induction h with
+    | rel a b h => exact ⟨b, Relation.ReflTransGen.single h, Relation.ReflTransGen.refl⟩
+    | refl a => exact equiv.refl a
+    | symm _ _ _ ih => exact equiv.symm ih
+    | trans _ _ _ _ _ hab hbc => exact equiv.trans hab hbc
+  · rintro ⟨u,hx,hy⟩
+    exact Relation.EqvGen.trans _ _ _ (Relation.reflTransGen_le_eqvGen r _ _ hx)
+      (Relation.EqvGen.symm _ _ (Relation.reflTransGen_le_eqvGen r _ _ hy))
+
+/-- Only positive states up to the supplied ceiling belong to the graph. -/
+def PeakState (H : Nat) := {n : Nat // 0<n ∧ n≤H}
+
+def PeakEdge {H : Nat} (x y : PeakState H) : Prop := collatz x.val=y.val
+
+/-- Reading a restricted forward path gives a true standard clock whose
+whole prefix stays in the height domain. -/
+theorem peak_path_iff {H : Nat} (x y : PeakState H) :
+    Relation.ReflTransGen PeakEdge x y ↔
+      ∃ a, citer a x.val=y.val ∧ ∀ i≤a, 0<citer i x.val ∧ citer i x.val≤H := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact ⟨0,rfl,fun i hi => by rw [show i=0 by omega]; exact x.property⟩
+    | @tail b c _ e ih =>
+      obtain ⟨a,eq,within⟩ := ih
+      have last : citer (a+1) x.val=c.val := by
+        change collatz (citer a x.val)=c.val
+        rw [eq]
+        exact e
+      exact ⟨a+1,last,fun i hi => by
+        by_cases h : i≤a
+        · exact within i h
+        · rw [show i=a+1 by omega,last]
+          exact c.property⟩
+  · rintro ⟨a,eq,within⟩
+    induction a generalizing y with
+    | zero =>
+      have h : x=y := Subtype.ext eq
+      subst y
+      exact Relation.ReflTransGen.refl
+    | succ a ih =>
+      let v : PeakState H := ⟨citer a x.val,within a (by omega)⟩
+      exact (ih v rfl (fun i hi => within i (by omega))).tail eq
+
+/-- Connectivity in the height-restricted undirected Collatz graph is
+exactly genuine forward coalescence with the same peak ceiling. No
+bound on either clock is assumed. -/
+theorem peak_component_iff_common_iterate {H : Nat} (x y : PeakState H) :
+    Relation.EqvGen PeakEdge x y ↔
+      ∃ a b, citer a x.val=citer b y.val ∧
+        (∀ i≤a, 0<citer i x.val ∧ citer i x.val≤H) ∧
+        (∀ i≤b, 0<citer i y.val ∧ citer i y.val≤H) := by
+  have det : Relator.RightUnique (@PeakEdge H) :=
+    fun _ _ _ h₁ h₂ => Subtype.ext (h₁.symm.trans h₂)
+  rw [zigzag_iff_common_future det]
+  constructor
+  · rintro ⟨u,hx,hy⟩
+    obtain ⟨a,ha,hA⟩ := (peak_path_iff x u).1 hx
+    obtain ⟨b,hb,hB⟩ := (peak_path_iff y u).1 hy
+    exact ⟨a,b,ha.trans hb.symm,hA,hB⟩
+  · rintro ⟨a,b,eq,ha,hb⟩
+    let u : PeakState H := ⟨citer a x.val,ha a (Nat.le_refl a)⟩
+    exact ⟨u,(peak_path_iff x u).2 ⟨a,rfl,ha⟩,(peak_path_iff y u).2 ⟨b,eq.symm,hb⟩⟩
+
+/-- The larger endpoint determines when each edge enters the filtration.
+A self-loop cannot affect a component and never occurs at a positive
+state in the standard Collatz step. -/
+theorem peak_edge_at_larger_endpoint {v w : Nat} (pos : 0<w) (lt : w<v) :
+    (collatz v=w ∨ collatz w=v) ↔ v=2*w ∨ v=3*w+1 ∧ w%2=1 := by
+  constructor
+  · rintro (h|h)
+    · rcases Nat.mod_two_eq_zero_or_one v with e|o
+      · rw [collatz_even e] at h
+        exact Or.inl (by omega)
+      · rw [collatz_odd o] at h
+        omega
+    · rcases Nat.mod_two_eq_zero_or_one w with e|o
+      · rw [collatz_even e] at h
+        omega
+      · rw [collatz_odd o] at h
+        exact Or.inr ⟨h.symm,o⟩
+  · rintro (rfl|⟨rfl,odd⟩)
+    · left
+      rw [collatz_even (by omega)]
+      omega
+    · exact Or.inr (collatz_odd odd)
+
+/-- A cut certificate excludes arbitrary zigzags, and therefore all
+bounded-peak forward meetings, without imposing any clock limit. -/
+theorem peak_component_preserves_cut {H : Nat} {P : PeakState H → Prop}
+    (invariant : ∀ a b, PeakEdge a b → (P a ↔ P b))
+    {x y : PeakState H} (h : Relation.EqvGen PeakEdge x y) : P x ↔ P y := by
+  induction h with
+  | rel a b h => exact invariant a b h
+  | refl => exact Iff.rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ha hb => exact ha.trans hb
+
+/-- A checkable boundary: the seed 11 can meet a smaller seed under a
+common ceiling precisely when 22 is included. Below it, 11 is isolated;
+at it, the actual path is 7 -> 22 -> 11. -/
+theorem peak_threshold_eleven {H : Nat} (h : 11≤H) :
+    (∃ w : PeakState H, w.val<11 ∧
+      Relation.EqvGen PeakEdge (⟨11,by omega,h⟩ : PeakState H) w) ↔ 22≤H := by
+  constructor
+  · rintro ⟨w,small,join⟩
+    by_contra! low
+    have cut (a b : PeakState H) (e : PeakEdge a b) : (a.val=11 ↔ b.val=11) := by
+      have ha := a.property.2
+      have hb := b.property.2
+      constructor
+      · intro av
+        change collatz a.val=b.val at e
+        rw [av,show collatz 11=34 by decide] at e
+        omega
+      · intro bv
+        change collatz a.val=b.val at e
+        rw [bv] at e
+        have he := (mem_predecessors_iff 11 a.val).2 e
+        have members : predecessors 11=[22] := by decide
+        rw [members,List.mem_singleton] at he
+        omega
+    have all := peak_component_preserves_cut cut join
+    have eq : w.val=11 := all.mp rfl
+    omega
+  · intro tall
+    let a : PeakState H := ⟨7,by omega,by omega⟩
+    let b : PeakState H := ⟨22,by omega,tall⟩
+    let x : PeakState H := ⟨11,by omega,h⟩
+    have ab : PeakEdge a b := by change collatz 7=22; decide
+    have bx : PeakEdge b x := by change collatz 22=11; decide
+    exact ⟨a,by change 7<11; decide,Relation.EqvGen.symm _ _
+      (Relation.EqvGen.trans _ _ _ (.rel _ _ ab) (.rel _ _ bx))⟩
+
+/-- The remaining covering statement for this filtration is pointwise:
+some finite height puts the given seed in a component with a smaller
+positive state. It is not a consequence of the finite-height checker. -/
+theorem reaches_one_iff_peak_component_coverage :
+    (∀ n : Nat, 0<n → ∃ a, citer a n=1) ↔
+    (∀ n : Nat, 1<n → ∃ (H : Nat) (x w : PeakState H), x.val=n ∧ w.val<n ∧
+      Relation.EqvGen PeakEdge x w) := by
+  constructor
+  · intro reach n hn
+    obtain ⟨a,ha⟩ := reach n (by omega)
+    have bounds (j : Nat) : ∃ H, ∀ i≤j, 0<citer i n ∧ citer i n≤H := by
+      induction j with
+      | zero =>
+        exact ⟨n,fun i hi => by
+          rw [show i=0 by omega]
+          change 0<n ∧ n≤n
+          omega⟩
+      | succ j ih =>
+        obtain ⟨H,hH⟩ := ih
+        refine ⟨max H (citer (j+1) n),fun i hi => ?_⟩
+        by_cases small : i≤j
+        · exact ⟨(hH i small).1,(hH i small).2.trans (Nat.le_max_left _ _)⟩
+        · rw [show i=j+1 by omega]
+          refine ⟨?_,Nat.le_max_right _ _⟩
+          change 0<collatz (citer j n)
+          have prev := (hH j (Nat.le_refl j)).1
+          rcases Nat.mod_two_eq_zero_or_one (citer j n) with e|o
+          · rw [collatz_even e]; omega
+          · rw [collatz_odd o]; omega
+    obtain ⟨H,within⟩ := bounds a
+    have hnH := (within 0 (Nat.zero_le a)).2
+    have h1H := (within a (Nat.le_refl a)).2
+    rw [ha] at h1H
+    let x : PeakState H := ⟨n,by omega,hnH⟩
+    let w : PeakState H := ⟨1,by decide,h1H⟩
+    refine ⟨H,x,w,rfl,hn,(peak_component_iff_common_iterate x w).2 ?_⟩
+    exact ⟨a,0,ha,within,fun i hi => by rw [show i=0 by omega]; exact w.property⟩
+  · intro cover n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro pos
+      by_cases h : n=1
+      · exact ⟨0,h⟩
+      · obtain ⟨H,x,w,hx,small,join⟩ := cover n (by omega)
+        obtain ⟨a,b,eq,_,_⟩ := (peak_component_iff_common_iterate x w).1 join
+        rw [hx] at eq
+        exact CollatzBridgeNoMeet.reaches_one_of_common_iterate n w.val a b eq
+          (ih w.val small w.property.1)
+
+end PeakComponents
+
 end InverseClockChecker
