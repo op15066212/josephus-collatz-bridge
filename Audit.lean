@@ -2420,6 +2420,14 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.paired_doubling_phase_covers
 #print axioms JosephusTrunkReplay.reaches_one_iff_phase_mixed_residual
 #print axioms JosephusTrunkReplay.paired_doubling_phase_contrast
+#print axioms JosephusTrunkReplay.common_future_iff_after_prefixes
+#print axioms JosephusTrunkReplay.normalized_partner_common_future_iff
+#print axioms JosephusTrunkReplay.canonical_partner_retained_iff
+#print axioms JosephusTrunkReplay.normalized_partner_covers
+#print axioms JosephusTrunkReplay.normalized_shift_factor
+#print axioms JosephusTrunkReplay.normalized_partner_hit_covers
+#print axioms JosephusTrunkReplay.reaches_one_iff_normalized_partner_residual
+#print axioms JosephusTrunkReplay.normalized_quarter_partner_example
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

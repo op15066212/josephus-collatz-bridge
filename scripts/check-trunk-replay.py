@@ -479,6 +479,42 @@ def check_forward_screen() -> None:
     assert iterate(531967, 19) == iterate(265983, 18) == 10225318 and 265983 % 3 == 0
     print("91 binary slots × 715 triadic slots; 273 mixed-phase pairs and 128 general pair checks")
 
+    # Count only the certificates whose controlling binary modulus
+    # divides m. The Lean hit predicate also allows other individual seeds.
+    half_new = set()
+    quarter_new = {}
+    tails = ((256, 147, 9, 11), (512, 79, 11, 13), (512, 211, 11, 13))
+    for r in remain - certificates.keys():
+        depth = ((r + 1) & -(r + 1)).bit_length() - 1
+        odd = (r + 1) >> depth
+        if depth > 2:
+            Y = 3**(depth - 2) * odd
+            for modulus, phase, left, right in tails:
+                if m % (2**depth * modulus) == 0 and Y % modulus == phase:
+                    quarter_new[r] = (depth, left, right)
+                    break
+        if r not in mixed and 1 < depth <= 16 and (3**(depth - 1) * odd) % 4 == 3:
+            half_new.add((r, depth))
+    assert len(half_new) == 116 and set(quarter_new) == {183295, 236031, 242175}
+    assert not (set(quarter_new) & (mixed | {r for r, _ in half_new}))
+    assert 116 * tag_count + len(quarter_new) * len(tslots) == 89930
+    assert 12787215 - 89930 == 12697285
+    for r, depth in half_new:
+        q = next(q for q in range(9) if (r + m * q) % 9 == 5)
+        for shift in (0, 1, 7):
+            n = r + m * (q + 9 * shift)
+            w = (n - 1) // 2
+            assert w % 2 and w % 3 and iterate(n, 2 * depth + 1) == iterate(w, 2 * depth)
+    for r, (depth, left, right) in quarter_new.items():
+        for q in range(3):
+            n = r + m * q
+            w = (n + 1) // 4 - 1
+            assert w % 2 and w % 3 == n % 3
+            assert iterate(n, 2 * depth + left) == iterate(w, 2 * (depth - 2) + right)
+    assert 91647 % 3 == 0 and 45823 % 3 == 1
+    assert iterate(183295, 29) == iterate(45823, 27) == 743188
+    print("at least 89930 newly covered classes; 357 directly replayed partner pairs")
+
 
 if __name__ == "__main__":
     main()

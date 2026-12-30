@@ -1904,4 +1904,204 @@ theorem paired_doubling_phase_contrast :
 
 end NecessaryTriadicPhase
 
+section NormalizedPartners
+
+/-- Future coalescence is unchanged by cutting finite prefixes on
+either side. The two discarded clocks need not be equal. -/
+theorem common_future_iff_after_prefixes (x w p q : Nat) :
+    (∃ a b, citer a x = citer b w) ↔
+      ∃ a b, citer a (citer p x) = citer b (citer q w) := by
+  constructor
+  · rintro ⟨a,b,meet⟩
+    let more := p+q
+    have aeq : p+(a+more-p)=a+more := by dsimp [more]; omega
+    have beq : q+(b+more-q)=b+more := by dsimp [more]; omega
+    refine ⟨a+more-p,b+more-q,?_⟩
+    rw [← CollatzLeastCounterexample.citer_add,← CollatzLeastCounterexample.citer_add,aeq,beq]
+    calc
+      citer (a+more) x = citer more (citer a x) := CollatzLeastCounterexample.citer_add _ _ _
+      _ = citer more (citer b w) := congrArg (citer more) meet
+      _ = citer (b+more) w := (CollatzLeastCounterexample.citer_add _ _ _).symm
+  · rintro ⟨a,b,meet⟩
+    exact ⟨p+a,q+b,by simpa only [CollatzLeastCounterexample.citer_add] using meet⟩
+
+/-- For the fixed canonical partner obtained by removing d factors of
+two from x+1, the full common-future obligation is exactly the
+obligation for (3^d Y-1, Y-1), where Y=3^j q. If q is odd, these
+are the first even states of the folded odd prefixes. -/
+theorem normalized_partner_common_future_iff {x w j d q : Nat}
+    (hx : x+1=2^(j+d)*q) (hw : w+1=2^j*q) :
+    (∃ a b, citer a x=citer b w) ↔
+      ∃ a b, citer a (3^d*(3^j*q)-1)=citer b (3^j*q-1) := by
+  have xend := JnextC.citer_two_mul_odd_residue_quotient (j+d) x q ⟨q,hx⟩ hx
+  have wend := JnextC.citer_two_mul_odd_residue_quotient j w q ⟨q,hw⟩ hw
+  rw [pow_add,show (3:Nat)^j*3^d*q=3^d*(3^j*q) by ring] at xend
+  have xval : citer (2*(j+d)) x=3^d*(3^j*q)-1 := by omega
+  have wval : citer (2*j) w=3^j*q-1 := by omega
+  simpa only [xval,wval] using common_future_iff_after_prefixes x w (2*(j+d)) (2*j)
+
+private theorem two_pow_mod_three (d : Nat) :
+    2^d%3 = if d%2=0 then 1 else 2 := by
+  induction d with
+  | zero => decide
+  | succ d ih =>
+    rw [pow_succ,Nat.mul_mod,ih]
+    by_cases e : d%2=0
+    · simp [e,show (d+1)%2≠0 by omega]
+    · simp [e,show (d+1)%2=0 by omega]
+
+/-- The retained label is read from the removed depth, independently
+of all future orbit behavior. At x mod 3 = 1, odd depths delete the
+canonical partner and even depths retain it. -/
+theorem canonical_partner_retained_iff {x w d : Nat}
+    (eq : x+1=2^d*(w+1)) (nt : x%3≠0) :
+    w%3≠0 ↔ x%3=2 ∨ d%2=0 := by
+  have mod : (x+1)%3=(2^d*(w+1))%3 := congrArg (·%3) eq
+  rw [Nat.mul_mod, two_pow_mod_three, Nat.add_mod w] at mod
+  by_cases e : d%2=0
+  · simp [e] at mod ⊢
+    omega
+  · have wr : w%3=0 ∨ w%3=1 ∨ w%3=2 := by omega
+    rcases wr with wr|wr|wr <;> simp [e,wr] at mod ⊢ <;> omega
+
+/-- Lift any normalized rendezvous to a smaller, retained source in
+the Josephus trunk, with the same fixed x we started with. -/
+theorem normalized_partner_covers {x w j d q : Nat}
+    (hx : x+1=2^(j+d)*q) (hw : w+1=2^j*q) (jp : 0<j) (dp : 0<d)
+    (nt : x%3≠0) (tag : x%3=2 ∨ d%2=0)
+    (meet : ∃ a b, citer a (3^d*(3^j*q)-1)=citer b (3^j*q-1)) :
+    TrunkCovered x := by
+  have eq : x+1=2^d*(w+1) := by rw [hx,hw,pow_add]; ring
+  have gain : 2≤(2:Nat)^d :=
+    Nat.pow_le_pow_right (by decide : 0<(2:Nat)) dp
+  have growth := Nat.mul_le_mul_right (w+1) gain
+  obtain ⟨a,b,rendezvous⟩ := (normalized_partner_common_future_iff hx hw).2 meet
+  have sides : w%2=1 ∧ x%2=1 := by
+    cases j with
+    | zero => omega
+    | succ j =>
+      rw [pow_succ,show 2^j*2*q=2*(2^j*q) by ring] at hw
+      have xe : x+1=2*(2^d*(2^j*q)) := by rw [eq,hw]; ring
+      omega
+  exact trunk_covered_of_actual_meeting sides.2 nt sides.1
+    ((canonical_partner_retained_iff eq nt).2 tag) (by omega) rendezvous
+
+/-- Three shape-level quarter-partner rules obtained in the
+normalized variables, so the original alternating lengths are not
+part of their certificates. -/
+private theorem normalized_quarter_tails {Y : Nat}
+    (phase : Y%256=147 ∨ Y%512=79 ∨ Y%512=211) :
+    ∃ a b, citer a (9*Y-1)=citer b (Y-1) := by
+  have certify (m r Y : Nat) (hr : Y%m=r) {L R : List Bool} {F : Form}
+      (hL : replay ⟨9*m,9*r-1⟩ L=some F) (hR : replay ⟨m,r-1⟩ R=some F)
+      (pos : 0<r) : ∃ a b, citer a (9*Y-1)=citer b (Y-1) := by
+    have e := Nat.div_add_mod Y m
+    rw [hr] at e
+    have evalL : (⟨9*m,9*r-1⟩ : Form).eval (Y/m)=9*Y-1 := by
+      change 9*m*(Y/m)+(9*r-1)=9*Y-1
+      rw [Nat.mul_assoc]
+      omega
+    have evalR : (⟨m,r-1⟩ : Form).eval (Y/m)=Y-1 := by change m*(Y/m)+(r-1)=Y-1; omega
+    exact ⟨L.length,R.length,
+      (by simpa only [evalL,evalR] using (replay_sound hL (Y/m)).trans (replay_sound hR (Y/m)).symm)⟩
+  rcases phase with h|h|h
+  · exact certify 256 147 Y h (L:=word "010000001") (R:=word "01001010100")
+      (F:=⟨162,94⟩) (by decide) (by decide) (by decide)
+  · exact certify 512 79 Y h (L:=word "01010000001") (R:=word "0101010010100")
+      (F:=⟨486,76⟩) (by decide) (by decide) (by decide)
+  · exact certify 512 211 Y h (L:=word "01000001001") (R:=word "0100101010100")
+      (F:=⟨486,202⟩) (by decide) (by decide) (by decide)
+
+/-- Computable maximal factor of two, with a caller-supplied bound.
+On a positive input the returned odd quotient marks the maximal cut. -/
+def normalizedShift (x : Nat) : Nat → Nat × Nat
+  | 0 => (0,x)
+  | fuel+1 => if x%2=0 then
+      let s := normalizedShift (x/2) fuel
+      (s.1+1,s.2)
+    else (0,x)
+
+theorem normalized_shift_factor (x fuel : Nat) :
+    x=2^(normalizedShift x fuel).1*(normalizedShift x fuel).2 := by
+  induction fuel generalizing x with
+  | zero => simp [normalizedShift]
+  | succ fuel ih =>
+    rw [normalizedShift]
+    split
+    · simp only [pow_succ]
+      have e := ih (x/2)
+      rw [Nat.mul_comm _ 2,Nat.mul_assoc,← e]
+      omega
+    · simp
+
+def NormalizedPartnerHit (n : Nat) : Prop :=
+  let (k,q) := normalizedShift (n+1) 18
+  (1<k ∧ (3^(k-1)*q)%4=3 ∧ n%9=5) ∨
+    (2<k ∧ let Y := 3^(k-2)*q
+      Y%256=147 ∨ Y%512=79 ∨ Y%512=211) ∧ n%3≠0
+
+theorem normalized_partner_hit_covers {n : Nat} (hit : NormalizedPartnerHit n) :
+    TrunkCovered n := by
+  have shape := normalized_shift_factor (n+1) 18
+  unfold NormalizedPartnerHit at hit
+  generalize h : normalizedShift (n+1) 18 = pair at hit shape
+  obtain ⟨k,q⟩ := pair
+  dsimp only at hit shape
+  rcases hit with ⟨hk,phase,tri⟩|⟨⟨hk,phase⟩,tri⟩
+  · let j := k-1
+    let w := 2^j*q-1
+    have ke : k=j+1 := by dsimp [j]; omega
+    have wshape : w+1=2^j*q := by
+      dsimp [w]
+      rw [ke,pow_succ,show 2^j*2*q=2*(2^j*q) by ring] at shape
+      omega
+    have nx : n=2*w+1 := by rw [ke,pow_succ,show 2^j*2*q=2*(2^j*q) by ring,← wshape] at shape; omega
+    have meeting := paired_doubling_prefix_meets wshape phase
+    rw [← nx] at meeting
+    have wo : w%2=1 := by
+      have jpos : 0<j := by dsimp [j]; omega
+      obtain ⟨j',je⟩ : ∃ j', j=j'+1 := ⟨j-1,by omega⟩
+      rw [je,pow_succ,show 2^j'*2*q=2*(2^j'*q) by ring] at wshape
+      omega
+    have wt : w%3≠0 := by omega
+    exact trunk_covered_of_actual_meeting (by omega) (by omega) wo wt (by omega) meeting
+  · let j := k-2
+    let w := 2^j*q-1
+    have ke : k=j+2 := by dsimp [j]; omega
+    have wshape : w+1=2^j*q := by
+      dsimp [w]
+      rw [ke,pow_add,show 2^j*2^2*q=4*(2^j*q) by ring] at shape
+      omega
+    exact normalized_partner_covers (d:=2) (by rwa [← ke]) wshape (by dsimp [j]; omega)
+      (by decide) tri (Or.inr rfl) (normalized_quarter_tails phase)
+
+def NormalizedPartnerResidual (n : Nat) : Prop := PhaseMixedResidual n ∧ ¬NormalizedPartnerHit n
+
+theorem reaches_one_iff_normalized_partner_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, NormalizedPartnerResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_phase_mixed_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro h n r
+    by_cases hit : NormalizedPartnerHit n
+    · exact normalized_partner_hit_covers hit
+    · exact h n ⟨r,hit⟩
+
+/-- Changing the depth is not cosmetic: the half-partner is deleted,
+while the quarter-partner meets before the initial seed descends. -/
+theorem normalized_quarter_partner_example :
+    NormalizedPartnerHit 183295 ∧
+      (183295+1)/2-1=91647 ∧ 91647%3=0 ∧
+      (183295+1)/4-1=45823 ∧ 45823%3=1 ∧
+      citer 29 183295=743188 ∧ citer 27 45823=743188 ∧
+      ∀ t≤29, 183295≤citer t 183295 := by
+  refine ⟨by unfold NormalizedPartnerHit; decide,by decide,by decide,by decide,
+    by decide,by decide,by decide,?_⟩
+  intro t within
+  have h : (List.range 30).all (fun t => decide (183295≤citer t 183295))=true := by decide
+  exact of_decide_eq_true (List.all_eq_true.mp h t (List.mem_range.mpr (by omega)))
+
+end NormalizedPartners
+
 end JosephusTrunkReplay
