@@ -235,4 +235,116 @@ theorem short_streak_two_halving_exit (n k : Nat) (hn : 1≤n) :
         change z+5=243*q at zs
         omega
 
+-- Lift a solution modulo 2^h by choosing the parity of the quotient.
+private theorem odd_linear_dvd_power (a c h : Nat) (odd : a%2=1) :
+    ∃ k v : Nat, a*k+c=2^h*v := by
+  induction h with
+  | zero => exact ⟨0,c,by simp⟩
+  | succ h ih =>
+    obtain ⟨k,v,eq⟩ := ih
+    by_cases even : v%2=0
+    · refine ⟨k,v/2,?_⟩
+      rw [eq,pow_succ,Nat.mul_assoc,show 2*(v/2)=v by omega]
+    · refine ⟨k+2^h,(v+a)/2,?_⟩
+      have e : 2*((v+a)/2)=v+a := by omega
+      calc
+        _ = (a*k+c)+2^h*a := by ring
+        _ = 2^h*(v+a) := by rw [eq]; ring
+        _ = _ := by rw [pow_succ,Nat.mul_assoc,e]
+
+/-- For each length n ≥ 3, an entire progression of the previous
+nondecreasing exit seeds has a later layer return below the original seed.
+The chosen k is held fixed along each trajectory. -/
+theorem second_exit_recovers_seed (n : Nat) (hn : 3≤n) :
+    ∃ k₀ : Nat, ∀ j : Nat,
+      let k := k₀+2^(n+2)*j
+      let q := 4*k+2
+      let x := 4*8^n*q-7
+      let z := 3*9^n*q-5
+      ∃ w : Nat, citer (5*n+3) x=z ∧ x<z ∧
+        citer (6*n+6) x=w ∧ w%4=1 ∧ w<x := by
+  let A := (9:Nat)^(n+1)
+  let H := (2:Nat)^n
+  let C := (A-7)/2
+  let P := (2:Nat)^(n+2)
+  have hp : P=4*H := by dsimp only [P,H]; rw [pow_add]; ring
+  have Aodd : A%2=1 := by dsimp only [A]; rw [Nat.pow_mod]; simp
+  have hpH : 1≤H := Nat.pow_pos (show 0<(2:Nat) by decide)
+  have A9H : 9*H≤A := by
+    dsimp only [A,H]
+    rw [pow_succ,Nat.mul_comm 9]
+    exact Nat.mul_le_mul_right 9 (Nat.pow_le_pow_left (by decide) n)
+  have ce : 2*C+7=A := by dsimp only [C]; omega
+  have hc : C-H+H=C := by omega
+  obtain ⟨k₀,l,base⟩ := odd_linear_dvd_power A (C-H) (n+2) Aodd
+  change A*k₀+(C-H)=P*l at base
+  refine ⟨k₀,?_⟩
+  intro j
+  dsimp only
+  let k := k₀+P*j
+  let q := 4*k+2
+  let x := 4*8^n*q-7
+  let z := 3*9^n*q-5
+  let w := 4*(l+A*j)+1
+  change ∃ v, citer (5*n+3) x=z ∧ x<z ∧ citer (6*n+6) x=v ∧ v%4=1 ∧ v<x
+  have recovery : A*k+C=H*w := by
+    calc
+      _ = (A*k₀+(C-H))+H+A*P*j := by
+        dsimp only [k]
+        conv_lhs => rw [← hc]
+        ring
+      _ = _ := by rw [base,hp]; dsimp only [w]; ring
+  have qlo : 2≤q := by dsimp only [q]; omega
+  have nq : 1≤n := by omega
+  have umin : 16≤(8:Nat)^n*q := (show 16≤8*2 by decide).trans
+    (Nat.mul_le_mul (by simpa only [pow_one] using Nat.pow_le_pow_right (by decide : 0<(8:Nat)) nq) qlo)
+  have vmin : 18≤(9:Nat)^n*q := (show 18≤9*2 by decide).trans
+    (Nat.mul_le_mul (by simpa only [pow_one] using Nat.pow_le_pow_right (by decide : 0<(9:Nat)) nq) qlo)
+  have xs : x+7=4*(8^n*q) := by dsimp only [x]; rw [Nat.mul_assoc]; omega
+  have zs : z+5=3*(9^n*q) := by dsimp only [z]; rw [Nat.mul_assoc]; omega
+  have cost : 3*z+1+14=A*q := calc
+    _ = 3*(z+5) := by ring
+    _ = _ := by rw [zs]; dsimp only [A]; rw [pow_succ]; ring
+  have bill : A*q=4*(A*k+C)+14 := calc
+    _ = 4*A*k+2*A := by dsimp only [q]; ring
+    _ = 4*A*k+2*(2*C+7) := by rw [ce]
+    _ = _ := by ring
+  have exit : 3*z+1=P*w := by
+    rw [recovery] at bill
+    rw [hp,Nat.mul_assoc]
+    omega
+  have first := short_streak_two_halving_exit n k nq
+  dsimp only at first
+  rcases first with ⟨_,atZ,zmod,_,_,_,over⟩
+  have atZ' : citer (5*n+3) x=z := atZ
+  have zodd : z%2=1 := by
+    change z%4=1 at zmod
+    omega
+  have e1 : citer 1 z=2^(n+2)*w := by
+    change collatz z=P*w
+    rw [collatz_odd zodd]
+    exact exit
+  have e2 := citer_even_suffix z 1 (n+2) w e1
+  have xlo : (8:Nat)^n*q≤x := by omega
+  have ale : A≤4*16^n := by
+    let t := n-3
+    have en : n=3+t := by dsimp only [t]; omega
+    dsimp only [A]
+    rw [en,show 3+t+1=4+t by omega,pow_add (9:Nat),pow_add (16:Nat),← Nat.mul_assoc 4]
+    change 6561*9^t≤16384*16^t
+    exact Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left (by decide) t)
+  have drop : w<x := by
+    apply Nat.lt_of_mul_lt_mul_left (a:=P)
+    calc
+      _ = 3*z+1 := exit.symm
+      _ < A*q := by omega
+      _ ≤ (4*16^n)*q := Nat.mul_le_mul_right _ ale
+      _ = P*(8^n*q) := by
+        rw [hp,show (16:Nat)=2*8 by decide,mul_pow]
+        dsimp only [H]; ring
+      _ ≤ _ := Nat.mul_le_mul_left _ xlo
+  refine ⟨w,atZ',over hn,?_,by dsimp only [w]; omega,drop⟩
+  rw [show 6*n+6=(5*n+3)+(1+(n+2)) by omega,join,atZ']
+  exact e2
+
 end ShortReturnExit
