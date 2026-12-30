@@ -42,6 +42,7 @@ import CircleLogClock
 import SingleRunCycles
 import IntegerClockBudget
 import InverseClockChecker
+import MeetingBarrier
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2311,6 +2312,20 @@ import CycleWordActualWindow
 #print axioms InverseClockChecker.boundedSmallerMeeting_iff
 #check InverseClockChecker.boundedSmallerMeeting_false_iff
 #print axioms InverseClockChecker.boundedSmallerMeeting_false_iff
+#check MeetingBarrier.shield_lower
+#print axioms MeetingBarrier.shield_lower
+#check MeetingBarrier.shield_back
+#print axioms MeetingBarrier.shield_back
+#check MeetingBarrier.shield_iter
+#print axioms MeetingBarrier.shield_iter
+#check MeetingBarrier.odd_endpoint
+#print axioms MeetingBarrier.odd_endpoint
+#check MeetingBarrier.no_early_meeting
+#print axioms MeetingBarrier.no_early_meeting
+#check MeetingBarrier.simultaneous_clock_barrier
+#print axioms MeetingBarrier.simultaneous_clock_barrier
+#check MeetingBarrier.simultaneous_odd_barrier
+#print axioms MeetingBarrier.simultaneous_odd_barrier
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
