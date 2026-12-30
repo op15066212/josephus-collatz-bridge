@@ -981,4 +981,215 @@ theorem three_odd_join_beyond_shorter_source_windows :
 
 end PairedWindows
 
+section OddBudgetExact
+
+private theorem trunk_odd_count_add (a b n : Nat) :
+    countOdd (a+b) n=countOdd a n+countOdd b (citer a n) := by
+  induction a generalizing n with
+  | zero => simp [countOdd,citer]
+  | succ a ih =>
+    rw [show a+1+b=(a+b)+1 by omega,countOdd,countOdd,citer_first,ih]
+    omega
+
+private theorem trunk_odd_count_snoc (t w : Nat) :
+    countOdd (t+1) w=countOdd t w+citer t w%2 := by
+  rw [trunk_odd_count_add]
+  change countOdd t w+((if citer t w%2=0 then 0 else 1)+0)=_
+  rcases Nat.mod_two_eq_zero_or_one (citer t w) with h|h <;> simp [h]
+
+/-- Track two clocks in reverse: an even predecessor spends time but
+no odd budget. The source predicate can be replaced without changing
+either the inverse graph or the proof of the checker. -/
+private def oddBudgetPreimage (accept : Nat → Bool) : Nat → Nat → Nat → Bool
+  | 0, _, z => accept z
+  | fuel+1, budget, z => accept z || (InverseClockChecker.predecessors z).any
+      (fun y => decide (y%2≤budget) &&
+        oddBudgetPreimage accept fuel (budget-y%2) y)
+
+private theorem odd_budget_preimage_iff (accept : Nat → Bool) (fuel budget z : Nat) :
+    oddBudgetPreimage accept fuel budget z=true ↔
+      ∃ w t : Nat, accept w=true ∧ t≤fuel ∧ countOdd t w≤budget ∧ citer t w=z := by
+  induction fuel generalizing budget z with
+  | zero =>
+    constructor
+    · intro hit
+      exact ⟨z,0,hit,by omega,by exact Nat.zero_le _,rfl⟩
+    · rintro ⟨w,t,hit,le,_,eq⟩
+      have zero : t=0 := by omega
+      subst t
+      change w=z at eq
+      subst w
+      exact hit
+  | succ k ih =>
+    simp only [oddBudgetPreimage,Bool.or_eq_true,List.any_eq_true,Bool.and_eq_true,decide_eq_true_eq]
+    constructor
+    · rintro (direct|⟨y,edge,available,hit⟩)
+      · exact ⟨z,0,direct,by omega,Nat.zero_le _,rfl⟩
+      · obtain ⟨w,t,accepts,le,odds,eq⟩ := (ih _ _).1 hit
+        refine ⟨w,t+1,accepts,by omega,?_,?_⟩
+        · rw [trunk_odd_count_snoc,eq]
+          omega
+        · change collatz (citer t w)=z
+          rw [eq]
+          exact (InverseClockChecker.mem_predecessors_iff z y).1 edge
+    · rintro ⟨w,t,accepts,le,odds,eq⟩
+      cases t with
+      | zero => change w=z at eq; exact Or.inl (eq ▸ accepts)
+      | succ t =>
+        rw [trunk_odd_count_snoc] at odds
+        right
+        refine ⟨citer t w,(InverseClockChecker.mem_predecessors_iff _ _).2 eq,by omega,?_⟩
+        exact (ih _ _).2 ⟨w,t,accepts,by omega,by omega,rfl⟩
+
+/-- For a meeting at or above x, the finite fuel is derived from the
+odd-step cap. It is not a guessed cap on either orbit. -/
+def boundedOddSmallerSource (x B z : Nat) : Bool :=
+  oddBudgetPreimage (fun w => decide (w<x)) (3*B-1) B z
+
+theorem bounded_odd_smaller_source_exact {x B z : Nat} (floor : x≤z) :
+    boundedOddSmallerSource x B z=true ↔
+      ∃ w t : Nat, w<x ∧ countOdd t w≤B ∧ citer t w=z := by
+  unfold boundedOddSmallerSource
+  rw [odd_budget_preimage_iff]
+  constructor
+  · rintro ⟨w,t,small,_,budget,eq⟩
+    exact ⟨w,t,of_decide_eq_true small,budget,eq⟩
+  · rintro ⟨w,t,small,budget,eq⟩
+    have lim := smaller_source_clock_lt small (show x≤citer t w from eq.symm ▸ floor)
+    exact ⟨w,t,decide_eq_true small,by omega,budget,eq⟩
+
+/-- Cut away everything before the last source state below x. The
+new source is odd and its first step crosses x for good on this
+finite segment. This preserves the meeting and never spends more
+odd steps than the original source. -/
+theorem trim_at_last_crossing {x w t : Nat} (small : w<x) (floor : x≤citer t w) :
+    ∃ v p : Nat, v<x ∧ v%2=1 ∧ 3*v+1≥x ∧ citer p v=citer t w ∧
+      countOdd p v ≤ countOdd t w ∧ (∀ i : Nat, 0 < i → i ≤ p → x ≤ citer i v) := by
+  let j := Nat.findGreatest (fun i => citer i w<x) t
+  have jle : j≤t := Nat.findGreatest_le _
+  have jl : citer j w<x := Nat.findGreatest_spec (P := fun i => citer i w < x) (Nat.zero_le t) small
+  have jlt : j<t := by
+    by_contra! eq
+    have h : j=t := by omega
+    rw [h] at jl
+    omega
+  let v := citer j w
+  let p := t-j
+  have split : j+p=t := by dsimp [p]; omega
+  have after : ∀ i : Nat, 0 < i → i ≤ p → x ≤ citer i v := by
+    intro i ip ile
+    by_contra! below
+    have s := CollatzLeastCounterexample.citer_add j i w
+    change citer (j+i) w=citer i v at s
+    have h := Nat.le_findGreatest (P := fun i => citer i w < x) (show j+i≤t by omega) (s.trans_lt below)
+    change j+i≤j at h
+    omega
+  have cross : x≤collatz v := after 1 (by decide) (by omega)
+  have odd : v%2=1 := by
+    rcases Nat.mod_two_eq_zero_or_one v with e|e
+    · rw [collatz_even e] at cross
+      change v<x at jl
+      omega
+    · exact e
+  have hit : citer p v=citer t w := by
+    rw [show v=citer j w from rfl,← CollatzLeastCounterexample.citer_add,split]
+  have clocks := trunk_odd_count_add j p w
+  rw [split] at clocks
+  change countOdd t w = countOdd j w + countOdd p v at clocks
+  exact ⟨v,p,jl,odd,(collatz_odd odd) ▸ cross,hit,by omega,after⟩
+
+/-- With x ≥ 2, retaining the last crossing forces every odd
+pre-state to be at least (x+1)/3, not merely positive. -/
+theorem last_crossing_count_window {x w t : Nat} (large : 2 ≤ x)
+    (small : w < x) (floor : x ≤ citer t w) :
+    ∃ v p : Nat, v < x ∧ citer p v = citer t w ∧ countOdd p v ≤ countOdd t w ∧
+      ((x+1)/3)^countOdd p v * 2^countEven p v <
+        (3*((x+1)/3)+1)^countOdd p v := by
+  obtain ⟨v,p,lt,_,cross,hit,clocks,after⟩ := trim_at_last_crossing small floor
+  have atEnd : x ≤ citer p v := hit ▸ floor
+  refine ⟨v,p,lt,hit,clocks,smaller_source_count_window (by omega) lt atEnd ?_⟩
+  intro i hi _
+  by_cases zero : i = 0
+  · subst i
+    change (x+1)/3 ≤ v
+    omega
+  · have high := after i (by omega) (by omega)
+    omega
+
+/-- Four odd steps need at most ten standard steps after the last
+crossing cut, as soon as the threshold is at least 14. -/
+theorem four_odd_crossing_clock {x w t : Nat} (large : 14≤x) (small : w<x)
+    (floor : x≤citer t w) (budget : countOdd t w≤4) :
+    ∃ v p : Nat, v<x ∧ p≤10 ∧ countOdd p v≤4 ∧ citer p v=citer t w := by
+  obtain ⟨v,p,lt,_,cross,hit,clocks,after⟩ := trim_at_last_crossing small floor
+  have odds : countOdd p v≤4 := clocks.trans budget
+  have atEnd : x≤citer p v := hit ▸ floor
+  have power := smaller_source_count_window (F:=5) (by decide) lt atEnd
+    (fun i hi _ => by
+      by_cases zero : i=0
+      · subst i; change 5≤v; omega
+      · have high := after i (by omega) (by omega)
+        omega)
+  have even : countEven p v≤6 := by
+    by_contra! bad
+    have pow : 128≤(2:Nat)^countEven p v := by
+      simpa only [show (2:Nat)^7=128 by decide] using
+        Nat.pow_le_pow_right (by decide : 0<(2:Nat)) bad
+    let o := countOdd p v
+    change 5^o*(2:Nat)^countEven p v<16^o at power
+    have lp := Nat.mul_le_mul_left ((5:Nat)^o) pow
+    have impossible : 16^o≤(5:Nat)^o*128 := by
+      have cases : o=0 ∨ o=1 ∨ o=2 ∨ o=3 ∨ o=4 := by dsimp [o]; omega
+      rcases cases with h|h|h|h|h <;> rw [h] <;> decide
+    omega
+  have clocks := count_add v p
+  exact ⟨v,p,lt,by omega,odds,hit⟩
+
+theorem four_odd_crossing_check_exact {x z : Nat} (large : 14≤x) (floor : x≤z) :
+    oddBudgetPreimage (fun w => decide (w<x)) 10 4 z=true ↔
+      ∃ w t : Nat, w<x ∧ countOdd t w≤4 ∧ citer t w=z := by
+  rw [odd_budget_preimage_iff]
+  constructor
+  · rintro ⟨w,t,lt,_,budget,hit⟩
+    exact ⟨w,t,of_decide_eq_true lt,budget,hit⟩
+  · rintro ⟨w,t,lt,budget,hit⟩
+    obtain ⟨v,p,small,cap,odds,eq⟩ := four_odd_crossing_clock large lt (hit.symm ▸ floor) budget
+    exact ⟨v,p,decide_eq_true small,cap,odds,eq.trans hit⟩
+
+/-- The ten-step uniform bound cannot be replaced by nine at x=91,
+even though the source may be chosen freely. -/
+theorem four_odd_crossing_clock_sharp :
+    citer 10 71=91 ∧ countOdd 10 71=4 ∧
+      ∀ w t : Nat, w<91 → t≤9 → countOdd t w≤4 → citer t w≠91 := by
+  refine ⟨by decide,by decide,?_⟩
+  have reject : oddBudgetPreimage (fun w => decide (w<91)) 9 4 91=false := by decide
+  intro w t small cap budget eq
+  have flag := (odd_budget_preimage_iff (fun n => decide (n < 91)) 9 4 91).2
+    ⟨w,t,decide_eq_true small,cap,budget,eq⟩
+  rw [reject] at flag
+  contradiction
+
+private theorem forward_prefix_min_24859 : ∀ i≤18, 24859≤citer i 24859 := by
+  have h : (List.range 19).all (fun i => decide (24859≤citer i 24859))=true := by decide
+  intro i hi
+  exact of_decide_eq_true (List.all_eq_true.mp h i (List.mem_range.mpr (by omega)))
+
+/-- No smaller source, even without a retained-label requirement, can
+join through checkpoint 18 using at most four odd steps. Five suffice. -/
+theorem exact_five_odd_join_24859 :
+    (∀ i≤18, 24859≤citer i 24859) ∧
+    (∀ i≤18, ∀ w t : Nat, w<24859 → countOdd t w≤4 → citer t w≠citer i 24859) ∧
+    citer 18 24859=159286 ∧ citer 10 20975=159286 ∧ countOdd 10 20975=5 := by
+  refine ⟨forward_prefix_min_24859,?_,by decide,by decide,by decide⟩
+  have reject : (List.range 19).all
+      (fun i => !oddBudgetPreimage (fun w => decide (w < 24859)) 10 4 (citer i 24859))=true := by decide
+  intro i hi w t small budget eq
+  have flag := (four_odd_crossing_check_exact (by decide) (forward_prefix_min_24859 i hi)).2
+    ⟨w,t,small,budget,eq⟩
+  have check := List.all_eq_true.mp reject i (List.mem_range.mpr (by omega))
+  rw [flag] at check
+  contradiction
+
+end OddBudgetExact
+
 end JosephusTrunkReplay

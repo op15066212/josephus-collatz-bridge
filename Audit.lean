@@ -2387,6 +2387,13 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.reaches_one_iff_paired_window_residual
 #print axioms JosephusTrunkReplay.two_odd_source_total_halvings_le_three
 #print axioms JosephusTrunkReplay.three_odd_join_beyond_shorter_source_windows
+#print axioms JosephusTrunkReplay.bounded_odd_smaller_source_exact
+#print axioms JosephusTrunkReplay.trim_at_last_crossing
+#print axioms JosephusTrunkReplay.last_crossing_count_window
+#print axioms JosephusTrunkReplay.four_odd_crossing_clock
+#print axioms JosephusTrunkReplay.four_odd_crossing_check_exact
+#print axioms JosephusTrunkReplay.four_odd_crossing_clock_sharp
+#print axioms JosephusTrunkReplay.exact_five_odd_join_24859
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

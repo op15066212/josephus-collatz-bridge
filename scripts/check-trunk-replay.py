@@ -318,6 +318,32 @@ def check_forward_screen() -> None:
                             and 3 * w + 1 == 2**a * v and 3 * v + 1 == 2**b * z)
     print("11 paired slots, 25630 screened classes; 33 concrete joins and a strict shorter-source contrast")
 
+    # Enumerate forward from every smaller seed, independently of Lean's
+    # predecessor graph and reverse search.
+    def small_endpoints(root, fuel, budget):
+        endpoints = set()
+        for source in range(root):
+            z, odds = source, 0
+            for t in range(fuel + 1):
+                endpoints.add(z)
+                if t == fuel:
+                    break
+                odds += z % 2
+                if odds > budget:
+                    break
+                z = step(z)
+        return endpoints
+
+    assert 91 not in small_endpoints(91, 9, 4)
+    assert walk(71, "1010100100") == 91
+    n = 24859
+    path = [n]
+    for _ in range(18):
+        path.append(step(path[-1]))
+    assert min(path) == n and not (set(path) & small_endpoints(n, 11, 4))
+    assert path[-1] == walk(20975, "1010101001") == 159286
+    print("strict 10-step bound; forward enumeration from 91 + 24859 smaller seeds")
+
 
 if __name__ == "__main__":
     main()
