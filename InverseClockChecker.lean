@@ -1,4 +1,5 @@
 import CollatzBridgeNoMeet
+import CycleActualCounts
 
 /-! A complete exact checker for specified clocks, and a conditional reduction of the global conjecture to exhaustiveness. -/
 
@@ -94,6 +95,41 @@ theorem boundedSmallerMeeting_false_iff (n A B : Nat) :
     | true =>
       obtain ⟨a, ha, b, hb, m, hm, eq⟩ := (boundedSmallerMeeting_iff n A B).mp h
       exact (noMeet a ha b hb m hm eq).elim
+
+/-- A rejected finite clock box excludes the permitted source odd-step
+budget even for sources with no a priori standard clock bound. The
+zero-clock source already tests descent of the target prefix. -/
+theorem odd_budget_excluded_of_rejected {x A B : Nat}
+    (reject : boundedSmallerMeeting x A (3*B-1) = false)
+    {a b w : Nat} (ha : a≤A) (small : w<x) (odds : countOdd b w≤B) :
+    citer a x ≠ citer b w := by
+  have none := (boundedSmallerMeeting_false_iff x A (3*B-1)).mp reject
+  have floor : x≤citer a x := by
+    apply Nat.le_of_not_gt
+    intro lt
+    exact none a ha 0 (Nat.zero_le _) (citer a x) lt rfl
+  intro eq
+  rw [eq] at floor
+  have clock := smaller_source_clock_lt small floor
+  exact none a ha b (by omega) w small eq
+
+/-- A controlled example separating two source odd steps from three.
+The negative certificate covers every smaller seed, not a sample of
+sources, and every standard source clock under that odd-step budget. -/
+theorem three_odd_meeting_34111 :
+    (∀ a≤19, ∀ b w : Nat, w<34111 → countOdd b w≤2 →
+      citer a 34111 ≠ citer b w) ∧
+    (∀ a≤19, 34111≤citer a 34111) ∧
+    0<32379 ∧ 32379<34111 ∧ citer 19 34111=109282 ∧
+      citer 6 32379=109282 ∧ countOdd 6 32379=3 := by
+  have reject : boundedSmallerMeeting 34111 19 (3*2-1) = false := by decide
+  refine ⟨?_,?_,by decide,by decide,by decide,by decide,by decide⟩
+  · intro a ha b w small odds
+    exact odd_budget_excluded_of_rejected reject ha small odds
+  · intro a ha
+    apply Nat.le_of_not_gt
+    intro lt
+    exact odd_budget_excluded_of_rejected reject ha lt (b:=0) (by change 0≤2; decide) rfl
 
 private theorem iterate_zero (k : Nat) : citer k 0 = 0 := by
   induction k with
