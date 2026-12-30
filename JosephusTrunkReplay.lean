@@ -2104,4 +2104,132 @@ theorem normalized_quarter_partner_example :
 
 end NormalizedPartners
 
+section RetainedSourceRepair
+
+private theorem odd_tail_of_retained {y : Nat} (pos : 0<y) (tag : y%3≠0) :
+    ∃ t v, citer t y=v ∧ v≤y ∧ v%2=1 ∧ v%3≠0 := by
+  induction y using Nat.strongRecOn with
+  | ind y ih =>
+    rcases Nat.mod_two_eq_zero_or_one y with even|odd
+    · obtain ⟨t,v,hit,hi,vo,vt⟩ :=
+        ih (y/2) (by omega) (by omega) (by omega)
+      refine ⟨t+1,v,?_,by omega,vo,vt⟩
+      rwa [citer_first,collatz_even even]
+    · exact ⟨0,y,rfl,le_rfl,odd,tag⟩
+
+/-- A smaller odd source can be replaced by a later retained source
+if its first odd step followed by halvings safely stays below the
+starting seed. One halving suffices when 3w+1<2x; two suffice in
+the w≡1 mod 4 case. The original meeting may be before the repair. -/
+theorem trunk_covered_of_repairable_source {x w a b : Nat}
+    (xo : x%2=1) (xt : x%3≠0) (wo : w%2=1) (small : w<x)
+    (safe : w%3≠0 ∨ 3*w+1<2*x ∨ w%4=1) (meet : citer a x=citer b w) :
+    TrunkCovered x := by
+  have accept (k y : Nat) (hit : citer k w=y) (pos : 0<y) (lt : y<x) (tag : y%3≠0) :
+      TrunkCovered x := by
+    obtain ⟨t,v,arrive,hi,vo,vt⟩ := odd_tail_of_retained pos tag
+    have finish : citer (k+t) w=v := by
+      rwa [CollatzLeastCounterexample.citer_add,hit]
+    obtain ⟨i,j,same⟩ := (common_future_iff_after_prefixes x w 0 (k+t)).1 ⟨a,b,meet⟩
+    rw [finish] at same
+    exact trunk_covered_of_actual_meeting xo xt vo vt (hi.trans_lt lt) same
+  rcases safe with wt|bound|four
+  · exact trunk_covered_of_actual_meeting xo xt wo wt small meet
+  · have step2 : citer 2 w=(3*w+1)/2 := by
+      change collatz (collatz w)=_
+      rw [collatz_odd wo, collatz_even (by omega)]
+    exact accept 2 _ step2 (by omega) (by omega) (by omega)
+  · have step2 : citer 2 w=(3*w+1)/2 := by
+      change collatz (collatz w)=_
+      rw [collatz_odd wo,collatz_even (by omega)]
+    have step3 : citer 3 w=(3*w+1)/4 := by
+      change collatz (citer 2 w)=_
+      rw [step2,collatz_even (by omega)]
+      omega
+    exact accept 3 _ step3 (by omega) (by omega) (by omega)
+
+/-- No ternary label on the canonical partner is needed if its
+normalized rendezvous is known. Advancing it past the deleted leaf
+always stays below the fixed target: d≥1 makes w at most half as
+large after shifting both seeds by one. -/
+theorem normalized_partner_repair_covers {x w j d q : Nat}
+    (hx : x+1=2^(j+d)*q) (hw : w+1=2^j*q) (jp : 0<j) (dp : 0<d)
+    (xt : x%3≠0)
+    (meet : ∃ a b, citer a (3^d*(3^j*q)-1)=citer b (3^j*q-1)) :
+    TrunkCovered x := by
+  have eq : x+1=2^d*(w+1) := by rw [hx,hw,pow_add]; ring
+  have gain : 2≤(2:Nat)^d := Nat.pow_le_pow_right (by decide : 0<(2:Nat)) dp
+  have growth := Nat.mul_le_mul_right (w+1) gain
+  have jpos : j-1+1=j := by omega
+  have dpos : d-1+1=d := by omega
+  have we : w+1 = 2*(2^(j-1)*q) := by
+    rw [hw, show (2:Nat)^j=2^(j-1)*2 by rw [← pow_succ,jpos]]
+    ring
+  have xe : x+1 = 2*(2^(d-1)*(w+1)) := by
+    rw [eq, show (2:Nat)^d=2^(d-1)*2 by rw [← pow_succ,dpos]]
+    ring
+  obtain ⟨a,b,join⟩ := (normalized_partner_common_future_iff hx hw).2 meet
+  exact trunk_covered_of_repairable_source (by omega) xt (by omega) (by omega)
+    (Or.inr (Or.inl (by omega))) join
+
+/-- The half-partner needs no extra ternary phase. The only remaining
+ternary assumption is the retained label of the target itself. -/
+def HalfRepairHit (n : Nat) : Prop :=
+  let (k,q) := normalizedShift (n+1) 18
+  1<k ∧ (3^(k-1)*q)%4=3 ∧ n%3≠0
+
+theorem half_repair_hit_covers {n : Nat} (hit : HalfRepairHit n) : TrunkCovered n := by
+  have shape := normalized_shift_factor (n+1) 18
+  unfold HalfRepairHit at hit
+  generalize h : normalizedShift (n+1) 18 = pair at hit shape
+  obtain ⟨k,q⟩ := pair
+  dsimp only at hit shape
+  obtain ⟨hk,phase,tag⟩ := hit
+  let j := k-1
+  let w := 2^j*q-1
+  have ke : k=j+1 := by dsimp [j]; omega
+  have wshape : w+1=2^j*q := by
+    dsimp [w]
+    rw [ke,pow_succ,show 2^j*2*q=2*(2^j*q) by ring] at shape
+    omega
+  have nx : n=2*w+1 := by
+    rw [ke,pow_succ,show 2^j*2*q=2*(2^j*q) by ring,← wshape] at shape
+    omega
+  have wo : w%2=1 := by
+    obtain ⟨j',je⟩ : ∃ j', j=j'+1 := ⟨j-1,by dsimp [j]; omega⟩
+    rw [je,pow_succ,show 2^j'*2*q=2*(2^j'*q) by ring] at wshape
+    omega
+  have meeting := paired_doubling_prefix_meets wshape phase
+  rw [← nx] at meeting
+  exact trunk_covered_of_repairable_source (by omega) tag wo (by omega)
+    (Or.inr (Or.inl (by omega))) meeting
+
+def RepairedPartnerResidual (n : Nat) : Prop := NormalizedPartnerResidual n ∧ ¬HalfRepairHit n
+
+theorem reaches_one_iff_repaired_partner_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, RepairedPartnerResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_normalized_partner_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro h n r
+    by_cases hit : HalfRepairHit n
+    · exact half_repair_hit_covers hit
+    · exact h n ⟨r,hit⟩
+
+/-- The deleted half-partner of 531967 can be replaced by its
+retained descendant. In contrast, the immediate odd descendant of
+27 equals 41 itself, so arbitrary deleted sources cannot be repaired
+strictly below the target by the same first block. -/
+theorem retained_repair_and_boundary_examples :
+    265983%3=0 ∧ citer 2 265983=398975 ∧
+      398975<531967 ∧ 398975%2=1 ∧ 398975%3≠0 ∧
+      citer 19 531967=citer 16 398975 ∧
+      ¬NormalizedPartnerHit 531967 ∧ HalfRepairHit 531967 ∧
+      27<41 ∧ 27%3=0 ∧ citer 2 27=41 := by
+  unfold NormalizedPartnerHit HalfRepairHit
+  decide
+
+end RetainedSourceRepair
+
 end JosephusTrunkReplay

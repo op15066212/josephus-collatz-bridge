@@ -322,16 +322,16 @@ private theorem ternary_lift_period (j e : Nat) (jp : 0 < j) (ep : 0 < e)
   have et : e = 2*t := by dsimp [t]; omega
   have tp : t ≠ 0 := by omega
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have lte := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1)
+  have lte := Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1)
     (by decide) (by decide) (by decide) (by decide) tp
-  have value : padicValNat 3 ((4:Nat)^t-1) = 1 + padicValNat 3 t := by
+  have value : multiplicity 3 ((4:Nat)^t-1) = 1 + multiplicity 3 t := by
     simpa using lte
   have nt : (4:Nat)^t-1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow tp (by decide))
   rw [et, pow_mul] at dv
   change (3:Nat)^j ∣ 4^t-1 at dv
-  have le := (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) nt).mp dv
+  have le := (Nat.pow_dvd_iff_le_multiplicity (by decide : (3:Nat) ≠ 1) nt).mp dv
   have divt : (3:Nat)^(j-1) ∣ t :=
-    (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) tp).mpr (by omega)
+    (Nat.pow_dvd_iff_le_multiplicity (by decide : (3:Nat) ≠ 1) tp).mpr (by omega)
   rw [et]
   exact Nat.mul_dvd_mul_left 2 divt
 
@@ -449,16 +449,16 @@ theorem positive_lift_prefix_exact_divisor (j k e u w s : Nat)
   have et : e = 2*t := by rw [em]; dsimp [t]; ring
   have tp : t ≠ 0 := by intro hz; rw [hz] at et; omega
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have hv : padicValNat 3 ((4:Nat)^t-1) = 1 + padicValNat 3 t := by
-    simpa using padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1)
+  have hv : multiplicity 3 ((4:Nat)^t-1) = 1 + multiplicity 3 t := by
+    simpa using Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1)
       (by decide) (by decide) (by decide) (by decide) tp
-  have vt : j+s ≤ padicValNat 3 t :=
-    (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) tp).mp (dvd_mul_right _ _)
+  have vt : j+s ≤ multiplicity 3 t :=
+    (Nat.pow_dvd_iff_le_multiplicity (by decide : (3:Nat) ≠ 1) tp).mp (dvd_mul_right _ _)
   have nt : (4:Nat)^t-1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow tp (by decide))
   have de : (3:Nat)^(j+(s+1)) ∣ 2^e-1 := by
     rw [et, pow_mul]
     change (3:Nat)^(j+(s+1)) ∣ 4^t-1
-    exact (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) nt).mpr (by omega)
+    exact (Nat.pow_dvd_iff_le_multiplicity (by decide : (3:Nat) ≠ 1) nt).mpr (by omega)
   rw [paired_inverse_chain j u up] at wit
   have hp : 0 < (3:Nat)^j*u := Nat.mul_pos (by positivity) up
   have lin := Nat.mul_add (2^e) ((3:Nat)^j*u-1) 1
@@ -486,11 +486,12 @@ ternary depth minimizes the seed. Thus testing a fixed lift needs one depth. -/
 theorem inverse_exists_smaller_iff_max_depth (n r : Nat) (hn : 0 < n) :
     (∃ k w : Nat, 0 < k ∧ 0 < w ∧ n = 3^k*w ∧ 2^k*w-1 < r) ↔
     0 < padicValNat 3 n ∧ 2^(padicValNat 3 n)*(n/3^(padicValNat 3 n))-1 < r := by
-  let K := padicValNat 3 n
+  rw [Nat.padicValNat_def]
+  let K := multiplicity 3 n
   let W := n/3^K
   change (∃ k w : Nat, 0 < k ∧ 0 < w ∧ n = 3^k*w ∧ 2^k*w-1 < r) ↔
     0 < K ∧ 2^K*W-1 < r
-  have exactK : n = 3^K*W := (Nat.mul_div_cancel' (pow_padicValNat_dvd (p := 3) (n := n))).symm
+  have exactK : n = 3^K*W := (Nat.mul_div_cancel' (pow_multiplicity_dvd 3 n)).symm
   have wp : 0 < W := by
     apply Nat.pos_of_ne_zero
     intro hz
@@ -499,7 +500,7 @@ theorem inverse_exists_smaller_iff_max_depth (n r : Nat) (hn : 0 < n) :
   constructor
   · rintro ⟨k, w, kp, _, hk, lt⟩
     have divk : (3:Nat)^k ∣ n := ⟨w, hk⟩
-    have le : k ≤ K := (Nat.pow_dvd_iff_le_padicValNat (by decide : (3:Nat) ≠ 1) (by omega : n ≠ 0)).mp divk
+    have le : k ≤ K := (Nat.pow_dvd_iff_le_multiplicity (by decide : (3:Nat) ≠ 1) (by omega : n ≠ 0)).mp divk
     have Kp : 0 < K := by omega
     obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le le
     have mul_eq : (3:Nat)^k*w = 3^k*(3^d*W) := by rw [← hk, exactK, hd, pow_add, Nat.mul_assoc]

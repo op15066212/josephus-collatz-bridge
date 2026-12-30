@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 REQUIRED = {
     "check-bridge-certificates.py", "check-clock-barrier.py",
+    "check-peak-components.py", "check-direct-source-bands.py",
     "check-screened-double.py",
     "check-cycle-normal-form.py", "check-paired-classes.py", "rounding_chains.py",
 }
@@ -21,8 +22,9 @@ def run(folder, required=REQUIRED, timeout=90):
     failed = []
     for script in files:
         try:
+            args = ["--self-test"] if script.name == "check-peak-components.py" else []
             result = subprocess.run(
-                [sys.executable, "-B", "-X", "utf8", str(script)],
+                [sys.executable, "-B", "-X", "utf8", str(script), *args],
                 cwd=folder.parent,
                 timeout=timeout,
             )
@@ -48,6 +50,9 @@ def selftest():
             if run(root) != 2:
                 return 1
             path.write_text("pass", encoding="utf8")
+        (root / "check-peak-components.py").write_text(
+            "import sys\nassert sys.argv[1:] == ['--self-test']\n", encoding="utf8"
+        )
         if run(root) != 0:
             return 1
         (root / "check-added.py").write_text("raise SystemExit(1)", encoding="utf8")
