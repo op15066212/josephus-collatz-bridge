@@ -1386,4 +1386,163 @@ theorem rank_explicit_clearance_branches (k : Nat) :
 
 end ExplicitClearances
 
+section TwoLeaderTransfer
+
+/-- Prior to the departure of 18*q+5, its entire component lies on
+the two even corridors based at 18*q+5 and 12*q+3. The latter base
+is divisible by 3 and has no incoming odd step. -/
+theorem before_departure_two_odd_anchors (q H : Nat) (cap : 18*q+5≤H)
+    (short : H≤54*q+15) (y : PeakState H)
+    (join : Relation.EqvGen PeakEdge (⟨12*q+3,by omega,by omega⟩ : PeakState H) y) :
+    y.val=12*q+3 ∨ y.val=24*q+6 ∨ y.val=48*q+12 ∨
+      y.val=18*q+5 ∨ y.val=36*q+10 := by
+  let P (a : PeakState H) : Prop :=
+    a.val=12*q+3 ∨ a.val=24*q+6 ∨ a.val=48*q+12 ∨
+      a.val=18*q+5 ∨ a.val=36*q+10
+  have keep (a b : PeakState H) (e : PeakEdge a b) : P a ↔ P b := by
+    have aa := a.property.2
+    have bb := b.property.2
+    change collatz a.val=b.val at e
+    dsimp only [P]
+    rcases Nat.mod_two_eq_zero_or_one a.val with h|h
+    · rw [collatz_even h] at e
+      omega
+    · rw [collatz_odd h] at e
+      omega
+  exact (peak_component_preserves_cut keep join).1 (Or.inl rfl)
+
+private theorem no_clearance_before_partner_departure (m : Nat) :
+    ¬ OddClearedAt (24*m+3) (108*m+15) := by
+  intro h
+  obtain ⟨y,lt,join⟩ := (odd_cleared_at_iff_peak (x:=24*m+3) (H:=108*m+15)
+    (by omega) (by omega)).1 h
+  have cut := before_departure_two_odd_anchors (2*m) (108*m+15) (by omega) (by omega)
+    y (by
+      have e : 12*(2*m)+3=24*m+3 := by omega
+      simp only [e]
+      exact join)
+  omega
+
+private theorem partner_reaches_quarter_peak {q H : Nat} (cap : 36*q+16≤H) :
+    Relation.EqvGen PeakEdge (⟨8*q+3,by omega,by omega⟩ : PeakState H)
+      (⟨9*q+4,by omega,by omega⟩ : PeakState H) := by
+  let a : PeakState H := ⟨8*q+3,by omega,by omega⟩
+  let b : PeakState H := ⟨24*q+10,by omega,by omega⟩
+  let c : PeakState H := ⟨12*q+5,by omega,by omega⟩
+  let d : PeakState H := ⟨36*q+16,by omega,cap⟩
+  let e : PeakState H := ⟨18*q+8,by omega,by omega⟩
+  let f : PeakState H := ⟨9*q+4,by omega,by omega⟩
+  have ab : PeakEdge a b := by change collatz (8*q+3)=24*q+10; rw [collatz_odd (by omega)]; omega
+  have bc : PeakEdge b c := by change collatz (24*q+10)=12*q+5; rw [collatz_even (by omega)]; omega
+  have cd : PeakEdge c d := by change collatz (12*q+5)=36*q+16; rw [collatz_odd (by omega)]; omega
+  have de : PeakEdge d e := by change collatz (36*q+16)=18*q+8; rw [collatz_even (by omega)]; omega
+  have ef : PeakEdge e f := by change collatz (18*q+8)=9*q+4; rw [collatz_even (by omega)]; omega
+  exact .trans _ _ _ (.rel _ _ ab) (.trans _ _ _ (.rel _ _ bc) (.trans _ _ _ (.rel _ _ cd)
+    (.trans _ _ _ (.rel _ _ de) (.rel _ _ ef))))
+
+/-- For q=3 mod 4 the right-hand component has known minimum.
+The left one need not be analyzed: it already contains 8*q+3. -/
+theorem quarter_peak_right_clearance {q : Nat} (four : q%4=3) :
+    (∃ a, a.val.val=9*q+4 ∧ RankNewlyCovered (6*q+2) a) ∧
+      ¬ OddClearedAt (9*q+4) (36*q+15) := by
+  have height : 6*(6*q+2)+4=36*q+16 := by omega
+  have prev : 6*(6*q+2)+3=36*q+15 := by omega
+  have odd : (9*q+4)%2=1 := by omega
+  have before : ¬ OddClearedAt (9*q+4) (36*q+15) := by
+    intro h
+    let j := (9*q+4)/12
+    have eq : 12*j+7=9*q+4 := by dsimp [j]; omega
+    obtain ⟨y,lt,join⟩ := (odd_cleared_at_iff_peak (x:=9*q+4) (H:=36*q+15)
+      odd (by omega)).1 h
+    have none := no_smaller_peak_source_at_first_two_ranks (q:=j) (H:=36*q+15)
+      (by omega) (by omega) (Or.inl (by omega))
+    apply none
+    exact ⟨y,by omega,by simpa only [eq] using join⟩
+  have now : OddClearedAt (9*q+4) (36*q+16) :=
+    (odd_cleared_at_iff_peak odd (by omega)).2
+      ⟨⟨8*q+3,by omega,by omega⟩,by change 8*q+3<9*q+4; omega,
+        .symm _ _ (partner_reaches_quarter_peak (q:=q) (by omega))⟩
+  exact ⟨clearance_at_rank_of_sharp (height.symm ▸ now) (prev.symm ▸ before),before⟩
+
+/-- The residue m=1 mod 4 switches which side of the merge loses
+its minimum. In all other cases the left partner itself is newly
+cleared, including the previously uncovered branch m=3 mod 4. -/
+theorem partner_rank_exact_clearance (m : Nat) :
+    let n := if m%4=1 then 27*m+4 else 24*m+3
+    (∃ a, a.val.val=n ∧ RankNewlyCovered (18*m+2) a) ∧
+      ¬ OddClearedAt n (108*m+15) := by
+  have height : 6*(18*m+2)+4=108*m+16 := by omega
+  have prev : 6*(18*m+2)+3=108*m+15 := by omega
+  have connected : Relation.EqvGen PeakEdge
+      (⟨24*m+3,by omega,by omega⟩ : PeakState (108*m+16))
+      (⟨27*m+4,by omega,by omega⟩ : PeakState (108*m+16)) := by
+    have h := partner_reaches_quarter_peak (q:=3*m) (H:=108*m+16) (by omega)
+    simpa only [show 8*(3*m)+3=24*m+3 by omega,show 9*(3*m)+4=27*m+4 by omega] using h
+  by_cases changeLeader : m%4=1
+  · dsimp only
+    rw [ite_eq_left changeLeader]
+    have exact' := quarter_peak_right_clearance (q:=3*m) (by omega)
+    have eqK : 6*(3*m)+2=18*m+2 := by omega
+    have eqN : 9*(3*m)+4=27*m+4 := by omega
+    have eqH : 36*(3*m)+15=108*m+15 := by omega
+    refine ⟨?_,by simpa only [eqN,eqH] using exact'.2⟩
+    have hit : ∃ a, a.val.val=27*m+4 ∧ RankNewlyCovered (6*(3*m)+2) a := by
+      simpa only [eqN] using exact'.1
+    exact Eq.mp (congrArg (fun j : Nat => ∃ a, a.val.val=27*m+4 ∧ RankNewlyCovered j a) eqK) hit
+  · dsimp only
+    rw [ite_eq_right changeLeader]
+    have before := no_clearance_before_partner_departure m
+    have now : OddClearedAt (24*m+3) (108*m+16) := by
+      apply (odd_cleared_at_iff_peak (by omega) (by omega)).2
+      let t : PeakState (108*m+16) := ⟨27*m+4,by omega,by omega⟩
+      by_cases even : m%2=0
+      · let u : PeakState (108*m+16) := ⟨(27*m+4)/2,by omega,by omega⟩
+        have tu : PeakEdge t u := (collatz_even (by change (27*m+4)%2=0; omega))
+        exact ⟨u,by change (27*m+4)/2<24*m+3; omega,.trans _ _ _ connected (.rel _ _ tu)⟩
+      · have four : m%4=3 := by omega
+        let a : PeakState (108*m+16) := ⟨81*m+13,by omega,by omega⟩
+        let b : PeakState (108*m+16) := ⟨(81*m+13)/2,by omega,by omega⟩
+        let u : PeakState (108*m+16) := ⟨(81*m+13)/4,by omega,by omega⟩
+        have ta : PeakEdge t a := by change collatz (27*m+4)=81*m+13; rw [collatz_odd (by omega)]; omega
+        have ab : PeakEdge a b := by change collatz (81*m+13)=(81*m+13)/2; exact collatz_even (by omega)
+        have bu : PeakEdge b u := by
+          change collatz ((81*m+13)/2)=(81*m+13)/4
+          rw [collatz_even (by omega)]
+          omega
+        exact ⟨u,by change (81*m+13)/4<24*m+3; omega,
+          .trans _ _ _ connected (.trans _ _ _ (.rel _ _ ta) (.trans _ _ _ (.rel _ _ ab) (.rel _ _ bu)))⟩
+    exact ⟨clearance_at_rank_of_sharp (height.symm ▸ now) (prev.symm ▸ before),before⟩
+
+/-- The previously separate cases of the fourth-rank branch can be
+read as one exact rule on k=2 modulo 18. -/
+theorem rank_clearance_mod18_two {k : Nat} (res : k%18=2) :
+    let m := k/18
+    let n := if m%4=1 then 27*m+4 else 24*m+3
+    ∃ a, a.val.val=n ∧ RankNewlyCovered k a := by
+  have eq : 18*(k/18)+2=k := by omega
+  dsimp only
+  let n := if (k/18)%4=1 then 27*(k/18)+4 else 24*(k/18)+3
+  change ∃ a, a.val.val=n ∧ RankNewlyCovered k a
+  exact Eq.mp (congrArg (fun j : Nat => ∃ a, a.val.val=n ∧ RankNewlyCovered j a) eq)
+    (partner_rank_exact_clearance (k/18)).1
+
+/-- The right side alone determines this branch, even if the left
+component has more competing predecessors. -/
+theorem rank_clearance_mod24_twenty {k : Nat} (res : k%24=20) :
+    ∃ a, a.val.val=9*(k/6)+4 ∧ RankNewlyCovered k a := by
+  have eq : 6*(k/6)+2=k := by omega
+  have h := (quarter_peak_right_clearance (q:=k/6) (by omega)).1
+  let n := 9*(k/6)+4
+  change ∃ a, a.val.val=n ∧ RankNewlyCovered k a
+  exact Eq.mp (congrArg (fun j : Nat => ∃ a, a.val.val=n ∧ RankNewlyCovered j a) eq) h
+
+/-- The four formula domains together cover 66 classes per 72 rank
+indices. Counting uses the positive representatives 1 through 72. -/
+theorem explicit_clearance_class_count :
+    ((List.range 72).map (·+1) |>.filter (fun k =>
+      decide (k%2=1 ∨ (k%2=0 ∧ k%3≠2) ∨ k%18=2 ∨ k%24=20))).length = 66 := by
+  decide
+
+end TwoLeaderTransfer
+
 end JosephusPeakBridge

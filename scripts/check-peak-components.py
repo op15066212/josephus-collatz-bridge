@@ -313,16 +313,19 @@ def explicit_rank_clearance(k: int) -> int | None:
         return 3 * k + 2
     if k > 0 and k % 3 != 2:
         return 2 * k + 1
-    if k % 36 == 2:
-        return 48 * (k // 36) + 3
+    if k % 18 == 2:
+        m = k // 18
+        return 27 * m + 4 if m % 4 == 1 else 24 * m + 3
+    if k % 24 == 20:
+        return 9 * (k // 6) + 4
     return None
 
 
 def self_test_explicit_rank_clearances() -> None:
-    limit = 6 * 180 + 4
+    limit = 6 * 216 + 4
     by_height = {height: seed for seed, height in rank_clearance_heights(limit).items()}
     cases = 0
-    for k in range(1, 181):
+    for k in range(1, 217):
         seed = explicit_rank_clearance(k)
         if seed is None:
             continue
@@ -331,10 +334,13 @@ def self_test_explicit_rank_clearances() -> None:
         assert oracle_floor(seed, height - 1) == seed
         assert oracle_floor(seed, height) < seed
         cases += 1
-    assert cases == 155
+    assert cases == 198
     # Absence of a formula is neither absence of a clearance nor a closure.
     assert explicit_rank_clearance(8) is None and by_height[52] == 7
     assert explicit_rank_clearance(0) is None and 4 not in by_height
+    assert by_height[124] == 31   # both new formulas apply
+    assert by_height[268] == 67   # only the second new formula applies
+    assert by_height[340] == 75   # the first formula, with m = 3
     print(f"{cases} explicit rank clearances agree at both boundaries with forward walks")
 
 

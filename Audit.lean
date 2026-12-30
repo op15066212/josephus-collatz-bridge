@@ -2322,6 +2322,12 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.odd_clearance_height_mod_four_one
 #print axioms JosephusPeakBridge.odd_clearance_height_mod48_three
 #print axioms JosephusPeakBridge.rank_explicit_clearance_branches
+#print axioms JosephusPeakBridge.before_departure_two_odd_anchors
+#print axioms JosephusPeakBridge.quarter_peak_right_clearance
+#print axioms JosephusPeakBridge.partner_rank_exact_clearance
+#print axioms JosephusPeakBridge.rank_clearance_mod18_two
+#print axioms JosephusPeakBridge.rank_clearance_mod24_twenty
+#print axioms JosephusPeakBridge.explicit_clearance_class_count
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff
