@@ -1252,4 +1252,143 @@ theorem short_reverse_first_entrance_exists_iff (t q : Nat) (hq : 0 < q)
   dsimp only [w] at wp ⊢
   omega
 
+/-- Following a pure short streak preserves the least pure-short
+source. In particular it cannot create a new source below a fixed
+threshold, however many short blocks are traversed. -/
+theorem short_inverse_invariant_along_streak {x y n q : Nat}
+    (entry : y+7=4*8^n*q) :
+    (∃ j w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧ citer (5*j) w=citer (5*n) y ∧
+      ∀ i < j, ∃ r : Nat, citer (5*i) w=32*r+25) ↔
+    (∃ j w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧ citer (5*j) w=y ∧
+      ∀ i < j, ∃ r : Nat, citer (5*i) w=32*r+25) := by
+  have hq : 0 < q := by
+    apply Nat.pos_of_ne_zero
+    intro hz
+    rw [hz,Nat.mul_zero] at entry
+    omega
+  obtain ⟨m,Q,_,last,factor⟩ := factorUntil 9 q (by decide) hq
+  have qLast : (8^n*Q)%9≠0 := by
+    intro bad
+    have h : 9 ∣ 8^n*Q := Nat.dvd_of_mod_eq_zero bad
+    have co : Nat.Coprime 9 (8^n) := (by decide : Nat.Coprime 9 8).pow_right n
+    exact last (Nat.mod_eq_zero_of_dvd (co.dvd_of_dvd_mul_left h))
+  have yFact : y+7=4*9^m*(8^n*Q) := by rw [entry,factor]; ring
+  have zFact : citer (5*n) y+7=4*9^(n+m)*Q := by
+    rw [(short_streak n y q entry).1,factor,pow_add]
+    ring
+  rw [short_inverse_maximal_depth zFact last,short_inverse_maximal_depth yFact qLast]
+  rw [pow_add]
+  have e : 4*(8^n*8^m)*Q=4*8^m*(8^n*Q) := by ring
+  rw [e]
+
+/-- When entry takes at least two odd-even pairs, its shifted coordinate
+has no factor 9. Neither entry nor any subsequent pure-short return
+can receive a strictly smaller source through a pure-short word. -/
+theorem long_entry_short_returns_no_smaller {s r n q : Nat}
+    (hs : 2 ≤ s) (rp : 0 < r)
+    (entry : (2*3^s*r-1)+7=4*8^n*q) :
+    let x := 2^(s+1)*r-1
+    (∀ a ≤ 2*s+5*n, x ≤ citer a x) ∧
+    ∀ j ≤ n, ¬ ∃ k w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧
+      citer (5*k) w=citer (2*s+5*j) x ∧
+      ∀ i < k, ∃ v : Nat, citer (5*i) w=32*v+25 := by
+  let x := 2^(s+1)*r-1
+  let y := 2*3^s*r-1
+  have atY : citer (2*s) x=y := by
+    have h := citer_odd_blocks s 1 r rp
+    simpa only [Nat.add_comm 1 s,pow_one] using h
+  have h9 : (y+7)%9=6 := by
+    have e : (3:Nat)^s=9*3^(s-2) := by
+      conv_lhs => rw [show s=2+(s-2) by omega,pow_add]
+      rfl
+    have p : 0 < 3^s*r := Nat.mul_pos (Nat.pow_pos (by decide)) rp
+    have hy : y+7=2*(3^s*r)+6 := by dsimp only [y]; rw [Nat.mul_assoc]; omega
+    rw [hy,e]
+    have v : 2*(9*3^(s-2)*r)+6=9*(2*3^(s-2)*r)+6 := by ring
+    rw [v]
+    omega
+  change y+7=4*8^n*q at entry
+  have yFact : y+7=4*9^0*((y+7)/4) := by
+    rw [Nat.mul_assoc] at entry
+    rw [pow_zero,Nat.mul_one]
+    omega
+  have last : ((y+7)/4)%9≠0 := by
+    intro bad
+    simp only [pow_zero,Nat.mul_one] at yFact
+    omega
+  have pref := entry_short_window (show 0 < s by omega) rp entry
+  have xy : x ≤ y := by
+    have h := (pref (2*s) (by omega)).1
+    change x ≤ citer (2*s) x at h
+    simpa only [atY] using h
+  refine ⟨fun a ha => (pref a ha).1,?_⟩
+  intro j hj
+  have ej : j+(n-j)=n := by omega
+  have start : y+7=4*8^j*(8^(n-j)*q) := by
+    have e : (8:Nat)^n=8^j*8^(n-j) := by
+      conv_lhs => rw [← ej,pow_add]
+    rw [entry,e]
+    ring
+  change ¬ ∃ k w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧
+    citer (5*k) w=citer (2*s+5*j) x ∧
+    ∀ i < k, ∃ v : Nat, citer (5*i) w=32*v+25
+  rw [join,atY,short_inverse_invariant_along_streak start,
+    short_inverse_maximal_depth yFact last]
+  simp only [pow_zero,Nat.mul_one] at yFact ⊢
+  omega
+
+/-- For every fixed seed in `7 mod 8`, the first layer entrance and
+every subsequent initial short return have no strictly smaller
+pure-short source. The maximal run length here is read from this seed. -/
+theorem fixed_mod8_seven_short_cutoff_no_smaller (x : Nat) (hx : x%8=7) :
+    ∃ s n : Nat, 2 ≤ s ∧
+      (∀ t ≤ 2*s+5*n, x ≤ citer t x ∧
+        (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0)) ∧
+      citer (2*s+5*n) x%32≠25 ∧
+      ∀ j ≤ n, ¬ ∃ k w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧
+        citer (5*k) w=citer (2*s+5*j) x ∧
+        ∀ i < k, ∃ r : Nat, citer (5*i) w=32*r+25 := by
+  obtain ⟨e,r,rp,rm,factor⟩ := factorUntil 2 (x+1) (by decide) (by omega)
+  have he : 3 ≤ e := by
+    apply Nat.le_of_not_gt
+    intro hn
+    have casesE : e=0 ∨ e=1 ∨ e=2 := by omega
+    rcases casesE with h|h|h
+    · rw [h,pow_zero,Nat.one_mul] at factor
+      omega
+    · rw [h,pow_one] at factor
+      omega
+    · rw [h,show (2:Nat)^2=4 by decide] at factor
+      omega
+  let s := e-1
+  have es : e=s+1 := by dsimp only [s]; omega
+  have hs : 2 ≤ s := by dsimp only [s]; omega
+  have seed : x=2^(s+1)*r-1 := by rw [es] at factor; omega
+  let y := 2*3^s*r-1
+  have atY : citer (2*s) x=y := by
+    rw [seed]
+    have h := citer_odd_blocks s 1 r rp
+    simpa only [Nat.add_comm 1 s,pow_one] using h
+  have ym : y%4=1 := by
+    have a : (3:Nat)^s%2=1 := by rw [Nat.pow_mod]; simp
+    have b : (3:Nat)^s*r%2=1 := by rw [Nat.mul_mod,a]; omega
+    dsimp only [y]
+    rw [Nat.mul_assoc]
+    omega
+  have fact : y+7=4*((y+7)/4) := by omega
+  obtain ⟨n,q,_,qm,qn⟩ := factorUntil 8 ((y+7)/4) (by decide) (by omega)
+  have entry : y+7=4*8^n*q := by rw [fact,qn,Nat.mul_assoc]
+  have ex : citer (2*s+5*n) x%32≠25 := by
+    rw [join,atY]
+    intro hm
+    have z := (short_streak n y q entry).1
+    rw [Nat.mul_assoc] at z
+    have a : (9:Nat)^n%8=1 := by rw [Nat.pow_mod]; simp
+    have b : (9:Nat)^n*q%8≠0 := by rw [Nat.mul_mod,a,Nat.one_mul]; simpa using qm
+    omega
+  have all := entry_short_window (show 0 < s by omega) rp entry
+  have no := (long_entry_short_returns_no_smaller hs rp entry).2
+  rw [← seed] at all no
+  exact ⟨s,n,hs,all,ex,no⟩
+
 end ShortReturnExit
