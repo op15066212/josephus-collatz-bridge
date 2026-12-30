@@ -1391,4 +1391,103 @@ theorem fixed_mod8_seven_short_cutoff_no_smaller (x : Nat) (hx : x%8=7) :
   rw [← seed] at all no
   exact ⟨s,n,hs,all,ex,no⟩
 
+/-- After exactly two entry pairs and at least two short blocks, a
+direct three-halving exit really supplies a smaller one-odd source
+exactly up to four short blocks. The threshold compares with the
+original seed, not the layer entrance. -/
+theorem two_pair_three_halving_meeting_iff {r n q u : Nat}
+    (hr : 3 ≤ r) (hn : 2 ≤ n)
+    (entry : (2*3^2*r-1)+7=4*8^n*q)
+    (exitEq : 3*citer (5*n) (2*3^2*r-1)+1=2^3*u) :
+    let x := 8*r-1
+    x ≤ u ∧ citer (4+5*n+4) x=u ∧
+      ((∃ w b : Nat, 0 < w ∧ w < x ∧ 0 < b ∧ 3*w+1=2^b*u) ↔ n≤4) ∧
+      (n≤4 → ∃ w : Nat, 0 < w ∧ w < x ∧ citer 2 w=u ∧
+        ∀ a ≤ 4+5*n+4, x ≤ citer a x) := by
+  let x := 8*r-1
+  let y := 2*3^2*r-1
+  let z := citer (5*n) y
+  have rp : 0 < r := by omega
+  change y+7=4*8^n*q at entry
+  change 3*z+1=2^3*u at exitEq
+  have yEq : y+7=18*r+6 := by
+    dsimp only [y]
+    rw [show (3:Nat)^2=9 by decide]
+    omega
+  have base : 8^n*(z+7)=9^n*(18*r+6) := by
+    rw [← yEq,entry]
+    change 8^n*(citer (5*n) y+7)=_
+    rw [(short_streak n y q entry).1]
+    ring
+  have up (m : Nat) (hm : n≤m) : 8^m*(z+7)≤9^m*(18*r+6) := by
+    have h : m=n+(m-n) := by omega
+    have le := Nat.pow_le_pow_left (by decide : (8:Nat)≤9) (m-n)
+    have h8 : (8:Nat)^m=8^(m-n)*8^n := by
+      conv_lhs => rw [h,pow_add]
+      rw [Nat.mul_comm]
+    have h9 : (9:Nat)^m=9^(m-n)*9^n := by
+      conv_lhs => rw [h,pow_add]
+      rw [Nat.mul_comm]
+    rw [h8,h9,Nat.mul_assoc,Nat.mul_assoc,base]
+    exact Nat.mul_le_mul_right _ le
+  have down (m : Nat) (hm : m≤n) : 9^m*(18*r+6)≤8^m*(z+7) := by
+    have h : n=m+(n-m) := by omega
+    have h8 : (8:Nat)^n=8^(n-m)*8^m := by
+      conv_lhs => rw [h,pow_add]
+      rw [Nat.mul_comm]
+    have h9 : (9:Nat)^n=9^(n-m)*9^m := by
+      conv_lhs => rw [h,pow_add]
+      rw [Nat.mul_comm]
+    rw [h8,h9,Nat.mul_assoc,Nat.mul_assoc] at base
+    have le := Nat.pow_le_pow_left (by decide : (8:Nat)≤9) (n-m)
+    refine Nat.le_of_mul_le_mul_left ?_ (Nat.pow_pos (n:=n-m) (by decide : 0<(8:Nat)))
+    rw [base]
+    exact Nat.mul_le_mul_right _ le
+  have floor : x≤u := by
+    have h := down 2 hn
+    change 81*(18*r+6)≤64*(z+7) at h
+    change 3*z+1=8*u at exitEq
+    dsimp only [x]
+    omega
+  have zm : u%3=2 := by
+    change 3*z+1=8*u at exitEq
+    omega
+  have gap : (2*u<3*x+1) ↔ n≤4 := by
+    change 3*z+1=8*u at exitEq
+    dsimp only [x]
+    constructor
+    · intro small
+      apply Nat.le_of_not_gt
+      intro hn5
+      have h := down 5 hn5
+      change 59049*(18*r+6)≤32768*(z+7) at h
+      omega
+    · intro hn4
+      have h := up 4 hn4
+      change 4096*(z+7)≤6561*(18*r+6) at h
+      omega
+  have atY : citer 4 x=y := by
+    have h := citer_odd_blocks 2 1 r rp
+    simpa only [pow_one] using h
+  have reached : citer (4+5*n+4) x=u := by
+    rw [show 4+5*n+4=4+(5*n+1+3) by omega,join,atY]
+    exact (short_exit_exact entry exitEq).1
+  have same : citer (4+5*n) x=z := by rw [join,atY]
+  have zodd : z%2=1 := by
+    have h := (short_streak n y q entry).1
+    change z+7=4*9^n*q at h
+    rw [Nat.mul_assoc] at h
+    omega
+  have before : ∀ a≤4+5*n, x≤citer a x := by
+    intro a ha
+    exact (entry_short_window (s:=2) (by decide) rp entry a ha).1
+  refine ⟨floor,reached,?_,?_⟩
+  · rw [smaller_one_odd_source_iff floor,gap]
+    simp [zm]
+  · intro hn4
+    obtain ⟨w,wp,wx,_,meet,_,all⟩ := direct_exit_smaller_source
+      (t:=4+5*n) (b:=3) (z:=u) (by rw [same]; exact zodd)
+      (by rw [same]; exact exitEq) zm before floor (gap.mpr hn4)
+    exact ⟨w,wp,wx,meet,fun a ha => all a (by omega)⟩
+
 end ShortReturnExit
