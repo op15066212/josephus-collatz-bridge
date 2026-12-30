@@ -1490,4 +1490,86 @@ theorem two_pair_three_halving_meeting_iff {r n q u : Nat}
       (by rw [same]; exact exitEq) zm before floor (gap.mpr hn4)
     exact ⟨w,wp,wx,meet,fun a ha => all a (by omega)⟩
 
+/-- Immediately before a halving that crosses the original seed,
+a smaller source can enter the even state by a single odd step
+exactly when the other branch is arithmetically available. -/
+theorem pre_descent_odd_source_iff {x z : Nat}
+    (drop : z/2 < x) :
+    (∃ w : Nat, 0 < w ∧ w < x ∧ w%2=1 ∧ collatz w=z) ↔ z%6=4 := by
+  constructor
+  · rintro ⟨w,_,_,odd,meet⟩
+    rw [collatz_odd odd] at meet
+    omega
+  · intro hm
+    let w := (z-1)/3
+    have fact : 3*w+1=z := by dsimp only [w]; omega
+    have odd : w%2=1 := by omega
+    have ht : collatz w=z := (collatz_odd odd).trans fact
+    exact ⟨w,by omega,by omega,odd,ht⟩
+
+private theorem five_block_reference (t : Nat) (ht : t≤44) :
+    let y := citer t 1223335
+    let a := clockRate 1223335 402653184 t
+    (t<44 → a%2=0) ∧
+    (t<44 → 1223335≤y ∧ 402653184≤a) := by
+  have check : (List.range 45).all (fun t =>
+    let y := citer t 1223335
+    let a := clockRate 1223335 402653184 t
+    decide ((t<44 → a%2=0) ∧ (t<44 → 1223335≤y ∧ 402653184≤a)))=true := by decide
+  exact of_decide_eq_true (List.all_eq_true.mp check t (List.mem_range.mpr (by omega)))
+
+/-- The five-block case that fails at exit still has a later common
+state with a smaller positive origin, before the first strict descent.
+The reference trace is lifted exactly to the entire progression. -/
+theorem five_short_blocks_later_meeting (k : Nat) :
+    let x := 1223335+402653184*k
+    let q := 21+6912*k
+    let z := 4960109+1632586752*k
+    let u := 1860041+612220032*k
+    let v := 2354116+774840978*k
+    let w := 784705+258280326*k
+    x%8=7 ∧ citer 4 x+7=4*8^5*q ∧
+      (∀ j<5, ∃ r : Nat, citer (4+5*j) x=32*r+25) ∧
+      citer 29 x=z ∧ z%32≠25 ∧ 3*z+1=8*u ∧ u%2=1 ∧ citer 33 x=u ∧
+      (¬ ∃ w b : Nat, 0 < w ∧ w < x ∧ 0 < b ∧ 3*w+1=2^b*u) ∧
+      (∀ a<44, x≤citer a x) ∧
+      0<w ∧ w<x ∧ citer 1 w=v ∧ citer 43 x=v ∧ citer 44 x<x := by
+  let x := 1223335+402653184*k
+  let q := 21+6912*k
+  let z := 4960109+1632586752*k
+  let u := 1860041+612220032*k
+  let v := 2354116+774840978*k
+  let w := 784705+258280326*k
+  have clock (t : Nat) (ht : t≤44) :
+      citer t x=citer t 1223335+clockRate 1223335 402653184 t*k := by
+    exact citer_clock_lift _ _ _ _ (fun j hj =>
+      (five_block_reference j (by omega)).1 (by omega))
+  have at4 : citer 4 x=2752505+905969664*k := by rw [clock 4 (by decide)]; rfl
+  have at29 : citer 29 x=z := by rw [clock 29 (by decide)]; rfl
+  have at33 : citer 33 x=u := by rw [clock 33 (by decide)]; rfl
+  have at43 : citer 43 x=v := by rw [clock 43 (by decide)]; rfl
+  have at44 : citer 44 x=1177058+387420489*k := by rw [clock 44 (by decide)]; rfl
+  have entry : citer 4 x+7=4*8^5*q := by
+    rw [at4,show (8:Nat)^5=32768 by decide]
+    omega
+  have labels (j : Nat) (hj : j<5) : ∃ r : Nat, citer (4+5*j) x=32*r+25 := by
+    rw [join]
+    exact (short_streak 5 (citer 4 x) q entry).2 j hj
+  have nonDrop (a : Nat) (ha : a<44) : x≤citer a x := by
+    rw [clock a (by omega)]
+    have le := (five_block_reference a (by omega)).2 ha
+    exact Nat.add_le_add le.1 (Nat.mul_le_mul_right k le.2)
+  have exitFloor : x≤u := at33 ▸ nonDrop 33 (by decide)
+  have noExit : ¬ ∃ w b : Nat, 0 < w ∧ w < x ∧ 0 < b ∧ 3*w+1=2^b*u := by
+    rw [smaller_one_odd_source_iff exitFloor]
+    omega
+  have lastOdd : citer 1 w=v := by
+    change collatz w=v
+    rw [collatz_odd (by omega : w%2=1)]
+    omega
+  refine ⟨by omega,entry,labels,at29,by omega,by omega,by omega,at33,noExit,nonDrop,
+    by omega,by omega,lastOdd,at43,?_⟩
+  rw [at44]
+  omega
+
 end ShortReturnExit
