@@ -451,6 +451,34 @@ def check_forward_screen() -> None:
     assert walk(895, certificates[895][0]) == walk(671, certificates[895][1]) == 7654
     print("736 new join classes; 2208 independently replayed pairs")
 
+    # Check the synchronized-prefix identity without using affine replay.
+    def iterate(n, fuel):
+        for _ in range(fuel):
+            n = step(n)
+        return n
+
+    for j in range(1, 17):
+        for q in range(1, 33, 2):
+            phase = (3**j * q) % 4
+            if phase == 3:
+                w = 2**j * q - 1
+                assert iterate(2 * w + 1, 2 * j + 3) == iterate(w, 2 * j + 2)
+
+    mixed = {r for r in remain - certificates.keys() if r % 2048 == 1535}
+    tag_count = sum(1 for t in tslots if t % 9 == 5)
+    assert len(mixed) == 91 and tag_count == 715 and len(mixed) * tag_count == 65065
+    assert (len(remain) - len(certificates)) * len(tslots) - len(mixed) * tag_count == 12787215
+    for r in mixed:
+        q = next(q for q in range(9) if (r + m * q) % 9 == 5)
+        for shift in (0, 1, 7):
+            n = r + m * (q + 9 * shift)
+            w = (n - 1) // 2
+            assert 0 < w < n and w % 2 and w % 3 and iterate(n, 19) == iterate(w, 18)
+    assert 794111 % m == 531967 % m and 794111 % 9 == 5 and 531967 % 9 == 4
+    assert iterate(794111, 19) == iterate(397055, 18) == 15264166 and 397055 % 3 != 0
+    assert iterate(531967, 19) == iterate(265983, 18) == 10225318 and 265983 % 3 == 0
+    print("91 binary slots × 715 triadic slots; 273 mixed-phase pairs and 128 general pair checks")
+
 
 if __name__ == "__main__":
     main()

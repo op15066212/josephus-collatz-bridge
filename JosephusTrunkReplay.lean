@@ -1631,4 +1631,277 @@ theorem adaptive_join_not_by_descent_example :
 
 end AdaptiveJoin
 
+section NecessaryTriadicPhase
+
+private theorem follows_clockWord {w : List Bool} {n : Nat} (h : Follows w n) :
+    w = clockWord w.length n := by
+  induction w generalizing n with
+  | nil => rfl
+  | cons b w ih =>
+    have next := ih h.2
+    cases b with
+    | false =>
+      have e : n%2=0 := h.1
+      simp [clockWord,pattern,e] at next ⊢
+      exact next
+    | true =>
+      have o : n%2=1 := h.1
+      have ne : n%2≠0 := by omega
+      simp [clockWord,pattern,ne] at next ⊢
+      exact next
+
+private theorem replay_counts_scale {f g : Form} {w : List Bool} (h : replay f w=some g) :
+    2^countEven w.length f.offset * g.slope = 3^countOdd w.length f.offset * f.slope := by
+  have follow := replay_follows h 0
+  simp only [Form.eval,Nat.mul_zero,Nat.zero_add] at follow
+  have r : replay f (clockWord w.length f.offset)=some g := (follows_clockWord follow) ▸ h
+  rcases f with ⟨s,n⟩
+  exact replay_clockWord_exact_output_slope r
+
+/-- A shared affine endpoint transfers the source's ternary
+divisibility and adds the difference in actual odd-step counts.
+No assumptions on either search budget are needed. -/
+theorem shared_replay_transfers_triadic_phase {f w z : Form} {left right : List Bool} {p : Nat}
+    (hl : replay f left=some z) (hr : replay w right=some z) (phase : 3^p ∣ w.slope) :
+    3^(countOdd right.length w.offset+p-countOdd left.length f.offset) ∣ f.slope := by
+  let a := countOdd left.length f.offset
+  let b := countOdd right.length w.offset+p
+  let e := countEven left.length f.offset
+  let d := countEven right.length w.offset
+  by_cases le : b ≤ a
+  · simp only [show countOdd right.length w.offset+p-countOdd left.length f.offset=0 by
+      exact Nat.sub_eq_zero_of_le le,pow_zero,one_dvd]
+  obtain ⟨u,phase⟩ := phase
+  have L : 2^e*z.slope=3^a*f.slope := replay_counts_scale hl
+  have R : 2^d*z.slope=3^b*u := by
+    have h := replay_counts_scale hr
+    rw [phase] at h
+    simpa only [b,pow_add,Nat.mul_assoc] using h
+  have cross : 3^a*(2^d*f.slope)=3^b*(2^e*u) := calc
+    _ = 2^d*(2^e*z.slope) := by rw [L]; ring
+    _ = 2^e*(2^d*z.slope) := by ring
+    _ = _ := by rw [R]; ring
+  have bp : b=a+(b-a) := by omega
+  have cancel : 2^d*f.slope=3^(b-a)*(2^e*u) := by
+    have h : 3^a*(2^d*f.slope)=3^a*(3^(b-a)*(2^e*u)) := by
+      conv_rhs => rw [← Nat.mul_assoc,← pow_add,← bp]
+      exact cross
+    exact Nat.eq_of_mul_eq_mul_left (by positivity) h
+  have co : Nat.Coprime (3^(b-a)) (2^d) :=
+    Nat.coprime_pow_primes _ _ (by decide) (by decide) (by decide)
+  exact co.dvd_of_dvd_mul_left ⟨2^e*u,cancel⟩
+
+theorem shared_replay_forces_triadic_phase {f w z : Form} {left right : List Bool}
+    (hl : replay f left=some z) (hr : replay w right=some z) :
+    3^(countOdd right.length w.offset-countOdd left.length f.offset) ∣ f.slope := by
+  simpa only [Nat.add_zero] using shared_replay_transfers_triadic_phase hl hr (p:=0)
+    (by simp : 3^0 ∣ w.slope)
+
+/-- No unrestricted natural affine parameter can avoid the zero
+ternary phase unless the source slope is a multiple of three. -/
+theorem uniform_retained_source_requires_triadic_stride (w : Form)
+    (retained : ∀ q, w.eval q%3≠0) : 3∣w.slope := by
+  have h0 := retained 0
+  have h1 := retained 1
+  have h2 := retained 2
+  simp only [Form.eval,Nat.mul_zero,Nat.zero_add,Nat.mul_one] at h0 h1 h2
+  rw [Nat.add_mod w.slope] at h1
+  rw [Nat.add_mod (w.slope*2), Nat.mul_mod w.slope, show (2:Nat)%3=2 by decide] at h2
+  apply Nat.dvd_of_mod_eq_zero
+  have hs : w.slope%3=0 ∨ w.slope%3=1 ∨ w.slope%3=2 := by omega
+  have ht : w.offset%3=1 ∨ w.offset%3=2 := by omega
+  rcases hs with hs|hs|hs
+  · exact hs
+  all_goals (rcases ht with ht|ht <;> simp [hs,ht] at h1 h2)
+
+/-- Requiring a uniform source tag carries an extra factor of three
+when the two words have the same odd count. This does not prohibit a
+conditional certificate on a specific ternary phase. -/
+theorem equal_odd_counts_retained_source_requires_triadic_phase
+    {f w z : Form} {left right : List Bool}
+    (hl : replay f left=some z) (hr : replay w right=some z)
+    (eq : countOdd right.length w.offset=countOdd left.length f.offset)
+    (retained : 3∣w.slope) : 3∣f.slope := by
+  have h := shared_replay_transfers_triadic_phase hl hr (p:=1) (by simpa using retained)
+  rwa [eq,show countOdd left.length f.offset+1-countOdd left.length f.offset=1 by omega,pow_one] at h
+
+/-- The excess-odd exponent can always be achieved for equal slopes
+of the output forms. The separate inequality between input slopes is
+still necessary to certify strict ordering for all parameters. -/
+def phaseTightLift (x w a b : Nat) : Certificate :=
+  let A := countOdd a x
+  let B := countOdd b w
+  ⟨⟨2^(countEven a x+1)*3^(B-A),x⟩,
+   ⟨2^(countEven b w+1)*3^(A-B),w⟩,clockWord a x,clockWord b w⟩
+
+theorem phase_tight_lift_replays {x w a b : Nat} (meet : citer a x=citer b w) :
+    ∃ z, replay (phaseTightLift x w a b).large (phaseTightLift x w a b).left=some z ∧
+      replay (phaseTightLift x w a b).small (phaseTightLift x w a b).right=some z := by
+  let A := countOdd a x
+  let B := countOdd b w
+  let g : Form := ⟨2*3^(max A B),citer a x⟩
+  refine ⟨g,?_⟩
+  have l := replay_clockWord_even_scaled a x (3^(B-A))
+  have r := replay_clockWord_even_scaled b w (3^(A-B))
+  have e₁ : A+(B-A)=max A B := by omega
+  have e₂ : B+(A-B)=max A B := by omega
+  rw [Nat.mul_assoc,← pow_add,e₁] at l
+  rw [Nat.mul_assoc,← pow_add,e₂,← meet] at r
+  exact ⟨l,r⟩
+
+theorem phase_tight_lift_checked {x w a b : Nat} (pos : 0<w) (less : w<x) (clocks : a≠b)
+    (meet : citer a x=citer b w)
+    (order : (phaseTightLift x w a b).small.slope ≤ (phaseTightLift x w a b).large.slope) :
+    (phaseTightLift x w a b).check=true := by
+  obtain ⟨z,l,r⟩ := phase_tight_lift_replays meet
+  unfold Certificate.check
+  simp only [Bool.and_eq_true,decide_eq_true_eq,l,r]
+  refine ⟨⟨pos,less,order,?_⟩,trivial⟩
+  simpa only [phaseTightLift,clockWord_length] using clocks
+
+theorem phase_tight_lift_has_exact_exponent (x w a b : Nat) :
+    let d := countOdd b w-countOdd a x
+    3^d ∣ (phaseTightLift x w a b).large.slope ∧
+      ¬3^(d+1) ∣ (phaseTightLift x w a b).large.slope := by
+  dsimp only [phaseTightLift]
+  let d := countOdd b w-countOdd a x
+  let e := countEven a x+1
+  change 3^d ∣ 2^e*3^d ∧ ¬3^(d+1) ∣ 2^e*3^d
+  refine ⟨⟨2^e,by ac_rfl⟩,?_⟩
+  intro h
+  have h' : 3^d*3 ∣ 3^d*2^e := by simpa only [pow_succ,Nat.mul_comm (2^e)] using h
+  have third : 3 ∣ (2:Nat)^e := Nat.dvd_of_mul_dvd_mul_left (by positivity) h'
+  have co : Nat.Coprime 3 (2^e) := (show Nat.Coprime 3 2 by decide).pow_right e
+  exact (by decide : ¬3∣1) (co.dvd_of_dvd_mul_left (show 3 ∣ 2^e*1 by simpa using third))
+
+/-- The previous odd-clock bound and the slope law together rule out
+any purely dyadic whole-class certificate at an alternating
+checkpoint, even if both replay budgets are unlimited. -/
+theorem alternating_checkpoint_requires_triadic_phase {c : Certificate} {k : Nat}
+    (ok : c.check=true) (shape : 2^(k+1) ∣ c.large.offset+1)
+    (within : c.left.length≤2*k+1) : 3 ∣ c.large.slope := by
+  obtain ⟨_,smaller,_,meet⟩ := c.sound ok 0
+  simp only [Form.eval,Nat.mul_zero,Nat.zero_add] at smaller meet
+  have strict := odd_clock_strict_at_alternating_checkpoint shape within smaller meet.symm
+  have leftOdd := (alternating_prefix_saturates shape within).1
+  rw [← leftOdd] at strict
+  unfold Certificate.check at ok
+  simp only [Bool.and_eq_true] at ok
+  have paths := ok.2
+  cases hL : replay c.large c.left with
+  | none => simp [hL] at paths
+  | some z =>
+    cases hR : replay c.small c.right with
+    | none => simp [hL,hR] at paths
+    | some v =>
+      simp only [hL,hR,decide_eq_true_eq] at paths
+      subst v
+      have hd := shared_replay_forces_triadic_phase hL hR
+      have one : 1 ≤ countOdd c.right.length c.small.offset-countOdd c.left.length c.large.offset := by omega
+      exact dvd_trans (by simpa only [pow_one] using Nat.pow_dvd_pow 3 one) hd
+
+/-- A fixed pair can meet at the zero checkpoint of an arbitrarily
+long alternating prefix, in contrast with every purely binary
+whole-class replay. One ternary digit is necessary and sufficient
+for lifting this particular meeting. -/
+theorem alternating_phase_sharp_family (k : Nat) :
+    ∃ x w : Nat, 2^(k+1)∣x+1 ∧ 0<w ∧ w<x ∧ w%2=1 ∧ w%3≠0 ∧
+      citer 2 w=x ∧ (phaseTightLift x w 0 2).check=true ∧
+      3 ∣ (phaseTightLift x w 0 2).large.slope ∧
+      ¬9 ∣ (phaseTightLift x w 0 2).large.slope := by
+  let p := 2^(k+1)
+  have h : 0<p := by dsimp [p]; positivity
+  let x := 9*p-1
+  let w := 6*p-1
+  have wo : w%2=1 := by dsimp [w]; omega
+  have first : collatz w=2*x := by rw [collatz_odd wo]; dsimp [x,w]; omega
+  have second : collatz (2*x)=x := by rw [collatz_even (by omega)]; omega
+  have meet : citer 2 w=x := by
+    change collatz (collatz w)=x
+    rw [first,second]
+  have oc : countOdd 2 w=1 := by
+    have ne : w%2≠0 := by omega
+    simp only [countOdd,ite_eq_right ne,first,show (2*x)%2=0 by omega,ite_true]
+  have ec : countEven 2 w=1 := by have h := count_add w 2; omega
+  have ord : (phaseTightLift x w 0 2).small.slope ≤ (phaseTightLift x w 0 2).large.slope := by
+    change 2^(countEven 2 w+1)*3^(0-countOdd 2 w) ≤ 2*3^countOdd 2 w
+    rw [oc,ec]
+    decide
+  have exactPhase := phase_tight_lift_has_exact_exponent x w 0 2
+  change 3^(countOdd 2 w-0) ∣ _ ∧ ¬3^(countOdd 2 w-0+1) ∣ _ at exactPhase
+  rw [oc] at exactPhase
+  have hp : p∣x+1 := ⟨9,by dsimp [x]; omega⟩
+  refine ⟨x,w,hp,by dsimp [w]; omega,by dsimp [w,x]; omega,wo,by dsimp [w]; omega,meet,
+    phase_tight_lift_checked (by dsimp [w]; omega) (by dsimp [w,x]; omega) (by decide)
+      meet.symm ord,exactPhase⟩
+
+/-- Two synchronized alternating prefixes preserve x=2*w+1.
+At the first indicated different branches (x takes OEE, w takes EO)
+the two trajectories meet. This is a fixed-source identity, not a
+catalogue of pairs. -/
+theorem paired_doubling_prefix_meets {j q w : Nat}
+    (hw : w+1=2^j*q) (phase : (3^j*q)%4=3) :
+    citer (2*j+3) (2*w+1)=citer (2*j+2) w := by
+  have hx : (2*w+1)+1=2^j*(2*q) := by rw [← Nat.mul_left_comm,← hw]; omega
+  let y := citer (2*j) w
+  have sy : y+1=3^j*q := JnextC.citer_two_mul_odd_residue_quotient j w q ⟨q,hw⟩ hw
+  have sx := JnextC.citer_two_mul_odd_residue_quotient j (2*w+1) (2*q) ⟨2*q,hx⟩ hx
+  rw [← Nat.mul_left_comm,← sy] at sx
+  let v := y/2
+  have half : y=2*v := by dsimp [v]; omega
+  have odd : v%2=1 := by dsimp [v]; omega
+  have xend : citer (2*j) (2*w+1)=4*v+1 := by omega
+  have halve (u : Nat) : collatz (2*u)=u := by rw [collatz_even (by omega)]; omega
+  rw [CollatzLeastCounterexample.citer_add,CollatzLeastCounterexample.citer_add,xend]
+  change citer 3 (4*v+1)=citer 2 y
+  change collatz (collatz (collatz (4*v+1)))=collatz (collatz y)
+  have ox : (4*v+1)%2=1 := by omega
+  rw [collatz_odd ox,show 3*(4*v+1)+1=2*(2*(3*v+1)) by ring,
+    halve,halve,half,halve,collatz_odd odd]
+
+/-- A binary/ternary intersection chooses the useful phase. In
+particular no requirement of source retention is imposed on the
+other ternary phases of the same binary cylinder. -/
+theorem paired_doubling_phase_covers {n : Nat}
+    (bin : n%2048=1535) (tri : n%9=5) : TrunkCovered n := by
+  let w := (n-1)/2
+  let q := 4*(n/2048)+3
+  have div := Nat.div_add_mod n 2048
+  rw [bin] at div
+  have nx : n=2*w+1 := by dsimp [w]; omega
+  have hw : w+1=2^8*q := by
+    dsimp [w,q]
+    omega
+  have phase : (3^8*q)%4=3 := by
+    dsimp [q]
+    omega
+  have meet := paired_doubling_prefix_meets hw phase
+  rw [← nx] at meet
+  exact trunk_covered_of_actual_meeting (by omega) (by omega) (by dsimp [w]; omega)
+    (by dsimp [w]; omega) (by dsimp [w]; omega) meet
+
+def PhaseMixedResidual (n : Nat) : Prop :=
+  AdaptiveJoinResidual n ∧ ¬(n%2048=1535 ∧ n%9=5)
+
+theorem reaches_one_iff_phase_mixed_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, PhaseMixedResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_adaptive_join_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro h n r
+    by_cases phase : n%2048=1535 ∧ n%9=5
+    · exact paired_doubling_phase_covers phase.1 phase.2
+    · exact h n ⟨r,phase⟩
+
+/-- Same bin, different three-adic label: the paired source survives
+in the first case but is a deleted leaf in the second. -/
+theorem paired_doubling_phase_contrast :
+    794111%262144=531967%262144 ∧
+      794111%9=5 ∧ 531967%9=4 ∧
+      citer 19 794111=citer 18 397055 ∧ 397055%3≠0 ∧
+      citer 19 531967=citer 18 265983 ∧ 265983%3=0 := by decide
+
+end NecessaryTriadicPhase
+
 end JosephusTrunkReplay
