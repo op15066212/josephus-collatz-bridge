@@ -2349,6 +2349,10 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.reaches_one_iff_replay_residual
 #print axioms JosephusTrunkReplay.replay_residual_counts
 #print axioms JosephusTrunkReplay.old_residue_does_not_fix_descent_word
+#print axioms JosephusTrunkReplay.triadic_source_exact
+#print axioms JosephusTrunkReplay.trunk_covered_mod486_two_classes
+#print axioms JosephusTrunkReplay.reaches_one_iff_replay_triadic_residual
+#print axioms JosephusTrunkReplay.replay_triadic_removed_count
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

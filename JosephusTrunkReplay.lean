@@ -142,4 +142,50 @@ certificate word: its descent for 7 is not a descent for 1735. -/
 theorem old_residue_does_not_fix_descent_word :
     7%1728=1735%1728 ∧ citer 11 7=5 ∧ citer 11 1735=6592 := by decide
 
+/-- One inverse word gives a smaller actual source for the entire
+triadic family. Its label is retained exactly when m is not 2 mod 3. -/
+theorem triadic_source_exact (m : Nat) :
+    citer 10 (128*m+71)=162*m+91 ∧ 128*m+71<162*m+91 ∧
+      (128*m+71)%2=1 ∧ ((128*m+71)%3≠0 ↔ m%3≠2) := by
+  have h : replay (⟨128,71⟩ : Form) (word "1010100100")=some ⟨162,91⟩ := by decide
+  have path := replay_sound h m
+  change citer 10 (128*m+71)=162*m+91 at path
+  exact ⟨path,by omega,by omega,by omega⟩
+
+/-- No constraint on the starting seed's binary residue is needed. -/
+theorem trunk_covered_mod486_two_classes {n : Nat} (h : n%486=91 ∨ n%486=253) :
+    TrunkCovered n := by
+  let m := n/162
+  have eq : 162*m+91=n := by dsimp only [m]; rcases h with h|h <;> omega
+  have m3 : m%3≠2 := by dsimp only [m]; rcases h with h|h <;> omega
+  obtain ⟨path,smaller,odd,marked⟩ := triadic_source_exact m
+  apply trunk_covered_of_actual_meeting (a:=0) (b:=10)
+    (w:=128*m+71) (by omega) (by omega) odd (marked.2 m3) (by omega)
+  exact eq.symm.trans path.symm
+
+def ReplayTriadicResidual (n : Nat) : Prop :=
+  ReplayResidual n ∧ n%486≠91 ∧ n%486≠253
+
+theorem reaches_one_iff_replay_triadic_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, ReplayTriadicResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_replay_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro reduce n r
+    by_cases has : n%486=91 ∨ n%486=253
+    · exact trunk_covered_mod486_two_classes has
+    · exact reduce n ⟨r,fun h => has (Or.inl h),fun h => has (Or.inr h)⟩
+
+private def triadicRemoved (r : Nat) : Bool :=
+  decide (r%486=91 ∨ r%486=253) && remainingBool r &&
+    !(templates.map Template.base).contains (r%256)
+
+/-- Count removals along the two eligible progressions in one period
+62208 = 486 * 128. The old 200 classes have nine lifts each. -/
+theorem replay_triadic_removed_count :
+    ((List.range 128).filter (fun i => triadicRemoved (486*i+91))).length+
+      ((List.range 128).filter (fun i => triadicRemoved (486*i+253))).length=40 := by
+  decide
+
 end JosephusTrunkReplay

@@ -75,6 +75,27 @@ def main() -> None:
     assert fail == 6592 and fail > 1735
     print(f"{screened} screened classes, {walks} concrete checks, {old-screened} residual classes")
 
+    previous = removed = checks = 0
+    for r in range(62208):
+        if not old_residual(r) or r % 256 in templates:
+            continue
+        previous += 1
+        if r % 162 != 91:
+            continue
+        removed += r % 486 in (91, 253)
+        for q in (0, 1, 7):
+            x = r + 62208 * q
+            m = (x - 91) // 162
+            w = 128 * m + 71
+            y = w
+            for _ in range(10):
+                y = step(y)
+            assert 0 < w < x and w % 2 and y == x
+            assert (w % 3 != 0) == (x % 486 in (91, 253))
+            checks += 1
+    assert (previous, removed, previous - removed) == (1800, 40, 1760)
+    print(f"{removed} new classes, {checks} triadic walks including rejected sources")
+
 
 if __name__ == "__main__":
     main()
