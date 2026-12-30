@@ -1572,4 +1572,152 @@ theorem five_short_blocks_later_meeting (k : Nat) :
   rw [at44]
   omega
 
+private theorem exit_mod_three {y b u : Nat}
+    (h : 3*y+1=2^b*u) : u%3=2 ↔ b%2=1 := by
+  have scale (k : Nat) : (4:Nat)^k%3=1 := by rw [Nat.pow_mod]; simp
+  have hb : b=2*(b/2)+b%2 := by omega
+  have pow : (2:Nat)^b%3=(2:Nat)^(b%2)%3 := by
+    conv_lhs => rw [hb,pow_add,pow_mul,show (2:Nat)^2=4 by decide,
+      Nat.mul_mod,scale,Nat.one_mul,Nat.mod_mod]
+  have eq : (1:Nat)=((2^(b%2)%3)*(u%3))%3 := by
+    calc
+      _ = (3*y+1)%3 := by omega
+      _ = (2^b*u)%3 := by rw [h]
+      _ = _ := by rw [Nat.mul_mod,pow]
+  rcases Nat.mod_two_eq_zero_or_one b with h0|h1
+  · rw [h0,pow_zero,show (1:Nat)%3=1 by decide,Nat.one_mul,Nat.mod_mod] at eq
+    omega
+  · rw [h1,pow_one,show (2:Nat)%3=2 by decide] at eq
+    omega
+
+/-- Compare with the original seed at every state of an odd exit's
+halving tail: a smaller source using just one odd step and then any
+number of halvings (possibly none) can land only on its last two states. -/
+theorem exit_tail_one_odd_source_iff {x y b u j : Nat}
+    (floor : x≤u) (odd : u%2=1) (exitEq : 3*y+1=2^b*u) :
+    (∃ w a : Nat, 0 < w ∧ w < x ∧ w%2=1 ∧ 3*w+1=2^a*(2^j*u)) ↔
+      b%2=1 ∧ j≤1 ∧ 2*u<3*x+1 := by
+  constructor
+  · rintro ⟨w,a,wp,wx,wo,eq⟩
+    rw [← Nat.mul_assoc,← pow_add] at eq
+    have pos : 0 < a+j := by
+      apply Nat.pos_of_ne_zero
+      intro hz
+      rw [hz,pow_zero,Nat.one_mul] at eq
+      omega
+    obtain ⟨um, gap⟩ := (smaller_one_odd_source_iff floor).1 ⟨w,a+j,wp,wx,pos,eq⟩
+    have le : j≤1 := by
+      apply Nat.le_of_not_gt
+      intro hj
+      have hp : 4≤(2:Nat)^(a+j) := by
+        simpa only [show (2:Nat)^2=4 by decide] using
+          Nat.pow_le_pow_right (by decide : 0<(2:Nat)) (show 2≤a+j by omega)
+      have h := Nat.mul_le_mul_right u hp
+      rw [← eq] at h
+      omega
+    exact ⟨(exit_mod_three exitEq).1 um,le,gap⟩
+  · rintro ⟨hb,hj,gap⟩
+    have um := (exit_mod_three exitEq).2 hb
+    let w := (2*u-1)/3
+    have h : 3*w+1=2*u := by dsimp only [w]; omega
+    refine ⟨w,1-j,by omega,by omega,by omega,?_⟩
+    rw [← Nat.mul_assoc,← pow_add,show 1-j+j=1 by omega,pow_one,h]
+
+/-- Two odd steps with one intervening and two terminal halvings give a
+direct smaller-source construction at the mod-9 class missed by an
+even exit's one-odd inverse test. -/
+theorem two_odd_direct_source {x u : Nat} (um : u%9=4)
+    (gap : 8*u<9*x+5) :
+    ∃ w : Nat, 0 < w ∧ w < x ∧ citer 5 w=u ∧ countOdd 5 w=2 := by
+  let w := (8*u-5)/9
+  let v := (4*u-1)/3
+  have h : 9*w+5=8*u := by dsimp only [w]; omega
+  have hv : 3*v+1=4*u := by dsimp only [v]; omega
+  have odd : w%2=1 := by omega
+  have vOdd : v%2=1 := by omega
+  have eq2 : citer 2 w=v := by
+    change collatz (collatz w)=v
+    rw [collatz_odd odd,collatz_even (by omega)]
+    omega
+  have eq3 : citer 3 w=2^2*u := by
+    change collatz (citer 2 w)=2^2*u
+    rw [eq2,collatz_odd vOdd,hv]
+    rfl
+  have e1 : collatz w=3*w+1 := collatz_odd odd
+  have e2 : collatz (3*w+1)=v := by
+    change citer 2 w=v at eq2
+    change collatz (collatz w)=v at eq2
+    simpa only [e1] using eq2
+  have e3 : collatz v=4*u := (collatz_odd vOdd).trans hv
+  have e4 : collatz (4*u)=2*u := by rw [collatz_even (by omega)]; omega
+  refine ⟨w,by omega,by omega,citer_even_suffix w 3 2 u eq3,?_⟩
+  have hw : w%2≠0 := by omega
+  have hh : (3*w+1)%2=0 := by omega
+  have hv' : v%2≠0 := by omega
+  have eu : (4*u)%2=0 := by omega
+  have eu' : (2*u)%2=0 := by omega
+  simp [countOdd,e1,e2,e3,e4,hw,hh,hv',eu,eu']
+
+/-- A family of actual eight-halving exits at which all one-odd suffix
+searches fail, yet the two-odd construction succeeds at the endpoint.
+There is no strict descent through that same endpoint. -/
+theorem eight_halving_exit_two_odd_family (k : Nat) :
+    let x := 8921424798452402335563167+38685626227668133590597632*k
+    let u := 8940073377975101769529507+38766491335360039793593446*k
+    x%32=31 ∧ citer 137 x=u ∧ u%2=1 ∧
+      (∀ i≤137, x≤citer i x) ∧
+      (∀ j, ¬ ∃ w a : Nat, 0 < w ∧ w < x ∧ w%2=1 ∧
+        3*w+1=2^a*(2^j*u)) ∧
+      ∃ w : Nat, 0 < w ∧ w < x ∧ citer 5 w=u ∧ countOdd 5 w=2 := by
+  let r := 278794524951637572986349+1208925819614629174706176*k
+  let q := 2391+10368*k
+  let x := 8921424798452402335563167+38685626227668133590597632*k
+  let u := 8940073377975101769529507+38766491335360039793593446*k
+  let y := 2*3^4*r-1
+  let z := citer 120 y
+  have xs : x=2^(4+1)*r-1 := by
+    rw [show (2:Nat)^(4+1)=32 by decide]
+    omega
+  have rp : 0 < r := by omega
+  have atY : citer 8 x=y := by
+    rw [xs]
+    exact citer_odd_blocks 4 1 r rp
+  have entry : y+7=4*8^24*q := by
+    dsimp only [y]
+    rw [show (3:Nat)^4=81 by decide,show 4*(8:Nat)^24=18889465931478580854784 by decide]
+    omega
+  have hz : z+7=4*9^24*q := (short_streak 24 y q entry).1
+  have exitEq : 3*z+1=2^8*u := by
+    rw [show 4*(9:Nat)^24=319065772307490039453444 by decide] at hz
+    rw [show (2:Nat)^8=256 by decide]
+    omega
+  have zs : citer 128 x=z := by
+    rw [show 128=8+120 by decide,join,atY]
+  have up : x≤u := by omega
+  have uodd : u%2=1 := by omega
+  have zodd : z%2=1 := by
+    rw [Nat.mul_assoc] at hz
+    omega
+  have first : citer 129 x=2^8*u := by
+    change collatz (citer 128 x)=_
+    rw [zs,collatz_odd zodd,exitEq]
+  have tail (j : Nat) (hj : j≤8) : citer (129+j) x=2^(8-j)*u := by
+    apply citer_even_suffix x 129 j (2^(8-j)*u)
+    rw [← Nat.mul_assoc,← pow_add,show j+(8-j)=8 by omega]
+    exact first
+  have before (i : Nat) (hi : i≤137) : x≤citer i x := by
+    by_cases ht : i≤128
+    · rw [xs]
+      exact (entry_short_window (s:=4) (n:=24) (q:=q) (by decide) rp entry i ht).1
+    · rw [show i=129+(i-129) by omega,tail _ (by omega)]
+      have h : 1≤(2:Nat)^(8-(i-129)) := Nat.pow_pos (by decide)
+      have ub := Nat.mul_le_mul_right u h
+      rw [Nat.one_mul] at ub
+      exact up.trans ub
+  refine ⟨by omega,?_,uodd,before,?_,two_odd_direct_source (by omega) (by omega)⟩
+  · simpa only [Nat.sub_self,pow_zero,Nat.one_mul] using tail 8 (by decide)
+  · intro j bad
+    have h := (exit_tail_one_odd_source_iff (j:=j) up uodd exitEq).1 bad
+    exact (by decide : ¬ (8:Nat)%2=1) h.1
+
 end ShortReturnExit
