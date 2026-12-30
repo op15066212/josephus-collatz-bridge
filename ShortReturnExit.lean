@@ -1,0 +1,130 @@
+import CollatzIterate
+import Mathlib.Tactic.Ring
+
+/-! Short Josephus–Collatz return streaks in the standard Collatz clock.
+The exit criterion compares the endpoint with the original seed, not
+merely with the state immediately before the final halvings. -/
+
+namespace ShortReturnExit
+open CollatzIterate
+
+private theorem join (a b x : Nat) : citer (a+b) x=citer b (citer a x) := by
+  induction b with
+  | zero => rfl
+  | succ b ih => exact congrArg collatz ih
+
+/-- The label `(2,1)` is a five-step first return to `1 mod 4` on this class. -/
+theorem short_first_return (q : Nat) :
+    citer 5 (32*q+25)=36*q+29 ∧ (36*q+29)%4=1 ∧
+      ∀ i : Nat, 0<i → i<5 → citer i (32*q+25)%4≠1 := by
+  have e1 : citer 1 (32*q+25)=96*q+76 := by
+    change collatz (32*q+25)=96*q+76
+    rw [collatz_odd (by omega)]; omega
+  have e2 : citer 2 (32*q+25)=48*q+38 := by
+    change collatz (citer 1 (32*q+25))=48*q+38
+    rw [e1,collatz_even (by omega)]; omega
+  have e3 : citer 3 (32*q+25)=24*q+19 := by
+    change collatz (citer 2 (32*q+25))=24*q+19
+    rw [e2,collatz_even (by omega)]; omega
+  have e4 : citer 4 (32*q+25)=72*q+58 := by
+    change collatz (citer 3 (32*q+25))=72*q+58
+    rw [e3,collatz_odd (by omega)]; omega
+  have e5 : citer 5 (32*q+25)=36*q+29 := by
+    change collatz (citer 4 (32*q+25))=36*q+29
+    rw [e4,collatz_even (by omega)]; omega
+  refine ⟨e5,by omega,?_⟩
+  intro i lo hi
+  have casesI : i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
+  rcases casesI with h|h|h|h
+  · rw [h,e1]; omega
+  · rw [h,e2]; omega
+  · rw [h,e3]; omega
+  · rw [h,e4]; omega
+
+/-- The starting congruence forces the entire n-block prefix on this
+same seed. No existence of a chosen return word is assumed. -/
+theorem short_streak (n x q : Nat) (entry : x+7=4*8^n*q) :
+    citer (5*n) x+7=4*9^n*q ∧
+      ∀ i<n, ∃ r : Nat, citer (5*i) x=32*r+25 := by
+  induction n generalizing x q with
+  | zero =>
+    refine ⟨?_,fun i h => False.elim (Nat.not_lt_zero i h)⟩
+    simpa only [citer,Nat.mul_zero,pow_zero,Nat.mul_one] using entry
+  | succ n ih =>
+    let v := (8:Nat)^n*q
+    have entry' : x+7=32*v := by
+      rw [entry,pow_succ]
+      dsimp only [v]; ring
+    let r := v-1
+    have vr : v=r+1 := by dsimp only [r]; omega
+    have xr : x=32*r+25 := by rw [vr] at entry'; omega
+    let y := 36*r+29
+    have step : citer 5 x=y := by
+      rw [xr]
+      exact (short_first_return r).1
+    have sy : y+7=4*8^n*(9*q) := by
+      calc
+        _ = 36*(r+1) := by dsimp only [y]; ring
+        _ = 36*v := by rw [← vr]
+        _ = _ := by dsimp only [v]; ring
+    obtain ⟨endEq,blocks⟩ := ih y (9*q) sy
+    refine ⟨?_,?_⟩
+    · rw [show 5*(n+1)=5+5*n by omega,join,step,endEq,pow_succ]
+      ring
+    · intro i hi
+      cases i with
+      | zero => exact ⟨r,xr⟩
+      | succ i =>
+        obtain ⟨r',rr⟩ := blocks i (by omega)
+        refine ⟨r',?_⟩
+        rw [show 5*(i+1)=5+5*i by omega,join,step,rr]
+
+/-- Exact comparison after a short streak and an odd step followed by
+b certified halvings. The comparison has no unknown orbit-height term. -/
+theorem short_exit_exact {n x q b z : Nat} (entry : x+7=4*8^n*q)
+    (exitEq : 3*citer (5*n) x+1=2^b*z) :
+    citer (5*n+1+b) x=z ∧
+      (z<x ↔ 12*9^n*q < 2^b*x+20) := by
+  let y := citer (5*n) x
+  have shifted : y+7=4*(9^n*q) := by
+    calc
+      _ = 4*9^n*q := (short_streak n x q entry).1
+      _ = _ := by ring
+  have odd : y%2=1 := by omega
+  have first : citer (5*n+1) x=2^b*z := by
+    change collatz y=2^b*z
+    rw [collatz_odd odd]
+    exact exitEq
+  have ex : 3*y+1=2^b*z := exitEq
+  have val : 12*9^n*q=2^b*z+20 := calc
+    _ = 3*(4*(9^n*q)) := by ring
+    _ = 3*(y+7) := by rw [shifted]
+    _ = (3*y+1)+20 := by ring
+    _ = _ := by rw [ex]
+  refine ⟨citer_even_suffix x (5*n+1) b z first,?_⟩
+  rw [val]
+  constructor
+  · intro h
+    exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left h (Nat.pow_pos (by decide))) 20
+  · intro h
+    exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_add_lt_add_right h)
+
+/-- A disjoint fourth-streak family: the 24th standard step descends
+for every seed in the class, not just for the least representative. -/
+theorem descent_mod131072_81913 (x : Nat) (h : x%131072=81913) :
+    citer 24 x=49205+78732*(x/131072) ∧ citer 24 x<x := by
+  let k := x/131072
+  have xk : x=81913+131072*k := by
+    have v := Nat.mod_add_div x 131072
+    rw [h] at v
+    exact v.symm
+  have entry : x+7=4*8^4*(5+8*k) := by rw [xk]; norm_num; ring
+  have y := (short_streak 4 x (5+8*k) entry).1
+  change citer 20 x+7=26244*(5+8*k) at y
+  have exitEq : 3*citer (5*4) x+1=2^3*(49205+78732*k) := by
+    change 3*citer 20 x+1=8*(49205+78732*k)
+    omega
+  have endEq : citer 24 x=49205+78732*k := (short_exit_exact entry exitEq).1
+  exact ⟨endEq,by rw [endEq,xk]; omega⟩
+
+end ShortReturnExit
