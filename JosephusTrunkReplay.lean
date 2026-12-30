@@ -533,4 +533,174 @@ theorem direct_clock_barrier_descent_example :
 
 end ReflectedPreimages
 
+section ForwardScreen
+
+/-- The binary part of the original seed frontier. It does not
+inspect the seed's triadic label or the forward path. -/
+def BinaryFront (n : Nat) : Prop :=
+  n%4=3 ∧ n%16≠3 ∧ n%64≠43 ∧ n%32≠23 ∧ n%64≠15 ∧
+    n%256 ∉ templates.map Template.base
+
+/-- The triadic exclusions. Parity is already fixed by BinaryFront;
+after that, every constraint here is periodic modulo 13122. -/
+def TriadicFront (n : Nat) : Prop :=
+  (n%3=1 ∨ n%9=5) ∧ n%27≠13 ∧ n%27≠22 ∧
+    n%486≠91 ∧ n%486≠253 ∧ ¬SixOddScreen n ∧ n%13122 ∉ sevenOddResidues
+
+theorem seven_odd_front_factorizes (n : Nat) :
+    SevenOddResidual n ↔ BinaryFront n ∧ TriadicFront n := by
+  unfold SevenOddResidual SixOddResidual ReplayTriadicResidual ReplayResidual RemainingTrunkSeed
+    BinaryFront TriadicFront
+  constructor
+  · rintro ⟨⟨⟨⟨⟨old,m16,m67,m103,m43,m23,m15⟩,binary⟩,m91,m253⟩,six⟩,seven⟩
+    have four : n%4=3 := by rcases old with h|h <;> omega
+    exact ⟨⟨four,m16,m43,m23,m15,binary⟩,
+      ⟨by rcases old with h|h <;> omega,by omega,by omega,m91,m253,six,seven⟩⟩
+  · rintro ⟨⟨four,m16,m43,m23,m15,binary⟩,tri,m13,m22,m91,m253,six,seven⟩
+    exact ⟨⟨⟨⟨⟨by rcases tri with h|h <;> omega,m16,by omega,by omega,m43,m23,m15⟩,binary⟩,m91,m253⟩,six⟩,seven⟩
+
+/-- In the binary class, reuse the existing affine stopping-time
+checker rather than list one proof or path per residue. -/
+def ForwardBinaryHit (n : Nat) : Prop := wordCheck 8192 (n%8192) 64=true
+
+theorem forward_binary_hit_covers {n : Nat} (old : SevenOddResidual n)
+    (h : ForwardBinaryHit n) : TrunkCovered n := by
+  obtain ⟨binary,tri⟩ := (seven_odd_front_factorizes n).1 old
+  have eq := Nat.div_add_mod n 8192
+  obtain ⟨t,drop⟩ := wordCheck_sound 8192 (n%8192) 64 h (n/8192)
+  rw [eq] at drop
+  have nt : n%3≠0 := by rcases tri.1 with h|h <;> omega
+  exact trunk_covered_of_actual_descent (by have := binary.1; omega) nt drop
+
+def ForwardResidual (n : Nat) : Prop := SevenOddResidual n ∧ ¬ForwardBinaryHit n
+
+theorem reaches_one_iff_forward_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, ForwardResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_seven_odd_residual]
+  constructor
+  · intro cover n h
+    exact cover n h.1
+  · intro cover n h
+    by_cases hit : ForwardBinaryHit n
+    · exact forward_binary_hit_covers h hit
+    · exact cover n ⟨h,hit⟩
+
+private def binaryBases : List Nat := [27,31,47,71,91,103,111,123,127,135,
+  155,159,167,175,191,199,231,239,251,255]
+
+theorem binary_base_list :
+    ((List.range 256).filter (fun n =>
+      haveI : Decidable (BinaryFront n) := by unfold BinaryFront; infer_instance
+      decide (BinaryFront n)))=binaryBases := by decide
+
+private def binaryRow (r : Nat) : Nat :=
+  ((List.range 32).filter (fun j => wordCheck 8192 (256*j+r) 64)).length
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+/-- The 20 retained bases have 32 lifts each. This verifies the count
+directly using the existing affine checker, without counting finite seeds as proofs. -/
+theorem forward_binary_screen_count :
+    binaryBases.length*32=640 ∧ (binaryBases.map binaryRow).sum=318 := by
+  decide
+
+/-- A whole binary class of the preceding obstruction now has a
+uniform actual descent, regardless of the triadic label. -/
+theorem forward_descent_mod8192_255 {n : Nat} (h : n%8192=255) : citer 21 n<n :=
+  citer_steps21_lt_of_mod8192_r255 n h
+
+/-- No matter how large the forbidden direct-inverse budget is,
+the obstruction intersects a whole cylinder with the same 21-step
+forward descent. The period depends on B, not the descent clock. -/
+theorem forward_screen_hits_direct_barrier (B : Nat) :
+    ∃ r < 8192*3^(B+7), ∀ j : Nat,
+      let n := r+(8192*3^(B+7))*j
+      SevenOddResidual n ∧ citer 21 n<n ∧
+        ∀ w t : Nat, w<n → countOdd t w≤B → citer t w≠n := by
+  let M := 3^(B+7)
+  have co : Nat.Coprime 8192 M := (show Nat.Coprime 8192 3 by decide).pow_right _
+  have Mbig : 1<M := by
+    have lo : 3≤M := by
+      simpa only [pow_one] using
+        Nat.pow_le_pow_right (by decide : 0<(3:Nat)) (show 1≤B+7 by omega)
+    omega
+  let r := Nat.chineseRemainder co 255 1
+  have r₂ : r.val%8192=255 := r.property.1
+  have r₃ : r.val%M=1 := by
+    have eq := r.property.2
+    change r.val%M=1%M at eq
+    simpa only [Nat.mod_eq_of_lt Mbig] using eq
+  refine ⟨r.val,Nat.chineseRemainder_lt_mul co 255 1 (by decide) (by omega),?_⟩
+  intro j
+  let n := r.val+(8192*M)*j
+  change SevenOddResidual n ∧ citer 21 n<n ∧ _
+  have n₂ : n%8192=255 := by
+    dsimp only [n]
+    rw [Nat.mul_assoc,Nat.add_mul_mod_self_left,r₂]
+  have n₃ : n%M=1 := by
+    dsimp only [n]
+    rw [Nat.mul_comm 8192 M,Nat.mul_assoc,Nat.add_mul_mod_self_left,r₃]
+  have dvd7 : 2187∣M := by
+    simpa only [show (3:Nat)^7=2187 by decide] using
+      Nat.pow_dvd_pow 3 (show 7≤B+7 by omega)
+  have n7 : n%2187=1 := by rw [← Nat.mod_mod_of_dvd n dvd7,n₃]
+  have divide : n=1+M*(n/M) := by
+    have eq := Nat.div_add_mod n M
+    rw [n₃] at eq
+    omega
+  have even : (n/M)%2=0 := by
+    have oddM : M%2=1 := by dsimp [M]; rw [Nat.pow_mod]; simp
+    have eq := congrArg (fun x : Nat => x%2) divide
+    change n%2=(1+M*(n/M))%2 at eq
+    rw [Nat.add_mod 1 (M*(n/M)),Nat.mul_mod M (n/M),oddM,Nat.one_mul,Nat.mod_mod] at eq
+    omega
+  obtain ⟨a,ha⟩ := Nat.dvd_of_mod_eq_zero even
+  have lifted : n=1+(2*3^B)*((3:Nat)^7*a) := by
+    rw [divide,ha]
+    dsimp [M]
+    rw [pow_add]
+    ring
+  refine ⟨current_residual_of_near_one (by omega) n7,forward_descent_mod8192_255 n₂,?_⟩
+  intro w t small budget eq
+  exact (Nat.not_le_of_gt small) (no_bounded_odd_smaller_preimage ⟨_,lifted⟩ budget eq)
+
+theorem binary_front_period (n : Nat) : BinaryFront (n%8192) ↔ BinaryFront n := by
+  unfold BinaryFront
+  rw [Nat.mod_mod_of_dvd n (by decide : 4∣8192),
+    Nat.mod_mod_of_dvd n (by decide : 16∣8192),Nat.mod_mod_of_dvd n (by decide : 64∣8192),
+    Nat.mod_mod_of_dvd n (by decide : 32∣8192),Nat.mod_mod_of_dvd n (by decide : 256∣8192)]
+
+theorem triadic_front_period (n : Nat) : TriadicFront (n%13122) ↔ TriadicFront n := by
+  unfold TriadicFront SixOddScreen
+  rw [Nat.mod_mod_of_dvd n (by decide : 3∣13122),Nat.mod_mod_of_dvd n (by decide : 9∣13122),
+    Nat.mod_mod_of_dvd n (by decide : 27∣13122),Nat.mod_mod_of_dvd n (by decide : 486∣13122),
+    Nat.mod_mod_of_dvd n (by decide : 4374∣13122),Nat.mod_mod]
+
+/-- An odd binary slot and an odd triadic slot have exactly one
+common representative per shared period. Both slots already specify
+parity, so use only the odd factor of the second modulus in CRT. -/
+theorem odd_front_slots_unique {a b : Nat}
+    (ha : a<8192) (hb : b<13122) (ao : a%2=1) (bo : b%2=1) :
+    ∃! n : Nat, n<8192*6561 ∧ n%8192=a ∧ n%13122=b := by
+  have co : Nat.Coprime 8192 6561 := by decide
+  let r := Nat.chineseRemainder co a (b%6561)
+  have limit := Nat.chineseRemainder_lt_mul co a (b%6561) (by decide) (by decide)
+  have ar : r.val%8192=a%8192 := r.property.1
+  have two : r.val%8192=a := ar.trans (Nat.mod_eq_of_lt ha)
+  have br : r.val%6561=(b%6561)%6561 := r.property.2
+  have three : r.val%6561=b%6561 := br.trans (Nat.mod_mod b 6561)
+  have both : r.val%13122=b := by omega
+  refine ⟨r.val,⟨limit,two,both⟩,?_⟩
+  rintro n ⟨small,h₂,h₃⟩
+  have a' : n ≡ a [MOD 8192] := h₂.trans (Nat.mod_eq_of_lt ha).symm
+  have b' : n ≡ b%6561 [MOD 6561] := by
+    change n%6561=(b%6561)%6561
+    rw [← Nat.mod_mod_of_dvd n (by decide : 6561∣13122),h₃,Nat.mod_mod]
+  have eq := Nat.chineseRemainder_modEq_unique co a' b'
+  change n%(8192*6561)=r.val%(8192*6561) at eq
+  rwa [Nat.mod_eq_of_lt small,Nat.mod_eq_of_lt limit] at eq
+
+end ForwardScreen
+
 end JosephusTrunkReplay

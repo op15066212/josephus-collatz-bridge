@@ -202,6 +202,62 @@ def check_direct_clock_barrier() -> None:
     print(f"{checks} reflected forward walks, 18 residue checks and the 24-step contrast")
 
 
+def check_forward_screen() -> None:
+    source = Path(__file__).resolve().parent.parent / "JosephusTrunkReplay.lean"
+    text = source.read_text(encoding="utf-8")
+    table = text.split("def templates :", 1)[1].split("private def proposesPredecessor", 1)[0]
+    used_binary = set(map(int, re.findall(r"⟨(\d+),word", table)))
+    table = text.split("theorem seven_odd_checked_rows", 1)[1].split(":= by", 1)[0]
+    used_seven = set(map(int, re.findall(r"\d+", table)))
+    used_six = {1139, 2597, 1333, 4249, 1891, 3349}
+
+    def binary(x: int) -> bool:
+        return (x % 4 == 3 and x % 16 != 3 and x % 64 not in (43, 15)
+                and x % 32 != 23 and x % 256 not in used_binary)
+
+    def triadic(x: int) -> bool:
+        return ((x % 3 == 1 or x % 9 == 5) and x % 27 not in (13, 22)
+                and x % 486 not in (91, 253) and x % 4374 not in used_six
+                and x % 13122 not in used_seven)
+
+    def pending(x: int) -> bool:
+        return (old_residual(x) and x % 256 not in used_binary and x % 486 not in (91, 253)
+                and x % 4374 not in used_six and x % 13122 not in used_seven)
+
+    selected = []
+    bslots = [r for r in range(8192) if binary(r)]
+    tslots = [r for r in range(1, 13122, 2) if triadic(r)]
+    for r in bslots:
+        slope, x = 8192, r
+        for j in range(65):
+            if x < r and slope <= 8192:
+                selected.append(r)
+                for q in (0, 1, 7):
+                    seed = y = r + q * 8192
+                    for _ in range(j):
+                        y = step(y)
+                    assert y < seed
+                break
+            if slope % 2:
+                break
+            x, slope = step(x), (3 * slope if x % 2 else slope // 2)
+    assert (len(bslots), len(selected), len(tslots)) == (640, 318, 2330)
+    assert all(pending(x) == (binary(x) and triadic(x)) for x in range(0, 13122 * 8))
+    assert (len(bslots) * len(tslots), len(selected) * len(tslots)) == (1491200, 740940)
+    for b in (0, 2, 7, 12):
+        mod = 3 ** (b + 7)
+        r = 1 + mod * ((254 * pow(mod, -1, 8192)) % 8192)
+        for j in (0, 1, 7):
+            n = y = r + 8192 * mod * j
+            assert pending(n) and n % 8192 == 255 and (n - 1) % (2 * 3**b) == 0
+            for _ in range(21):
+                y = step(y)
+            assert y < n
+    print("318 binary slots, 2330 triadic slots, 740940 screened classes; "
+          "954 forward walks and 12 barrier/descent samples")
+
+
 if __name__ == "__main__":
     main()
     check_direct_clock_barrier()
+    check_forward_screen()
