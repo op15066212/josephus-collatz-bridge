@@ -344,6 +344,32 @@ def check_forward_screen() -> None:
     assert path[-1] == walk(20975, "1010101001") == 159286
     print("strict 10-step bound; forward enumeration from 91 + 24859 smaller seeds")
 
+    def height(n):
+        return 2 * (n + 1) if n % 2 else n + 2
+
+    for n in range(1, 257):
+        z, odds = n, 0
+        for _ in range(33):
+            assert 2**odds * height(z) <= 3**odds * height(n)
+            odds += z % 2
+            z = step(z)
+    for k in range(1, 10):
+        for q in range(1, 8):
+            n = z = 2**(k + 1) * q - 1
+            odds = 0
+            for t in range(2 * k + 2):
+                assert odds == (t + 1) // 2
+                assert 2**odds * height(z) == 3**odds * height(n)
+                odds += z % 2
+                z = step(z)
+    for k in range(1, 7):
+        n = z = 2 * 4**(k + 1) - 1
+        shorter = small_endpoints(n, 2, 1)
+        for _ in range(2 * k + 2):
+            assert z not in shorter
+            z = step(z)
+    print("8448 potential bounds, 756 alternating checkpoints, 54 one-odd exclusions")
+
 
 if __name__ == "__main__":
     main()

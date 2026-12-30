@@ -2394,6 +2394,11 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.four_odd_crossing_check_exact
 #print axioms JosephusTrunkReplay.four_odd_crossing_clock_sharp
 #print axioms JosephusTrunkReplay.exact_five_odd_join_24859
+#print axioms JosephusTrunkReplay.potential_growth_bound
+#print axioms JosephusTrunkReplay.alternating_prefix_saturates
+#print axioms JosephusTrunkReplay.odd_clock_strict_at_alternating_checkpoint
+#print axioms JosephusTrunkReplay.alternating_meeting_budget_iff_early
+#print axioms JosephusTrunkReplay.arbitrarily_long_one_odd_meeting_barrier
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

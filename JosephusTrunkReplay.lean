@@ -1192,4 +1192,211 @@ theorem exact_five_odd_join_24859 :
 
 end OddBudgetExact
 
+section GrowthPotential
+
+/-- Twice the shifted height of the odd-state representation: an even
+state pays its next halving in advance. -/
+def growthPotential (n : Nat) : Nat :=
+  if n % 2 = 0 then n + 2 else 2 * (n + 1)
+
+private theorem growthPotential_odd {n : Nat} (odd : n % 2 = 1) :
+    2 * growthPotential (collatz n) = 3 * growthPotential n := by
+  rw [collatz_odd odd]
+  have even : (3*n+1)%2=0 := by omega
+  simp only [growthPotential, ite_eq_left even, ite_eq_right (show n%2≠0 by omega)]
+  omega
+
+private theorem growthPotential_even {n : Nat} (even : n % 2 = 0) :
+    growthPotential (collatz n) ≤ growthPotential n := by
+  rw [collatz_even even]
+  unfold growthPotential
+  rw [ite_eq_left even]
+  split <;> omega
+
+private theorem growthPotential_even_exact {n : Nat} (even : n % 2 = 0)
+    (next : collatz n % 2 = 1) :
+    growthPotential (collatz n) = growthPotential n := by
+  rw [collatz_even even] at next ⊢
+  simp only [growthPotential, ite_eq_left even, ite_eq_right (show (n/2)%2≠0 by omega)]
+  omega
+
+/-- No path grows faster than 3/2 in potential per actual odd step.
+This uses no fixed length, branch-frequency approximation, or orbit
+assumption. -/
+theorem potential_growth_bound (t n : Nat) :
+    2^countOdd t n * growthPotential (citer t n) ≤
+      3^countOdd t n * growthPotential n := by
+  induction t generalizing n with
+  | zero => simp [countOdd,citer]
+  | succ t ih =>
+    let b := countOdd t (collatz n)
+    let g := growthPotential (citer t (collatz n))
+    have tail : 2^b*g ≤ 3^b*growthPotential (collatz n) := ih (collatz n)
+    rw [citer_first,countOdd]
+    by_cases e : n%2=0
+    · simp only [ite_eq_left e,zero_add]
+      exact tail.trans (Nat.mul_le_mul_left _ (growthPotential_even e))
+    · simp only [ite_eq_right e]
+      change 2^(1+b)*g ≤ 3^(1+b)*growthPotential n
+      calc
+        _ = 2*(2^b*g) := by simp only [pow_add,pow_one]; ring
+        _ ≤ 2*(3^b*growthPotential (collatz n)) := Nat.mul_le_mul_left 2 tail
+        _ = _ := by
+          rw [show 2*(3^b*growthPotential (collatz n)) =
+            3^b*(2*growthPotential (collatz n)) by ring, growthPotential_odd (by omega)]
+          simp only [pow_add,pow_one]
+          ring
+
+/-- The entire alternating prefix, including a possible last odd
+step, saturates the bound and spends exactly ceil(t/2) odd steps. -/
+theorem alternating_prefix_saturates {k n t : Nat} (shape : 2^(k+1) ∣ n+1)
+    (within : t ≤ 2*k+1) :
+    countOdd t n = (t+1)/2 ∧
+      2^((t+1)/2) * growthPotential (citer t n) =
+        3^((t+1)/2) * growthPotential n := by
+  induction k generalizing n t with
+  | zero =>
+    have odd : n%2=1 := by rcases shape with ⟨q,h⟩; change n+1=2*q at h; omega
+    rcases (show t=0 ∨ t=1 by omega) with rfl|rfl
+    · simp [countOdd,citer]
+    · have ne : n%2≠0 := by omega
+      exact ⟨by simp [countOdd,ne],growthPotential_odd odd⟩
+  | succ k ih =>
+    obtain ⟨q,shape⟩ := shape
+    have eq : n+1=2*(2^(k+1)*q) := by
+      rw [shape,show k+1+1=(k+1)+1 by rfl,pow_succ]
+      ring
+    have odd : n%2=1 := by omega
+    have ne : n%2≠0 := by omega
+    have next : collatz n=3*n+1 := collatz_odd odd
+    have ev : collatz n%2=0 := by rw [next]; omega
+    let u := collatz (collatz n)
+    have ue : u+1=2^(k+1)*(3*q) := by
+      change collatz (collatz n)+1=_
+      rw [collatz_even ev,next]
+      rw [show 2^(k+1)*(3*q)=3*(2^(k+1)*q) by ring]
+      omega
+    have uo : u%2=1 := by
+      rw [pow_succ,show 2^k*2*(3*q)=2*(2^k*(3*q)) by ring] at ue
+      omega
+    have step2 := growthPotential_even_exact ev uo
+    change growthPotential u=growthPotential (collatz n) at step2
+    have step1 := growthPotential_odd odd
+    rw [← step2] at step1
+    rcases t with _|t
+    · simp [countOdd,citer]
+    rcases t with _|t
+    · exact ⟨by simp [countOdd,ne],growthPotential_odd odd⟩
+    have ⟨oc,sat⟩ := ih (n:=u) (t:=t) ⟨3*q,ue⟩ (by omega)
+    have hiter : citer (t+1+1) n = citer t u := by rw [citer_first,citer_first]
+    have hcount : countOdd (t+1+1) n = 1 + countOdd t u := by
+      simp only [countOdd, ite_eq_right ne, ite_eq_left ev, zero_add, u]
+    have arith : (t+1+1+1)/2=1+(t+1)/2 := by omega
+    rw [arith,hiter,hcount,oc]
+    refine ⟨rfl,?_⟩
+    calc
+      _ = 2 * (2^((t+1)/2)*growthPotential (citer t u)) := by
+        simp only [pow_add,pow_one]; ring
+      _ = 2 * (3^((t+1)/2)*growthPotential u) := by rw [sat]
+      _ = 3^((t+1)/2)*(2*growthPotential u) := by ring
+      _ = _ := by rw [step1,pow_add,pow_one]; ring
+
+/-- At a saturated checkpoint, a smaller source must spend strictly
+more odd steps than the alternating target prefix. -/
+theorem odd_clock_strict_at_alternating_checkpoint {k n t w s : Nat}
+    (shape : 2^(k+1) ∣ n+1) (within : t≤2*k+1) (small : w<n)
+    (meet : citer s w=citer t n) : (t+1)/2 < countOdd s w := by
+  by_contra! low
+  let b := countOdd s w
+  let a := (t+1)/2
+  let z := growthPotential (citer t n)
+  have great : growthPotential w < growthPotential n := by
+    obtain ⟨q,h⟩ := shape
+    rw [pow_succ,show 2^k*2*q=2*(2^k*q) by ring] at h
+    have ne : n%2≠0 := by omega
+    unfold growthPotential
+    rw [ite_eq_right ne]
+    split <;> omega
+  have bound := potential_growth_bound s w
+  rw [meet] at bound
+  change 2^b*z ≤ 3^b*growthPotential w at bound
+  have sat : 2^a*z = 3^a*growthPotential n := (alternating_prefix_saturates shape within).2
+  let d := a-b
+  have decomp : a=b+d := by dsimp [d,a,b]; omega
+  have widened := Nat.mul_le_mul_left (2^d) bound
+  have fact : (2:Nat)^d ≤ 3^d := Nat.pow_le_pow_left (by decide) _
+  have step : 2^a*z < 3^a*growthPotential n := calc
+    _ = 2^d*(2^b*z) := by rw [decomp,pow_add]; ring
+    _ ≤ 2^d*(3^b*growthPotential w) := widened
+    _ ≤ 3^d*(3^b*growthPotential w) := Nat.mul_le_mul_right _ fact
+    _ = 3^a*growthPotential w := by rw [decomp,pow_add]; ring
+    _ < _ := Nat.mul_lt_mul_of_pos_left great (by positivity)
+  omega
+
+/-- No extra search is needed past checkpoint 2B-1 anywhere within
+a saturated prefix. An early search is exact for the entire prefix,
+even when its binary length is arbitrarily large. -/
+theorem alternating_meeting_budget_iff_early {k n B : Nat} (shape : 2^(k+1) ∣ n+1) :
+    (∃ t≤2*k+1, ∃ w s : Nat, w<n ∧ countOdd s w≤B ∧ citer s w=citer t n) ↔
+      ∃ t≤2*k+1, t+1<2*B ∧ ∃ w s : Nat, w<n ∧ countOdd s w≤B ∧ citer s w=citer t n := by
+  constructor
+  · rintro ⟨t,within,w,s,small,clock,meet⟩
+    have h := odd_clock_strict_at_alternating_checkpoint shape within small meet
+    exact ⟨t,within,by omega,w,s,small,clock,meet⟩
+  · rintro ⟨t,within,_,w,s,small,clock,meet⟩
+    exact ⟨t,within,w,s,small,clock,meet⟩
+
+private theorem no_one_odd_direct_at_one_mod_three {n w s : Nat} (odd : n%2=1)
+    (tri : n%3=1) (small : w<n) (budget : countOdd s w≤1) : citer s w≠n := by
+  intro meet
+  have bound := smaller_source_clock_lt small (show n≤citer s w from meet.symm ▸ Nat.le_refl n)
+  have clock : s=0 ∨ s=1 ∨ s=2 := by omega
+  rcases Nat.mod_two_eq_zero_or_one w with we|wo <;> rcases clock with rfl|rfl|rfl
+  · exact (Nat.ne_of_lt small) meet
+  · change collatz w=n at meet
+    rw [collatz_even we] at meet
+    omega
+  · change collatz (collatz w)=n at meet
+    rw [collatz_even we] at meet
+    rcases Nat.mod_two_eq_zero_or_one (w/2) with e|o
+    · rw [collatz_even e] at meet
+      omega
+    · rw [collatz_odd o] at meet
+      omega
+  · exact (Nat.ne_of_lt small) meet
+  · change collatz w=n at meet
+    rw [collatz_odd wo] at meet
+    omega
+  · change collatz (collatz w)=n at meet
+    rw [collatz_odd wo,collatz_even (by omega)] at meet
+    omega
+
+/-- For every requested binary prefix length there is a retained odd
+seed for which no smaller source can meet the prefix on one odd step.
+This is a budget obstruction, not an obstruction to eventual descent. -/
+theorem arbitrarily_long_one_odd_meeting_barrier (k : Nat) :
+    ∃ n : Nat, 1<n ∧ n%2=1 ∧ n%3=1 ∧
+      ∀ t≤2*k+1, ∀ w s : Nat, w<n → countOdd s w≤1 → citer s w≠citer t n := by
+  let n := 2*4^(k+1)-1
+  have hp : 4≤(4:Nat)^(k+1) :=
+    Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega : 1≤k+1)
+  have hs : n+1=2*4^(k+1) := by dsimp [n]; omega
+  have odd : n%2=1 := by omega
+  have m : (4:Nat)^(k+1)%3=1 := by rw [Nat.pow_mod]; simp
+  have prod : (2*4^(k+1))%3=2 := by rw [Nat.mul_mod,m]
+  have tri : n%3=1 := by omega
+  have shape : 2^(k+1) ∣ n+1 := by
+    refine ⟨2*2^(k+1),?_⟩
+    rw [hs,show (4:Nat)=2*2 by decide,mul_pow]
+    ring
+  refine ⟨n,by omega,odd,tri,?_⟩
+  intro t within w s small budget meet
+  have early := (alternating_meeting_budget_iff_early shape).1 ⟨t,within,w,s,small,budget,meet⟩
+  obtain ⟨i,_,short,v,p,vs,pb,hit⟩ := early
+  have iz : i=0 := by omega
+  subst i
+  exact no_one_odd_direct_at_one_mod_three odd tri vs pb hit
+
+end GrowthPotential
+
 end JosephusTrunkReplay
