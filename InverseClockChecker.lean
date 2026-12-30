@@ -153,7 +153,7 @@ deleted standard steps is the same on the two sides. -/
 theorem meeting_cut (x w a b : Nat) (meet : citer a x=citer b w) :
     ∃ i j d : Nat, a=i+d ∧ b=j+d ∧ citer i x=citer j w ∧
       (i=0 ∨ j=0 ∨
-        (0<i ∧ 0<j ∧ citer (i-1) x%2≠citer (j-1) w%2 ∧ citer i x%6=4)) := by
+        (0 < i ∧ 0<j ∧ citer (i-1) x%2≠citer (j-1) w%2 ∧ citer i x%6=4)) := by
   induction a generalizing b with
   | zero => exact ⟨0,b,0,rfl,rfl,meet,Or.inl rfl⟩
   | succ a ih =>
@@ -232,7 +232,7 @@ theorem spliceSmallerMeeting_eq (x A B : Nat) :
       · have bp : citer i x < x := by
           rw [same,h,citer]
           exact hw
-        have ineq : 0<i := by
+        have ineq : 0 < i := by
           apply Nat.pos_of_ne_zero
           intro zero
           rw [zero,citer] at bp
