@@ -34,19 +34,6 @@
   });
   document.querySelector('#reset').addEventListener('click',() => { hit = null; result.hidden = true; });
   window.addEventListener('pageshow',match);
-  // Keep the original, sometimes revision-pinned, source links as fallbacks.
-  for (const source of document.querySelectorAll('.refs a[href]')) {
-    const id = /^D\d{5}\b/.exec(source.textContent)?.[0];
-    const doc = docs[id];
-    if (!doc?.file.endsWith('.md') || !decodeURI(source.pathname).endsWith('/'+doc.file)) continue;
-    const link = document.createElement('a');
-    link.href = '#'+id;
-    link.textContent = source.textContent.replace(/\s*↗$/,'');
-    link.title = doc.title;
-    source.before(link);
-    source.textContent = '源码 ↗';
-    source.setAttribute('aria-label',id+' 的 GitHub 源文件');
-  }
   function loadBodies() {
     return loading ||= new Promise((resolve,reject) => {
       const script = document.createElement('script');
