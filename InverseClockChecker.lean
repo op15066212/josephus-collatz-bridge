@@ -131,6 +131,143 @@ theorem three_odd_meeting_34111 :
     intro lt
     exact odd_budget_excluded_of_rejected reject ha lt (b:=0) (by change 0≤2; decide) rfl
 
+private theorem sameBranch_injective {u v : Nat} (parity : u%2=v%2)
+    (meet : collatz u=collatz v) : u=v := by
+  by_cases even : u%2=0
+  · rw [collatz_even even,collatz_even (by omega : v%2=0)] at meet
+    omega
+  · rw [collatz_odd (by omega : u%2=1),collatz_odd (by omega : v%2=1)] at meet
+    omega
+
+private theorem oppositeBranch_modSix {u v : Nat} (parity : u%2≠v%2)
+    (meet : collatz u=collatz v) : collatz u%6=4 := by
+  by_cases even : u%2=0
+  · rw [meet,collatz_odd (by omega : v%2=1)]
+    omega
+  · rw [collatz_odd (by omega : u%2=1)]
+    omega
+
+/-- Delete the common suffix of a meeting until one clock is zero or
+the two previous states enter through distinct branches. The number of
+deleted standard steps is the same on the two sides. -/
+theorem meeting_cut (x w a b : Nat) (meet : citer a x=citer b w) :
+    ∃ i j d : Nat, a=i+d ∧ b=j+d ∧ citer i x=citer j w ∧
+      (i=0 ∨ j=0 ∨
+        (0<i ∧ 0<j ∧ citer (i-1) x%2≠citer (j-1) w%2 ∧ citer i x%6=4)) := by
+  induction a generalizing b with
+  | zero => exact ⟨0,b,0,rfl,rfl,meet,Or.inl rfl⟩
+  | succ a ih =>
+    cases b with
+    | zero => exact ⟨a+1,0,0,rfl,rfl,meet,Or.inr (Or.inl rfl)⟩
+    | succ b =>
+      have h : collatz (citer a x)=collatz (citer b w) := meet
+      by_cases same : citer a x%2=citer b w%2
+      · obtain ⟨i,j,d,hi,hj,cut,shape⟩ :=
+          ih b (sameBranch_injective same h)
+        exact ⟨i,j,d+1,by omega,by omega,cut,shape⟩
+      · refine ⟨a+1,b+1,0,rfl,rfl,meet,Or.inr (Or.inr ⟨by omega,by omega,?_,?_⟩)⟩
+        · simpa only [Nat.add_sub_cancel] using same
+        · exact oppositeBranch_modSix same h
+
+/-- The inverse branch other than the one actually taken by the target.
+It must be tested only where both branches can reach the endpoint. -/
+def oppositePredecessor (y : Nat) : Nat :=
+  if y%2=0 then (collatz y-1)/3 else 2*collatz y
+
+private theorem oppositePredecessor_valid {u : Nat} (h : collatz u%6=4) :
+    collatz (oppositePredecessor u)=collatz u := by
+  unfold oppositePredecessor
+  by_cases he : u%2=0
+  · rw [ite_eq_left he]
+    let z := collatz u
+    have ez : 3*((z-1)/3)+1=z := by
+      change z%6=4 at h
+      omega
+    have odd : ((z-1)/3)%2=1 := by
+      change z%6=4 at h
+      omega
+    change collatz ((z-1)/3)=z
+    rw [collatz_odd odd,ez]
+  · rw [ite_eq_right he,collatz_even (by omega)]
+    omega
+
+private theorem oppositePredecessor_eq {u v : Nat} (parity : u%2≠v%2)
+    (meet : collatz u=collatz v) : oppositePredecessor u=v := by
+  unfold oppositePredecessor
+  by_cases he : u%2=0
+  · rw [ite_eq_left he,meet,collatz_odd (by omega : v%2=1)]
+    omega
+  · rw [ite_eq_right he,meet,collatz_even (by omega : v%2=0)]
+    omega
+
+/-- Same bounded query, with reverse search only at the original seed
+and at actual two-branch joins. A positive-budget guard avoids treating
+the other predecessor as a zero-clock source of the endpoint. -/
+def spliceSmallerMeeting (x A B : Nat) : Bool :=
+  smallerPreimage x B x ||
+    (List.range A).any (fun i =>
+      let y := citer i x
+      let z := collatz y
+      decide (z<x) ||
+        (decide (0<B ∧ z%6=4) && smallerPreimage x (B-1) (oppositePredecessor y)))
+
+/-- Skipping the common suffix preserves the whole bounded query for
+every pair of independent target and source clock budgets. -/
+theorem spliceSmallerMeeting_eq (x A B : Nat) :
+    spliceSmallerMeeting x A B=boundedSmallerMeeting x A B := by
+  have iff : spliceSmallerMeeting x A B=true ↔ boundedSmallerMeeting x A B=true := by
+    simp only [spliceSmallerMeeting, Bool.or_eq_true, List.any_eq_true, List.mem_range,
+      Bool.and_eq_true, decide_eq_true_eq, smallerPreimage_iff, boundedSmallerMeeting_iff]
+    constructor
+    · rintro (⟨w,hw,b,hb,eq⟩ | ⟨i,hi,drop|⟨⟨bp,zmod⟩,w,hw,b,hb,eq⟩⟩)
+      · exact ⟨0,by omega,b,hb,w,hw,eq.symm⟩
+      · exact ⟨i+1,by omega,0,by omega,_,drop,rfl⟩
+      · refine ⟨i+1,by omega,b+1,by omega,w,hw,?_⟩
+        change collatz (citer i x)=collatz (citer b w)
+        rw [eq,oppositePredecessor_valid zmod]
+    · rintro ⟨a,ha,b,hb,w,hw,eq⟩
+      obtain ⟨i,j,d,hi,hj,same,form⟩ := meeting_cut x w a b eq
+      rcases form with h|h|⟨ip,jp,parity,zmod⟩
+      · exact Or.inl ⟨w,hw,j,by omega,by simpa only [h,citer] using same.symm⟩
+      · have bp : citer i x < x := by
+          rw [same,h,citer]
+          exact hw
+        have ineq : 0<i := by
+          apply Nat.pos_of_ne_zero
+          intro zero
+          rw [zero,citer] at bp
+          omega
+        exact Or.inr ⟨i-1,by omega,Or.inl (by
+          change citer (i-1+1) x<x
+          rwa [show i-1+1=i by omega])⟩
+      · have ia : i=i-1+1 := by omega
+        have jb : j=j-1+1 := by omega
+        have eq' : collatz (citer (i-1) x)=collatz (citer (j-1) w) := by
+          change citer (i-1+1) x=citer (j-1+1) w
+          rwa [← ia,← jb]
+        refine Or.inr ⟨i-1,by omega,Or.inr ⟨⟨by omega,?_⟩,w,hw,j-1,by omega,?_⟩⟩
+        · change citer (i-1+1) x%6=4
+          rwa [← ia]
+        · exact (oppositePredecessor_eq parity eq').symm
+  cases h : spliceSmallerMeeting x A B <;> cases q : boundedSmallerMeeting x A B
+  · rfl
+  · have no := iff.mpr q
+    rw [h] at no
+    contradiction
+  · have no := iff.mp h
+    rw [q] at no
+    contradiction
+  · rfl
+
+/-- Exercise both outcomes and the exceptional clock-zero cases. -/
+theorem splice_meeting_fixtures :
+    spliceSmallerMeeting 34111 19 5=false ∧
+    spliceSmallerMeeting 34111 19 6=true ∧
+    spliceSmallerMeeting 31999 38 4=true ∧
+    spliceSmallerMeeting 7847 0 2=true ∧
+    spliceSmallerMeeting 5 3 0=true ∧
+    spliceSmallerMeeting 5 2 0=false := by decide
+
 private theorem iterate_zero (k : Nat) : citer k 0 = 0 := by
   induction k with
   | zero => rfl
