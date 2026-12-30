@@ -1,0 +1,145 @@
+import JosephusPeakBridge
+import AffineMeeting
+
+/-! Finite parity-word replay supplies whole affine families of
+retained smaller-source certificates for the Josephus height graph. -/
+namespace JosephusTrunkReplay
+
+open CollatzIterate JosephusPeakBridge AffineMeeting
+
+private def retainedCheck (c : Certificate) : Bool :=
+  c.check && decide (c.large.slope%6=0 ∧ c.small.slope%6=0 ∧
+    c.large.offset%2=1 ∧ c.small.offset%2=1 ∧
+    c.large.offset%3≠0 ∧ c.small.offset%3≠0)
+
+/-- The finite checker gives an actual witness for every parameter,
+without assuming convergence of either of the two trajectories. -/
+theorem retained_replay_sound {c : Certificate} (h : retainedCheck c=true) (q : Nat) :
+    TrunkCovered (c.large.eval q) := by
+  unfold retainedCheck at h
+  simp only [Bool.and_eq_true] at h
+  obtain ⟨check,labels⟩ := h
+  obtain ⟨la,sa,lo,so,lt,st⟩ := of_decide_eq_true labels
+  obtain ⟨_,small,_,meet⟩ := c.sound check q
+  have hmul (d : Nat) (div : d%6=0) : (d*q)%6=0 := by
+    rw [Nat.mul_mod,div,Nat.zero_mul,Nat.zero_mod]
+  have lv := hmul _ la
+  have sv := hmul _ sa
+  apply trunk_covered_of_actual_meeting _ _ _ _ small meet <;> unfold Form.eval <;> omega
+
+private def word (s : String) : List Bool := s.toList.map (· == '1')
+
+structure Template where
+  base : Nat
+  forward : List Bool
+  source : List Bool
+
+/-- Only twelve binary classes are used. The empty source word is an
+ordinary descent, read by the same checker as a nonzero-clock join. -/
+def templates : List Template :=
+  [⟨7,word "10101001000",[]⟩,
+   ⟨11,word "101001000",[]⟩, ⟨139,word "101001000",[]⟩,
+   ⟨39,word "101010010100",word "1"⟩, ⟨219,word "101001010100",word "1"⟩,
+   ⟨59,word "1010010100",word "1"⟩, ⟨187,word "1010010100",word "1"⟩,
+   ⟨63,word "1010101010100",word "1010101001"⟩,
+   ⟨75,word "1010010000",word "1"⟩,
+   ⟨95,word "10101010100",word "10101001"⟩, ⟨223,word "10101010100",word "10101001"⟩,
+   ⟨203,word "1010010000",[]⟩]
+
+private def proposesPredecessor (f : Form) (odd : Bool) : Form :=
+  if odd then ⟨f.slope/3,(f.offset-1)/3⟩ else ⟨2*f.slope,2*f.offset⟩
+
+private def certificate (t : Template) (r : Nat) : Option Certificate := do
+  let large : Form := ⟨6912,r⟩
+  let target ← replay large t.forward
+  let small := t.source.reverse.foldl proposesPredecessor target
+  let c : Certificate := ⟨large,small,t.forward,t.source⟩
+  if retainedCheck c then some c else none
+
+private def remainingBool (n : Nat) : Bool :=
+  haveI : Decidable (RemainingTrunkSeed n) := by unfold RemainingTrunkSeed; infer_instance
+  decide (RemainingTrunkSeed n)
+
+private theorem remainingBool_iff (n : Nat) :
+    remainingBool n=true ↔ RemainingTrunkSeed n := by simp [remainingBool]
+
+private def rowCheck (t : Template) : Bool :=
+  (List.range 27).all fun j =>
+    let r := 256*j+t.base
+    !remainingBool r || (certificate t r).isSome
+
+set_option maxRecDepth 2000 in
+set_option maxHeartbeats 1000000 in
+private theorem template_rows_checked : templates.all rowCheck=true := by decide
+
+private theorem remaining_mod (n : Nat) :
+    RemainingTrunkSeed (n%6912) ↔ RemainingTrunkSeed n := by
+  unfold RemainingTrunkSeed
+  omega
+
+/-- Every fixed seed in the selected twelve binary classes and in the
+old residual set has a retained certificate. Only the finite base
+forms are checked; the affine replay supplies all positive lifts. -/
+theorem screened_trunk_seed {n : Nat} (remain : RemainingTrunkSeed n)
+    (screen : n%256 ∈ templates.map Template.base) : TrunkCovered n := by
+  obtain ⟨t,mt,eq⟩ := List.mem_map.mp screen
+  let r := n%6912
+  have rem : remainingBool r=true := (remainingBool_iff _).2 ((remaining_mod _).2 remain)
+  have qr : r/256<27 := by dsimp [r]; omega
+  have base : 256*(r/256)+t.base=r := by dsimp [r]; omega
+  have row := List.all_eq_true.mp template_rows_checked t mt
+  have check := List.all_eq_true.mp row (r/256) (List.mem_range.mpr qr)
+  dsimp only at check
+  rw [base,rem] at check
+  generalize hc : certificate t r=c at check
+  cases c with
+  | none => simp at check
+  | some c =>
+    unfold certificate at hc
+    cases hr : replay (⟨6912,r⟩ : Form) t.forward with
+    | none => simp [hr] at hc
+    | some target =>
+      simp only [hr] at hc
+      let proposed : Certificate :=
+        ⟨⟨6912,r⟩,t.source.reverse.foldl proposesPredecessor target,t.forward,t.source⟩
+      change (if retainedCheck proposed then some proposed else none)=some c at hc
+      split at hc
+      next guard =>
+        injection hc with eq
+        subst c
+        have sound := retained_replay_sound guard (n/6912)
+        have nn : 6912*(n/6912)+r=n := by dsimp [r]; omega
+        change TrunkCovered (6912*(n/6912)+r) at sound
+        exact nn ▸ sound
+      next => contradiction
+
+def ReplayResidual (n : Nat) : Prop :=
+  RemainingTrunkSeed n ∧ n%256 ∉ templates.map Template.base
+
+theorem reaches_one_iff_replay_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, ReplayResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_remaining_trunk_seeds]
+  constructor
+  · exact fun all n h => all n h.1
+  · intro reduced n h
+    by_cases known : n%256 ∈ templates.map Template.base
+    · exact screened_trunk_seed h known
+    · exact reduced n ⟨h,known⟩
+
+private def counts (trim : Bool) : List Nat :=
+  (List.range 27).map fun q =>
+    ((List.range 256).filter fun b =>
+      remainingBool (256*q+b) && (!trim || !(templates.map Template.base).contains b)).length
+
+set_option maxRecDepth 2000 in
+set_option maxHeartbeats 3000000 in
+theorem replay_residual_counts : (counts false).sum=320 ∧ (counts true).sum=200 := by
+  decide
+
+/-- Two retained seeds in the same old class need not share the
+certificate word: its descent for 7 is not a descent for 1735. -/
+theorem old_residue_does_not_fix_descent_word :
+    7%1728=1735%1728 ∧ citer 11 7=5 ∧ citer 11 1735=6592 := by decide
+
+end JosephusTrunkReplay

@@ -43,6 +43,7 @@ import SingleRunCycles
 import IntegerClockBudget
 import InverseClockChecker
 import JosephusPeakBridge
+import JosephusTrunkReplay
 import PaddedCycleCore
 import OddMeetingCapacity
 import PaddedCycleCatalogue
@@ -2343,6 +2344,11 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.trunk_covered_three_binary_classes
 #print axioms JosephusPeakBridge.reaches_one_iff_remaining_trunk_seeds
 #print axioms JosephusPeakBridge.remaining_trunk_seed_class_count
+#print axioms JosephusTrunkReplay.retained_replay_sound
+#print axioms JosephusTrunkReplay.screened_trunk_seed
+#print axioms JosephusTrunkReplay.reaches_one_iff_replay_residual
+#print axioms JosephusTrunkReplay.replay_residual_counts
+#print axioms JosephusTrunkReplay.old_residue_does_not_fix_descent_word
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff
