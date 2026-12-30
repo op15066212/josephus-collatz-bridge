@@ -755,4 +755,455 @@ theorem finite_peak_jump_iff_bounded {x H : Nat} (pos : 0<x) (start : x≤H) :
 
 end RankOutlets
 
+section LeaderTransfers
+
+/-- Adding one undirected connection can only join the two old
+components of its endpoints, even for an infinite ambient graph. -/
+theorem single_edge_component_update {α : Type*} (r : α → α → Prop) (u v x y : α) :
+    Relation.EqvGen (fun a b => r a b ∨ (a=u ∧ b=v)) x y ↔
+      Relation.EqvGen r x y ∨
+      (Relation.EqvGen r x u ∧ Relation.EqvGen r v y) ∨
+      (Relation.EqvGen r x v ∧ Relation.EqvGen r u y) := by
+  let e := Relation.EqvGen r
+  have refl : ∀ a, e a a := fun a => .refl a
+  have sym : ∀ {a b}, e a b → e b a := fun h => .symm _ _ h
+  have trans : ∀ {a b c}, e a b → e b c → e a c := fun h k => .trans _ _ _ h k
+  change Relation.EqvGen (fun a b => r a b ∨ (a=u ∧ b=v)) x y ↔
+    e x y ∨ (e x u ∧ e v y) ∨ (e x v ∧ e u y)
+  constructor
+  · intro h
+    induction h with
+    | rel a b h =>
+      rcases h with h|⟨rfl,rfl⟩
+      · exact Or.inl (.rel _ _ h)
+      · exact Or.inr (Or.inl ⟨refl _,refl _⟩)
+    | refl a => exact Or.inl (refl a)
+    | symm a b _ ih =>
+      rcases ih with h|⟨h,k⟩|⟨h,k⟩
+      · exact Or.inl (sym h)
+      · exact Or.inr (Or.inr ⟨sym k,sym h⟩)
+      · exact Or.inr (Or.inl ⟨sym k,sym h⟩)
+    | trans a b c _ _ hab hbc =>
+      rcases hab with p|⟨p,q⟩|⟨p,q⟩ <;> rcases hbc with s|⟨s,t⟩|⟨s,t⟩
+      · exact Or.inl (trans p s)
+      · exact Or.inr (Or.inl ⟨trans p s,t⟩)
+      · exact Or.inr (Or.inr ⟨trans p s,t⟩)
+      · exact Or.inr (Or.inl ⟨p,trans q s⟩)
+      · exact Or.inr (Or.inl ⟨p,t⟩)
+      · exact Or.inl (trans p t)
+      · exact Or.inr (Or.inr ⟨p,trans q s⟩)
+      · exact Or.inl (trans p t)
+      · exact Or.inr (Or.inr ⟨p,t⟩)
+  · have lift : e ≤ Relation.EqvGen (fun a b => r a b ∨ (a=u ∧ b=v)) :=
+      Relation.EqvGen.mono fun _ _ h => Or.inl h
+    have edge : Relation.EqvGen (fun a b => r a b ∨ (a=u ∧ b=v)) u v :=
+      .rel _ _ (Or.inr ⟨rfl,rfl⟩)
+    rintro (h|⟨h,k⟩|⟨h,k⟩)
+    · exact lift _ _ h
+    · exact .trans _ _ _ (lift _ _ h) (.trans _ _ _ edge (lift _ _ k))
+    · exact .trans _ _ _ (lift _ _ h) (.trans _ _ _ (.symm _ _ edge) (lift _ _ k))
+
+/-- A seed gains its first smaller competitor at this one step. -/
+def NewlyCovered {α : Type*} (r s : α → α → Prop) (value : α → Nat) (x : α) : Prop :=
+  (∀ y, Relation.EqvGen r x y → value x≤value y) ∧
+    ∃ y, Relation.EqvGen s x y ∧ value y<value x
+
+private theorem seed_eq_leader {α : Type*} {r : α → α → Prop} {value : α → Nat}
+    (inj : Function.Injective value) {x a leader : α}
+    (ha : Relation.EqvGen r a leader)
+    (min : ∀ y, Relation.EqvGen r a y → value leader≤value y)
+    (atA : Relation.EqvGen r x a)
+    (uncovered : ∀ y, Relation.EqvGen r x y → value x≤value y) : x=leader := by
+  apply inj
+  have low := min x (.symm _ _ atA)
+  have high := uncovered leader (.trans _ _ _ atA ha)
+  omega
+
+/-- If two components are distinct, exactly their larger minimum
+gets its first smaller competitor. A redundant edge clears no seeds. -/
+theorem one_edge_newly_covered_iff {α : Type*} (r : α → α → Prop)
+    (value : α → Nat) (inj : Function.Injective value) (u v a b x : α)
+    (ua : Relation.EqvGen r u a) (vb : Relation.EqvGen r v b)
+    (amin : ∀ y, Relation.EqvGen r u y → value a≤value y)
+    (bmin : ∀ y, Relation.EqvGen r v y → value b≤value y) :
+    NewlyCovered r (fun p q => r p q ∨ (p=u ∧ q=v)) value x ↔
+      ¬ Relation.EqvGen r u v ∧
+        ((x=a ∧ value b<value a) ∨ (x=b ∧ value a<value b)) := by
+  constructor
+  · rintro ⟨old,y,edge,small⟩
+    have separate : ¬ Relation.EqvGen r u v := by
+      intro uv
+      apply Nat.not_lt_of_ge (old y ?_) small
+      rcases (single_edge_component_update r u v x y).1 edge with h|⟨h,k⟩|⟨h,k⟩
+      · exact h
+      · exact .trans _ _ _ h (.trans _ _ _ uv k)
+      · exact .trans _ _ _ h (.trans _ _ _ (.symm _ _ uv) k)
+    refine ⟨separate,?_⟩
+    rcases (single_edge_component_update r u v x y).1 edge with h|⟨h,k⟩|⟨h,k⟩
+    · exact (Nat.not_lt_of_ge (old y h) small).elim
+    · have xa := seed_eq_leader inj ua amin h old
+      exact Or.inl ⟨xa,xa ▸ Nat.lt_of_le_of_lt (bmin y k) small⟩
+    · have xb := seed_eq_leader inj vb bmin h old
+      exact Or.inr ⟨xb,xb ▸ Nat.lt_of_le_of_lt (amin y k) small⟩
+  · rintro ⟨sep,⟨eq,small⟩|⟨eq,small⟩⟩
+    · subst x
+      exact ⟨fun y ay => amin y (.trans _ _ _ ua ay),b,
+        (single_edge_component_update r u v a b).2 (Or.inr (Or.inl ⟨.symm _ _ ua,vb⟩)),small⟩
+    · subst x
+      exact ⟨fun y by' => bmin y (.trans _ _ _ vb by'),a,
+        (single_edge_component_update r u v b a).2 (Or.inr (Or.inr ⟨.symm _ _ vb,ua⟩)),small⟩
+
+private theorem component_min_exists {α : Type*} (r : α → α → Prop)
+    (value : α → Nat) (u : α) :
+    ∃ a, Relation.EqvGen r u a ∧ ∀ y, Relation.EqvGen r u y → value a≤value y := by
+  classical
+  have ex : ∃ n, ∃ a, Relation.EqvGen r u a ∧ value a=n := ⟨value u,u,.refl _,rfl⟩
+  obtain ⟨a,ua,eq⟩ := Nat.find_spec ex
+  refine ⟨a,ua,fun y uy => ?_⟩
+  rw [eq]
+  exact Nat.find_min' ex ⟨y,uy,rfl⟩
+
+theorem one_edge_exactly_one_newly_covered {α : Type*} (r : α → α → Prop)
+    (value : α → Nat) (inj : Function.Injective value) (u v : α) :
+    (∃! x, NewlyCovered r (fun a b => r a b ∨ (a=u ∧ b=v)) value x) ↔
+      ¬ Relation.EqvGen r u v := by
+  constructor
+  · rintro ⟨x,h,_⟩
+    obtain ⟨a,ua,amin⟩ := component_min_exists r value u
+    obtain ⟨b,vb,bmin⟩ := component_min_exists r value v
+    exact ((one_edge_newly_covered_iff r value inj u v a b x ua vb amin bmin).1 h).1
+  · intro sep
+    obtain ⟨a,ua,amin⟩ := component_min_exists r value u
+    obtain ⟨b,vb,bmin⟩ := component_min_exists r value v
+    have distinct : value a≠value b := by
+      intro eq
+      have ab := inj eq
+      exact sep (.trans _ _ _ ua (.trans _ _ _ (.refl _ : Relation.EqvGen r a a)
+        (.symm _ _ (ab.symm ▸ vb))))
+    have result (x : α) := one_edge_newly_covered_iff r value inj u v a b x ua vb amin bmin
+    by_cases lt : value a<value b
+    · refine ⟨b,(result b).2 ⟨sep,Or.inr ⟨rfl,lt⟩⟩,?_⟩
+      intro y hy
+      rcases ((result y).1 hy).2 with ⟨_,contra⟩|⟨eq,_⟩
+      · omega
+      · exact eq
+    · have gt : value b<value a := by omega
+      refine ⟨a,(result a).2 ⟨sep,Or.inl ⟨rfl,gt⟩⟩,?_⟩
+      intro y hy
+      rcases ((result y).1 hy).2 with ⟨eq,_⟩|⟨_,contra⟩
+      · exact eq
+      · omega
+
+/-- The first k even ranks on a fixed ambient domain. -/
+def RankPrefix {H : Nat} (k : Nat) (a b : OddPeakState H) : Prop :=
+  ∃ j<k, a.val.val=2*j+1 ∧ b.val.val=oddAnchor (rankSeat j)
+
+private def rankFrom {H k : Nat} (h : 6*k+4≤H) : OddPeakState H :=
+  ⟨⟨2*k+1,by omega,by omega⟩,by change (2*k+1)%2=1; omega⟩
+
+private def rankTo {H k : Nat} (h : 6*k+4≤H) : OddPeakState H :=
+  core ⟨rankSeat k,by rw [seat_even_rank]; omega,by rw [seat_even_rank]; omega⟩
+
+theorem rank_prefix_succ {H k : Nat} (h : 6*k+4≤H) :
+    @RankPrefix H (k+1) =
+      fun a b => RankPrefix k a b ∨ (a=rankFrom h ∧ b=rankTo h) := by
+  funext a b
+  apply propext
+  constructor
+  · rintro ⟨i,lt,ha,hb⟩
+    by_cases eq : i=k
+    · subst i
+      exact Or.inr ⟨Subtype.ext (Subtype.ext ha),Subtype.ext (Subtype.ext hb)⟩
+    · exact Or.inl ⟨i,by omega,ha,hb⟩
+  · rintro (⟨i,lt,ha,hb⟩|⟨rfl,rfl⟩)
+    · exact ⟨i,by omega,ha,hb⟩
+    · exact ⟨k,by omega,rfl,rfl⟩
+
+theorem rank_prefix_succ_matches_height {k : Nat} :
+    @RankPrefix (6*k+4) (k+1) = @RankEdge (6*k+4) := by
+  funext a b
+  apply propext
+  constructor
+  · rintro ⟨j,lt,ha,hb⟩
+    exact ⟨j,by rw [seat_even_rank]; omega,
+      ha.trans (oddAnchor_odd (by omega)).symm,hb⟩
+  · rintro ⟨j,h,ha,hb⟩
+    rw [seat_even_rank] at h
+    exact ⟨j,by omega,ha.trans (oddAnchor_odd (by omega)),hb⟩
+
+/-- At an even admission height h the odd vertex set is unchanged
+from h-1. This explicit equivalence leaves every vertex label fixed. -/
+def beforeRankAdmission (k : Nat) : OddPeakState (6*k+4) ≃ OddPeakState (6*k+3) where
+  toFun a := ⟨⟨a.val.val,a.val.property.1,by
+    have hi := a.val.property.2
+    have odd := a.property
+    omega⟩,a.property⟩
+  invFun a := ⟨⟨a.val.val,a.val.property.1,a.val.property.2.trans (by omega)⟩,a.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private theorem before_rank_edge_iff {k : Nat} (a b : OddPeakState (6*k+4)) :
+    RankPrefix k a b ↔ RankEdge (beforeRankAdmission k a) (beforeRankAdmission k b) := by
+  change (∃ j<k, a.val.val=2*j+1 ∧ b.val.val=oddAnchor (rankSeat j)) ↔
+    ∃ j, 2*rankSeat j≤6*k+3 ∧
+      a.val.val=oddAnchor (2*j+1) ∧ b.val.val=oddAnchor (rankSeat j)
+  constructor
+  · rintro ⟨j,lt,ha,hb⟩
+    exact ⟨j,by rw [seat_even_rank]; omega,
+      ha.trans (oddAnchor_odd (by omega)).symm,hb⟩
+  · rintro ⟨j,h,ha,hb⟩
+    rw [seat_even_rank] at h
+    exact ⟨j,by omega,ha.trans (oddAnchor_odd (by omega)),hb⟩
+
+theorem rank_prefix_matches_before_height {k : Nat} (a b : OddPeakState (6*k+4)) :
+    Relation.EqvGen (RankPrefix k) a b ↔
+      Relation.EqvGen RankEdge (beforeRankAdmission k a) (beforeRankAdmission k b) := by
+  constructor
+  · intro h
+    induction h with
+    | rel a b e => exact .rel _ _ ((before_rank_edge_iff a b).1 e)
+    | refl a => exact .refl _
+    | symm _ _ _ ih => exact .symm _ _ ih
+    | trans _ _ _ _ _ p q => exact .trans _ _ _ p q
+  · intro h
+    let f := (beforeRankAdmission k).symm
+    have lift {a b : OddPeakState (6*k+3)} (h : Relation.EqvGen RankEdge a b) :
+        Relation.EqvGen (RankPrefix k) (f a) (f b) := by
+      induction h with
+      | rel a b e =>
+        apply Relation.EqvGen.rel
+        exact (before_rank_edge_iff (f a) (f b)).2 (by simpa only [f, Equiv.apply_symm_apply])
+      | refl a => exact .refl _
+      | symm _ _ _ ih => exact .symm _ _ ih
+      | trans _ _ _ _ _ p q => exact .trans _ _ _ p q
+    simpa only [f, Equiv.symm_apply_apply] using lift h
+
+/-- An odd seed is first cleared at the height of rank 2*k+2. -/
+def RankNewlyCovered (k : Nat) (x : OddPeakState (6*k+4)) : Prop :=
+  (∀ y, Relation.EqvGen RankEdge (beforeRankAdmission k x) (beforeRankAdmission k y) →
+    x.val.val≤y.val.val) ∧
+  ∃ y, Relation.EqvGen RankEdge x y ∧ y.val.val<x.val.val
+
+/-- At every Josephus rank event, either the edge is redundant and no
+odd seed gets its first smaller competitor, or exactly one seed does.
+The relations used here are the actual before/after height relations. -/
+theorem rank_admission_unique_new_odd_seed (k : Nat) :
+    let H := 6*k+4
+    (∃! x : OddPeakState H, RankNewlyCovered k x) ↔
+      ¬ Relation.EqvGen RankEdge
+        (beforeRankAdmission k (rankFrom (H:=H) (k:=k) (by omega)))
+        (beforeRankAdmission k (rankTo (H:=H) (k:=k) (by omega))) := by
+  dsimp only
+  have inj : Function.Injective (fun a : OddPeakState (6*k+4) => a.val.val) :=
+    fun _ _ h => Subtype.ext (Subtype.ext h)
+  simp only [RankNewlyCovered,← rank_prefix_matches_before_height,← rank_prefix_succ_matches_height]
+  have update := rank_prefix_succ (H:=6*k+4) (k:=k) (Nat.le_refl _)
+  rw [update]
+  exact one_edge_exactly_one_newly_covered _ _ inj _ _
+
+private theorem before_rank_connected_iff_closes (k : Nat) :
+    Relation.EqvGen RankEdge
+        (beforeRankAdmission k (rankFrom (H:=6*k+4) (k:=k) (by omega)))
+        (beforeRankAdmission k (rankTo (H:=6*k+4) (k:=k) (by omega))) ↔
+      RankCloses (2*k+1) (by omega) := by
+  have congr {H : Nat} (h : H=3*(2*k+1)) (a b : OddPeakState H)
+      (la : a.val.val=2*k+1) (lb : b.val.val=oddAnchor ((3*(2*k+1)+1)/2)) :
+      Relation.EqvGen RankEdge a b ↔ RankCloses (2*k+1) (by omega) := by
+    subst H
+    let o : (2*k+1)%2=1 := by omega
+    have ea : a=core (preCloseSeed (2*k+1) o) := by
+      apply Subtype.ext
+      apply Subtype.ext
+      change a.val.val=oddAnchor (2*k+1)
+      rw [oddAnchor_odd o]
+      exact la
+    have eb : b=core (preCloseSeat (2*k+1) o) := Subtype.ext (Subtype.ext lb)
+    rw [ea,eb]
+    exact Iff.rfl
+  apply congr (by omega)
+  · rfl
+  · change oddAnchor (rankSeat k)=_
+    rw [seat_even_rank,show (3*(2*k+1)+1)/2=3*k+2 by omega]
+
+/-- The very same insertion is classified by its two possible jobs:
+one new smaller-source certificate, or a genuine cycle closure. -/
+theorem rank_unique_clearance_iff_not_closing (k : Nat) :
+    (∃! x, RankNewlyCovered k x) ↔ ¬ RankCloses (2*k+1) (by omega) :=
+  (rank_admission_unique_new_odd_seed k).trans (not_congr (before_rank_connected_iff_closes k))
+
+theorem rank_closing_clears_none (k : Nat) (closed : RankCloses (2*k+1) (by omega)) :
+    ¬ ∃ x, RankNewlyCovered k x := by
+  intro hit
+  obtain ⟨x,hx⟩ := hit
+  have before := (before_rank_connected_iff_closes k).2 closed
+  have plus := rank_prefix_succ (H:=6*k+4) (k:=k) (Nat.le_refl _)
+  have inj : Function.Injective (fun a : OddPeakState (6*k+4) => a.val.val) :=
+    fun _ _ h => Subtype.ext (Subtype.ext h)
+  let r := @RankPrefix (6*k+4) k
+  let u := rankFrom (H:=6*k+4) (k:=k) (by omega)
+  let v := rankTo (H:=6*k+4) (k:=k) (by omega)
+  obtain ⟨a,ua,amin⟩ := component_min_exists r (fun a => a.val.val) u
+  obtain ⟨b,vb,bmin⟩ := component_min_exists r (fun a => a.val.val) v
+  have new' : NewlyCovered r (fun a b => r a b ∨ (a=u ∧ b=v)) (fun a => a.val.val) x := by
+    simp only [RankNewlyCovered,← rank_prefix_matches_before_height,← rank_prefix_succ_matches_height,
+      plus] at hx
+    exact hx
+  have nc := ((one_edge_newly_covered_iff r _ inj u v a b x ua vb amin bmin).1 new').1
+  exact nc ((rank_prefix_matches_before_height u v).2 before)
+
+private def raiseOddCap {H K : Nat} (HK : H≤K) (x : OddPeakState H) : OddPeakState K :=
+  ⟨⟨x.val.val,x.val.property.1,x.val.property.2.trans HK⟩,x.property⟩
+
+private theorem raiseRankComponent {H K : Nat} (HK : H≤K) {x y : OddPeakState H}
+    (h : Relation.EqvGen RankEdge x y) :
+    Relation.EqvGen RankEdge (raiseOddCap HK x) (raiseOddCap HK y) := by
+  induction h with
+  | rel a b e =>
+    obtain ⟨i,cap,ha,hb⟩ := e
+    exact .rel _ _ ⟨i,cap.trans HK,ha,hb⟩
+  | refl a => exact .refl _
+  | symm _ _ _ ih => exact .symm _ _ ih
+  | trans _ _ _ _ _ p q => exact .trans _ _ _ p q
+
+/-- First clearances at distinct rank admissions name distinct odd
+seeds. This compares actual heights, not just two runs of a scanner. -/
+theorem rank_clearance_no_repeated_seed {k l : Nat} (lt : k<l)
+    {x : OddPeakState (6*k+4)} {y : OddPeakState (6*l+4)}
+    (hx : RankNewlyCovered k x) (hy : RankNewlyCovered l y) : x.val.val≠y.val.val := by
+  intro eq
+  have cap : 6*k+4≤6*l+3 := by omega
+  obtain ⟨w,hxw,small⟩ := hx.2
+  let z := (beforeRankAdmission l).symm (raiseOddCap cap w)
+  have ey : raiseOddCap cap x=beforeRankAdmission l y := Subtype.ext (Subtype.ext eq)
+  have wz : raiseOddCap cap w=beforeRankAdmission l z :=
+    ((beforeRankAdmission l).apply_symm_apply _).symm
+  have edge := raiseRankComponent cap hxw
+  rw [ey,wz] at edge
+  have contra := hy.1 z edge
+  change y.val.val≤w.val.val at contra
+  omega
+
+/-- Odd seed x has some strictly smaller odd competitor at height H. -/
+def OddClearedAt (x H : Nat) : Prop :=
+  ∃ a b : OddPeakState H, a.val.val=x ∧ b.val.val<x ∧ Relation.EqvGen RankEdge a b
+
+private theorem rank_edge_strict_domain {H : Nat} {a b : OddPeakState H}
+    (h : RankEdge a b) : a.val.val<H ∧ b.val.val<H := by
+  obtain ⟨k,cap,ha,hb⟩ := h
+  rw [seat_even_rank] at cap hb
+  rw [ha,oddAnchor_odd (by omega),hb]
+  have bmax := (oddAnchor_spec (n:=3*k+2) (by omega)).2.1
+  omega
+
+private def lowerStrictCap {H : Nat} (a : OddPeakState H)
+    (h : a.val.val<H) : OddPeakState (H-1) :=
+  ⟨⟨a.val.val,a.val.property.1,by omega⟩,a.property⟩
+
+private theorem component_strict_domain_iff {H : Nat} {a b : OddPeakState H}
+    (h : Relation.EqvGen RankEdge a b) : a.val.val<H ↔ b.val.val<H := by
+  induction h with
+  | rel a b e =>
+    obtain ⟨ha,hb⟩ := rank_edge_strict_domain e
+    exact ⟨fun _ => hb, fun _ => ha⟩
+  | refl a => exact Iff.rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ p q => exact p.trans q
+
+private theorem lower_rank_component_when_no_admission {H : Nat}
+    (no : ∀ i, 2*rankSeat i≠H) {a b : OddPeakState H}
+    (h : Relation.EqvGen RankEdge a b) (ha : a.val.val<H) (hb : b.val.val<H) :
+    Relation.EqvGen RankEdge (lowerStrictCap a ha) (lowerStrictCap b hb) := by
+  induction h with
+  | rel a b e =>
+    obtain ⟨i,cap,ha',hb'⟩ := e
+    have strict := no i
+    exact .rel _ _ ⟨i,by omega,ha',hb'⟩
+  | refl a => exact .refl _
+  | symm _ _ _ ih => exact .symm _ _ (ih hb ha)
+  | trans a b c p _ ihP ihQ =>
+    have hm := (component_strict_domain_iff p).1 ha
+    exact .trans _ _ _ (ihP ha hm) (ihQ hm hb)
+
+/-- A fixed odd seed has a smaller competitor at some finite height
+if and only if it is the seed newly cleared by a rank admission.
+This does not assert that every odd seed ever appears. -/
+theorem odd_cleared_somewhere_iff_rank_clearance (x : Nat) :
+    (∃ H, OddClearedAt x H) ↔ ∃ (k : Nat) (a : OddPeakState (6*k+4)),
+      a.val.val=x ∧ RankNewlyCovered k a := by
+  constructor
+  · classical
+    intro hit
+    let H := Nat.find hit
+    obtain ⟨a,b,ax,small,join⟩ : OddClearedAt x H := Nat.find_spec hit
+    have positive : 0<H := by
+      have h₁ := a.val.property.1
+      have h₂ := a.val.property.2
+      omega
+    have noEarlier : ¬ OddClearedAt x (H-1) := by
+      intro early
+      have h := Nat.find_min' hit early
+      change H≤H-1 at h
+      omega
+    have event : ∃ k, H=6*k+4 := by
+      by_contra! missing
+      have no (i : Nat) : 2*rankSeat i≠H := by
+        rw [seat_even_rank]
+        intro e
+        exact missing i (by omega)
+      have bv : b.val.val≤H := b.val.property.2
+      have hb : b.val.val<H := by
+        have av : a.val.val≤H := a.val.property.2
+        omega
+      have ha := (component_strict_domain_iff join).2 hb
+      exact noEarlier ⟨lowerStrictCap a ha,lowerStrictCap b hb,ax,small,
+        lower_rank_component_when_no_admission no join ha hb⟩
+    obtain ⟨k,eq⟩ := event
+    have pack {C : Nat} (a b : OddPeakState C) (ax : a.val.val=x) (small : b.val.val<x)
+        (join : Relation.EqvGen RankEdge a b) (eq : C=6*k+4)
+        (no : ¬ OddClearedAt x (C-1)) :
+        ∃ a : OddPeakState (6*k+4), a.val.val=x ∧ RankNewlyCovered k a := by
+      subst C
+      refine ⟨a,ax,?_,b,join,by omega⟩
+      intro y old
+      by_contra! lt
+      apply no
+      have e : 6*k+4-1=6*k+3 := by omega
+      rw [e]
+      exact ⟨beforeRankAdmission k a,beforeRankAdmission k y,ax,by
+        change y.val.val<x; omega,old⟩
+    exact ⟨k,pack a b ax small join eq noEarlier⟩
+  · rintro ⟨k,a,ax,new'⟩
+    obtain ⟨b,edge,small⟩ := new'.2
+    exact ⟨6*k+4,a,b,ax,by omega,edge⟩
+
+/-- The remaining pointwise obligation is exactly surjectivity of the
+one-new-seed events onto the positive odd seeds above 1. Even seeds
+already have a smaller odd representative in their starting layer. -/
+theorem reaches_one_iff_all_odd_rank_clearances :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ x : Nat, 1<x → x%2=1 → ∃ (k : Nat) (a : OddPeakState (6*k+4)),
+        a.val.val=x ∧ RankNewlyCovered k a := by
+  rw [reaches_one_iff_josephus_rank_coverage]
+  constructor
+  · intro cover n big odd
+    obtain ⟨H,x,w,eq,small,h⟩ := cover n big
+    apply (odd_cleared_somewhere_iff_rank_clearance n).1
+    have cx : (core x).val.val=n := by rw [core_val,eq,oddAnchor_odd odd]
+    exact ⟨H,core x,w,cx,small,h⟩
+  · intro clear n big
+    rcases Nat.mod_two_eq_zero_or_one n with e|o
+    · let x : PeakState n := ⟨n,by omega,Nat.le_refl _⟩
+      have ple := (oddAnchor_spec (n:=n/2) (by omega)).2.1
+      have small : (core x).val.val<n := by
+        change oddAnchor n<n
+        rw [anchor_even (by omega) e]
+        omega
+      exact ⟨n,x,core x,rfl,small,.refl _⟩
+    · obtain ⟨H,a,b,ax,small,h⟩ :=
+        (odd_cleared_somewhere_iff_rank_clearance n).2 (clear n big o)
+      refine ⟨H,a.val,b,ax,small,?_⟩
+      simpa only [core_of_odd] using h
+
+end LeaderTransfers
+
 end JosephusPeakBridge

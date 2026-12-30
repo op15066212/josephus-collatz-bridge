@@ -2310,6 +2310,13 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.first_peak_exit_corridor
 #print axioms JosephusPeakBridge.exit_corridor_sharp_seven
 #print axioms JosephusPeakBridge.finite_peak_jump_iff_bounded
+#print axioms JosephusPeakBridge.single_edge_component_update
+#print axioms JosephusPeakBridge.one_edge_newly_covered_iff
+#print axioms JosephusPeakBridge.rank_unique_clearance_iff_not_closing
+#print axioms JosephusPeakBridge.rank_closing_clears_none
+#print axioms JosephusPeakBridge.rank_clearance_no_repeated_seed
+#print axioms JosephusPeakBridge.odd_cleared_somewhere_iff_rank_clearance
+#print axioms JosephusPeakBridge.reaches_one_iff_all_odd_rank_clearances
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

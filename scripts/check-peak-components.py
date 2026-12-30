@@ -89,7 +89,7 @@ def admitted_rank_edges(limit: int) -> Iterator[tuple[int, int, int]]:
             yield 2 * seat, rank - 1, odd_core(seat)
 
 
-def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None]]:
+def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None, int | None]]:
     """Independent compressed scan from the original seats of actual survivors."""
     parent = {v: v for v in range(1, limit + 1, 2)}
 
@@ -104,26 +104,33 @@ def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None]]:
     start = odd_core(seed)
     for h in range(1, limit + 1):
         closed = None
+        cleared = None
         if pending is not None and pending[0] == h:
             _, left, right = pending
             a, b = sorted((root(left), root(right)))
             if a == b:
                 closed = left
             else:
+                cleared = b
                 parent[b] = a
             pending = next(edges, None)
         if h >= seed:
-            yield h, root(start), closed
+            yield h, root(start), closed, cleared
 
 
 def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int, int]]:
-    for height, floor, _ in rank_sweep(seed, limit):
+    for height, floor, _, _ in rank_sweep(seed, limit):
         yield height, floor
 
 
 def rank_closures(limit: int) -> list[tuple[int, int]]:
     """Return (peak, odd departure) for each closure, including the 1-loop."""
-    return [(h, x) for h, _, x in rank_sweep(1, limit) if x is not None]
+    return [(h, x) for h, _, x, _ in rank_sweep(1, limit) if x is not None]
+
+
+def rank_clearance_heights(limit: int) -> dict[int, int]:
+    """Map each newly covered odd seed to its exact first height."""
+    return {seed: h for h, _, _, seed in rank_sweep(1, limit) if seed is not None}
 
 
 def find_rank_outlet(seed: int, height: int) -> tuple[int, int] | None:
@@ -280,6 +287,26 @@ def self_test_rank_outlets() -> None:
     print(f"{cases} rank outlets agree with independent forward walks")
 
 
+def self_test_rank_clearances() -> None:
+    limit = 130
+    all_first = rank_clearance_heights(limit)
+    closed = set(rank_closures(limit))
+    oracle_first = {}
+    for h in range(1, limit + 1):
+        for x in range(1, h + 1, 2):
+            if x not in oracle_first and oracle_floor(x, h) < x:
+                oracle_first[x] = h
+    assert all_first == oracle_first
+    assert all_first[5] == 10 and all_first[11] == 22
+    assert (4, 1) in closed and 4 not in all_first.values()
+    heights = list(all_first.values())
+    edge_heights = {h for h, _, _ in admitted_rank_edges(limit)}
+    assert len(set(heights)) == len(heights)
+    assert set(heights) | {h for h, _ in closed} == edge_heights
+    assert not set(heights) & {h for h, _ in closed}
+    print(f"{len(all_first)} first odd clearance heights agree with independent forward walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
@@ -299,6 +326,7 @@ def main() -> None:
         self_test_rank_thresholds()
         self_test_rank_closures()
         self_test_rank_outlets()
+        self_test_rank_clearances()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")
