@@ -2328,6 +2328,15 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.rank_clearance_mod18_two
 #print axioms JosephusPeakBridge.rank_clearance_mod24_twenty
 #print axioms JosephusPeakBridge.explicit_clearance_class_count
+#print axioms JosephusPeakBridge.forward_closed_component_iff
+#print axioms JosephusPeakBridge.trunk_component_iff_rank_component
+#print axioms JosephusPeakBridge.deleted_rank_vertex_attachment_iff
+#print axioms JosephusPeakBridge.reaches_one_iff_trunk_coverage
+#print axioms JosephusPeakBridge.rank_smaller_iff_trunk_or_attached_leaf
+#print axioms JosephusPeakBridge.trunk_label_needed_at_ten
+#print axioms JosephusPeakBridge.trunk_covered_of_actual_descent
+#print axioms JosephusPeakBridge.reaches_one_iff_trunk_residual_after_six_step
+#print axioms JosephusPeakBridge.trunk_residual_class_count
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -170,6 +170,31 @@ def rank_jump_caps(seed: int, initial: int, limit: int) -> tuple[list[int], int 
     return caps, None
 
 
+def rank_trunk_labels(height: int) -> dict[int, tuple[int, int]]:
+    """Retained component minimum and minimum with its attached leaf labels."""
+    parent = {v: v for v in range(1, height + 1, 2) if v % 3}
+
+    def root(v: int) -> int:
+        while v != parent[v]:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    leaves: dict[int, int] = {}
+    for _, left, right in admitted_rank_edges(height):
+        if left % 3 == 0:
+            assert left not in leaves
+            leaves[left] = right
+        else:
+            a, b = sorted((root(left), root(right)))
+            parent[b] = a
+    labels = {v: v for v, p in parent.items() if v == p}
+    for leaf, neighbour in leaves.items():
+        r = root(neighbour)
+        labels[r] = min(labels[r], leaf)
+    return {v: (r, labels[r]) for v in parent for r in (root(v),)}
+
+
 def oracle_floor(seed: int, height: int) -> int:
     """Independent small-case check: forward walks only, no graph unions."""
     left = bounded_walk(seed, height)
@@ -344,32 +369,55 @@ def self_test_explicit_rank_clearances() -> None:
     print(f"{cases} explicit rank clearances agree at both boundaries with forward walks")
 
 
+def self_test_rank_trunk() -> None:
+    cases = 0
+    for h in range(1, 131):
+        labels = rank_trunk_labels(h)
+        walks = {x: set(bounded_walk(x, h)) for x in range(1, h + 1, 2)}
+        for x, (retained, full) in labels.items():
+            match = [w for w, walk in walks.items() if walk & walks[x]]
+            assert retained == min(w for w in match if w % 3), (h, x, retained)
+            assert full == min(match), (h, x, full)
+            cases += 1
+    assert rank_trunk_labels(9)[5] == (5, 5)
+    assert rank_trunk_labels(10)[5] == (5, 3)
+    print(f"{cases} pruned component minima and attached labels agree with forward walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
     parser.add_argument("limit", nargs="?", type=int)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--outlet", action="store_true", help="inspect the seed at the given height")
+    parser.add_argument("--trunk", action="store_true", help="compare a retained odd seed with and without leaf labels")
     parser.add_argument("--cycles", metavar="HEIGHT", type=int)
     args = parser.parse_args()
     if args.cycles is not None:
-        if args.seed is not None or args.limit is not None or args.self_test or args.outlet or args.cycles < 1:
+        if args.seed is not None or args.limit is not None or args.self_test or args.outlet or args.trunk or args.cycles < 1:
             parser.error("--cycles requires a positive HEIGHT and no other arguments")
         for height, source in rank_closures(args.cycles):
             print(f"closing rank {source + 1}: odd departure {source}, peak {height}")
         return
-    if args.self_test and not args.outlet and args.seed is None and args.limit is None:
+    if args.self_test and not args.outlet and not args.trunk and args.seed is None and args.limit is None:
         self_test()
         self_test_rank_thresholds()
         self_test_rank_closures()
         self_test_rank_outlets()
         self_test_rank_clearances()
         self_test_explicit_rank_clearances()
+        self_test_rank_trunk()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")
     if not 1 <= args.seed <= args.limit:
         parser.error("expected 1 <= SEED <= LIMIT")
+    if args.trunk:
+        if args.outlet or args.seed % 2 == 0 or args.seed % 3 == 0:
+            parser.error("--trunk requires an odd seed not divisible by 3 and no --outlet")
+        retained, full = rank_trunk_labels(args.limit)[args.seed]
+        print(f"retained minimum {retained}, minimum with leaf labels {full}")
+        return
     if args.outlet:
         outlet = find_rank_outlet(args.seed, args.limit)
         if outlet is None:

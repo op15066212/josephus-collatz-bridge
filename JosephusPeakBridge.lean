@@ -1545,4 +1545,311 @@ theorem explicit_clearance_class_count :
 
 end TwoLeaderTransfer
 
+section Trunk
+
+/-- In a deterministic partial graph, a forward-closed subset keeps
+the exact weak connectivity relation on its vertices. A weak path may
+use deleted vertices, but its common forward continuation never does. -/
+theorem forward_closed_component_iff {α : Type*} {r : α → α → Prop}
+    (det : Relator.RightUnique r) {P : α → Prop}
+    (closed : ∀ {a b}, P a → r a b → P b) (x y : Subtype P) :
+    Relation.EqvGen (fun (a b : Subtype P) => r a.val b.val) x y ↔
+      Relation.EqvGen r x.val y.val := by
+  have localDet : Relator.RightUnique (fun (a b : Subtype P) => r a.val b.val) :=
+    fun _ _ _ h k => Subtype.ext (det h k)
+  rw [zigzag_iff_common_future localDet,zigzag_iff_common_future det]
+  have forget {x y : Subtype P}
+      (h : Relation.ReflTransGen (fun (a b : Subtype P) => r a.val b.val) x y) :
+      Relation.ReflTransGen r x.val y.val := by
+    induction h with
+    | refl => exact .refl
+    | tail _ edge ih => exact ih.tail edge
+  have lift {u : α} (x : Subtype P) (h : Relation.ReflTransGen r x.val u) :
+      ∃ z : Subtype P, z.val=u ∧
+        Relation.ReflTransGen (fun (a b : Subtype P) => r a.val b.val) x z := by
+    induction h with
+    | refl => exact ⟨x,rfl,.refl⟩
+    | @tail b c _ edge ih =>
+      obtain ⟨w,eq,walk⟩ := ih
+      have bw := w.property
+      rw [eq] at bw
+      exact ⟨⟨c,closed bw edge⟩,rfl,walk.tail (by change r w.val c; rwa [eq])⟩
+  constructor
+  · rintro ⟨z,h,k⟩
+    exact ⟨z.val,forget h,forget k⟩
+  · rintro ⟨u,h,k⟩
+    obtain ⟨a,ae,p⟩ := lift x h
+    obtain ⟨b,be,q⟩ := lift y k
+    have eq : a=b := Subtype.ext (ae.trans be.symm)
+    exact ⟨a,p,eq.symm ▸ q⟩
+
+theorem odd_anchor_not_mod_three {n : Nat} (pos : 0<n) (nt : n%3≠0) :
+    oddAnchor n%3≠0 := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    rcases Nat.mod_two_eq_zero_or_one n with e|o
+    · rw [anchor_even pos e]
+      exact ih (n/2) (by omega) (by omega) (by omega)
+    · simpa only [oddAnchor_odd o] using nt
+
+private theorem rank_edge_right_unique {H : Nat} :
+    Relator.RightUnique (@RankEdge H) := by
+  rintro a b c ⟨j,_,h,jb⟩ ⟨k,_,l,kc⟩
+  rw [oddAnchor_odd (by omega)] at h l
+  have jk : j=k := by omega
+  rw [jk] at jb
+  exact Subtype.ext (Subtype.ext (jb.trans kc.symm))
+
+private theorem rank_edge_target_not_mod_three {H : Nat} {a b : OddPeakState H}
+    (h : RankEdge a b) : b.val.val%3≠0 := by
+  obtain ⟨j,_,_,eq⟩ := h
+  rw [eq,seat_even_rank]
+  exact odd_anchor_not_mod_three (by omega) (by omega)
+
+/-- Retain the odd vertices not divisible by 3. Each deleted vertex
+has no incoming rank edge and at most one outgoing edge. -/
+def RankTrunk (H : Nat) := {x : OddPeakState H // x.val.val%3≠0}
+
+def TrunkEdge {H : Nat} (a b : RankTrunk H) : Prop := RankEdge a.val b.val
+
+theorem trunk_component_iff_rank_component {H : Nat} (a b : RankTrunk H) :
+    Relation.EqvGen TrunkEdge a b ↔ Relation.EqvGen RankEdge a.val b.val :=
+  forward_closed_component_iff rank_edge_right_unique
+    (fun _ e => rank_edge_target_not_mod_three e) a b
+
+theorem trunk_component_iff_peak_component {H : Nat} (a b : RankTrunk H) :
+    Relation.EqvGen TrunkEdge a b ↔ Relation.EqvGen PeakEdge a.val.val b.val.val := by
+  rw [trunk_component_iff_rank_component,peak_component_iff_josephus_rank,
+    core_of_odd a.val,core_of_odd b.val]
+
+/-- A deleted leaf belongs to a retained component exactly through
+its one admitted outgoing edge. Thus such leaves may be tracked as
+labels on retained components, never as bridges between them. -/
+theorem deleted_rank_vertex_attachment_iff {H : Nat} (a : OddPeakState H)
+    (div : a.val.val%3=0) (b : RankTrunk H) :
+    Relation.EqvGen RankEdge a b.val ↔
+      ∃ c : RankTrunk H, RankEdge a c.val ∧ Relation.EqvGen TrunkEdge c b := by
+  constructor
+  · intro h
+    obtain ⟨z,az,bz⟩ := (zigzag_iff_common_future rank_edge_right_unique a b.val).1 h
+    have zt : z.val.val%3≠0 := by
+      induction bz with
+      | refl => exact b.property
+      | tail _ e _ => exact rank_edge_target_not_mod_three e
+    rcases Relation.ReflTransGen.cases_head az with eq|⟨c,ac,cz⟩
+    · exact (zt (eq ▸ div)).elim
+    · let cp : RankTrunk H := ⟨c,rank_edge_target_not_mod_three ac⟩
+      exact ⟨cp,ac,(trunk_component_iff_rank_component cp b).2
+        ((zigzag_iff_common_future rank_edge_right_unique c b.val).2 ⟨z,cz,bz⟩)⟩
+  · rintro ⟨c,ac,cb⟩
+    exact .trans _ _ _ (.rel _ _ ac) ((trunk_component_iff_rank_component c b).1 cb)
+
+/-- A smaller-source certificate using only retained starting vertices. -/
+def TrunkCovered (n : Nat) : Prop :=
+  ∃ (H : Nat) (a b : RankTrunk H), a.val.val.val=n ∧ b.val.val.val<n ∧
+    Relation.EqvGen TrunkEdge a b
+
+private theorem finite_prefix_has_height {n : Nat} (pos : 0<n) (t : Nat) :
+    ∃ H, ∀ i≤t, 0<citer i n ∧ citer i n≤H := by
+  induction t with
+  | zero =>
+    refine ⟨n,fun i hi => ?_⟩
+    rw [show i=0 by omega]
+    exact ⟨pos,Nat.le_refl n⟩
+  | succ t ih =>
+    obtain ⟨H,old⟩ := ih
+    refine ⟨max H (citer (t+1) n),fun i hi => ⟨orbitPositive pos i,?_⟩⟩
+    by_cases ht : i≤t
+    · exact (old i ht).2.trans (Nat.le_max_left _ _)
+    · exact (show i=t+1 by omega) ▸ Nat.le_max_right H (citer (t+1) n)
+
+theorem reaches_one_iff_trunk_coverage :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, 1<n → n%2=1 → n%3≠0 → TrunkCovered n := by
+  constructor
+  · intro reach n big odd nt
+    have np : 0<n := by omega
+    obtain ⟨t,ht⟩ := reach n np
+    obtain ⟨H,within⟩ := finite_prefix_has_height np t
+    have nH : n≤H := (within 0 (Nat.zero_le _)).2
+    have oneH : 1≤H := ht ▸ (within t (Nat.le_refl _)).2
+    let a : RankTrunk H := ⟨⟨⟨n,np,nH⟩,odd⟩,nt⟩
+    let b : RankTrunk H :=
+      ⟨⟨⟨1,by decide,oneH⟩,by change 1%2=1; decide⟩,by change 1%3≠0; decide⟩
+    have path : Relation.ReflTransGen PeakEdge a.val.val b.val.val :=
+      (peak_path_iff a.val.val b.val.val).2 ⟨t,ht,within⟩
+    refine ⟨H,a,b,rfl,big,(trunk_component_iff_peak_component a b).2 ?_⟩
+    exact Relation.reflTransGen_le_eqvGen _ _ _ path
+  · intro cover n pos
+    obtain ⟨i,nt⟩ := CollatzBridgeNoMeet.exists_citer_not_mod_three n pos
+    apply CollatzLeastCounterexample.reaches_of_reaches_iter n i
+    have all (x : Nat) : 0<x → x%3≠0 → ∃ t, citer t x=1 := by
+      induction x using Nat.strongRecOn with
+      | ind x ih =>
+        intro xp xt
+        by_cases one : x=1
+        · exact ⟨0,one⟩
+        rcases Nat.mod_two_eq_zero_or_one x with e|o
+        · apply CollatzLeastCounterexample.reaches_of_reaches_iter x 1
+          change ∃ t, citer t (collatz x)=1
+          rw [collatz_even e]
+          exact ih (x/2) (by omega) (by omega) (by omega)
+        · obtain ⟨H,a,b,eq,small,join⟩ := cover x (by omega) o xt
+          have old := (trunk_component_iff_peak_component a b).1 join
+          obtain ⟨j,k,eq',_,_⟩ := (peak_component_iff_common_iterate a.val.val b.val.val).1 old
+          change citer j a.val.val.val=citer k b.val.val.val at eq'
+          rw [eq] at eq'
+          exact CollatzBridgeNoMeet.reaches_one_of_common_iterate _ _ _ _ eq'
+            (ih b.val.val.val small b.val.val.property.1 b.property)
+    exact all _ (orbitPositive pos i) nt
+
+/-- To preserve the original minimum, a deleted leaf contributes its
+own label at its neighbour. Discarding these labels would in general
+lose smaller-source certificates even though connectivity is exact. -/
+theorem rank_smaller_iff_trunk_or_attached_leaf {H : Nat} (a : RankTrunk H) :
+    (∃ w : OddPeakState H, w.val.val<a.val.val.val ∧ Relation.EqvGen RankEdge a.val w) ↔
+      (∃ b : RankTrunk H, b.val.val.val<a.val.val.val ∧ Relation.EqvGen TrunkEdge a b) ∨
+      (∃ w : OddPeakState H, w.val.val<a.val.val.val ∧ w.val.val%3=0 ∧
+        ∃ b : RankTrunk H, RankEdge w b.val ∧ Relation.EqvGen TrunkEdge b a) := by
+  constructor
+  · rintro ⟨w,small,edge⟩
+    by_cases zero : w.val.val%3=0
+    · exact Or.inr ⟨w,small,zero,(deleted_rank_vertex_attachment_iff w zero a).1 (.symm _ _ edge)⟩
+    · let b : RankTrunk H := ⟨w,zero⟩
+      exact Or.inl ⟨b,small,(trunk_component_iff_rank_component a b).2 edge⟩
+  · rintro (⟨b,small,h⟩|⟨w,small,zero,h⟩)
+    · exact ⟨b.val,small,(trunk_component_iff_rank_component a b).1 h⟩
+    · exact ⟨w,small,.symm _ _ ((deleted_rank_vertex_attachment_iff w zero a).2 h)⟩
+
+/-- The direct drop still works when both sources must be retained. -/
+theorem trunk_covered_mod_four_one {x : Nat} (big : 1<x) (h : x%4=1) (xt : x%3≠0) :
+    TrunkCovered x := by
+  let H := 3*x+1
+  let a : RankTrunk H := ⟨⟨⟨x,by omega,by dsimp [H]; omega⟩,by change x%2=1; omega⟩,xt⟩
+  let u : PeakState H := ⟨(3*x+1)/4,by omega,by dsimp [H]; omega⟩
+  have ut : u.val%3≠0 := by change ((3*x+1)/4)%3≠0; omega
+  let b : RankTrunk H := ⟨core u,odd_anchor_not_mod_three u.property.1 ut⟩
+  let c : PeakState H := ⟨3*x+1,by omega,Nat.le_refl _⟩
+  let d : PeakState H := ⟨(3*x+1)/2,by omega,by dsimp [H]; omega⟩
+  have ac : PeakEdge a.val.val c := by change collatz x=3*x+1; exact collatz_odd (by omega)
+  have cd : PeakEdge c d := by change collatz (3*x+1)=(3*x+1)/2; exact collatz_even (by omega)
+  have du : PeakEdge d u := by
+    change collatz ((3*x+1)/2)=(3*x+1)/4
+    rw [collatz_even (by omega)]
+    omega
+  have down := (oddAnchor_spec u.property.1).2.1
+  change oddAnchor ((3*x+1)/4)≤(3*x+1)/4 at down
+  refine ⟨H,a,b,rfl,by change oddAnchor ((3*x+1)/4)<x; omega,?_⟩
+  exact (trunk_component_iff_peak_component a b).2
+    (.trans _ _ _ (.rel _ _ ac) (.trans _ _ _ (.rel _ _ cd)
+      (.trans _ _ _ (.rel _ _ du) (to_core u))))
+
+/-- A two-step odd predecessor stays in the trunk unless x mod 18
+is 5. The missing case is a genuine lost label, not a lost edge
+between two retained vertices. -/
+theorem trunk_covered_mod_three_two {x : Nat} (odd : x%2=1) (m : x%3=2) (nt : x%18≠5) :
+    TrunkCovered x := by
+  let w := (2*x-1)/3
+  have eq : 3*w+1=2*x := by dsimp only [w]; omega
+  have wt : w%3≠0 := by omega
+  let H := 2*x
+  let a : RankTrunk H := ⟨⟨⟨x,by omega,by dsimp [H]; omega⟩,odd⟩,by change x%3≠0; omega⟩
+  let b : RankTrunk H := ⟨⟨⟨w,by omega,by dsimp [H]; omega⟩,by change w%2=1; omega⟩,wt⟩
+  let c : PeakState H := ⟨2*x,by omega,Nat.le_refl _⟩
+  have bc : PeakEdge b.val.val c := (collatz_odd (by change w%2=1; omega)).trans eq
+  have ca : PeakEdge c a.val.val := by change collatz (2*x)=x; rw [collatz_even (by omega)]; omega
+  exact ⟨H,a,b,rfl,by change w<x; omega,
+    (trunk_component_iff_peak_component a b).2 (.symm _ _ (.trans _ _ _ (.rel _ _ bc) (.rel _ _ ca)))⟩
+
+/-- A direct fixed-seed reduction, not a statement about the
+proportion of rank indices. Only four of the 36 residues remain
+before applying any stronger independent coverage certificates. -/
+theorem reaches_one_iff_trunk_residual_coverage :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, n%12=7 ∨ n%36=23 → TrunkCovered n := by
+  rw [reaches_one_iff_trunk_coverage]
+  constructor
+  · intro all n res
+    exact all n (by omega) (by omega) (by omega)
+  · intro residual n big odd nt
+    by_cases h : n%4=1
+    · exact trunk_covered_mod_four_one big h nt
+    by_cases m : n%3=2 ∧ n%18≠5
+    · exact trunk_covered_mod_three_two odd m.1 m.2
+    exact residual n (by omega)
+
+/-- At cap 10, leaf 3 is a smaller source for 5. Pruning its edge
+does not lose retained connectivity, but dropping the leaf label
+would incorrectly lose this smaller-source certificate. -/
+theorem trunk_label_needed_at_ten :
+    OddClearedAt 5 10 ∧
+    ¬ ∃ b : RankTrunk 10, b.val.val.val<5 ∧ Relation.EqvGen TrunkEdge
+      (⟨⟨⟨5,by decide,by decide⟩,by decide⟩,by decide⟩ : RankTrunk 10) b := by
+  refine ⟨(odd_clearance_height_mod_three_two (by decide) (by decide) (by decide)).2 (by decide),?_⟩
+  have all (a b : RankTrunk 10) (e : TrunkEdge a b) : a.val.val.val=1 ∧ b.val.val.val=1 := by
+    obtain ⟨k,cap,ha,hb⟩ := e
+    rw [seat_even_rank] at cap hb
+    have casesK : k=0 ∨ k=1 := by omega
+    rcases casesK with rfl|rfl
+    · have one : oddAnchor 1=1 := oddAnchor_odd (by decide)
+      have two : oddAnchor 2=1 := by
+        change oddAnchor (2*1)=1
+        rw [oddAnchor_double (by decide),one]
+      exact ⟨ha.trans one,hb.trans two⟩
+    · have v : a.val.val.val=3 := ha.trans (oddAnchor_odd (by decide))
+      have div : a.val.val.val%3=0 := by rw [v]
+      exact (a.property div).elim
+  have keep {a b : RankTrunk 10} (h : Relation.EqvGen TrunkEdge a b) :
+      (a.val.val.val=5 ↔ b.val.val.val=5) := by
+    induction h with
+    | rel a b e =>
+      obtain ⟨x,y⟩ := all a b e
+      rw [x,y]
+    | refl _ => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ p q => exact p.trans q
+  rintro ⟨b,lt,h⟩
+  have eq := (keep h).1 rfl
+  omega
+
+/-- Any actual descent of a retained seed produces a retained
+certificate. Reusable for independent descent lemmas: no bound on
+the prefix and no convergence claim for the witness is needed. -/
+theorem trunk_covered_of_actual_descent {n t : Nat} (odd : n%2=1) (nt : n%3≠0)
+    (drop : citer t n<n) : TrunkCovered n := by
+  have pos : 0<n := by omega
+  obtain ⟨H,within⟩ := finite_prefix_has_height pos t
+  let a : RankTrunk H := ⟨⟨⟨n,pos,(within 0 (Nat.zero_le _)).2⟩,odd⟩,nt⟩
+  let y : PeakState H := ⟨citer t n,(within t (Nat.le_refl _)).1,(within t (Nat.le_refl _)).2⟩
+  have yt : y.val%3≠0 := CollatzBridgeNoMeet.citer_preserves_not_mod_three t n nt
+  let b : RankTrunk H := ⟨core y,odd_anchor_not_mod_three y.property.1 yt⟩
+  have path : Relation.ReflTransGen PeakEdge a.val.val y := (peak_path_iff a.val.val y).2 ⟨t,rfl,within⟩
+  have le := (oddAnchor_spec y.property.1).2.1
+  refine ⟨H,a,b,rfl,le.trans_lt drop,(trunk_component_iff_peak_component a b).2 ?_⟩
+  exact .trans _ _ _ (Relation.reflTransGen_le_eqvGen _ _ _ path) (to_core y)
+
+/-- After reusing the established six-step descent, the residual
+retained-seed target consists of twelve classes modulo 144. -/
+theorem reaches_one_iff_trunk_residual_after_six_step :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, (n%12=7 ∨ n%36=23) → n%16≠3 → TrunkCovered n := by
+  rw [reaches_one_iff_trunk_residual_coverage]
+  constructor
+  · intro h n res _
+    exact h n res
+  · intro h n res
+    by_cases e : n%16=3
+    · have eq : n=16*(n/16)+3 := by omega
+      have drop : citer 6 n<n := by
+        conv => lhs; rw [eq]
+        exact (citer_six_sixteen_mul_add_three_lt (n/16)).trans_le (by omega)
+      exact trunk_covered_of_actual_descent (by omega) (by omega) drop
+    · exact h n res e
+
+theorem trunk_residual_class_count :
+    ((List.range 144).filter (fun n =>
+      decide ((n%12=7 ∨ n%36=23) ∧ n%16≠3))).length=12 := by decide
+
+end Trunk
+
 end JosephusPeakBridge
