@@ -72,7 +72,7 @@ def first_peak(seed: int, limit: int) -> Witness | None:
     return None
 
 
-def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int, int]]:
+def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None]]:
     """Independent compressed scan from the original seats of actual survivors."""
     parent = {v: v for v in range(1, limit + 1, 2)}
 
@@ -90,15 +90,29 @@ def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int,
     rank = 0
     start = odd_core(seed)
     for h in range(1, limit + 1):
+        closed = None
         if h % 2 == 0:
             seat = h // 2
             if seat % 3 != 0:
                 rank += 1
                 if rank % 2 == 0:
                     a, b = sorted((root(rank - 1), root(odd_core(seat))))
-                    parent[b] = a
+                    if a == b:
+                        closed = rank - 1
+                    else:
+                        parent[b] = a
         if h >= seed:
-            yield h, root(start)
+            yield h, root(start), closed
+
+
+def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int, int]]:
+    for height, floor, _ in rank_sweep(seed, limit):
+        yield height, floor
+
+
+def rank_closures(limit: int) -> list[tuple[int, int]]:
+    """Return (peak, odd departure) for each closure, including the 1-loop."""
+    return [(h, x) for h, _, x in rank_sweep(1, limit) if x is not None]
 
 
 def oracle_floor(seed: int, height: int) -> int:
@@ -175,18 +189,44 @@ def self_test_rank_thresholds() -> None:
     print(f"{cases} further rank threshold checks agree with forward walks")
 
 
+def self_test_rank_closures() -> None:
+    def returns_under_cap(start: int, cap: int) -> bool:
+        seen = {start}
+        next_value = step(start)
+        while next_value <= cap and next_value not in seen:
+            seen.add(next_value)
+            next_value = step(next_value)
+        return next_value == start
+
+    for limit in (1, 3, 4, 5, 22, 100, 3100):
+        closures = rank_closures(limit)
+        oracle = [(3 * x + 1, x) for x in range(1, (limit - 1) // 3 + 1, 2)
+                  if returns_under_cap(x, 3 * x + 1)]
+        assert closures == oracle
+        assert closures == ([(4, 1)] if limit >= 4 else []), (limit, closures)
+    print("7 cycle sweep limits agree with independent forward return tests")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
     parser.add_argument("limit", nargs="?", type=int)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--cycles", metavar="HEIGHT", type=int)
     args = parser.parse_args()
+    if args.cycles is not None:
+        if args.seed is not None or args.limit is not None or args.self_test or args.cycles < 1:
+            parser.error("--cycles requires a positive HEIGHT and no other arguments")
+        for height, source in rank_closures(args.cycles):
+            print(f"closing rank {source + 1}: odd departure {source}, peak {height}")
+        return
     if args.self_test and args.seed is None and args.limit is None:
         self_test()
         self_test_rank_thresholds()
+        self_test_rank_closures()
         return
     if args.self_test or args.seed is None or args.limit is None:
-        parser.error("give SEED LIMIT, or --self-test")
+        parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")
     if not 1 <= args.seed <= args.limit:
         parser.error("expected 1 <= SEED <= LIMIT")
     result = first_peak(args.seed, args.limit)

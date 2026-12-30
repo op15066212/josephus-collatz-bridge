@@ -2296,6 +2296,13 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.josephus_rank_threshold_mod36_31
 #print axioms JosephusPeakBridge.josephus_rank_threshold_later
 #print axioms JosephusPeakBridge.josephus_rank_at_four_times_iff
+#print axioms JosephusPeakBridge.rank_closes_iff_bounded_return
+#print axioms JosephusPeakBridge.closing_rank_on_bounded_return
+#print axioms JosephusPeakBridge.rank_closes_iff_nontrivial_return_at_height
+#print axioms JosephusPeakBridge.bounded_seed_reaches_one_or_visits_closing_rank
+#print axioms JosephusPeakBridge.reaches_one_of_bounded_of_rank_sweep_clear
+#print axioms JosephusPeakBridge.rank_closes_one
+#print axioms JosephusPeakBridge.rank_not_closes_of_mod_four_three
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff
