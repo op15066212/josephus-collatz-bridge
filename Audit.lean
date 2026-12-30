@@ -2405,6 +2405,10 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.reaches_one_iff_adaptive_binary_residual
 #print axioms JosephusTrunkReplay.odd_front_refined_slots_unique
 #print axioms JosephusTrunkReplay.adaptive_binary_distinguishes_fixed_seeds
+#print axioms JosephusTrunkReplay.affine_join_search_sound
+#print axioms JosephusTrunkReplay.adaptive_join_hit_covers
+#print axioms JosephusTrunkReplay.reaches_one_iff_adaptive_join_residual
+#print axioms JosephusTrunkReplay.adaptive_join_not_by_descent_example
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

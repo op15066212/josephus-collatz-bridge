@@ -1502,4 +1502,133 @@ theorem adaptive_binary_distinguishes_fixed_seeds :
 
 end AdaptiveBinaryFront
 
+section AdaptiveJoin
+
+/-- The source tag is stable for all parameters. The target tag is
+checked separately on the actual seed, so its binary modulus need
+not be divisible by three. -/
+private def taggedJoinCheck (c : Certificate) : Bool :=
+  decide (c.small.slope%6=0 ∧ c.small.offset%2=1 ∧ c.small.offset%3≠0) && c.check
+
+private theorem taggedJoinCheck_sound {c : Certificate} (checked : taggedJoinCheck c=true)
+    (q : Nat) (odd : c.large.eval q%2=1) (tag : c.large.eval q%3≠0) :
+    TrunkCovered (c.large.eval q) := by
+  simp only [taggedJoinCheck, Bool.and_eq_true] at checked
+  obtain ⟨hs,ho,ht⟩ := of_decide_eq_true checked.1
+  obtain ⟨_,smaller,_,meet⟩ := c.sound checked.2 q
+  have div : (c.small.slope*q)%6=0 := by
+    rw [Nat.mul_mod,hs,Nat.zero_mul,Nat.zero_mod]
+  apply trunk_covered_of_actual_meeting odd tag _ _ smaller meet
+  · unfold Form.eval
+    omega
+  · unfold Form.eval
+    omega
+
+/-- Search backwards with separate budgets. Only whole affine
+predecessors are proposed; every successful result passes the
+independent forward replay of both words. -/
+private def inverseTaggedJoin (start : Form) (left : List Bool) :
+    Nat → Nat → Form → List Bool → Bool
+  | 0, _, f, right => taggedJoinCheck ⟨start,f,left,right⟩
+  | fuel+1, odds, f, right =>
+    taggedJoinCheck ⟨start,f,left,right⟩ ||
+      match odds with
+      | 0 => false
+      | k+1 =>
+        if start.slope * 3^(k+1) < f.slope then false
+        else
+          (decide (f.slope%6=0 ∧ f.offset%6=4) &&
+            inverseTaggedJoin start left fuel k (proposesPredecessor f true) (true::right)) ||
+            inverseTaggedJoin start left fuel (k+1) (proposesPredecessor f false) (false::right)
+
+private theorem inverse_tagged_join_sound (start : Form) (left : List Bool)
+    (fuel odds : Nat) (f : Form) (right : List Bool)
+    (hit : inverseTaggedJoin start left fuel odds f right=true)
+    (q : Nat) (odd : start.eval q%2=1) (tag : start.eval q%3≠0) :
+    TrunkCovered (start.eval q) := by
+  induction fuel generalizing odds f right with
+  | zero => exact taggedJoinCheck_sound (c:=⟨start,f,left,right⟩) hit q odd tag
+  | succ fuel ih =>
+    simp only [inverseTaggedJoin, Bool.or_eq_true] at hit
+    rcases hit with own|later
+    · exact taggedJoinCheck_sound (c:=⟨start,f,left,right⟩) own q odd tag
+    · cases odds with
+      | zero => simp at later
+      | succ k =>
+        dsimp only at later
+        split at later
+        · simp at later
+        · simp only [Bool.or_eq_true,Bool.and_eq_true] at later
+          rcases later with ⟨_,a⟩|b
+          · exact ih _ _ _ a
+          · exact ih _ _ _ b
+
+/-- Follow the actual affine forward branch and look for a separately
+checked smaller source at each checkpoint. -/
+def affineJoinSearch (start : Form) (sourceOdd sourceFuel : Nat) :
+    Nat → Form → List Bool → Bool
+  | 0, f, left => inverseTaggedJoin start left sourceFuel sourceOdd f []
+  | fuel+1, f, left =>
+    inverseTaggedJoin start left sourceFuel sourceOdd f [] ||
+      let bit := decide (f.offset%2=1)
+      match f.step bit with
+      | none => false
+      | some g => affineJoinSearch start sourceOdd sourceFuel fuel g (left++[bit])
+
+theorem affine_join_search_sound (start : Form) (B S A : Nat) (f : Form) (left : List Bool)
+    (hit : affineJoinSearch start B S A f left=true)
+    (q : Nat) (odd : start.eval q%2=1) (tag : start.eval q%3≠0) :
+    TrunkCovered (start.eval q) := by
+  induction A generalizing f left with
+  | zero => exact inverse_tagged_join_sound start left S B f [] hit q odd tag
+  | succ A ih =>
+    simp only [affineJoinSearch,Bool.or_eq_true] at hit
+    rcases hit with now|later
+    · exact inverse_tagged_join_sound start left S B f [] now q odd tag
+    · split at later
+      · simp at later
+      · exact ih _ _ later
+
+/-- A hit for a binary class depends only on its residue. Target
+retention still comes from the older triadic front. -/
+def AdaptiveJoinHit (n : Nat) : Prop :=
+  let f : Form := ⟨262144,n%262144⟩
+  affineJoinSearch f 7 17 64 f []=true
+
+theorem adaptive_join_hit_covers {n : Nat} (old : AdaptiveBinaryResidual n)
+    (hit : AdaptiveJoinHit n) : TrunkCovered n := by
+  obtain ⟨bi,tri⟩ := (seven_odd_front_factorizes n).1 old.1.1.1.1
+  have odd : n%2=1 := by have := bi.1; omega
+  have tag : n%3≠0 := by rcases tri.1 with h|h <;> omega
+  let f : Form := ⟨262144,n%262144⟩
+  have eq : f.eval (n/262144)=n := Nat.div_add_mod n 262144
+  simpa only [eq] using affine_join_search_sound f 7 17 64 f [] hit (n/262144)
+    (eq.symm ▸ odd) (eq.symm ▸ tag)
+
+def AdaptiveJoinResidual (n : Nat) : Prop := AdaptiveBinaryResidual n ∧ ¬AdaptiveJoinHit n
+
+theorem reaches_one_iff_adaptive_join_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, AdaptiveJoinResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_adaptive_binary_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro h n r
+    by_cases hit : AdaptiveJoinHit n
+    · exact adaptive_join_hit_covers r hit
+    · exact h n ⟨r,hit⟩
+
+/-- Same binary resolution: a genuine join succeeds even though the
+earlier descent screen and descent through the meeting both fail. -/
+theorem adaptive_join_not_by_descent_example :
+    refineBinaryHit 64 895 5 8192=false ∧ AdaptiveJoinHit 895 ∧
+      citer 15 895=7654 ∧ citer 12 671=7654 ∧
+      ∀ t≤15, 895≤citer t 895 := by
+  refine ⟨by decide,by unfold AdaptiveJoinHit; decide,by decide,by decide,?_⟩
+  intro t ht
+  have flags : (List.range 16).all (fun t => decide (895≤citer t 895))=true := by decide
+  exact of_decide_eq_true (List.all_eq_true.mp flags t (List.mem_range.mpr (by omega)))
+
+end AdaptiveJoin
+
 end JosephusTrunkReplay

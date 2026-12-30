@@ -414,6 +414,43 @@ def check_forward_screen() -> None:
         y = step(y)
     print("3156 refined binary classes; 3681 independent standard-step walks")
 
+    def inverse_join(a, b, root, left, odds, fuel, right=""):
+        if (0 < b < root and a <= m and a % 6 == 0 and b % 2 and b % 3
+                and len(left) != len(right)):
+            return a, b, right
+        if not odds or not fuel or a > m * 3**odds:
+            return None
+        if a % 6 == 0 and b % 6 == 4:
+            out = inverse_join(a // 3, (b - 1) // 3, root, left, odds - 1, fuel - 1, "1" + right)
+            if out is not None:
+                return out
+        return inverse_join(2 * a, 2 * b, root, left, odds, fuel - 1, "0" + right)
+
+    certificates = {}
+    for r in sorted(remain):
+        a, b, left = m, r, ""
+        for _ in range(65):
+            out = inverse_join(a, b, r, left, 7, 17)
+            if out is not None:
+                c, d, right = out
+                assert right.count("1") <= 7 and len(right) <= 17
+                assert len(left) != len(right)
+                for q in (0, 1, 7):
+                    n, w = m * q + r, c * q + d
+                    assert 0 < w < n and w % 2 and w % 3
+                    assert walk(n, left) == walk(w, right) == a * q + b
+                certificates[r] = (left, right)
+                break
+            if a % 2:
+                break
+            left += str(b % 2)
+            a, b = (3 * a, 3 * b + 1) if b % 2 else (a // 2, b // 2)
+    assert len(certificates) == 736 and len(certificates) * len(tslots) == 1714880
+    assert (len(remain) - len(certificates)) * len(tslots) == 12852280
+    assert certificates[895] == ("101010101010100", "101010101001")
+    assert walk(895, certificates[895][0]) == walk(671, certificates[895][1]) == 7654
+    print("736 new join classes; 2208 independently replayed pairs")
+
 
 if __name__ == "__main__":
     main()
