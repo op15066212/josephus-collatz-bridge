@@ -1,5 +1,7 @@
 # 主题 18：找出范围的尽头
 
+[文档 D00104](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00104) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-18) · [站内阅读 D00104](../../index.html#D00104)
 
 ## 主题介绍

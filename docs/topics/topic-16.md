@@ -1,5 +1,7 @@
 # 主题 16：一步记一位
 
+[文档 D00102](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00102) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-16) · [站内阅读 D00102](../../index.html#D00102)
 
 ## 主题介绍

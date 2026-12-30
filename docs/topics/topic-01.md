@@ -1,5 +1,7 @@
 # 主题 1：找走法相同的数
 
+[文档 D00087](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00087) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-1) · [站内阅读 D00087](../../index.html#D00087)
 
 ## 主题介绍

@@ -1,5 +1,7 @@
 # 主题 40：有多少数能从更小的起点到达？
 
+[文档 D00126](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00126) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-40) · [站内阅读 D00126](../../index.html#D00126)
 
 ## 主题介绍

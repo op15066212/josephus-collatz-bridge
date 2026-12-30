@@ -1,5 +1,7 @@
 # 主题 26：只查一个长度的高度判据
 
+[文档 D00112](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00112) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-26) · [站内阅读 D00112](../../index.html#D00112)
 
 ## 主题介绍

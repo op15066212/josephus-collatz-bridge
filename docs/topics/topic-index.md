@@ -1,5 +1,7 @@
 # 数学成果：主题文章目录
 
+[文档 D00138](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00138) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [返回成果总榜](../../index.html#rank) · [公开文档索引](../../documents.html) · [研究登记与排序](../ResearchRegister.md)
 
 这里有 51 篇独立 Markdown，每篇按主题介绍问题、现有结论、主题下的登记成果和仍未解决的缺口。同一结论的证明、复算与回执不另算成果。首轮文章以公开总榜与公开成果登记为依据，没有引入私有材料。

@@ -1,5 +1,7 @@
 # 主题 21：一口气算很多步
 
+[文档 D00107](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00107) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-21) · [站内阅读 D00107](../../index.html#D00107)
 
 ## 主题介绍

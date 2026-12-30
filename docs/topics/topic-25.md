@@ -1,5 +1,7 @@
 # 主题 25：整数轨道的重置—旋转—高度理论
 
+[文档 D00111](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00111) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-25) · [站内阅读 D00111](../../index.html#D00111)
 
 ## 主题介绍

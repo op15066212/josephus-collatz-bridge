@@ -1,5 +1,7 @@
 # 主题 51：固定起点的短返回切点与下降期限障碍
 
+[文档 D00137](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00137) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-51) · [站内阅读 D00137](../../index.html#D00137)
 
 ## 主题介绍

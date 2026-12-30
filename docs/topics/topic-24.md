@@ -1,5 +1,7 @@
 # 主题 24：弄清最基本的变化
 
+[文档 D00110](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00110) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-24) · [站内阅读 D00110](../../index.html#D00110)
 
 ## 主题介绍

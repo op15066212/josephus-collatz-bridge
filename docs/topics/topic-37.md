@@ -1,5 +1,7 @@
 # 主题 37：周期长度指数与约瑟夫纪录界
 
+[文档 D00123](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00123) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-37) · [站内阅读 D00123](../../index.html#D00123)
 
 ## 主题介绍

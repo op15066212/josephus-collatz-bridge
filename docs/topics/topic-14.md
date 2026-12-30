@@ -1,5 +1,7 @@
 # 主题 14：看能不能回到起点
 
+[文档 D00100](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00100) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-14) · [站内阅读 D00100](../../index.html#D00100)
 
 ## 主题介绍

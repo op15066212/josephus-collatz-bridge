@@ -1,5 +1,7 @@
 # 主题 39：同一份约瑟夫账本，能辨认出哪些起点？
 
+[文档 D00125](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00125) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-39) · [站内阅读 D00125](../../index.html#D00125)
 
 ## 主题介绍

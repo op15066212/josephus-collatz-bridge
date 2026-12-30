@@ -1,5 +1,7 @@
 # 主题 23：排除一个不可能的值
 
+[文档 D00109](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00109) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-23) · [站内阅读 D00109](../../index.html#D00109)
 
 ## 主题介绍

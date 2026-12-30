@@ -1,5 +1,7 @@
 # 主题 32：闭路高度的非整倍纪录代价
 
+[文档 D00118](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00118) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-32) · [站内阅读 D00118](../../index.html#D00118)
 
 ## 主题介绍

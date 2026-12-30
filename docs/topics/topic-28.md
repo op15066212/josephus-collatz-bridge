@@ -1,5 +1,7 @@
 # 主题 28：短记录为什么恰有 n+1 种
 
+[文档 D00114](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00114) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-28) · [站内阅读 D00114](../../index.html#D00114)
 
 ## 主题介绍

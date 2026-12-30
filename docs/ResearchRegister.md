@@ -1,5 +1,7 @@
 # 成果登记与排序 v3.0
 
+[文档 D00718](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00718) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topics/topic-index.md) · [研究索引](../RESEARCH.md) · [全榜](../index.html#rank) · [全局对应](GlobalCorrespondence.md) · [来源与假设](../REFERENCES.md)
 
 **范围：** 49 个既有主题沿用编号，新增 #50、#51。既有主题证据仍有效；同一个数学结果在说明、Lean、计算、回执里出现，不另增主题。本表从旧 49 项及其后公开成果补录，包含旧表遗漏的单奇段结果及之后的短返回结果；不是整个工作区或全部文献的穷尽审计。本地仅有、未获公开授权、未核原件的结果不随公开版上传。
@@ -129,6 +131,7 @@
 | M49-SEAT-28 | 49 | 给定目标的最小两段来源判据 | 不再把两段的深度绑成相等。第一次三因子分解唯一确定扩张深度；第二次取最大折叠深度就给出该词族最小来源，从而可精确判断是否严格较小。4699 的非等深来源 4399 不在旧等深筛选内。 | [Lean 最小来源判据](../JosephusSourceBand.lean#L691)、[独立标准步复算](../scripts/check-direct-source-bands.py)；局部定理已核，整合接口与完整 CI 未验，优先权未核。 |
 | M49-SEAT-29 | 49 | 绕到第一步寻找较小来源 | 对奇数 m，检验 4m+1 的两段来源是否小于 m。对所有 k≥0，4647+46656k 通过旧筛选，却与 3263+32768k 在标准步 1 和 16 合流。 | [严格扩大覆盖](../JosephusSourceBand.lean#L777)、[归约](../JosephusSourceBand.lean#L793)、[标准步复算](../scripts/check-direct-source-bands.py)。局部证明与整仓声明审计已过，完整 CI 和优先权待核。 |
 | M49-SEAT-30 | 49 | 较小起点不限步也要等到第九十五步 | 起点 27 在第 95 步首次碰到较小正起点的轨道。对方不限步。任何要求原起点至多走 94 步的统一构造都失败。 | [封闭集证书](../JosephusSourceBand.lean#L811)、[独立复算](../scripts/check-first-smaller-meeting.py)。只排除这种时限，优先权未核。 |
+| M49-SEAT-31 | 49 | 固定两边的步数后哪些起点有较小来源 | 给定两条奇偶前缀，求出所有保持合流的公差对。只固定步数为 1 和 16 时，在三的倍数中恰有 1458k+273 可行，较小来源唯一等于 1024k+191。 | [公差对](../AffineMeeting.lean#L750)、[唯一来源](../AffineMeeting.lean#L876)、[公差必要性](../AffineMeeting.lean#L909)、[正向复算](../scripts/check-meeting-strides.py)。[任意时钟](../JosephusSourceBand.lean#L850)下 256 已充分，1、2、4 各自与原猜想等价，优先权未核。 |
 | M50-CIRCLE-01 | 50 | 桥接定理 | **固定**奇起点有一个有限容量覆盖全部奇态，当且仅当整条标准轨道有界；完整可核验的单圈读数当且仅当最终周期。 | [容量与有界](GlobalCorrespondence.md#2-固定起点容量覆盖等价于整条轨道有界)、[单圈读数](GlobalCorrespondence.md#3-完整单圈读数等价于最终周期) |
 | M50-CIRCLE-02 | 50 | 无条件归约 | 全域收敛等价于逐点最终周期加任意容量排非平凡周期，也可用规范闭字表述；两项义务未证明。 | [全称依赖链](GlobalCorrespondence.md#总命题与尚未接通的桥) |
 | M50-GAP-01 | 50 | 待证 | 不选新起点、不依赖已命中 1，证明每个固定奇起点确有一个有限覆盖容量。 | [已知方向与缺口](GlobalCorrespondence.md#总命题与尚未接通的桥) |

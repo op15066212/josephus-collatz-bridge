@@ -1,5 +1,7 @@
 # 主题 36：闭路相位分支与端点修正
 
+[文档 D00122](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00122) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-36) · [站内阅读 D00122](../../index.html#D00122)
 
 ## 主题介绍

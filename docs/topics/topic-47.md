@@ -1,5 +1,7 @@
 # 主题 47：首降终点能反推出报三末位获胜吗？
 
+[文档 D00133](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00133) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-47) · [站内阅读 D00133](../../index.html#D00133)
 
 ## 主题介绍

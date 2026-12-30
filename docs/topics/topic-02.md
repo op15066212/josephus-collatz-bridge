@@ -1,5 +1,7 @@
 # 主题 2：三步变小
 
+[文档 D00088](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00088) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-2) · [站内阅读 D00088](../../index.html#D00088)
 
 ## 主题介绍

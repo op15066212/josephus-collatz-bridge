@@ -1,5 +1,7 @@
 # 主题 7：从总数倒推明细
 
+[文档 D00093](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00093) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-7) · [站内阅读 D00093](../../index.html#D00093)
 
 ## 主题介绍

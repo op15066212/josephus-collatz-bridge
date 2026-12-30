@@ -1,5 +1,7 @@
 # 主题 44：未下降起点的数量为什么会振荡？
 
+[文档 D00130](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00130) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-44) · [站内阅读 D00130](../../index.html#D00130)
 
 ## 主题介绍

@@ -1,5 +1,7 @@
 # 短返回与直接折半退出：排环和固定轨道限制
 
+[文档 D00719](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00719) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 这是 [全局排环义务](GlobalCorrespondence.md#总命题与尚未接通的桥)中的**特定字形**。第 1–6 节排除一至四次直接出口的非平凡周期，不限各短段长度；对任意固定出口数有有限归约。第 7 节给同一固定起点的不重复轨道一个必要的短块密度下界。没有证明所有轨道最终只用这两类块，也没有排尽周期或无界轨道。
 
 ## 命题

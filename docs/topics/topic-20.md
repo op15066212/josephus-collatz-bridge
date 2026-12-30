@@ -1,5 +1,7 @@
 # 主题 20：判断一个数算不算在内
 
+[文档 D00106](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00106) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-20) · [站内阅读 D00106](../../index.html#D00106)
 
 ## 主题介绍

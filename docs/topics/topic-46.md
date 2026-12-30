@@ -1,5 +1,7 @@
 # 主题 46：报三记录的出现次数能偏离多少？
 
+[文档 D00132](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00132) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-46) · [站内阅读 D00132](../../index.html#D00132)
 
 ## 主题介绍

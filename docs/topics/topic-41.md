@@ -1,5 +1,7 @@
 # 主题 41：把所有起点的问题归约到一列有限越界集
 
+[文档 D00127](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00127) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-41) · [站内阅读 D00127](../../index.html#D00127)
 
 ## 主题介绍

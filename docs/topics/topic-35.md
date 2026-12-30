@@ -1,5 +1,7 @@
 # 主题 35：闭路折半相位包络界
 
+[文档 D00121](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00121) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-35) · [站内阅读 D00121](../../index.html#D00121)
 
 ## 主题介绍

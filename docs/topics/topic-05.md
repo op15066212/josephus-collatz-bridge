@@ -1,5 +1,7 @@
 # 主题 5：列出前十步走法
 
+[文档 D00091](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00091) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-5) · [站内阅读 D00091](../../index.html#D00091)
 
 ## 主题介绍

@@ -1,5 +1,7 @@
 # 主题 43：什么时候只用倍率就能判断首次下降？
 
+[文档 D00129](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00129) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-43) · [站内阅读 D00129](../../index.html#D00129)
 
 ## 主题介绍

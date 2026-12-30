@@ -692,4 +692,264 @@ theorem rejected_checks :
     ({mod64 with small := mod64.large}).check = false := by
   decide
 
+/-- Smallest input stride preserving the whole standard parity word. -/
+def wordStride (k n : Nat) := 2 ^ dyadicNeed (clockWord k n)
+
+/-- Output stride of a replay at its smallest input stride. -/
+def imageStride (k n : Nat) :=
+  3 ^ countOdd k n * wordStride k n / 2 ^ countEven k n
+
+theorem replay_word_multiples (k n q : Nat) :
+    replay ⟨wordStride k n * q,n⟩ (clockWord k n) =
+      some ⟨imageStride k n * q,citer k n⟩ := by
+  obtain ⟨g,hg⟩ := (replay_clockWord_iff_exact_dyadic k n (wordStride k n)).mpr (dvd_refl _)
+  have hs := replay_clockWord_exact_output_slope hg
+  have pos : 0 < (2:Nat)^countEven k n := Nat.pow_pos (by decide)
+  have eq : imageStride k n = g.slope := by
+    unfold imageStride
+    rw [← hs, Nat.mul_div_cancel_left _ pos]
+  obtain ⟨f,hf⟩ := (replay_clockWord_iff_exact_dyadic k n (wordStride k n * q)).mpr ⟨q,rfl⟩
+  have slope : f.slope = imageStride k n * q := by
+    apply Nat.eq_of_mul_eq_mul_left pos
+    rw [eq, ← Nat.mul_assoc, hs, replay_clockWord_exact_output_slope hf, Nat.mul_assoc]
+  have off := replay_sound hf 0
+  simp only [clockWord_length, Form.eval, Nat.mul_zero, Nat.zero_add] at off
+  rw [hf, ← slope, off]
+
+theorem imageStride_pos (k n : Nat) : 0 < imageStride k n := by
+  have h := replay_clockWord_exact_output_slope (replay_word_multiples k n 1)
+  simp only [Nat.mul_one] at h
+  have pos : 0 < 3 ^ countOdd k n * wordStride k n :=
+    Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.pow_pos (by decide))
+  by_contra! z
+  rw [show imageStride k n = 0 by omega, Nat.mul_zero] at h
+  omega
+
+private theorem stride_balance {x y i j : Nat} (xp : 0<x) (yp : 0<y) :
+    x*i = y*j ↔ ∃ q, i = (y / x.gcd y) * q ∧ j = (x / x.gcd y) * q := by
+  have gp := Nat.gcd_pos_of_pos_left y xp
+  have dx := Nat.gcd_dvd_left x y
+  have dy := Nat.gcd_dvd_right x y
+  have cancel : x*i = y*j ↔ (x / x.gcd y)*i = (y / x.gcd y)*j := by
+    symm
+    rw [← Nat.mul_right_inj (Nat.ne_of_gt gp), ← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_div_cancel' dx,
+      Nat.mul_div_cancel' dy]
+  rw [cancel]
+  constructor
+  · intro h
+    have cop := Nat.coprime_div_gcd_div_gcd gp
+    obtain ⟨q,rfl⟩ := cop.symm.dvd_of_dvd_mul_left (show y / x.gcd y ∣ x / x.gcd y * i from ⟨j,h⟩)
+    refine ⟨q,rfl,?_⟩
+    apply Nat.eq_of_mul_eq_mul_left (Nat.div_pos (Nat.le_of_dvd yp dy) gp)
+    rw [← h, Nat.mul_left_comm]
+  · rintro ⟨q,rfl,rfl⟩
+    exact Nat.mul_left_comm _ _ _
+
+/-- Both words, the two origins and the two clocks are fixed. The parameter
+zero is allowed, so the pair of constant forms is included. -/
+theorem all_meeting_strides {n m a b : Nat} (hit : citer a n = citer b m) (s t : Nat) :
+    (∃ g, replay ⟨s,n⟩ (clockWord a n) = some g ∧
+          replay ⟨t,m⟩ (clockWord b m) = some g) ↔
+    ∃ q, s = wordStride a n * (imageStride b m / Nat.gcd (imageStride a n) (imageStride b m)) * q ∧
+         t = wordStride b m * (imageStride a n / Nat.gcd (imageStride a n) (imageStride b m)) * q := by
+  have bal (i j : Nat) := @stride_balance (imageStride a n) (imageStride b m) i j
+  constructor
+  · rintro ⟨g,hl,hr⟩
+    obtain ⟨i,hi⟩ := (replay_clockWord_iff_exact_dyadic a n s).mp ⟨g,hl⟩
+    obtain ⟨j,hj⟩ := (replay_clockWord_iff_exact_dyadic b m t).mp ⟨g,hr⟩
+    change s = wordStride a n * i at hi
+    change t = wordStride b m * j at hj
+    rw [hi,replay_word_multiples] at hl
+    rw [hj,replay_word_multiples] at hr
+    have eq := congrArg Form.slope (Option.some.inj (hl.trans hr.symm))
+    obtain ⟨q,qi,qj⟩ := (bal i j (imageStride_pos a n) (imageStride_pos b m)).mp eq
+    exact ⟨q,by rw [hi,qi,Nat.mul_assoc],by rw [hj,qj,Nat.mul_assoc]⟩
+  · rintro ⟨q,rfl,rfl⟩
+    rw [Nat.mul_assoc, Nat.mul_assoc (wordStride b m),replay_word_multiples,replay_word_multiples,hit]
+    have eq := (bal ((imageStride b m / Nat.gcd (imageStride a n) (imageStride b m))*q)
+      ((imageStride a n / Nat.gcd (imageStride a n) (imageStride b m))*q)
+      (imageStride_pos a n) (imageStride_pos b m)).mpr ⟨q,rfl,rfl⟩
+    rw [eq]
+    exact ⟨_,rfl,rfl⟩
+
+/-- The exact stride pair for this meeting, and the resulting uniform family. -/
+theorem one_sixteen_strides (s t : Nat) :
+    (∃ g, replay ⟨s,273⟩ (clockWord 1 273) = some g ∧
+          replay ⟨t,191⟩ (clockWord 16 191) = some g) ↔
+    ∃ q, s=1458*q ∧ t=1024*q := by
+  exact all_meeting_strides (n:=273) (m:=191) (a:=1) (b:=16) (by decide +kernel) s t
+
+theorem one_sixteen_meeting (k : Nat) :
+    0 < 1024*k+191 ∧ 1024*k+191 < 1458*k+273 ∧
+    citer 1 (1458*k+273) = citer 16 (1024*k+191) := by
+  obtain ⟨g,l,r⟩ := (one_sixteen_strides 1458 1024).mpr ⟨1,rfl,rfl⟩
+  have h := (replay_sound l k).trans (replay_sound r k).symm
+  rw [clockWord_length,clockWord_length] at h
+  exact ⟨by omega,by omega,h⟩
+
+set_option maxRecDepth 4096 in
+/-- A single terminal meeting now handles all seeds with the indicated
+prefix. The lower bound on the first meeting at 27 is not lifted. -/
+theorem meeting_27_progression (k : Nat) :
+    0 < 2*3^36*k+15 ∧ 2*3^36*k+15 < 2^59*k+27 ∧
+    citer 95 (2^59*k+27) = citer 1 (2*3^36*k+15) := by
+  have base : citer 95 27 = citer 1 15 := by decide +kernel
+  obtain ⟨g,l,r⟩ := (all_meeting_strides base (2^59) (2*3^36)).mpr
+    ⟨1,by decide +kernel,by decide +kernel⟩
+  have h := (replay_sound l k).trans (replay_sound r k).symm
+  rw [clockWord_length,clockWord_length] at h
+  exact ⟨by omega,by omega,h⟩
+
+/-- Bound the inputs below a threshold by one permitted form for every parameter simultaneously. The even
+predecessor always exists. An odd predecessor exists exactly at 4 mod 6.
+An unresolved residue makes the check fail conservatively. -/
+def coversInputs (lo allowed : Form) : Nat → Form → Bool
+  | 0, f => lo.below f || decide (f = allowed)
+  | d+1, f =>
+    coversInputs lo allowed d ⟨2*f.slope,2*f.offset⟩ &&
+    decide (f.slope % 6 = 0) &&
+    (if f.offset % 6 = 4 then
+      coversInputs lo allowed d ⟨f.slope/3,(f.offset-1)/3⟩ else true)
+
+theorem coversInputs_sound {lo allowed f : Form} {d : Nat}
+    (ok : coversInputs lo allowed d f = true) (q w : Nat)
+    (hit : citer d w = f.eval q) : lo.eval q ≤ w ∨ w = allowed.eval q := by
+  induction d generalizing f with
+  | zero =>
+    change w = f.eval q at hit
+    simp only [coversInputs,Bool.or_eq_true,decide_eq_true_eq] at ok
+    rcases ok with h|rfl
+    · exact Or.inl (hit.symm ▸ Form.below_sound h q)
+    · exact Or.inr hit
+  | succ d ih =>
+    simp only [coversInputs,Bool.and_eq_true,decide_eq_true_eq] at ok
+    obtain ⟨⟨evenCase,slope⟩,oddCase⟩ := ok
+    change collatz (citer d w) = f.slope*q+f.offset at hit
+    by_cases par : citer d w % 2 = 0
+    · rw [collatz_even par] at hit
+      apply ih evenCase
+      simp only [Form.eval,Nat.mul_assoc]
+      omega
+    · rw [collatz_odd (by omega)] at hit
+      have sf : f.slope = 6 * (f.slope/6) := by omega
+      have prod : f.slope*q = 6 * ((f.slope/6)*q) := by
+        rw [← Nat.mul_assoc,← sf]
+      have tag : f.offset % 6 = 4 := by omega
+      simp only [tag, ↓reduceIte] at oddCase
+      apply ih oddCase
+      have half : f.slope/3 = 2*(f.slope/6) := by omega
+      simp only [Form.eval,half,Nat.mul_assoc]
+      omega
+
+def HasOneSixteen (n : Nat) : Prop :=
+  ∃ w, 0<w ∧ w<n ∧ citer 1 n = citer 16 w
+
+private theorem even_multiple_fails (q : Nat) : ¬HasOneSixteen (6*q) := by
+  have h (d w : Nat) (eq : citer d w = 3*q) : 3*q*2^d = w := by
+    induction d generalizing q with
+    | zero => simp [citer] at eq; omega
+    | succ d ih =>
+      change collatz (citer d w) = _ at eq
+      by_cases p : citer d w % 2 = 0
+      · rw [collatz_even p] at eq
+        have e := ih (2*q) (by omega)
+        rw [pow_succ,← e]
+        ring
+      · rw [collatz_odd (by omega)] at eq
+        omega
+  rintro ⟨w,_,lt,hit⟩
+  change collatz (6*q) = _ at hit
+  rw [collatz_even (by omega)] at hit
+  have e := h 16 w (by omega)
+  omega
+
+private def checkResidue (i : Nat) : Bool :=
+  let r := 6*i+3
+  let lo : Form := ⟨1458,r⟩
+  coversInputs lo (if r=273 then ⟨1024,191⟩ else lo) 16 ⟨4374,3*r+1⟩
+
+set_option maxRecDepth 4096 in
+private theorem all_residue_checks :
+    (List.range 243).all checkResidue = true := by decide +kernel
+
+/-- Exact solution set. Neither the source word nor its residue is assumed. -/
+theorem one_sixteen_unique_source {n w : Nat} (div : 3 ∣ n) :
+    (0<w ∧ w<n ∧ citer 1 n = citer 16 w) ↔
+      ∃ k, n=1458*k+273 ∧ w=1024*k+191 := by
+  constructor
+  · rintro ⟨pos,lt,eq⟩
+    by_cases ev : n%2=0
+    · have no := even_multiple_fails (n/6)
+      rw [show 6*(n/6)=n by omega] at no
+      exact (no ⟨w,pos,lt,eq⟩).elim
+    let i := n%1458/6
+    have small : i < 243 := by dsimp [i]; omega
+    have form : n = 1458*(n/1458)+(6*i+3) := by dsimp [i]; omega
+    have h := List.all_eq_true.mp all_residue_checks i (List.mem_range.mpr small)
+    unfold checkResidue at h
+    change collatz n = _ at eq
+    rw [collatz_odd (by omega)] at eq
+    have bound := coversInputs_sound h (n/1458) w (by simp only [Form.eval]; omega)
+    refine ⟨n/1458,?_⟩
+    split at bound <;> simp only [Form.eval] at bound <;> omega
+  · rintro ⟨k,rfl,rfl⟩
+    exact one_sixteen_meeting k
+
+theorem one_sixteen_on_multiples_of_three {n : Nat} (div : 3 ∣ n) :
+    HasOneSixteen n ↔ n%1458=273 := by
+  constructor
+  · rintro ⟨w,hit⟩
+    obtain ⟨k,eq,_⟩ := (one_sixteen_unique_source div).mp hit
+    omega
+  · intro r
+    exact ⟨_,(one_sixteen_unique_source div).mpr ⟨n/1458,by omega,rfl⟩⟩
+
+/-- The partner may vary arbitrarily, without prescribed parity or stride.
+Only the two standard clocks and the base residue remain fixed. -/
+theorem all_one_sixteen_periods (c s : Nat) :
+    (∀ k, HasOneSixteen (1458*c+273+s*k)) ↔ 1458 ∣ s := by
+  constructor
+  · intro all
+    have h₃ := (one_sixteen_on_multiples_of_three
+      (n:=1458*c+273+s*3) (by omega)).mp (all 3)
+    have h₁ := (one_sixteen_on_multiples_of_three
+      (n:=1458*c+273+s*1) (by omega)).mp (all 1)
+    omega
+  · rintro ⟨d,rfl⟩ k
+    rw [show 1458*c+273+1458*d*k = 1458*(c+d*k)+273 by ring]
+    exact ⟨_,one_sixteen_meeting _⟩
+
+/-- When the two clocks may depend on the input, the intermediate
+terms at half the fixed-clock stride are even and descend immediately. -/
+theorem half_stride_free_clocks (j : Nat) :
+    let n := 273 + 729*j
+    ∃ w a b, 0<w ∧ w<n ∧ citer a n = citer b w := by
+  dsimp only
+  by_cases even : j%2=0
+  · have e : 273 + 729*j = 1458*(j/2)+273 := by omega
+    rw [e]
+    exact ⟨_,1,16,one_sixteen_meeting _⟩
+  · refine ⟨(273+729*j)/2,1,0,by omega,by omega,?_⟩
+    exact collatz_even (by omega : (273+729*j)%2=0)
+
+theorem stride_729_from_4647 (k : Nat) :
+    ∃ w a b, 0<w ∧ w<4647+729*k ∧ citer a (4647+729*k) = citer b w := by
+  rw [show 4647+729*k = 273+729*(6+k) by omega]
+  exact half_stride_free_clocks _
+
+/-- Changing the clocks permits a smaller stride even if every seed
+must be odd and the two new words must be common to the whole family. -/
+theorem stride_256_from_4647 (k : Nat) :
+    0 < 2941+162*k ∧ 2941+162*k < 4647+256*k ∧
+    citer 12 (4647+256*k) = citer 1 (2941+162*k) := by
+  have base : citer 12 39 = citer 1 25 := by decide +kernel
+  obtain ⟨g,l,r⟩ := (all_meeting_strides base 256 162).mpr
+    ⟨1,by decide +kernel,by decide +kernel⟩
+  have h := (replay_sound l (18+k)).trans (replay_sound r (18+k)).symm
+  rw [clockWord_length,clockWord_length] at h
+  simp only [Form.eval] at h
+  rw [show 4647+256*k=256*(18+k)+39 by omega,
+      show 2941+162*k=162*(18+k)+25 by omega]
+  exact ⟨by omega,by omega,h⟩
+
 end AffineMeeting

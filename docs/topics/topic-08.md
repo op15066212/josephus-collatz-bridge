@@ -1,5 +1,7 @@
 # 主题 8：排除短循环
 
+[文档 D00094](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00094) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-8) · [站内阅读 D00094](../../index.html#D00094)
 
 ## 主题介绍

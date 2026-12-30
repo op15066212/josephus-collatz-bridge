@@ -1,5 +1,7 @@
 # 主题 3：从两次队尾获胜到到达 1
 
+[文档 D00089](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00089) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-3) · [站内阅读 D00089](../../index.html#D00089)
 
 ## 主题介绍

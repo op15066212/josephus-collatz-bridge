@@ -689,5 +689,20 @@ window.publicDocs = {
     "title": "数学成果：主题文章目录",
     "file": "docs/topics/topic-index.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-index.md"
+  },
+  "D00717": {
+    "title": "约瑟夫与考拉兹：对象对应、已证桥与缺口",
+    "file": "docs/GlobalCorrespondence.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GlobalCorrespondence.md"
+  },
+  "D00718": {
+    "title": "成果登记与排序 v3.0",
+    "file": "docs/ResearchRegister.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResearchRegister.md"
+  },
+  "D00719": {
+    "title": "短返回与直接折半退出：排环和固定轨道限制",
+    "file": "docs/ShortExitCycle.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ShortExitCycle.md"
   }
 };

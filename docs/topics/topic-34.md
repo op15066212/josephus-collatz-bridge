@@ -1,5 +1,7 @@
 # 主题 34：折半记录在 4∶3 高度带内最多能留几项？
 
+[文档 D00120](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00120) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-34) · [站内阅读 D00120](../../index.html#D00120)
 
 ## 主题介绍

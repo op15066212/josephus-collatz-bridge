@@ -1,5 +1,7 @@
 # 主题 11：复算别人的结果
 
+[文档 D00097](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00097) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-11) · [站内阅读 D00097](../../index.html#D00097)
 
 ## 主题介绍

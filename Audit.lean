@@ -2062,6 +2062,32 @@ import CycleWordActualWindow
 #print axioms AffineMeeting.replay_clockWord_iff_exact_dyadic
 #check AffineMeeting.replay_clockWord_exact_output_slope
 #print axioms AffineMeeting.replay_clockWord_exact_output_slope
+#check AffineMeeting.replay_word_multiples
+#print axioms AffineMeeting.replay_word_multiples
+#check AffineMeeting.imageStride_pos
+#print axioms AffineMeeting.imageStride_pos
+#check AffineMeeting.all_meeting_strides
+#print axioms AffineMeeting.all_meeting_strides
+#check AffineMeeting.one_sixteen_strides
+#print axioms AffineMeeting.one_sixteen_strides
+#check AffineMeeting.one_sixteen_meeting
+#print axioms AffineMeeting.one_sixteen_meeting
+#check AffineMeeting.meeting_27_progression
+#print axioms AffineMeeting.meeting_27_progression
+#check AffineMeeting.coversInputs_sound
+#print axioms AffineMeeting.coversInputs_sound
+#check AffineMeeting.one_sixteen_unique_source
+#print axioms AffineMeeting.one_sixteen_unique_source
+#check AffineMeeting.one_sixteen_on_multiples_of_three
+#print axioms AffineMeeting.one_sixteen_on_multiples_of_three
+#check AffineMeeting.all_one_sixteen_periods
+#print axioms AffineMeeting.all_one_sixteen_periods
+#check AffineMeeting.half_stride_free_clocks
+#print axioms AffineMeeting.half_stride_free_clocks
+#check AffineMeeting.stride_729_from_4647
+#print axioms AffineMeeting.stride_729_from_4647
+#check AffineMeeting.stride_256_from_4647
+#print axioms AffineMeeting.stride_256_from_4647
 #check JosephusCircleRecovery.CircleReduction.reaches_one_of_affine
 #print axioms JosephusCircleRecovery.CircleReduction.reaches_one_of_affine
 #check JosephusCircleRecovery.CircleReduction.middle_all_checked
@@ -2656,6 +2682,10 @@ import CycleWordActualWindow
 #print axioms JosephusSourceBand.no_meeting_before_of_closed
 #check JosephusSourceBand.first_smaller_meeting_27
 #print axioms JosephusSourceBand.first_smaller_meeting_27
+#check JosephusSourceBand.free_stride_iff_global
+#print axioms JosephusSourceBand.free_stride_iff_global
+#check JosephusSourceBand.no_unit_stride_iff_counterexample
+#print axioms JosephusSourceBand.no_unit_stride_iff_counterexample
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

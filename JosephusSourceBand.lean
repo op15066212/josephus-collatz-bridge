@@ -1,5 +1,5 @@
 import JosephusPeakBridge
-
+import CircleReduction
 /-! The exact obstruction to the short repair of a raw smaller source.
 No convergence assumption is used in the transport to the retained graph. -/
 namespace JosephusSourceBand
@@ -839,5 +839,38 @@ theorem first_smaller_meeting_27 :
   · have h : (List.range 95).all (fun a => decide (citer a 27 ∉ below27)) = true := by decide +kernel
     intro a ha
     exact of_decide_eq_true (List.all_eq_true.mp h a (List.mem_range.mpr ha))
+
+open CollatzIterate JosephusCircleRecovery.CircleReduction
+
+def FreeStride (base s : Nat) : Prop :=
+  ∀ k, ∃ w a b, 0<w ∧ w<base+s*k ∧ citer a (base+s*k) = citer b w
+
+/-- The offset must be within a proved finite base and the progression must
+contain every remaining candidate. No assumption about later descent. -/
+theorem free_stride_iff_global {base s : Nat} (bp : 1<base) (cap : base≤330752)
+    (align : base%4=3) (step : s ∣ 4) :
+    FreeStride base s ↔ ∀ n : Nat, 0<n → ∃ t, citer t n = 1 := by
+  constructor
+  · intro supply
+    apply reaches_one_iff_smaller_source_on_minimum_shapes.mpr
+    intro m big shape _
+    by_cases lt : m<base
+    · obtain ⟨t,hit⟩ := reaches_one_below_330752 (n:=m) (by omega) (by omega)
+      exact ⟨1,t,0,by decide,big,hit⟩
+    have h : 4 ∣ m-base := by omega
+    obtain ⟨k,hk⟩ := dvd_trans step h
+    rw [show m=base+s*k by omega]
+    exact supply k
+  · intro all k
+    obtain ⟨t,hit⟩ := all (base+s*k) (by omega)
+    exact ⟨1,t,0,by decide,by omega,hit⟩
+
+/-- Claiming a minimum greater than one for the free-clock problem would
+already imply a counterexample to global convergence. -/
+theorem no_unit_stride_iff_counterexample :
+    (¬FreeStride 4647 1) ↔ ∃ n : Nat, 0<n ∧ ∀ t, citer t n ≠ 1 := by
+  rw [free_stride_iff_global (by decide) (by decide) (by decide) (by decide)]
+  push Not
+  rfl
 
 end JosephusSourceBand

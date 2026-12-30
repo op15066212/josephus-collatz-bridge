@@ -1,5 +1,7 @@
 # 主题 31：错步汇合后的任意大首次下降时间差
 
+[文档 D00117](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00117) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-31) · [站内阅读 D00117](../../index.html#D00117)
 
 ## 主题介绍

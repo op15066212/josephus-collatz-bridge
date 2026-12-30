@@ -1,5 +1,7 @@
 # 主题 42：不符合旋转规律的记录，多久能到达 1？
 
+[文档 D00128](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00128) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-42) · [站内阅读 D00128](../../index.html#D00128)
 
 ## 主题介绍

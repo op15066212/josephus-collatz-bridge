@@ -1,5 +1,7 @@
 # 主题 17：两步后看大小
 
+[文档 D00103](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00103) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
+
 [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-17) · [站内阅读 D00103](../../index.html#D00103)
 
 ## 主题介绍
