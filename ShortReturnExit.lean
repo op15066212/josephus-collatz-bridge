@@ -1047,4 +1047,209 @@ theorem two_odd_meeting_mod25165824_31999 (k : Nat) :
     dsimp only [x] at height
     omega
 
+/-- The short-word entrance divisibility is necessary as well as
+sufficient: a genuine string of short blocks cannot come from another
+residue whose iterated formula only agrees at its endpoint. -/
+theorem short_streak_factor (n w : Nat) (hw : w%4=1)
+    (labels : ∀ i < n, ∃ r : Nat, citer (5*i) w=32*r+25) :
+    ∃ q : Nat, w+7=4*8^n*q ∧ citer (5*n) w+7=4*9^n*q := by
+  induction n generalizing w with
+  | zero =>
+    refine ⟨(w+7)/4,?_,?_⟩
+    · simp only [pow_zero,Nat.mul_one]; omega
+    · simp only [citer,pow_zero,Nat.mul_one]; omega
+  | succ n ih =>
+    obtain ⟨r,wr⟩ := labels 0 (by omega)
+    change w=32*r+25 at wr
+    let y := citer 5 w
+    have hy : y=36*r+29 := by
+      dsimp only [y]
+      rw [wr]
+      exact (short_first_return r).1
+    have ym : y%4=1 := by omega
+    have tail : ∀ i < n, ∃ s : Nat, citer (5*i) y=32*s+25 := by
+      intro i hi
+      obtain ⟨s,hs⟩ := labels (i+1) (by omega)
+      rw [show 5*(i+1)=5+5*i by omega,join] at hs
+      exact ⟨s,hs⟩
+    obtain ⟨q,hq,_⟩ := ih y ym tail
+    have div9 : 8^n ∣ 9*(r+1) := by
+      have e : 4*(9*(r+1))=4*(8^n*q) := by
+        rw [Nat.mul_assoc] at hq
+        rw [← hq,hy]
+        omega
+      exact ⟨q,Nat.eq_of_mul_eq_mul_left (by decide) e⟩
+    have cop : Nat.Coprime (8^n) 9 := (by decide : Nat.Coprime 8 9).pow_left n
+    obtain ⟨u,eu⟩ := cop.dvd_of_dvd_mul_left div9
+    have start : w+7=4*8^(n+1)*u := by
+      rw [wr,pow_succ,show 32*r+25+7=32*(r+1) by omega,eu]
+      ring
+    exact ⟨u,start,(short_streak (n+1) w u start).1⟩
+
+/-- Solve the backwards smaller-source question for any prescribed
+number of actual short blocks. No bound on seed sizes enters. -/
+theorem short_inverse_smaller_iff (x z n : Nat) :
+    (∃ w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧ citer (5*n) w=z ∧
+      ∀ i < n, ∃ r : Nat, citer (5*i) w=32*r+25) ↔
+    ∃ q : Nat, z+7=4*9^n*q ∧ 7 < 4*8^n*q ∧ 4*8^n*q < x+7 := by
+  constructor
+  · rintro ⟨w,wp,wx,wm,hit,word⟩
+    obtain ⟨q,hstart,hend⟩ := short_streak_factor n w wm word
+    rw [hit] at hend
+    exact ⟨q,hend,by omega,by omega⟩
+  · rintro ⟨q,hend,hp,hsmall⟩
+    let w := 4*8^n*q-7
+    have entry : w+7=4*8^n*q := by dsimp only [w]; omega
+    have mod4 : w%4=1 := by rw [Nat.mul_assoc] at entry; omega
+    obtain ⟨hit,word⟩ := short_streak n w q entry
+    exact ⟨w,by omega,by omega,mod4,by omega,word⟩
+
+/-- Once the full factor of 9 has been removed from the endpoint's
+shifted coordinate, testing its deepest short inverse suffices. -/
+theorem short_inverse_maximal_depth {x z N Q : Nat}
+    (factor : z+7=4*9^N*Q) (last : Q%9≠0) :
+    (∃ n w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧ citer (5*n) w=z ∧
+      ∀ i < n, ∃ r : Nat, citer (5*i) w=32*r+25) ↔
+    7 < 4*8^N*Q ∧ 4*8^N*Q < x+7 := by
+  have hQ : 0 < Q := by omega
+  constructor
+  · rintro ⟨n,w,wp,wx,wm,hit,labels⟩
+    obtain ⟨q,endEq,_,small⟩ :=
+      (short_inverse_smaller_iff x z n).mp ⟨w,wp,wx,wm,hit,labels⟩
+    have pp : 4*9^N > 0 := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))
+    have hn : n ≤ N := by
+      apply Nat.le_of_not_gt
+      intro h
+      have powEq : 9^n=9^N*(9*9^(n-(N+1))) := by
+        conv_lhs => rw [show n=N+(1+(n-(N+1))) by omega,pow_add,pow_add,pow_one]
+      have e : (4*9^N)*Q=(4*9^N)*(9*(9^(n-(N+1))*q)) := by
+        rw [← factor,endEq,powEq]
+        ring
+      have q9 := Nat.eq_of_mul_eq_mul_left pp e
+      exact last (by rw [q9,Nat.mul_mod]; simp)
+    have expEq : n+(N-n)=N := by omega
+    have qEq : q=9^(N-n)*Q := by
+      have e : (4*9^n)*q=(4*9^n)*(9^(N-n)*Q) := by
+        have scale : (9:Nat)^N=9^n*9^(N-n) := by
+          conv_lhs => rw [← expEq,pow_add]
+        rw [← endEq,factor,scale]
+        ring
+      exact Nat.eq_of_mul_eq_mul_left
+        (Nat.mul_pos (by decide) (Nat.pow_pos (by decide))) e
+    have le : 4*8^N*Q≤4*8^n*q := by
+      have v := Nat.pow_le_pow_left (by decide : (8:Nat)≤9) (N-n)
+      calc
+        _ = (4*8^n)*(8^(N-n)*Q) := by
+          conv_lhs => rw [← expEq,pow_add]
+          ring
+        _ ≤ (4*8^n)*(9^(N-n)*Q) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ v)
+        _ = _ := by rw [qEq]
+    have pos : 7 < 4*8^N*Q := by
+      cases N with
+      | zero =>
+        simp only [pow_zero,Nat.mul_one] at factor ⊢
+        omega
+      | succ N =>
+        rw [pow_succ]
+        have u : 0 < 8^N*Q := Nat.mul_pos (Nat.pow_pos (by decide)) hQ
+        rw [show 4*((8:Nat)^N*8)*Q=32*(8^N*Q) by ring]
+        omega
+    exact ⟨pos,Nat.lt_of_le_of_lt le small⟩
+  · rintro ⟨pos,small⟩
+    obtain ⟨w,h⟩ := (short_inverse_smaller_iff x z N).mpr ⟨Q,factor,pos,small⟩
+    exact ⟨N,w,h⟩
+
+/-- Two routes meet at the first layer entrance: the original seed
+takes a single odd-even pair, while the alternative source takes
+exactly t+1 short returns. The comparison switches at four short blocks. -/
+theorem short_reverse_meets_first_entrance (t q : Nat) (hq : 0 < q) :
+    let x := 24*9^t*q-5
+    let w := 4*8^(t+1)*q-7
+    let y := 4*9^(t+1)*q-7
+    0 < w ∧ x%4=3 ∧ citer 2 x=y ∧ citer (5*(t+1)) w=y ∧
+      (∀ i≤2, x≤citer i x) ∧ (w<x ↔ 3≤t) := by
+  let x := 24*9^t*q-5
+  let w := 4*8^(t+1)*q-7
+  let y := 4*9^(t+1)*q-7
+  have a9 : 0 < (9:Nat)^t*q := Nat.mul_pos (Nat.pow_pos (by decide)) hq
+  have a8 : 0 < (8:Nat)^t*q := Nat.mul_pos (Nat.pow_pos (by decide)) hq
+  have xs : x+5=24*(9^t*q) := by dsimp only [x]; rw [Nat.mul_assoc]; omega
+  have ws : w+7=32*(8^t*q) := by
+    dsimp only [w]
+    rw [pow_succ,show 4*((8:Nat)^t*8)*q=32*(8^t*q) by ring]
+    omega
+  have ys : y+7=36*(9^t*q) := by
+    dsimp only [y]
+    rw [pow_succ,show 4*((9:Nat)^t*9)*q=36*(9^t*q) by ring]
+    omega
+  have entry : w+7=4*8^(t+1)*q := by rw [ws,pow_succ]; ring
+  have yEq : y+7=4*9^(t+1)*q := by rw [ys,pow_succ]; ring
+  have wp : 0 < w := by omega
+  have xm : x%4=3 := by omega
+  have at1 : citer 1 x=3*x+1 := by
+    change collatz x=3*x+1
+    exact collatz_odd (by omega)
+  have at2 : citer 2 x=y := by
+    change collatz (citer 1 x)=y
+    rw [at1,collatz_even (by omega : (3*x+1)%2=0)]
+    omega
+  have atW : citer (5*(t+1)) w=y := by
+    have h := (short_streak (t+1) w q entry).1
+    omega
+  refine ⟨wp,xm,at2,atW,?_,?_⟩
+  · intro i hi
+    have casesI : i=0 ∨ i=1 ∨ i=2 := by omega
+    rcases casesI with h|h|h
+    · subst i; exact Nat.le_refl _
+    · rw [h,at1]; omega
+    · rw [h,at2]; omega
+  · constructor
+    · intro small
+      by_contra h
+      have e : t=0 ∨ t=1 ∨ t=2 := by omega
+      rcases e with h0|h1|h2
+      · rw [h0] at xs ws
+        simp only [pow_zero,Nat.one_mul] at xs ws
+        omega
+      · rw [h1] at xs ws
+        simp only [pow_one] at xs ws
+        omega
+      · rw [h2] at xs ws
+        simp only [show (9:Nat)^2=81 by decide,show (8:Nat)^2=64 by decide] at xs ws
+        omega
+    · intro ht
+      have et : t=3+(t-3) := by omega
+      have h : 32*8^t≤24*9^t := by
+        rw [et,pow_add,pow_add,← Nat.mul_assoc,← Nat.mul_assoc]
+        change 16384*8^(t-3)≤17496*9^(t-3)
+        exact Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left (by decide) _)
+      have hq' := Nat.mul_le_mul_right q h
+      rw [Nat.mul_assoc,Nat.mul_assoc] at hq'
+      omega
+
+/-- For endpoints of exact short inverse depth t+1, no other number
+of short blocks can supply a smaller source on the failing side. -/
+theorem short_reverse_first_entrance_exists_iff (t q : Nat) (hq : 0 < q)
+    (hq9 : q%9≠0) :
+    let x := 24*9^t*q-5
+    let y := 4*9^(t+1)*q-7
+    (∃ n w : Nat, 0 < w ∧ w < x ∧ w%4=1 ∧ citer (5*n) w=y ∧
+      ∀ i < n, ∃ r : Nat, citer (5*i) w=32*r+25) ↔ 3≤t := by
+  let x := 24*9^t*q-5
+  let y := 4*9^(t+1)*q-7
+  let w := 4*8^(t+1)*q-7
+  have yEq : y+7=4*9^(t+1)*q := by
+    have hp : 0 < (9:Nat)^t*q := Nat.mul_pos (Nat.pow_pos (by decide)) hq
+    dsimp only [y]
+    rw [pow_succ,show 4*((9:Nat)^t*9)*q=36*(9^t*q) by ring]
+    omega
+  obtain ⟨wp,_,_,_,_,compare⟩ := short_reverse_meets_first_entrance t q hq
+  change 0 < w at wp
+  change (w < x ↔ 3≤t) at compare
+  change (∃ n u : Nat, 0 < u ∧ u < x ∧ u%4=1 ∧ citer (5*n) u=y ∧
+    ∀ i < n, ∃ r : Nat, citer (5*i) u=32*r+25) ↔ 3≤t
+  rw [short_inverse_maximal_depth yEq hq9,← compare]
+  dsimp only [w] at wp ⊢
+  omega
+
 end ShortReturnExit
