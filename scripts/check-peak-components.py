@@ -72,14 +72,26 @@ def first_peak(seed: int, limit: int) -> Witness | None:
     return None
 
 
+def odd_core(v: int) -> int:
+    while v % 2 == 0:
+        v //= 2
+    return v
+
+
+def admitted_rank_edges(limit: int) -> Iterator[tuple[int, int, int]]:
+    """Yield (height, odd departure, odd seat representative)."""
+    rank = 0
+    for seat in range(1, limit // 2 + 1):
+        if seat % 3 == 0:
+            continue
+        rank += 1
+        if rank % 2 == 0:
+            yield 2 * seat, rank - 1, odd_core(seat)
+
+
 def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None]]:
     """Independent compressed scan from the original seats of actual survivors."""
     parent = {v: v for v in range(1, limit + 1, 2)}
-
-    def odd_core(v: int) -> int:
-        while v % 2 == 0:
-            v //= 2
-        return v
 
     def root(v: int) -> int:
         while parent[v] != v:
@@ -87,20 +99,19 @@ def rank_sweep(seed: int, limit: int) -> Iterator[tuple[int, int, int | None]]:
             v = parent[v]
         return v
 
-    rank = 0
+    edges = iter(admitted_rank_edges(limit))
+    pending = next(edges, None)
     start = odd_core(seed)
     for h in range(1, limit + 1):
         closed = None
-        if h % 2 == 0:
-            seat = h // 2
-            if seat % 3 != 0:
-                rank += 1
-                if rank % 2 == 0:
-                    a, b = sorted((root(rank - 1), root(odd_core(seat))))
-                    if a == b:
-                        closed = rank - 1
-                    else:
-                        parent[b] = a
+        if pending is not None and pending[0] == h:
+            _, left, right = pending
+            a, b = sorted((root(left), root(right)))
+            if a == b:
+                closed = left
+            else:
+                parent[b] = a
+            pending = next(edges, None)
         if h >= seed:
             yield h, root(start), closed
 
@@ -113,6 +124,43 @@ def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int,
 def rank_closures(limit: int) -> list[tuple[int, int]]:
     """Return (peak, odd departure) for each closure, including the 1-loop."""
     return [(h, x) for h, _, x in rank_sweep(1, limit) if x is not None]
+
+
+def find_rank_outlet(seed: int, height: int) -> tuple[int, int] | None:
+    """Return (odd outlet, first out-of-bounds value) or None if trapped."""
+    if not 1 <= seed <= height:
+        raise ValueError("expected 1 <= seed <= height")
+    links: dict[int, list[int]] = {}
+    for _, a, b in admitted_rank_edges(height):
+        links.setdefault(a, []).append(b)
+        links.setdefault(b, []).append(a)
+    start = odd_core(seed)
+    visited = {start}
+    pending = [start]
+    result = None
+    while pending:
+        v = pending.pop()
+        if 3 * v + 1 > height:
+            assert result is None, (seed, height, result, v)
+            result = (v, 3 * v + 1)
+        for w in links.get(v, ()):
+            if w not in visited:
+                visited.add(w)
+                pending.append(w)
+    return result
+
+
+def rank_jump_caps(seed: int, initial: int, limit: int) -> tuple[list[int], int | None]:
+    """Return visited caps and the next peak if the supplied budget stops the scan."""
+    if not 1 <= seed <= initial <= limit:
+        raise ValueError("expected 1 <= seed <= initial <= limit")
+    caps = [initial]
+    while (exit := find_rank_outlet(seed, caps[-1])) is not None:
+        _, peak = exit
+        if peak > limit:
+            return caps, peak
+        caps.append(peak)
+    return caps, None
 
 
 def oracle_floor(seed: int, height: int) -> int:
@@ -207,28 +255,62 @@ def self_test_rank_closures() -> None:
     print("7 cycle sweep limits agree with independent forward return tests")
 
 
+def self_test_rank_outlets() -> None:
+    cases = 0
+    for h in range(1, 131):
+        for x in range(1, min(65, h) + 1):
+            walk = bounded_walk(x, h)
+            last = next(reversed(walk))
+            nxt = step(last)
+            expected = (last, nxt) if nxt > h else None
+            outlet = find_rank_outlet(x, h)
+            assert outlet == expected, (x, h, outlet, expected)
+            if outlet is not None and 2 * x <= h:
+                source, peak = outlet
+                assert h < peak <= 3 * (h // 2) + 1
+                assert source % 2 == 1 and 2 * source <= h
+            cases += 1
+    assert find_rank_outlet(7, 22) == find_rank_outlet(7, 33) == (11, 34)
+    assert find_rank_outlet(7, 34) == (17, 52)
+    assert find_rank_outlet(7, 52) is None
+    assert rank_jump_caps(7, 22, 51) == ([22, 34], 52)
+    assert rank_jump_caps(7, 22, 52) == ([22, 34, 52], None)
+    caps, pending = rank_jump_caps(27, 27, 9232)
+    assert caps[-1] == max(bounded_walk(27, 9232)) == 9232 and pending is None
+    print(f"{cases} rank outlets agree with independent forward walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
     parser.add_argument("limit", nargs="?", type=int)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--outlet", action="store_true", help="inspect the seed at the given height")
     parser.add_argument("--cycles", metavar="HEIGHT", type=int)
     args = parser.parse_args()
     if args.cycles is not None:
-        if args.seed is not None or args.limit is not None or args.self_test or args.cycles < 1:
+        if args.seed is not None or args.limit is not None or args.self_test or args.outlet or args.cycles < 1:
             parser.error("--cycles requires a positive HEIGHT and no other arguments")
         for height, source in rank_closures(args.cycles):
             print(f"closing rank {source + 1}: odd departure {source}, peak {height}")
         return
-    if args.self_test and args.seed is None and args.limit is None:
+    if args.self_test and not args.outlet and args.seed is None and args.limit is None:
         self_test()
         self_test_rank_thresholds()
         self_test_rank_closures()
+        self_test_rank_outlets()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")
     if not 1 <= args.seed <= args.limit:
         parser.error("expected 1 <= SEED <= LIMIT")
+    if args.outlet:
+        outlet = find_rank_outlet(args.seed, args.limit)
+        if outlet is None:
+            print(f"seed {args.seed} stays at height <= {args.limit}")
+        else:
+            print(f"odd outlet {outlet[0]}, first overflow {outlet[1]}")
+        return
     result = first_peak(args.seed, args.limit)
     if result is None:
         print(f"no smaller source with both walks at height <= {args.limit}")

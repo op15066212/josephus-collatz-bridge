@@ -2303,6 +2303,13 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.reaches_one_of_bounded_of_rank_sweep_clear
 #print axioms JosephusPeakBridge.rank_closes_one
 #print axioms JosephusPeakBridge.rank_not_closes_of_mod_four_three
+#print axioms JosephusPeakBridge.rank_outlet_iff_first_exit
+#print axioms JosephusPeakBridge.rank_outlet_unique
+#print axioms JosephusPeakBridge.peak_bounded_iff_no_rank_outlet
+#print axioms JosephusPeakBridge.first_peak_exit_persists
+#print axioms JosephusPeakBridge.first_peak_exit_corridor
+#print axioms JosephusPeakBridge.exit_corridor_sharp_seven
+#print axioms JosephusPeakBridge.finite_peak_jump_iff_bounded
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -287,6 +287,22 @@ python scripts\check-peak-components.py --cycles 3100
 python scripts\check-peak-components.py --self-test
 ```
 
+### 22. 固定起点的唯一出口与跳层
+
+沿用同一个偶排名图。给定正起点 `x≤H`，只看它的奇端点在高度 `H` 的分量。把分量里满足 `3u+1>H` 的奇点 `u` 叫作出口：它自己的出边尚未准入。[出口定理](../JosephusPeakBridge.lean#L577)证明，这样的点至多一个，若存在，原轨道首次越过 `H` 恰在 `u→3u+1`。[无出口当且仅当整条轨道不超过 `H`](../JosephusPeakBridge.lean#L632)，不是说在某个时钟预算内没找到越界。
+
+原因是：在限高图中，只要 `u` 与 `x` 同分量，它们的真实正向路径就能在层内合流；从 `u` 出发的第一步已越界，所以合流点只能是 `u` 本身。反向只需把首次越界前的真实前缀还原成同分量。因此增加高度但仍低于 `3u+1` 时，[出口不变](../JosephusPeakBridge.lean#L668)，即使有新来路加入分量。
+
+**精确跳层。** 从任意 `H≥x` 出发，有出口就把高度直接提高到 `3u+1`，中间层不必重查。每次跳到的都是既定轨道上的实际数值。[跳层定理](../JosephusPeakBridge.lean#L724)证明，存在有限次跳层并停在无出口层，当且仅当固定起点轨道有界；若停止，终点是不低于初始高度的最小上界。若 `2x≤H`，出口是起点或由一个偶数折半到达，所以 [`2u≤H`，下一峰不超过 `3 floor(H/2)+1`](../JosephusPeakBridge.lean#L676)。这个界可以取等：起点 `7` 在高度 `22` 与 `33` 的出口都是 `11`，下一峰是 `34`；高度 `34` 的下一峰是 `52`，而在高度 `52` 则无出口。另一个实际条件下，从 `27` 开始跳层，复算得到最小上界 `9232`。
+
+[脚本](../scripts/check-peak-components.py)将约瑟夫图遍历与独立的标准正向迭代在 **6370 个起点—高度组合**上逐项对照，并测试了跳层中途截断和实际停止。任意固定起点的跳层会停止仍未证明；第 21 节的任意高度排环也仍需另证。文献优先权未核。
+
+```cmd
+python scripts\check-peak-components.py --outlet 7 22
+python scripts\check-peak-components.py --outlet 7 52
+python scripts\check-peak-components.py --self-test
+```
+
 ## 总命题与尚未接通的桥
 
 Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局目标精确拆为：

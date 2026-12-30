@@ -562,4 +562,197 @@ theorem rank_not_closes_of_mod_four_three {x : Nat} (h : x%4=3) :
 
 end CycleClosing
 
+section RankOutlets
+
+/-- The last in-bounds state before the first overflow. Both the
+honest forward path and its entire clock prefix are included. -/
+def FirstPeakExit (x H u : Nat) : Prop :=
+  ∃ t, citer t x=u ∧ (∀ i≤t, citer i x≤H) ∧ H<collatz u
+
+/-- At a fixed height, an outlet is an odd vertex of the rank
+component whose own outgoing rank edge has not yet been admitted. -/
+def RankOutlet {H : Nat} (x : PeakState H) (u : OddPeakState H) : Prop :=
+  Relation.EqvGen RankEdge (core x) u ∧ H<3*u.val.val+1
+
+theorem rank_outlet_iff_first_exit {H : Nat} (x : PeakState H) (u : OddPeakState H) :
+    RankOutlet x u ↔ FirstPeakExit x.val H u.val.val := by
+  unfold RankOutlet FirstPeakExit
+  have same : Relation.EqvGen RankEdge (core x) u ↔ Relation.EqvGen PeakEdge x u.val := by
+    rw [peak_component_iff_josephus_rank,core_of_odd]
+  rw [same,peak_component_iff_common_iterate]
+  constructor
+  · rintro ⟨⟨a,b,eq,left,right⟩,pending⟩
+    have b0 : b=0 := by
+      by_contra! nonzero
+      have low := (right 1 (by omega)).2
+      change collatz u.val.val≤H at low
+      rw [collatz_odd u.property] at low
+      omega
+    subst b
+    refine ⟨a,eq,fun i hi => (left i hi).2,?_⟩
+    rwa [collatz_odd u.property]
+  · rintro ⟨t,eq,bounds,tall⟩
+    refine ⟨⟨t,0,eq,fun i hi => ⟨orbitPositive x.property.1 i,bounds i hi⟩,
+      fun i hi => by rw [show i=0 by omega]; exact u.val.property⟩,?_⟩
+    rwa [collatz_odd u.property] at tall
+
+theorem first_peak_exit_unique {x H u v : Nat} (hu : FirstPeakExit x H u)
+    (hv : FirstPeakExit x H v) : u=v := by
+  obtain ⟨a,ha,la,ea⟩ := hu
+  obtain ⟨b,hb,lb,eb⟩ := hv
+  have ab : a≤b := by
+    by_contra! lt
+    have step := la (b+1) (by omega)
+    change collatz (citer b x)≤H at step
+    rw [hb] at step
+    omega
+  have ba : b≤a := by
+    by_contra! lt
+    have step := lb (a+1) (by omega)
+    change collatz (citer a x)≤H at step
+    rw [ha] at step
+    omega
+  rw [show a=b by omega] at ha
+  exact ha.symm.trans hb
+
+private theorem outletOdd {H u : Nat} (inside : u≤H) (high : H<collatz u) :
+    u%2=1 := by
+  rcases Nat.mod_two_eq_zero_or_one u with e|o
+  · rw [collatz_even e] at high
+    omega
+  · exact o
+
+theorem rank_outlet_unique {H : Nat} {x : PeakState H} {u v : OddPeakState H}
+    (hu : RankOutlet x u) (hv : RankOutlet x v) : u=v :=
+  Subtype.ext (Subtype.ext (first_peak_exit_unique
+    ((rank_outlet_iff_first_exit x u).1 hu) ((rank_outlet_iff_first_exit x v).1 hv)))
+
+/-- For a fixed seed, boundedness at a cap can be read off from its
+whole rank component. Other components' outlets are irrelevant. -/
+theorem peak_bounded_iff_no_rank_outlet {H : Nat} (x : PeakState H) :
+    (∀ i, citer i x.val≤H) ↔ ¬ ∃ u : OddPeakState H, RankOutlet x u := by
+  constructor
+  · rintro bound ⟨u,h⟩
+    obtain ⟨t,eq,_,tall⟩ := (rank_outlet_iff_first_exit x u).1 h
+    have ht := bound (t+1)
+    change collatz (citer t x.val)≤H at ht
+    rw [eq] at ht
+    omega
+  · intro no i
+    by_contra! tall
+    have ex : ∃ i, H<citer i x.val := ⟨i,tall⟩
+    let m := Nat.find ex
+    have high : H<citer m x.val := Nat.find_spec ex
+    have mp : 0<m := by
+      by_contra! h
+      rw [show m=0 by omega] at high
+      change H<x.val at high
+      exact (Nat.not_lt_of_ge x.property.2) high
+    have bounded (j : Nat) (h : j<m) : citer j x.val≤H := by
+      by_contra! jHigh
+      have jm := Nat.find_min' ex jHigh
+      change m≤j at jm
+      omega
+    let t := m-1
+    have tm : t<m := by dsimp [t]; omega
+    have mS : m=t+1 := by dsimp [t]; omega
+    let u := citer t x.val
+    have out : H<collatz u := by rw [mS] at high; exact high
+    let node : OddPeakState H :=
+      ⟨⟨u,orbitPositive x.property.1 t,bounded t tm⟩,outletOdd (bounded t tm) out⟩
+    exact no ⟨node,(rank_outlet_iff_first_exit x node).2
+      ⟨t,rfl,fun j h => bounded j (by omega),out⟩⟩
+
+/-- Increasing the cap below the next peak cannot change the first
+outlet, even if incoming edges change the undirected component. -/
+theorem first_peak_exit_persists {x H K u : Nat} (h : FirstPeakExit x H u)
+    (inc : H≤K) (below : K<collatz u) : FirstPeakExit x K u := by
+  obtain ⟨t,eq,low,_⟩ := h
+  exact ⟨t,eq,fun i hi => (low i hi).trans inc,below⟩
+
+/-- If the seed is not already above half the cap, the odd exit
+must have been entered by halving, or equal the seed. In either
+case the next actual peak is at most 3*floor(H/2)+1. -/
+theorem first_peak_exit_corridor {x H u : Nat} (hx : 2*x≤H)
+    (h : FirstPeakExit x H u) :
+    u%2=1 ∧ 2*u≤H ∧ H<3*u+1 ∧ 3*u+1≤3*(H/2)+1 := by
+  obtain ⟨t,eq,low,high⟩ := h
+  have ub : u≤H := eq ▸ low t (Nat.le_refl t)
+  have odd := outletOdd ub high
+  have twice : 2*u≤H := by
+    cases t with
+    | zero =>
+      change x=u at eq
+      omega
+    | succ k =>
+      change collatz (citer k x)=u at eq
+      have before := low k (by omega)
+      rcases Nat.mod_two_eq_zero_or_one (citer k x) with e|o
+      · rw [collatz_even e] at eq
+        omega
+      · rw [collatz_odd o] at eq
+        omega
+  rw [collatz_odd odd] at high
+  exact ⟨odd,twice,high,by omega⟩
+
+/-- The upper edge of the corridor is attained after a genuine
+forward prefix: 7 -> 22 -> 11 -> 34. The smaller next cap 33
+therefore still has the same outlet. -/
+theorem exit_corridor_sharp_seven :
+    FirstPeakExit 7 22 11 ∧ FirstPeakExit 7 33 11 ∧ 3*(22/2)+1=34 := by
+  have exit : FirstPeakExit 7 22 11 := by
+    refine ⟨2,by decide,?_ ,by decide⟩
+    intro i hi
+    have casesI : i=0 ∨ i=1 ∨ i=2 := by omega
+    rcases casesI with rfl|rfl|rfl <;> decide
+  exact ⟨exit,first_peak_exit_persists exit (by decide) (by decide),by decide⟩
+
+/-- Jump over all intermediate caps to the next actual record. -/
+def PeakJump (x H K : Nat) : Prop :=
+  ∃ u, FirstPeakExit x H u ∧ K=collatz u
+
+private theorem jump_strict_and_attained {x H K : Nat} (h : PeakJump x H K) :
+    H<K ∧ ∃ i, citer i x=K := by
+  obtain ⟨u,⟨i,eq,_,high⟩,hk⟩ := h
+  refine ⟨hk.symm ▸ high,i+1,?_⟩
+  change collatz (citer i x)=K
+  rw [eq,hk]
+
+/-- For the fixed seed, skipping levels via its unique rank outlets
+terminates exactly when its orbit is bounded. If it terminates, the
+answer is the least valid height not below the starting cap. -/
+theorem finite_peak_jump_iff_bounded {x H : Nat} (pos : 0<x) (start : x≤H) :
+    (∃ B, ∀ i, citer i x≤B) ↔
+      ∃ K, Relation.ReflTransGen (PeakJump x) H K ∧ (∀ i, citer i x≤K) ∧
+        ∀ B, H≤B → (∀ i, citer i x≤B) → K≤B := by
+  constructor
+  · rintro ⟨B,bound⟩
+    have forward (d h : Nat) (seed : x≤h) (room : B-h≤d) :
+        ∃ K, Relation.ReflTransGen (PeakJump x) h K ∧ (∀ i, citer i x≤K) := by
+      induction d using Nat.strongRecOn generalizing h with
+      | ind d ih =>
+        by_cases done : ∀ i, citer i x≤h
+        · exact ⟨h,.refl,done⟩
+        · let v : PeakState h := ⟨x,pos,seed⟩
+          have existsOut : ∃ u : OddPeakState h, RankOutlet v u :=
+            Classical.byContradiction (fun no => done ((peak_bounded_iff_no_rank_outlet v).2 no))
+          obtain ⟨u,hu⟩ := existsOut
+          let k := collatz u.val.val
+          have j : PeakJump x h k := ⟨u.val.val,(rank_outlet_iff_first_exit v u).1 hu,rfl⟩
+          obtain ⟨lt,i,atK⟩ := jump_strict_and_attained j
+          have kB : k≤B := atK ▸ bound i
+          obtain ⟨K,path,last⟩ := ih (B-k) (by omega) k (by omega) (by omega)
+          exact ⟨K,Relation.ReflTransGen.head j path,last⟩
+    obtain ⟨K,path,last⟩ := forward (B-H) H start (Nat.le_refl _)
+    refine ⟨K,path,last,fun C init stable => ?_⟩
+    induction path with
+    | refl => exact init
+    | tail _ step _ =>
+      obtain ⟨_,i,atK⟩ := jump_strict_and_attained step
+      exact atK ▸ stable i
+  · rintro ⟨K,_,bound,_⟩
+    exact ⟨K,bound⟩
+
+end RankOutlets
+
 end JosephusPeakBridge
