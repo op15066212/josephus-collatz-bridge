@@ -255,14 +255,14 @@ private theorem odd_linear_dvd_power (a c h : Nat) (odd : a%2=1) :
 /-- For each length n ≥ 3, an entire progression of the previous
 nondecreasing exit seeds has a later layer return below the original seed.
 The chosen k is held fixed along each trajectory. -/
-theorem second_exit_recovers_seed (n : Nat) (hn : 3≤n) :
+theorem second_exit_recovers_seed_with_factor (n : Nat) (hn : 3≤n) :
     ∃ k₀ : Nat, ∀ j : Nat,
       let k := k₀+2^(n+2)*j
       let q := 4*k+2
       let x := 4*8^n*q-7
       let z := 3*9^n*q-5
       ∃ w : Nat, citer (5*n+3) x=z ∧ x<z ∧
-        citer (6*n+6) x=w ∧ w%4=1 ∧ w<x := by
+        citer (6*n+6) x=w ∧ w%4=1 ∧ w<x ∧ 3*z+1=2^(n+2)*w := by
   let A := (9:Nat)^(n+1)
   let H := (2:Nat)^n
   let C := (A-7)/2
@@ -286,7 +286,7 @@ theorem second_exit_recovers_seed (n : Nat) (hn : 3≤n) :
   let x := 4*8^n*q-7
   let z := 3*9^n*q-5
   let w := 4*(l+A*j)+1
-  change ∃ v, citer (5*n+3) x=z ∧ x<z ∧ citer (6*n+6) x=v ∧ v%4=1 ∧ v<x
+  change ∃ v, citer (5*n+3) x=z ∧ x<z ∧ citer (6*n+6) x=v ∧ v%4=1 ∧ v<x ∧ 3*z+1=2^(n+2)*v
   have recovery : A*k+C=H*w := by
     calc
       _ = (A*k₀+(C-H))+H+A*P*j := by
@@ -343,8 +343,190 @@ theorem second_exit_recovers_seed (n : Nat) (hn : 3≤n) :
         rw [hp,show (16:Nat)=2*8 by decide,mul_pow]
         dsimp only [H]; ring
       _ ≤ _ := Nat.mul_le_mul_left _ xlo
-  refine ⟨w,atZ',over hn,?_,by dsimp only [w]; omega,drop⟩
+  refine ⟨w,atZ',over hn,?_,by dsimp only [w]; omega,drop,exit⟩
   rw [show 6*n+6=(5*n+3)+(1+(n+2)) by omega,join,atZ']
   exact e2
+
+/-- The later layer return of each selected orbit is below its own seed. -/
+theorem second_exit_recovers_seed (n : Nat) (hn : 3≤n) :
+    ∃ k₀ : Nat, ∀ j : Nat,
+      let k := k₀+2^(n+2)*j
+      let q := 4*k+2
+      let x := 4*8^n*q-7
+      let z := 3*9^n*q-5
+      ∃ w : Nat, citer (5*n+3) x=z ∧ x<z ∧
+        citer (6*n+6) x=w ∧ w%4=1 ∧ w<x := by
+  obtain ⟨k₀,h⟩ := second_exit_recovers_seed_with_factor n hn
+  refine ⟨k₀,?_⟩
+  intro j
+  obtain ⟨w,h₁,h₂,h₃,h₄,h₅,_⟩ := h j
+  exact ⟨w,h₁,h₂,h₃,h₄,h₅⟩
+
+/-- For every prescribed positive number of initial odd–even pairs, there
+is a seed outside the easy `1 mod 4` layer whose later sampled descent
+repays the growth from before entry. This is existence in each layer,
+not descent for every seed in the layer. -/
+theorem longer_return_repays_entry (s : Nat) (hs : 0<s) :
+    ∃ r : Nat, 0<r ∧
+      let n := s+3
+      let x := 2^(s+1)*r-1
+      let y := citer (2*s) x
+      let z := citer (2*s+(5*n+3)) x
+      let w := citer (2*s+(6*n+6)) x
+      x%4=3 ∧ (∀ t<2*s, citer t x%4≠1) ∧
+      y%4=1 ∧ x<y ∧ y<z ∧ w%4=1 ∧ w<x := by
+  let n := s+3
+  let U := (8:Nat)^n
+  let P := (2:Nat)^(n+2)
+  let A := (9:Nat)^(n+1)
+  let X := (2:Nat)^s
+  let Y := (3:Nat)^s
+  have Upos : 0<U := Nat.pow_pos (by decide)
+  have Xpos : 0<X := Nat.pow_pos (by decide)
+  have Ypos : 0<Y := Nat.pow_pos (by decide)
+  have Yodd : Y%2=1 := by dsimp only [Y]; rw [Nat.pow_mod]; simp
+  obtain ⟨k₀,hk⟩ := second_exit_recovers_seed_with_factor n (by dsimp [n]; omega)
+  -- Match the required entry using only the free seed parameter.
+  let B := 2*U*(4*k₀+2)-3
+  let m := 3*n+1+2+(n+2)
+  let M := (2:Nat)^m
+  let D := M*B-B
+  have Mpos : 0<M := Nat.pow_pos (by decide)
+  have Mform : M=2*U*4*P := by
+    dsimp only [M,m,U,P]
+    simp only [pow_add,pow_mul,pow_one,show (2:Nat)^3=8 by decide,
+      show (2:Nat)^2=4 by decide]
+    ring
+  have Bform : B+3=2*U*(4*k₀+2) := by
+    have h := Nat.mul_le_mul (show 2≤2*U by omega) (show 2≤4*k₀+2 by omega)
+    dsimp only [B]
+    omega
+  have Bpos : 0<B := by
+    have h := Nat.mul_le_mul (show 2≤2*U by omega) (show 2≤4*k₀+2 by omega)
+    omega
+  have Dform : D+B=M*B := by
+    exact Nat.sub_add_cancel (by simpa using Nat.mul_le_mul_right B (show 1≤M by omega))
+  obtain ⟨r₀,l,h₀⟩ := odd_linear_dvd_power Y D m Yodd
+  change Y*r₀+D=M*l at h₀
+  let r := r₀+M*B
+  let j := l+(Y-1)*B
+  have rpos : 0<r := Nat.add_pos_right _ (Nat.mul_pos Mpos Bpos)
+  have Yr : Y*r=B+M*j := by
+    have hY : Y-1+1=Y := by omega
+    have hA : Y*(M*B)=M*B+M*((Y-1)*B) := by
+      calc
+        _ = (Y-1+1)*(M*B) := by rw [hY]
+        _ = _ := by ring
+    calc
+      _ = (Y*r₀+D)+B+M*((Y-1)*B) := by
+        dsimp only [r]
+        rw [Nat.mul_add,hA,← Dform]
+        ring
+      _ = _ := by rw [h₀]; dsimp only [j]; ring
+  let q := 4*(k₀+P*j)+2
+  let x := 2^(s+1)*r-1
+  let y := 4*U*q-7
+  let z := 3*9^n*q-5
+  have eqQ : 2*U*q=Y*r+3 := by
+    calc
+      _ = 2*U*(4*k₀+2)+M*j := by dsimp only [q]; rw [Mform]; ring
+      _ = _ := by rw [← Bform,Yr]; omega
+  have eqY : y=2*Y*r-1 := by
+    dsimp only [y]
+    rw [show 4*U*q=2*(2*U*q) by ring,eqQ]
+    ring_nf
+    omega
+  have atY : citer (2*s) x=y := by
+    have h := citer_odd_blocks s 1 r rpos
+    rw [Nat.add_comm 1 s,pow_one] at h
+    exact h.trans eqY.symm
+  have pre (i : Nat) (hi : i<s) : citer (2*i) x%4=3 := by
+    have h := citer_odd_blocks i (s+1-i) r rpos
+    rw [show (s+1-i)+i=s+1 by omega] at h
+    change citer (2*i) x=2^(s+1-i)*3^i*r-1 at h
+    rw [h,show s+1-i=2+(s-1-i) by omega,pow_add,show (2:Nat)^2=4 by decide]
+    simp only [Nat.mul_assoc]
+    have hp : 0<2^(s-1-i)*(3^i*r) :=
+      Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.mul_pos (Nat.pow_pos (by decide)) rpos)
+    omega
+  have xmod : x%4=3 := pre 0 hs
+  have before (t : Nat) (ht : t<2*s) : citer t x%4≠1 := by
+    let i := t/2
+    have hi : i<s := by dsimp only [i]; omega
+    have hp := pre i hi
+    by_cases he : t%2=0
+    · have ht' : t=2*i := by dsimp only [i]; omega
+      rw [ht',hp]
+      decide
+    · have ht' : t=2*i+1 := by dsimp only [i]; omega
+      rw [ht']
+      change collatz (citer (2*i) x)%4≠1
+      rw [collatz_odd (by omega)]
+      omega
+  have ymod : y%4=1 := by
+    dsimp only [y]
+    rw [Nat.mul_assoc]
+    have qp : 0<q := by dsimp only [q]; omega
+    have hp : 2≤U*q := by
+      have h := Nat.mul_le_mul (show 1≤U by omega) (show 2≤q by dsimp only [q]; omega)
+      simpa using h
+    omega
+  have xpos' : 0<X*r := Nat.mul_pos Xpos rpos
+  have xEq : x=2*(X*r)-1 := by dsimp only [x,X]; rw [pow_succ]; ring_nf
+  have grow : x<y := by
+    have hYX : X<Y := Nat.pow_lt_pow_left (by decide) (by omega)
+    have h := Nat.mul_lt_mul_of_pos_right hYX rpos
+    rw [xEq,eqY,Nat.mul_assoc]
+    omega
+  obtain ⟨w,hz,hgain,hw,hwmod,_,hfactor⟩ := hk j
+  change citer (5*n+3) y=z at hz
+  change y<z at hgain
+  change citer (6*n+6) y=w at hw
+  change 3*z+1=P*w at hfactor
+  have cost : P*w+14=A*q := by
+    have qlo : 2≤q := by dsimp only [q]; omega
+    have Vpos : 0<(9:Nat)^n := Nat.pow_pos (by decide)
+    have vmin : 2≤(9:Nat)^n*q := by
+      simpa using Nat.mul_le_mul (show 1≤(9:Nat)^n by omega) qlo
+    have zs : z+5=3*(9^n*q) := by dsimp only [z]; rw [Nat.mul_assoc]; omega
+    rw [← hfactor]
+    calc
+      _ = 3*(z+5) := by ring
+      _ = _ := by rw [zs]; dsimp only [A]; rw [pow_succ]; ring
+  have coeff : A*8*Y≤4*U*P*X := by
+    have h : 6561*(27:Nat)^s ≤ 8192*32^s :=
+      Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left (by decide) s)
+    rw [show (27:Nat)=9*3 by decide,mul_pow,
+      show (32:Nat)=8*(2*2) by decide,mul_pow,mul_pow] at h
+    have hh := Nat.mul_le_mul_left 8 h
+    dsimp only [A,U,P,Y,X,n]
+    simp only [pow_add]
+    ring_nf at hh ⊢
+    exact hh
+  have wlt : w<x := by
+    have hlt : w<X*r := by
+      apply Nat.lt_of_mul_lt_mul_left (a:=4*U*P)
+      have e : 4*U*q≤8*Y*r := by
+        have hp : 0<Y*r := Nat.mul_pos Ypos rpos
+        rw [show 4*U*q=2*(2*U*q) by ring,eqQ,Nat.mul_assoc]
+        omega
+      calc
+        _ = 4*U*(P*w) := by ring
+        _ < 4*U*(A*q) := Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+        _ = A*(4*U*q) := by ring
+        _ ≤ A*(8*Y*r) := Nat.mul_le_mul_left _ e
+        _ = (A*8*Y)*r := by ring
+        _ ≤ (4*U*P*X)*r := Nat.mul_le_mul_right _ coeff
+        _ = _ := by ring
+    rw [xEq]
+    omega
+  have atZ : citer (2*s+(5*n+3)) x=z := by rw [join,atY]; exact hz
+  have atW : citer (2*s+(6*n+6)) x=w := by rw [join,atY]; exact hw
+  refine ⟨r,rpos,?_⟩
+  change x%4=3 ∧ (∀ t<2*s, citer t x%4≠1) ∧
+    citer (2*s) x%4=1 ∧ x<citer (2*s) x ∧
+    citer (2*s) x<citer (2*s+(5*n+3)) x ∧
+    citer (2*s+(6*n+6)) x%4=1 ∧ citer (2*s+(6*n+6)) x<x
+  simpa only [atY,atZ,atW] using And.intro xmod ⟨before,ymod,grow,hgain,hwmod,wlt⟩
 
 end ShortReturnExit
