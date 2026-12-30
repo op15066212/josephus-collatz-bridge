@@ -307,6 +307,37 @@ def self_test_rank_clearances() -> None:
     print(f"{len(all_first)} first odd clearance heights agree with independent forward walks")
 
 
+def explicit_rank_clearance(k: int) -> int | None:
+    """Closed-form prediction on the proved classes; None supplies no prediction."""
+    if k % 2:
+        return 3 * k + 2
+    if k > 0 and k % 3 != 2:
+        return 2 * k + 1
+    if k % 36 == 2:
+        return 48 * (k // 36) + 3
+    return None
+
+
+def self_test_explicit_rank_clearances() -> None:
+    limit = 6 * 180 + 4
+    by_height = {height: seed for seed, height in rank_clearance_heights(limit).items()}
+    cases = 0
+    for k in range(1, 181):
+        seed = explicit_rank_clearance(k)
+        if seed is None:
+            continue
+        height = 6 * k + 4
+        assert by_height[height] == seed
+        assert oracle_floor(seed, height - 1) == seed
+        assert oracle_floor(seed, height) < seed
+        cases += 1
+    assert cases == 155
+    # Absence of a formula is neither absence of a clearance nor a closure.
+    assert explicit_rank_clearance(8) is None and by_height[52] == 7
+    assert explicit_rank_clearance(0) is None and 4 not in by_height
+    print(f"{cases} explicit rank clearances agree at both boundaries with forward walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
@@ -327,6 +358,7 @@ def main() -> None:
         self_test_rank_closures()
         self_test_rank_outlets()
         self_test_rank_clearances()
+        self_test_explicit_rank_clearances()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, --cycles HEIGHT, or --self-test")

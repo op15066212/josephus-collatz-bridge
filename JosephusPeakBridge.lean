@@ -1206,4 +1206,184 @@ theorem reaches_one_iff_all_odd_rank_clearances :
 
 end LeaderTransfers
 
+section ExplicitClearances
+
+private theorem odd_cleared_at_iff_peak {x H : Nat} (odd : x%2=1) (cap : x≤H) :
+    OddClearedAt x H ↔ ∃ y : PeakState H, y.val<x ∧
+      Relation.EqvGen PeakEdge (⟨x,by omega,cap⟩ : PeakState H) y := by
+  let start : PeakState H := ⟨x,by omega,cap⟩
+  let a : OddPeakState H := ⟨start,odd⟩
+  have h := smaller_peak_source_iff_josephus_rank start
+  change _ ↔ ∃ y : PeakState H, y.val<start.val ∧ Relation.EqvGen PeakEdge start y
+  rw [h]
+  constructor
+  · rintro ⟨u,w,eq,small,path⟩
+    have ua : u=a := Subtype.ext (Subtype.ext eq)
+    exact ⟨w,small,by rw [show start=a.val from rfl,core_of_odd,← ua]; exact path⟩
+  · rintro ⟨w,small,path⟩
+    refine ⟨a,w,rfl,small,?_⟩
+    rw [show a=core start from (core_of_odd a).symm]
+    exact path
+
+/-- Before twice an odd seed no edge can reach it. If x is not 2
+modulo 3, its component stays on its own doubling chain all the way
+up to, but not including, its first odd departure height. -/
+theorem no_odd_clearance_before_first_admissions {x H : Nat} (odd : x%2=1) (cap : x≤H)
+    (low : H<2*x ∨ (H<3*x+1 ∧ x%3≠2)) : ¬ OddClearedAt x H := by
+  have top : H<3*x+1 := by rcases low with l|⟨l,_⟩ <;> omega
+  let fixed : PeakState H := ⟨x,by omega,cap⟩
+  let P (a : PeakState H) : Prop := a.val=x ∨ (2*x≤H ∧ a.val=2*x)
+  have keep (a b : PeakState H) (e : PeakEdge a b) : P a ↔ P b := by
+    have aa := a.property.2
+    have bb := b.property.2
+    change collatz a.val=b.val at e
+    dsimp only [P]
+    rcases Nat.mod_two_eq_zero_or_one a.val with h|h
+    · rw [collatz_even h] at e
+      omega
+    · rw [collatz_odd h] at e
+      omega
+  intro h
+  obtain ⟨y,small,edge⟩ := (odd_cleared_at_iff_peak odd cap).1 h
+  have py := (peak_component_preserves_cut keep edge).1 (Or.inl rfl)
+  dsimp only [P] at py
+  omega
+
+/-- Odd seeds equal to 2 modulo 3 are first cleared at twice their
+value, by a two-step route from their strictly smaller odd predecessor. -/
+theorem odd_clearance_height_mod_three_two {x H : Nat} (odd : x%2=1) (m : x%3=2)
+    (cap : x≤H) : OddClearedAt x H ↔ 2*x≤H := by
+  constructor
+  · intro h
+    by_contra! low
+    exact no_odd_clearance_before_first_admissions odd cap (Or.inl low) h
+  · intro high
+    let p := (2*x-1)/3
+    have eq : 3*p+1=2*x := by dsimp only [p]; omega
+    let a : PeakState H := ⟨p,by omega,by omega⟩
+    let b : PeakState H := ⟨2*x,by omega,high⟩
+    let c : PeakState H := ⟨x,by omega,cap⟩
+    have ab : PeakEdge a b := (collatz_odd (by change p%2=1; omega)).trans eq
+    have bc : PeakEdge b c := by change collatz (2*x)=x; rw [collatz_even (by omega)]; omega
+    exact (odd_cleared_at_iff_peak odd cap).2 ⟨a,by change p<x; omega,
+      .symm _ _ (.trans _ _ _ (.rel _ _ ab) (.rel _ _ bc))⟩
+
+/-- The departure of x itself clears x precisely at height 3*x+1
+in the branch that drops after two halvings and has no earlier
+smaller odd predecessor. -/
+theorem odd_clearance_height_mod_four_one {x H : Nat} (big : 1<x) (four : x%4=1)
+    (m : x%3≠2) (cap : x≤H) : OddClearedAt x H ↔ 3*x+1≤H := by
+  have odd : x%2=1 := by omega
+  constructor
+  · intro h
+    by_contra! low
+    exact no_odd_clearance_before_first_admissions odd cap (Or.inr ⟨low,m⟩) h
+  · intro high
+    let a : PeakState H := ⟨x,by omega,cap⟩
+    let b : PeakState H := ⟨3*x+1,by omega,high⟩
+    let c : PeakState H := ⟨(3*x+1)/2,by omega,by omega⟩
+    let d : PeakState H := ⟨(3*x+1)/4,by omega,by omega⟩
+    have ab : PeakEdge a b := collatz_odd odd
+    have bc : PeakEdge b c := by
+      change collatz (3*x+1)=(3*x+1)/2
+      exact collatz_even (by omega)
+    have cd : PeakEdge c d := by
+      change collatz ((3*x+1)/2)=(3*x+1)/4
+      rw [collatz_even (by omega)]
+      omega
+    exact (odd_cleared_at_iff_peak odd cap).2 ⟨d,by change (3*x+1)/4<x; omega,
+      .trans _ _ _ (.rel _ _ ab) (.trans _ _ _ (.rel _ _ bc) (.rel _ _ cd))⟩
+
+/-- A smaller, earlier source in the original departure's component
+need not have a certificate yet. This family clears that source,
+not the departure that inserts the edge. -/
+theorem odd_clearance_height_mod48_three (k H : Nat) (cap : 48*k+3≤H) :
+    OddClearedAt (48*k+3) H ↔ 216*k+16≤H := by
+  have odd : (48*k+3)%2=1 := by omega
+  constructor
+  · intro h
+    by_contra! low
+    let P (a : PeakState H) : Prop :=
+      a.val=48*k+3 ∨ a.val=96*k+6 ∨ a.val=192*k+12 ∨
+        a.val=72*k+5 ∨ a.val=144*k+10
+    have keep (a b : PeakState H) (e : PeakEdge a b) : P a ↔ P b := by
+      have aa := a.property.2
+      have bb := b.property.2
+      change collatz a.val=b.val at e
+      dsimp only [P]
+      rcases Nat.mod_two_eq_zero_or_one a.val with h|h
+      · rw [collatz_even h] at e
+        omega
+      · rw [collatz_odd h] at e
+        omega
+    obtain ⟨y,small,path⟩ := (odd_cleared_at_iff_peak odd cap).1 h
+    have inside := (peak_component_preserves_cut keep path).1 (Or.inl rfl)
+    dsimp only [P] at inside
+    omega
+  · intro high
+    let a : PeakState H := ⟨48*k+3,by omega,cap⟩
+    let b : PeakState H := ⟨144*k+10,by omega,by omega⟩
+    let c : PeakState H := ⟨72*k+5,by omega,by omega⟩
+    let d : PeakState H := ⟨216*k+16,by omega,high⟩
+    let e : PeakState H := ⟨108*k+8,by omega,by omega⟩
+    let f : PeakState H := ⟨54*k+4,by omega,by omega⟩
+    let g : PeakState H := ⟨27*k+2,by omega,by omega⟩
+    have ab : PeakEdge a b := by change collatz (48*k+3)=144*k+10; rw [collatz_odd odd]; omega
+    have bc : PeakEdge b c := by change collatz (144*k+10)=72*k+5; rw [collatz_even (by omega)]; omega
+    have cd : PeakEdge c d := by change collatz (72*k+5)=216*k+16; rw [collatz_odd (by omega)]; omega
+    have de : PeakEdge d e := by change collatz (216*k+16)=108*k+8; rw [collatz_even (by omega)]; omega
+    have ef : PeakEdge e f := by change collatz (108*k+8)=54*k+4; rw [collatz_even (by omega)]; omega
+    have fg : PeakEdge f g := by change collatz (54*k+4)=27*k+2; rw [collatz_even (by omega)]; omega
+    exact (odd_cleared_at_iff_peak odd cap).2 ⟨g,by change 27*k+2<48*k+3; omega,
+      .trans _ _ _ (.rel _ _ ab) (.trans _ _ _ (.rel _ _ bc)
+        (.trans _ _ _ (.rel _ _ cd) (.trans _ _ _ (.rel _ _ de)
+          (.trans _ _ _ (.rel _ _ ef) (.rel _ _ fg)))))⟩
+
+private theorem clearance_at_rank_of_sharp {k n : Nat}
+    (yes : OddClearedAt n (6*k+4)) (no : ¬ OddClearedAt n (6*k+3)) :
+    ∃ a, a.val.val=n ∧ RankNewlyCovered k a := by
+  obtain ⟨a,b,eq,lt,edge⟩ := yes
+  refine ⟨a,eq,?_,b,edge,by omega⟩
+  intro y h
+  by_contra! small
+  exact no ⟨beforeRankAdmission k a,beforeRankAdmission k y,eq,
+    by change y.val.val<n; omega,h⟩
+
+/-- These three disjoint formulas determine the emitted seed for 31
+of the 36 classes of rank indices. The trivial closing rank k=0
+is excluded from the second branch. Every displayed emission is its
+first certificate over all real paths, not just one search method. -/
+theorem rank_explicit_clearance_branches (k : Nat) :
+    (k%2=1 → ∃ a, a.val.val=3*k+2 ∧ RankNewlyCovered k a) ∧
+    (0<k → k%2=0 → k%3≠2 → ∃ a, a.val.val=2*k+1 ∧ RankNewlyCovered k a) ∧
+    (k%36=2 → ∃ a, a.val.val=48*(k/36)+3 ∧ RankNewlyCovered k a) := by
+  refine ⟨?_,?_,?_⟩
+  · intro odd
+    apply clearance_at_rank_of_sharp
+    · apply (odd_clearance_height_mod_three_two (by omega) (by omega) (by omega)).2
+      omega
+    · intro early
+      have eq := (odd_clearance_height_mod_three_two (x:=3*k+2)
+        (by omega) (by omega) (by omega)).1 early
+      omega
+  · intro pos even m
+    apply clearance_at_rank_of_sharp
+    · apply (odd_clearance_height_mod_four_one (by omega) (by omega) (by omega) (by omega)).2
+      omega
+    · intro early
+      have eq := (odd_clearance_height_mod_four_one (x:=2*k+1)
+        (by omega) (by omega) (by omega) (by omega)).1 early
+      omega
+  · intro h
+    let q := k/36
+    apply clearance_at_rank_of_sharp
+    · exact (odd_clearance_height_mod48_three q (6*k+4) (by dsimp [q]; omega)).2
+        (by dsimp [q]; omega)
+    · intro early
+      have eq := (odd_clearance_height_mod48_three q (6*k+3) (by dsimp [q]; omega)).1 early
+      dsimp [q] at eq
+      omega
+
+end ExplicitClearances
+
 end JosephusPeakBridge

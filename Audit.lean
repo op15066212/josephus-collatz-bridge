@@ -2317,6 +2317,11 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.rank_clearance_no_repeated_seed
 #print axioms JosephusPeakBridge.odd_cleared_somewhere_iff_rank_clearance
 #print axioms JosephusPeakBridge.reaches_one_iff_all_odd_rank_clearances
+#print axioms JosephusPeakBridge.no_odd_clearance_before_first_admissions
+#print axioms JosephusPeakBridge.odd_clearance_height_mod_three_two
+#print axioms JosephusPeakBridge.odd_clearance_height_mod_four_one
+#print axioms JosephusPeakBridge.odd_clearance_height_mod48_three
+#print axioms JosephusPeakBridge.rank_explicit_clearance_branches
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff
