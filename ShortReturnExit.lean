@@ -1720,4 +1720,118 @@ theorem eight_halving_exit_two_odd_family (k : Nat) :
     have h := (exit_tail_one_odd_source_iff (j:=j) up uodd exitEq).1 bad
     exact (by decide : ¬ (8:Nat)%2=1) h.1
 
+private theorem pow_two_mod_nine (b : Nat) :
+    (2:Nat)^b%9=2^(b%6)%9 := by
+  have scale (k : Nat) : (64:Nat)^k%9=1 := by rw [Nat.pow_mod]; simp
+  have hb : b=6*(b/6)+b%6 := by omega
+  conv_lhs => rw [hb,pow_add,pow_mul,show (2:Nat)^6=64 by decide,
+    Nat.mul_mod,scale,Nat.one_mul,Nat.mod_mod]
+
+private theorem even_exit_mod_nine {y b u : Nat} (ym : y%3=2) (even : b%2=0)
+    (exitEq : 3*y+1=2^b*u) : u%3=1 ∧ (u%9=4 ↔ b%6=2) := by
+  have hb : (1:Nat)=(2^b*u)%3 := by rw [← exitEq]; omega
+  have nz : u%3≠0 := by
+    intro h
+    rw [Nat.mul_mod,h,Nat.mul_zero] at hb
+    contradiction
+  have neq : u%3≠2 := by
+    intro h
+    have he := (exit_mod_three exitEq).mp h
+    omega
+  have eq : (7:Nat)=((2^(b%6)%9)*(u%9))%9 := by
+    calc
+      _ = (3*y+1)%9 := by omega
+      _ = (2^b*u)%9 := by rw [exitEq]
+      _ = _ := by rw [Nat.mul_mod,pow_two_mod_nine]
+  refine ⟨by omega,?_⟩
+  have casesB : b%6=0 ∨ b%6=2 ∨ b%6=4 := by omega
+  rcases casesB with h|h|h
+  · rw [h,show (2:Nat)^0%9=1 by decide,Nat.one_mul,Nat.mod_mod] at eq
+    omega
+  · rw [h,show (2:Nat)^2%9=4 by decide] at eq
+    omega
+  · rw [h,show (2:Nat)^4%9=7 by decide] at eq
+    omega
+
+/-- At an odd exit reached by an even number of halvings after a state
+`y ≡ 2 (mod 3)`, all two-odd alternatives reduce to one word: odd,
+even, odd, even, even. The arithmetic test is necessary and sufficient. -/
+theorem even_exit_two_odd_source_iff {x y b u : Nat} (floor : x≤u)
+    (ym : y%3=2) (even : b%2=0) (exitEq : 3*y+1=2^b*u) :
+    (∃ w v a c : Nat, 0 < w ∧ w < x ∧ 0 < a ∧ 0 < c ∧
+      3*w+1=2^a*v ∧ 3*v+1=2^c*u) ↔ b%6=2 ∧ 8*u<9*x+5 := by
+  obtain ⟨um,mod9⟩ := even_exit_mod_nine ym even exitEq
+  constructor
+  · rintro ⟨w,v,a,c,wp,wx,ap,cp,h1,h2⟩
+    have eq : 2^(a+c)*u=9*w+3+2^a := by
+      calc
+        _ = 2^a*(2^c*u) := by rw [pow_add,Nat.mul_assoc]
+        _ = 2^a*(3*v+1) := by rw [← h2]
+        _ = 3*(2^a*v)+2^a := by ring
+        _ = _ := by rw [← h1]; ring
+    have small : a+c≤3 := by
+      apply Nat.le_of_not_gt
+      intro large
+      let H := (2:Nat)^(a+c-1)
+      have ge : 8≤H := by
+        simpa only [show (2:Nat)^3=8 by decide] using
+          Nat.pow_le_pow_right (by decide : 0<(2:Nat)) (show 3≤a+c-1 by omega)
+      have le : 2^a≤H := Nat.pow_le_pow_right (by decide) (by omega)
+      have hH : 2^(a+c)=H*2 := by
+        conv_lhs => rw [show a+c=(a+c-1)+1 by omega,pow_succ]
+      have up : 0 < u := by omega
+      have tail : H*(2*u-1)+H=2^(a+c)*u := by
+        rw [hH,Nat.mul_assoc]
+        have h : 2*u-1+1=2*u := by omega
+        simpa only [Nat.mul_add,Nat.mul_one] using congrArg (fun v => H*v) h
+      have contra := Nat.mul_le_mul_right (2*u-1) ge
+      omega
+    have casesAC : (a=1 ∧ c=1) ∨ (a=1 ∧ c=2) ∨ (a=2 ∧ c=1) := by omega
+    rcases casesAC with ⟨ha,hc⟩|⟨ha,hc⟩|⟨ha,hc⟩
+    · rw [ha,hc] at eq
+      change 4*u=9*w+3+2 at eq
+      omega
+    · rw [ha,hc] at eq
+      change 8*u=9*w+3+2 at eq
+      exact ⟨mod9.mp (by omega),by omega⟩
+    · rw [ha,hc] at eq
+      change 8*u=9*w+3+4 at eq
+      omega
+  · rintro ⟨hm,gap⟩
+    have un := mod9.mpr hm
+    let w := (8*u-5)/9
+    let v := (4*u-1)/3
+    have hw : 9*w+5=8*u := by dsimp only [w]; omega
+    have hv : 3*v+1=4*u := by dsimp only [v]; omega
+    refine ⟨w,v,1,2,by omega,by omega,by decide,by decide,?_,?_⟩
+    · rw [pow_one]
+      omega
+    · exact hv
+
+/-- The exact even-exit test constructs a real smaller source, rather
+than only an affine word satisfying congruences. -/
+theorem even_exit_smaller_source_of_window {x y b u : Nat}
+    (ym : y%3=2) (b6 : b%6=2) (exitEq : 3*y+1=2^b*u)
+    (gap : 8*u<9*x+5) :
+    ∃ w : Nat, 0 < w ∧ w < x ∧ citer 5 w=u ∧ countOdd 5 w=2 := by
+  have even : b%2=0 := by omega
+  exact two_odd_direct_source ((even_exit_mod_nine ym even exitEq).2.mpr b6) gap
+
+/-- Height alone cannot replace the exit-clock congruence. The same
+actual exit has the requisite height window and four halvings, not
+eight; neither one nor two odd steps in the specified inverse shapes
+can give a smaller source at its endpoint. -/
+theorem four_halving_two_odd_obstruction :
+    citer 13 927=5285 ∧ citer 18 927=991 ∧ 8*991<9*927+5 ∧
+    (∀ t≤18, 927≤citer t 927) ∧
+    ¬ ∃ w v a c : Nat, 0 < w ∧ w < 927 ∧ 0 < a ∧ 0 < c ∧
+      3*w+1=2^a*v ∧ 3*v+1=2^c*991 := by
+  refine ⟨by decide,by decide,by decide,?_,?_⟩
+  · intro t ht
+    have all : (List.range 19).all (fun i => decide (927≤citer i 927))=true := by decide
+    exact of_decide_eq_true (List.all_eq_true.mp all t (List.mem_range.mpr (by omega)))
+  · rw [even_exit_two_odd_source_iff (y:=5285) (b:=4)
+      (by decide) (by decide) (by decide) (by decide)]
+    decide
+
 end ShortReturnExit
