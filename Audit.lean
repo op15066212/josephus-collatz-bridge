@@ -2399,6 +2399,12 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.odd_clock_strict_at_alternating_checkpoint
 #print axioms JosephusTrunkReplay.alternating_meeting_budget_iff_early
 #print axioms JosephusTrunkReplay.arbitrarily_long_one_odd_meeting_barrier
+#print axioms JosephusTrunkReplay.refine_binary_hit_descent
+#print axioms JosephusTrunkReplay.refine_binary_hit_congr
+#print axioms JosephusTrunkReplay.adaptive_binary_hit_covers
+#print axioms JosephusTrunkReplay.reaches_one_iff_adaptive_binary_residual
+#print axioms JosephusTrunkReplay.odd_front_refined_slots_unique
+#print axioms JosephusTrunkReplay.adaptive_binary_distinguishes_fixed_seeds
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

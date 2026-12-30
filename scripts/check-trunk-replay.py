@@ -370,6 +370,50 @@ def check_forward_screen() -> None:
             z = step(z)
     print("8448 potential bounds, 756 alternating checkpoints, 54 one-odd exclusions")
 
+    def affine_drop(m, r):
+        a, b = m, r
+        for j in range(65):
+            if a <= m and b < r:
+                return j
+            if a % 2:
+                return None
+            a, b = (3 * a, 3 * b + 1) if b % 2 else (a // 2, b // 2)
+        return None
+
+    remain = set(bslots) - set(selected) - late - pair_slots
+    roots = remain.copy()
+    assert len(roots) == 294
+    for depth, (num_hit, first_drop) in enumerate(((0, 0), (123, 24), (356, 26),
+                                                   (0, 0), (748, 29)), start=1):
+        m = 8192 << depth
+        children = remain | {r + m // 2 for r in remain}
+        hits = {r: j for r in children if (j := affine_drop(m, r)) is not None}
+        assert len(hits) == num_hit
+        for r, first in hits.items():
+            assert first == first_drop
+            for q in (0, 1, 7):
+                n = z = r + m * q
+                for _ in range(first):
+                    assert z >= n
+                    z = step(z)
+                assert z < n
+        remain = children - hits.keys()
+
+    m = 8192 << 5
+    # Independent flat traversal of all final lifts agrees with the pruned tree.
+    old_flat = {r + 8192 * q for r in roots for q in range(32)}
+    remain_flat = {r for r in old_flat if all(
+        affine_drop(8192 << k, r % (8192 << k)) is None for k in range(1, 6))}
+    assert remain == remain_flat and len(remain) == 6252
+    assert (m * 6561, len(old_flat) * len(tslots), len(remain) * len(tslots)) == (
+        1719926784, 21920640, 14567160)
+    assert 31 % 8192 == 98335 % 8192 and 31 in remain and 98335 in old_flat - remain
+    y = 31
+    for _ in range(30):
+        assert y >= 31
+        y = step(y)
+    print("3156 refined binary classes; 3681 independent standard-step walks")
+
 
 if __name__ == "__main__":
     main()

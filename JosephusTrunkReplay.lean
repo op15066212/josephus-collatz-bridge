@@ -1399,4 +1399,107 @@ theorem arbitrarily_long_one_odd_meeting_barrier (k : Nat) :
 
 end GrowthPotential
 
+section AdaptiveBinaryFront
+
+/-- Descend the binary refinement tree along the actual seed's branch.
+A successful certificate ends the search, so already certified nodes
+do not need to be split. The standard-step cap at each node is fuel. -/
+def refineBinaryHit (fuel n : Nat) : Nat → Nat → Bool
+  | 0, m => wordCheck m (n % m) fuel
+  | depth+1, m => wordCheck m (n % m) fuel || refineBinaryHit fuel n depth (2*m)
+
+theorem refine_binary_hit_descent (fuel n depth m : Nat)
+    (hit : refineBinaryHit fuel n depth m = true) :
+    ∃ t, citer t n < n := by
+  have root (p : Nat) (h : wordCheck p (n%p) fuel=true) : ∃ t, citer t n<n := by
+    simpa only [Nat.div_add_mod] using wordCheck_sound p (n%p) fuel h (n/p)
+  induction depth generalizing m with
+  | zero => exact root m hit
+  | succ depth ih =>
+    simp only [refineBinaryHit, Bool.or_eq_true] at hit
+    rcases hit with h|h
+    · exact root m h
+    · exact ih _ h
+
+/-- Binary decisions depend only on the final binary residue; no
+information about the representative or its triadic slot is used. -/
+theorem refine_binary_hit_congr (fuel depth m n n' : Nat)
+    (same : n%(2^depth*m)=n'%(2^depth*m)) :
+    refineBinaryHit fuel n depth m = refineBinaryHit fuel n' depth m := by
+  induction depth generalizing m with
+  | zero =>
+    simp only [pow_zero,one_mul] at same
+    simp only [refineBinaryHit,same]
+  | succ depth ih =>
+    have hd : m ∣ 2^(depth+1)*m := ⟨2^(depth+1),by ac_rfl⟩
+    have roots : n%m=n'%m := by
+      rw [← Nat.mod_mod_of_dvd n hd,same,Nat.mod_mod_of_dvd n' hd]
+    have shapes : 2^(depth+1)*m=2^depth*(2*m) := by rw [pow_succ,Nat.mul_assoc]
+    rw [shapes] at same
+    simp only [refineBinaryHit,roots,ih (2*m) same]
+
+/-- Refining does not change the triadic part or repeat any earlier
+source catalogue. It adds a new sufficient predicate on the same seed. -/
+def AdaptiveBinaryResidual (n : Nat) : Prop :=
+  PairedWindowResidual n ∧ refineBinaryHit 64 n 5 8192 = false
+
+theorem adaptive_binary_hit_covers {n : Nat} (old : PairedWindowResidual n)
+    (hit : refineBinaryHit 64 n 5 8192=true) : TrunkCovered n := by
+  obtain ⟨bi,tri⟩ := (seven_odd_front_factorizes n).1 old.1.1.1
+  have odd : n%2=1 := by have := bi.1; omega
+  have tag : n%3≠0 := by rcases tri.1 with h|h <;> omega
+  obtain ⟨t,down⟩ := refine_binary_hit_descent 64 n 5 8192 hit
+  exact trunk_covered_of_actual_descent odd tag down
+
+theorem reaches_one_iff_adaptive_binary_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, AdaptiveBinaryResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_paired_window_residual]
+  constructor
+  · exact fun h n old => h n old.1
+  · intro h n old
+    cases screen : refineBinaryHit 64 n 5 8192 with
+    | false => exact h n ⟨old,screen⟩
+    | true => exact adaptive_binary_hit_covers old screen
+
+/-- The factorization of binary and triadic slots survives every
+binary split; only the shared parity is redundant. -/
+theorem odd_front_refined_slots_unique {m a b : Nat} (even : 2∣m)
+    (co : Nat.Coprime m 6561) (ha : a<m) (hb : b<13122) (ao : a%2=1) (bo : b%2=1) :
+    ∃! n : Nat, n<m*6561 ∧ n%m=a ∧ n%13122=b := by
+  let r := Nat.chineseRemainder co a (b%6561)
+  have hc : m ≠ 0 := by omega
+  have limit := Nat.chineseRemainder_lt_mul co a (b%6561) hc (by decide)
+  have ar : r.val%m=a%m := r.property.1
+  have two : r.val%m=a := ar.trans (Nat.mod_eq_of_lt ha)
+  have ro : r.val%2=1 := by
+    rw [← Nat.mod_mod_of_dvd r.val even,two,ao]
+  have br : r.val%6561=(b%6561)%6561 := r.property.2
+  have three : r.val%6561=b%6561 := br.trans (Nat.mod_mod b 6561)
+  have both : r.val%13122=b := by omega
+  refine ⟨r.val,⟨limit,two,both⟩,?_⟩
+  rintro n ⟨small,h₂,h₃⟩
+  have a' : n ≡ a [MOD m] := h₂.trans (Nat.mod_eq_of_lt ha).symm
+  have b' : n ≡ b%6561 [MOD 6561] := by
+    change n%6561=(b%6561)%6561
+    rw [← Nat.mod_mod_of_dvd n (by decide : 6561∣13122),h₃,Nat.mod_mod]
+  have eq := Nat.chineseRemainder_modEq_unique co a' b'
+  change n%(m*6561)=r.val%(m*6561) at eq
+  rwa [Nat.mod_eq_of_lt small,Nat.mod_eq_of_lt limit] at eq
+
+/-- Fix the coarse residue and vary the lift. The later descent of
+98335 is certified at depth five; 31 has not descended by step 29. -/
+theorem adaptive_binary_distinguishes_fixed_seeds :
+    31%8192 = 98335%8192 ∧
+      refineBinaryHit 64 31 5 8192=false ∧
+      refineBinaryHit 64 98335 4 8192=false ∧
+      refineBinaryHit 64 98335 5 8192=true ∧
+      citer 29 98335 < 98335 ∧ ∀ t≤29, 31≤citer t 31 := by
+  refine ⟨by decide,by decide,by decide,by decide,by decide,?_⟩
+  intro t cap
+  have flags : (List.range 30).all (fun t => decide (31≤citer t 31))=true := by decide
+  exact of_decide_eq_true (List.all_eq_true.mp flags t (List.mem_range.mpr (by omega)))
+
+end AdaptiveBinaryFront
+
 end JosephusTrunkReplay
