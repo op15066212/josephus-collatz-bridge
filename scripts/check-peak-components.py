@@ -72,6 +72,35 @@ def first_peak(seed: int, limit: int) -> Witness | None:
     return None
 
 
+def rank_component_floor_by_height(seed: int, limit: int) -> Iterator[tuple[int, int]]:
+    """Independent compressed scan from the original seats of actual survivors."""
+    parent = {v: v for v in range(1, limit + 1, 2)}
+
+    def odd_core(v: int) -> int:
+        while v % 2 == 0:
+            v //= 2
+        return v
+
+    def root(v: int) -> int:
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    rank = 0
+    start = odd_core(seed)
+    for h in range(1, limit + 1):
+        if h % 2 == 0:
+            seat = h // 2
+            if seat % 3 != 0:
+                rank += 1
+                if rank % 2 == 0:
+                    a, b = sorted((root(rank - 1), root(odd_core(seat))))
+                    parent[b] = a
+        if h >= seed:
+            yield h, root(start)
+
+
 def oracle_floor(seed: int, height: int) -> int:
     """Independent small-case check: forward walks only, no graph unions."""
     left = bounded_walk(seed, height)
@@ -95,12 +124,16 @@ def verify_witness(seed: int, result: Witness) -> None:
 def self_test() -> None:
     cases = 0
     for x in range(1, 66):
-        for height, floor in component_floor_by_height(x, 130):
+        ordinary = component_floor_by_height(x, 130)
+        rank = rank_component_floor_by_height(x, 130)
+        for (height, floor), compressed in zip(ordinary, rank, strict=True):
+            assert (height, floor) == compressed, (x, height, floor, compressed)
             assert floor == oracle_floor(x, height), (x, height, floor)
             cases += 1
     for x, height in ((1, 90), (11, 21), (927, 15855)):
         assert first_peak(x, height) is None
         assert oracle_floor(x, height) == x
+        assert dict(rank_component_floor_by_height(x, height))[height] == x
     for x, expected in (
         (11, Witness(22, 7, 11, 0, 2)),
         (39, Witness(304, 1, 4, 32, 1)),
@@ -111,8 +144,11 @@ def self_test() -> None:
         assert hit == expected, (x, hit, expected)
         assert oracle_floor(x, expected.height - 1) == x
         assert oracle_floor(x, expected.height) == expected.smaller
+        rank_floors = dict(rank_component_floor_by_height(x, expected.height))
+        assert rank_floors[expected.height - 1] == x
+        assert rank_floors[expected.height] == expected.smaller
         verify_witness(x, expected)
-    print(f"{cases} bounded component floors and 7 boundary cases agree with forward walks")
+    print(f"{cases} bounded component floors and 7 boundary cases agree across both graphs and forward walks")
 
 
 def main() -> None:

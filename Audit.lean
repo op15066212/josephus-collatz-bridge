@@ -42,6 +42,7 @@ import CircleLogClock
 import SingleRunCycles
 import IntegerClockBudget
 import InverseClockChecker
+import JosephusPeakBridge
 import PaddedCycleCore
 import OddMeetingCapacity
 import PaddedCycleCatalogue
@@ -2286,6 +2287,11 @@ import CycleWordActualWindow
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
 #print axioms InverseClockChecker.witness_replay
+
+#print axioms JosephusPeakBridge.peak_component_iff_josephus_rank
+#print axioms JosephusPeakBridge.smaller_peak_source_iff_josephus_rank
+#print axioms JosephusPeakBridge.reaches_one_iff_josephus_rank_coverage
+#print axioms JosephusPeakBridge.josephus_rank_threshold_eleven
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff
