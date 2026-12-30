@@ -504,6 +504,71 @@ def check_last_rank():
     print("last-rank thresholds:", limit-2, "growth events:", events)
 
 
+def check_clock_coverage():
+    def step(z):
+        return 3*z+1 if z % 2 else z//2
+
+    def run(x, a):
+        for _ in range(a):
+            x = step(x)
+        return x
+
+    def pairs(x, a, b):
+        found = set()
+        y = x
+        for i in range(a+1):
+            pre = {y}
+            for j in range(b+1):
+                if min(pre) < x:
+                    found.add((i, j))
+                pre = {w for z in pre for w in
+                       ([2*z, (z-1)//3] if z % 6 == 4 else [2*z])}
+            y = step(y)
+        return found
+
+    for k in (0, 1, 2, 10, 100, 10**50):
+        n = 58623+44079842304*k
+        w = 45695+34359738368*k
+        q = 229+172186884*k
+        assert 0 < w < n and n % 9 == 6 and n+1 == 256*q and 3**7*q % 4 == 3
+        assert run(w, 42) == step(n)
+        assert max(run(w, j) for j in range(43)) == 48*n+16 < 2*3**8*q-2
+    smaller = set()
+    for m in range(1, 4647):
+        for j in range(14):
+            smaller.add(run(m, j))
+    assert all(run(4647, i) not in smaller for i in range(12))
+    for s in range(1, 256):
+        k = 128//(s & -s)
+        x = 4647+s*k
+        assert x % 256 == 167 and run(x, 12) % 2 and 2*run(x, 12) > x
+    for k in range(5000):
+        n = 3+16*k
+        assert run(n, 6) == 9*k+2 and run(n, 7+k % 2) < n
+    assert run(19, 7) == 34 and run(3, 8) == 4
+    # Enumerate every compressed test point for a=12, b=1 and stride 256.
+    count = 0
+    for r in range(96):
+        for j in range((4647+256*r-1)//2+2):
+            k = 96*j+r
+            assert run(4647+256*k, 12) == step(2941+162*k)
+            count += 1
+    assert count == 806880
+    for a, b in [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, 2), (3, 0), (2, 3), (4, 2)]:
+        width = 2**(a+1)*3**((b+1)//2)
+        start = width*width//2+1
+        for x in range(start, start+4*width):
+            assert pairs(x, a, b) == pairs(x+width, a, b)
+    assert (3, 0) not in pairs(4, 3, 0) and (3, 0) in pairs(20, 3, 0)
+    for b, allowed in [(3, {16}), (5, {2, 4, 8, 11, 13, 16, 17})]:
+        reached = {run(m, b) for m in range(1, 2048) if m < run(m, b)}
+        assert all((x in reached) == (x % 18 in allowed) for x in range(1, 2048))
+        assert all({(x+d) % 18 for x in allowed} != allowed for d in range(1, 18))
+    for x in (63, 351, 639, 927):
+        assert not pairs(x, 7, 6)
+    print("clock coverage: 255 excluded strides, 806880 hits, 9 periods, 2 minimal periods")
+
+
 def main():
     assert distance(first_sweep(36), 3) == 2
     for k in range(2):
@@ -554,6 +619,7 @@ def main():
     check_capacity_updates()
     check_peak_stop()
     check_last_rank()
+    check_clock_coverage()
     for k in range(100):
         x = 144*k + 99
         y = x

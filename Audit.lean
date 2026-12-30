@@ -49,6 +49,9 @@ import FirstExit
 import BatchRank
 import RankExcursion
 import RankCut
+import RankCutFamily
+import UniformPrefix
+import ClockCoverage
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2576,6 +2579,96 @@ import CycleWordActualWindow
 #print axioms RankCut.exact_seven
 #check RankCut.eight_sharp
 #print axioms RankCut.eight_sharp
+#check RankCutFamily.odd_bounded
+#print axioms RankCutFamily.odd_bounded
+#check RankCutFamily.exact_family
+#print axioms RankCutFamily.exact_family
+#check RankCutFamily.depth_eight
+#print axioms RankCutFamily.depth_eight
+#check UniformPrefix.even_limit
+#print axioms UniformPrefix.even_limit
+#check UniformPrefix.even_mono
+#print axioms UniformPrefix.even_mono
+#check UniformPrefix.bound_left
+#print axioms UniformPrefix.bound_left
+#check UniformPrefix.no_meet
+#print axioms UniformPrefix.no_meet
+#check UniformPrefix.last_even
+#print axioms UniformPrefix.last_even
+#check UniformPrefix.minimum
+#print axioms UniformPrefix.minimum
+#check UniformPrefix.follow_word
+#print axioms UniformPrefix.follow_word
+#check UniformPrefix.next_clock
+#print axioms UniformPrefix.next_clock
+#check UniformPrefix.forward
+#print axioms UniformPrefix.forward
+#check UniformPrefix.backward
+#print axioms UniformPrefix.backward
+#check UniformPrefix.fixed_iff
+#print axioms UniformPrefix.fixed_iff
+#check UniformPrefix.fixed_minimum
+#print axioms UniformPrefix.fixed_minimum
+#check FixedPairClocks.blocked
+#print axioms FixedPairClocks.blocked
+#check FixedPairClocks.necessity
+#print axioms FixedPairClocks.necessity
+#check FixedPairClocks.twelve_one
+#print axioms FixedPairClocks.twelve_one
+#check FixedClocks.excludes
+#print axioms FixedClocks.excludes
+#check FixedClocks.impossible
+#print axioms FixedClocks.impossible
+#check ClockChoice.split
+#print axioms ClockChoice.split
+#check ClockChoice.separated
+#print axioms ClockChoice.separated
+#check SingleProbe.inverse_bound
+#print axioms SingleProbe.inverse_bound
+#check SingleProbe.upper
+#print axioms SingleProbe.upper
+#check SingleProbe.odd_half
+#print axioms SingleProbe.odd_half
+#check SingleProbe.transfer
+#print axioms SingleProbe.transfer
+#check SingleProbe.stable
+#print axioms SingleProbe.stable
+#check SingleProbe.periodic
+#print axioms SingleProbe.periodic
+#check SingleProbe.boxes
+#print axioms SingleProbe.boxes
+#check SingleProbe.bounded_iff
+#print axioms SingleProbe.bounded_iff
+#check SingleProbe.tail
+#print axioms SingleProbe.tail
+#check SingleProbe.missed_progression
+#print axioms SingleProbe.missed_progression
+#check SingleProbe.exactPre_iff
+#print axioms SingleProbe.exactPre_iff
+#check SingleProbe.test_exact
+#print axioms SingleProbe.test_exact
+#check SingleProbe.samples
+#print axioms SingleProbe.samples
+#check MeetingBarrier.project_clock
+#print axioms MeetingBarrier.project_clock
+#check MeetingBarrier.clock_cost
+#print axioms MeetingBarrier.clock_cost
+#check MeetingBarrier.box_miss
+#print axioms MeetingBarrier.box_miss
+#check MeetingBarrier.div_three_target
+#print axioms MeetingBarrier.div_three_target
+#check MeetingBarrier.cheaper
+#print axioms MeetingBarrier.cheaper
+#check ShortPeriod.branch
+#print axioms ShortPeriod.branch
+#check ShortPeriod.three
+#print axioms ShortPeriod.three
+#check ShortPeriod.five
+#print axioms ShortPeriod.five
+#check ShortPeriod.minimal_three
+#print axioms ShortPeriod.minimal_three
+#check ShortPeriod.minimal_five
+#print axioms ShortPeriod.minimal_five
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay

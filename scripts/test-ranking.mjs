@@ -177,6 +177,30 @@ try {
       await frame.locator('#reading .bar a').first().click();
       await frame.locator('#reset').click();
       assert.ok(!await direct.isVisible());
+      // Check the wide numerical and prose tables in the bundled reader.
+      for (const id of ['D00717', 'D00718', 'D00066']) {
+        await frame.evaluate(key => { location.hash = key; }, id);
+        await frame.locator('#reading .original').filter({hasText:id}).waitFor();
+        await frame.locator('.prose table.long-text:has(th:nth-child(5))').first().waitFor();
+        for (const width of [320, 390, 700, 768, 1280]) {
+          await page.setViewportSize({width, height:844});
+          const failures = await frame.evaluate(() => {
+            const bad = [];
+            for (const table of document.querySelectorAll('.prose table:has(th:nth-child(5))')) {
+              if (table.scrollWidth > table.clientWidth + 1) bad.push('wide table');
+              const headers = table.tHead.rows[0].cells;
+              for (const cell of table.querySelectorAll('td')) {
+                const label = cell.querySelector('.column-label');
+                if (!label || label.textContent !== headers[cell.cellIndex].textContent ||
+                    label.getAttribute('aria-hidden') !== 'true') bad.push('column label');
+                if (cell.scrollWidth > cell.clientWidth + 1) bad.push('clipped text');
+              }
+            }
+            return bad;
+          });
+          assert.deepEqual(failures, [], id+' at '+width);
+        }
+      }
     }
     console.log(url, result, {crossChecks, axe:'PASS'});
     if (errors.length) throw Error(errors.join('; '));

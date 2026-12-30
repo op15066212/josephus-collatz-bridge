@@ -140,9 +140,13 @@
       linkBundled(body);
       for (const table of body.querySelectorAll('table')) {
         const headings = Array.from(table.tHead?.rows[0]?.cells || [], th => th.textContent);
-        if (headings.length >= 2 && headings.length <= 4 &&
-            Array.from(table.querySelectorAll('td')).some(cell => cell.textContent.length >= 65)) {
+        const cells = Array.from(table.querySelectorAll('td'));
+        const wide = headings.length >= 5;
+        if (wide || (headings.length >= 2 && cells.some(cell => cell.textContent.length >= 65))) {
           table.classList.add('long-text');
+          if (wide && cells.every(cell => !cell.childElementCount && cell.textContent.length <= 14)) {
+            table.classList.add('short-values');
+          }
           table.setAttribute('role','table');
           for (const row of table.rows) {
             row.setAttribute('role','row');
