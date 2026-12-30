@@ -801,4 +801,137 @@ theorem single_exit_cycle_equation {n x q b : Nat} (entry : x+7=4*8^n*q)
     _ = 12*9^n*q+7*2^b := e
     _ = _ := by rw [g,bpow]; ring
 
+/-- A fixed actual exit can meet a strictly smaller source even if the
+entire prefix through that exit stays at or above the original seed.
+The smaller source is the one-odd-step, one-halving inverse of the endpoint. -/
+theorem direct_exit_smaller_source {x t b z : Nat} (odd : citer t x%2=1)
+    (eq : 3*citer t x+1=2^b*z) (zmod : z%3=2)
+    (before : ∀ i≤t, x≤citer i x) (floor : x≤z) (gap : 2*z<3*x+1) :
+    ∃ w, 0<w ∧ w<x ∧ 3*w+1=2*z ∧ citer 2 w=z ∧
+      citer (t+1+b) x=z ∧ ∀ i≤t+1+b, x≤citer i x := by
+  let w := (2*z-1)/3
+  have fac : 3*w+1=2*z := by dsimp only [w]; omega
+  have wp : 0<w := by omega
+  have wl : w<x := by omega
+  have meet : citer 2 w=z := by
+    change collatz (collatz w)=z
+    have wo : w%2=1 := by omega
+    rw [collatz_odd wo,fac,collatz_even (by omega)]
+    omega
+  have next : citer (t+1) x=2^b*z := by
+    change collatz (citer t x)=2^b*z
+    rw [collatz_odd odd]
+    exact eq
+  have suffix (j : Nat) (hj : j≤b) :
+      citer (t+1+j) x=2^(b-j)*z := by
+    apply citer_even_suffix x (t+1) j (2^(b-j)*z)
+    rw [← Nat.mul_assoc,← pow_add,show j+(b-j)=b by omega]
+    exact next
+  refine ⟨w,wp,wl,fac,meet,?_,?_⟩
+  · simpa using suffix b (by omega)
+  · intro i hi
+    by_cases h : i≤t
+    · exact before i h
+    · rw [show i=t+1+(i-(t+1)) by omega,suffix _ (by omega)]
+      have hp : 1≤(2:Nat)^(b-(i-(t+1))) := Nat.pow_pos (by decide)
+      have hz := Nat.mul_le_mul_right z hp
+      rw [Nat.one_mul] at hz
+      exact floor.trans hz
+
+/-- Realizes the short-prefix meeting certificate for a whole class
+outside the elementary three-step descent layer. No seed in this class
+has strict descent at any of these first eighteen standard steps. -/
+theorem short_exit_meeting_mod8192_7847 (k : Nat) :
+    let x := 7847+8192*k
+    let w := 5587+5832*k
+    let z := 8381+8748*k
+    x%4=3 ∧ 0<w ∧ w<x ∧ citer 2 w=z ∧
+      citer 18 x=z ∧ ∀ i≤18, x≤citer i x := by
+  let x := 7847+8192*k
+  let z := 8381+8748*k
+  let r := 981+1024*k
+  let q := 69+72*k
+  let y := 17657+18432*k
+  have rp : 0<r := by dsimp only [r]; omega
+  have xs : x=2^(2+1)*r-1 := by dsimp only [x,r]; omega
+  have ys : y=2*3^2*r-1 := by dsimp only [y,r]; omega
+  have entry : y+7=4*8^2*q := by dsimp only [y,q]; omega
+  have first : citer 4 x=y := by
+    rw [xs,ys]
+    exact citer_odd_blocks 2 1 r rp
+  have hwin := entry_short_window (s:=2) (n:=2) (q:=q) (by decide) rp (by rw [← ys]; exact entry)
+  have before : ∀ i≤14, x≤citer i x := by
+    intro i hi
+    rw [xs]
+    exact (hwin i hi).1
+  have endEq := (short_streak 2 y q entry).1
+  have last : citer 14 x=22349+23328*k := by
+    rw [show 14=4+5*2 by decide,join,first]
+    dsimp only [q] at endEq
+    omega
+  obtain ⟨w,wp,wl,fac,meet,atZ,noDescent⟩ :=
+    direct_exit_smaller_source (x:=x) (t:=14) (b:=3) (z:=z)
+      (by rw [last]; omega) (by rw [last]; dsimp only [z]; omega)
+      (by dsimp only [z]; omega) before (by dsimp only [x,z]; omega)
+      (by dsimp only [x,z]; omega)
+  have wEq : w=5587+5832*k := by dsimp only [z] at fac; omega
+  subst w
+  exact ⟨by omega,wp,wl,meet,atZ,noDescent⟩
+
+/-- This class is excluded from the least-positive-counterexample
+problem by the meeting, not by asserting that the shared endpoint is
+smaller than the original seed. -/
+theorem short_exit_meeting_reaches_one_of_smaller (k : Nat)
+    (smaller : ∀ w, 0<w → w<7847+8192*k → ∃ a, citer a w=1) :
+    ∃ a, citer a (7847+8192*k)=1 := by
+  obtain ⟨_,wp,wl,fromW,fromX,_⟩ := short_exit_meeting_mod8192_7847 k
+  obtain ⟨a,hit⟩ := smaller _ wp wl
+  cases a with
+  | zero => simp [citer] at hit; omega
+  | succ a =>
+    cases a with
+    | zero =>
+      change collatz (5587+5832*k)=1 at hit
+      have ho : (5587+5832*k)%2=1 := by omega
+      rw [collatz_odd ho] at hit
+      omega
+    | succ a =>
+      refine ⟨18+a,?_⟩
+      rw [join,fromX,← fromW,← join]
+      simpa only [show a+1+1=2+a by omega] using hit
+
+/-- The residue test is essential for this particular inverse: the
+exit 13 is within the height window of 11, but no one-step odd source
+followed by one halving can land there. -/
+theorem direct_exit_smaller_source_residue_needed :
+    citer 5 11=13 ∧ 11≤13 ∧ 2*13<3*11+1 ∧
+      (∀ i≤5, 11≤citer i 11) ∧ ¬ ∃ w : Nat, 3*w+1=2*13 := by
+  refine ⟨by decide,by decide,by decide,?_,by omega⟩
+  intro i hi
+  have casesI : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 := by omega
+  rcases casesI with h|h|h|h|h|h <;> rw [h] <;> decide
+
+/-- At an endpoint at or above the original seed, this is the complete
+test for smaller sources with exactly one odd step and a positive
+number of halvings, not just a sufficient choice of a halving count. -/
+theorem smaller_one_odd_source_iff {x z : Nat} (floor : x≤z) :
+    (∃ w b : Nat, 0<w ∧ w<x ∧ 0<b ∧ 3*w+1=2^b*z) ↔
+      z%3=2 ∧ 2*z<3*x+1 := by
+  constructor
+  · rintro ⟨w,b,wp,wl,bp,eq⟩
+    have one : b=1 := by
+      by_contra h
+      have le : 4≤(2:Nat)^b := by
+        simpa only [show (2:Nat)^2=4 by decide] using
+          Nat.pow_le_pow_right (by decide : 0<(2:Nat)) (show 2≤b by omega)
+      have hz := Nat.mul_le_mul_right z le
+      rw [← eq] at hz
+      omega
+    rw [one,pow_one] at eq
+    omega
+  · rintro ⟨zm,gap⟩
+    let w := (2*z-1)/3
+    have eq : 3*w+1=2*z := by dsimp only [w]; omega
+    exact ⟨w,1,by omega,by omega,by decide,by simpa only [pow_one] using eq⟩
+
 end ShortReturnExit
