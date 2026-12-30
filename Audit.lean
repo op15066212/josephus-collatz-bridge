@@ -2358,6 +2358,11 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.reaches_one_iff_six_odd_residual
 #print axioms JosephusTrunkReplay.six_odd_source_retention
 #print axioms JosephusTrunkReplay.six_odd_removed_count
+#print axioms JosephusTrunkReplay.retained_direct_catalogue_sound
+#print axioms JosephusTrunkReplay.seven_odd_two_lifts_per_word
+#print axioms JosephusTrunkReplay.reaches_one_iff_seven_odd_residual
+#print axioms JosephusTrunkReplay.seven_odd_removed_count
+#print axioms JosephusTrunkReplay.seven_odd_first_row_rejected
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -409,6 +409,14 @@ python scripts\check-peak-components.py --self-test
 
 [六个有效剩余类](../JosephusTrunkReplay.lean#L221)与上一轮的待证集合求交：在共同模数 `559872` 下，[核验去掉 120 类](../JosephusTrunkReplay.lean#L280)，从 15840 降到 15720。[终证接口](../JosephusTrunkReplay.lean#L258)只要求余下类里**每个固定起点**的有限保留域合流见证；这个存在性仍未证明。独立脚本正向核对了 360 次和 3 个剪枝反例，文献优先权未核。
 
+### 31. 通用的逆向候选与正向核验
+
+逆向算式只提出候选来源；[通用验收定理](../JosephusTrunkReplay.lean#L308)对任意有限候选表工作，只有正向仿射回放一致、来源严格较小且两端都在保留域时才发证。因此计算出的见证覆盖整类，不以有限样本外推，也不假设较小起点已到 1。
+
+将 14 个七奇步词分别在三个三进提升上验收；[每词恰两支通过](../JosephusTrunkReplay.lean#L342)，合计 28 个不同的模 13122 余类。例如 `155` 十八步到 `167`；`4251` 十八步到 `4541`，但因来源是三的倍数而[不进入保留域](../JosephusTrunkReplay.lean#L376)。后者不是无解或不收敛的例子。
+
+共同模数为 `1679616`。先前的 15720 个模 559872 类在这里有 47160 个类，[实际相交消去 560 个](../JosephusTrunkReplay.lean#L367)，剩下 46600 个。[等价终证接口](../JosephusTrunkReplay.lean#L348)仍要求其余类中每个给定起点的有限保留域证书。[独立复算](../scripts/check-trunk-replay.py)走了 1680 条具体路径并检查 14 个被剪来源；文献优先权待核。
+
 ## 总命题与尚未接通的桥
 
 Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局目标精确拆为：

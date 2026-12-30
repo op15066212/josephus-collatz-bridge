@@ -284,4 +284,100 @@ theorem six_odd_removed_count :
 
 end SixOddSources
 
+section DirectCatalogues
+
+structure DirectFamily where
+  base : Nat
+  steps : List Bool
+
+/-- Inverse arithmetic proposes the source; forward replay and the
+strict-order and retained-label checks are the acceptance criteria. -/
+def DirectFamily.candidate (t : DirectFamily) (period offset : Nat) : Certificate :=
+  let target : Form := ⟨period,offset⟩
+  ⟨target,t.steps.reverse.foldl proposesPredecessor target,[],t.steps⟩
+
+private def directCandidates (stride lifts : Nat) (rows : List DirectFamily) : List Certificate :=
+  rows.flatMap fun t =>
+    (List.range lifts).map fun j => t.candidate (stride*lifts) (stride*j+t.base)
+
+def directResidues (stride lifts : Nat) (rows : List DirectFamily) : List Nat :=
+  ((directCandidates stride lifts rows).filter retainedCheck).map fun c => c.large.offset
+
+/-- The checker works with any finite catalogue, not just the concrete
+seven-odd words. An incorrect proposed inverse cannot enter the screen. -/
+theorem retained_direct_catalogue_sound {stride lifts n : Nat} {rows : List DirectFamily}
+    (h : n%(stride*lifts) ∈ directResidues stride lifts rows) : TrunkCovered n := by
+  obtain ⟨c,accepted,eq⟩ := List.mem_map.mp h
+  obtain ⟨candidate,ok⟩ := List.mem_filter.mp accepted
+  obtain ⟨t,_,hcol⟩ := List.mem_flatMap.mp candidate
+  obtain ⟨j,_,rfl⟩ := List.mem_map.mp hcol
+  have hit := retained_replay_sound ok (n/(stride*lifts))
+  have nx : (stride*lifts)*(n/(stride*lifts))+(stride*j+t.base)=n := by
+    change stride*j+t.base=n%(stride*lifts) at eq
+    rw [eq]
+    exact Nat.div_add_mod n _
+  change TrunkCovered ((stride*lifts)*(n/(stride*lifts))+(stride*j+t.base)) at hit
+  rwa [nx] at hit
+
+/-- Each source word has seven odd steps and eleven halvings. The
+initial stride handles integrality; three lifts test the source label. -/
+def sevenOddFamilies : List DirectFamily :=
+  [⟨167,word "101001010101001000"⟩, ⟨205,word "101010101010010000"⟩,
+   ⟨325,word "101010100100100100"⟩, ⟨581,word "101010101001001000"⟩,
+   ⟨919,word "101001010100100100"⟩, ⟨991,word "101010101001010000"⟩,
+   ⟨1171,word "101010010010100100"⟩, ⟨2435,word "101010010101001000"⟩,
+   ⟨2845,word "101010010101010000"⟩, ⟨3187,word "101010010100100100"⟩,
+   ⟨3277,word "101001010010100100"⟩, ⟨3947,word "101010100101001000"⟩,
+   ⟨4135,word "101010101001000100"⟩, ⟨4357,word "101010100101010000"⟩]
+
+def sevenOddResidues : List Nat := directResidues 4374 3 sevenOddFamilies
+
+private theorem seven_odd_checked_rows :
+    sevenOddResidues =
+      [167,8915,205,8953,4699,9073,4955,9329,919,5293,5365,9739,5545,9919,
+        2435,11183,2845,11593,3187,7561,3277,7651,3947,12695,4135,8509,4357,13105] := by
+  decide
+
+/-- Exactly two of the three parameter lifts in each row pass. -/
+theorem seven_odd_two_lifts_per_word :
+    (sevenOddFamilies.map fun row => (directResidues 4374 3 [row]).length) =
+      List.replicate 14 2 ∧ sevenOddResidues.Nodup := by decide
+
+def SevenOddResidual (n : Nat) : Prop := SixOddResidual n ∧ n%13122 ∉ sevenOddResidues
+
+theorem reaches_one_iff_seven_odd_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, SevenOddResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_six_odd_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro cover n old
+    by_cases h : n%13122 ∈ sevenOddResidues
+    · exact retained_direct_catalogue_sound (stride:=4374) (lifts:=3) h
+    · exact cover n ⟨old,h⟩
+
+private def sixOddPending (n : Nat) : Bool :=
+  remainingBool n && !(templates.map Template.base).contains (n%256) &&
+    decide (n%486≠91 ∧ n%486≠253) && !(decide (SixOddScreen n))
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 8000000 in
+/-- Sparse search within the new residue classes, in one common period
+1,679,616. Only true intersections can shrink the old frontier. -/
+theorem seven_odd_removed_count :
+    (sevenOddResidues.map fun r =>
+      ((List.range 128).filter fun i => sixOddPending (13122*i+r)).length).sum=560 := by
+  rw [seven_odd_checked_rows]
+  decide
+
+/-- A real shorter source can still be unusable in the pruned graph.
+The middle lift of the first row is rejected because its source is a
+multiple of three, rather than because its path fails. -/
+theorem seven_odd_first_row_rejected :
+    citer 18 4251=4541 ∧ 4251%3=0 ∧ 4541 ∉ sevenOddResidues := by
+  rw [seven_odd_checked_rows]
+  decide
+
+end DirectCatalogues
+
 end JosephusTrunkReplay

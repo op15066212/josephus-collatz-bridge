@@ -129,6 +129,41 @@ def main() -> None:
         assert y == x
     print("120 six-odd classes, 360 concrete checks and 3 pruned-source contrasts")
 
+    text = source.read_text(encoding="utf-8")
+    seven_table = text.split("def sevenOddFamilies :", 1)[1].split("def sevenOddResidues", 1)[0]
+    seven_rows = [(int(n), bits) for n, bits in re.findall(r'⟨(\d+),word "([01]+)"⟩', seven_table)]
+    assert len(seven_rows) == len({n for n, _ in seven_rows}) == 14
+    six_offsets = {n for n, _ in families}
+    old_seven = lambda x: was_pending(x) and x % 4374 not in six_offsets
+    claimed = set()
+    rejected = count = walks = 0
+    for n, bits in seven_rows:
+        assert bits.count("1") == 7 and len(bits) == 18
+        accepted = 0
+        for j in range(3):
+            x0 = n + 4374 * j
+            w0 = concrete_predecessor(x0, bits)
+            assert 0 < w0 < x0 and w0 % 2 and walk(w0, bits) == x0
+            if w0 % 3 == 0:
+                rejected += 1
+                continue
+            accepted += 1
+            claimed.add(x0)
+            for i in range(128):
+                x = x0 + i * 13122
+                if not old_seven(x):
+                    continue
+                count += 1
+                for t in (i, i + 128, i + 7 * 128):
+                    target = x0 + t * 13122
+                    w = concrete_predecessor(target, bits)
+                    assert 0 < w < target and w % 2 and w % 3 and walk(w, bits) == target
+                    walks += 1
+        assert accepted == 2
+    before = sum(old_seven(x) for x in range(1679616))
+    assert (len(claimed), rejected, count, walks, before, before - count) == (28, 14, 560, 1680, 47160, 46600)
+    print("28 seven-odd offsets, 560 new classes, 1680 replayed paths and 14 pruned sources")
+
 
 if __name__ == "__main__":
     main()
