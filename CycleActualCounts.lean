@@ -148,6 +148,65 @@ theorem cycle_actual_odd_density_1719 {n p : Nat} (hn : 0 < n) (hp : 0 < p)
   change 1719 * b < 665 * p
   omega
 
+private theorem citer_zero_odd_le {p w : Nat} (h : countOdd p w = 0) :
+    citer p w ≤ w := by
+  induction p generalizing w with
+  | zero => exact Nat.le_refl _
+  | succ p ih =>
+    by_cases he : w % 2 = 0
+    · simp only [countOdd, ite_eq_left he, Nat.zero_add] at h
+      rw [show citer (p+1) w = citer p (collatz w) from citer_comm p w]
+      have hh := ih h
+      rw [collatz_even he] at hh ⊢
+      omega
+    · simp only [countOdd, ite_eq_right he] at h
+      omega
+
+/-- At most one odd step increases a source by at most the odd rule,
+regardless of the number of intervening halvings. -/
+theorem citer_one_odd_upper {p w : Nat} (h : countOdd p w ≤ 1) :
+    citer p w ≤ 3*w + 1 := by
+  induction p generalizing w with
+  | zero => change w ≤ 3*w+1; omega
+  | succ p ih =>
+    rw [show citer (p+1) w = citer p (collatz w) from citer_comm p w]
+    by_cases he : w % 2 = 0
+    · simp only [countOdd, ite_eq_left he, Nat.zero_add] at h
+      have hh := ih h
+      rw [collatz_even he] at hh ⊢
+      omega
+    · simp only [countOdd, ite_eq_right he] at h
+      have hh := citer_zero_odd_le (by omega : countOdd p (collatz w) = 0)
+      rw [collatz_odd (by omega : w % 2 = 1)] at hh ⊢
+      exact hh
+
+/-- Two odd steps must be separated by an actual halving. The bound
+retains that contraction for every standard-clock source segment. -/
+theorem citer_two_odd_upper {p w : Nat} (h : countOdd p w ≤ 2) :
+    2*citer p w ≤ 9*w + 5 := by
+  induction p generalizing w with
+  | zero => change 2*w ≤ 9*w+5; omega
+  | succ p ih =>
+    by_cases he : w % 2 = 0
+    · simp only [countOdd, ite_eq_left he, Nat.zero_add] at h
+      rw [show citer (p+1) w = citer p (collatz w) from citer_comm p w]
+      have hh := ih h
+      rw [collatz_even he] at hh ⊢
+      omega
+    · have step : collatz w = 3*w+1 := collatz_odd (by omega)
+      rw [show citer (p+1) w = citer p (collatz w) from citer_comm p w]
+      cases p with
+      | zero => change 2*collatz w ≤ _; rw [step]; omega
+      | succ p =>
+        have even : collatz w % 2 = 0 := by rw [step]; omega
+        have twice : 2*collatz (collatz w) = 3*w+1 := by
+          rw [collatz_even even, step]
+          omega
+        simp only [countOdd, ite_eq_right he, ite_eq_left even, Nat.zero_add] at h
+        rw [show citer (p+1) (collatz w) = citer p (collatz (collatz w)) from citer_comm p (collatz w)]
+        have hh := citer_one_odd_upper (by omega : countOdd p (collatz (collatz w)) ≤ 1)
+        omega
+
 end CollatzIterate
 
 #print axioms CollatzIterate.cycle_actual_counts_power

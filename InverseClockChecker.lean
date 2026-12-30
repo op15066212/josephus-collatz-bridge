@@ -268,6 +268,29 @@ theorem splice_meeting_fixtures :
     spliceSmallerMeeting 5 3 0=true ∧
     spliceSmallerMeeting 5 2 0=false := by decide
 
+/-- Above the original seed, an odd incoming target branch cannot be
+joined from its other predecessor by a smaller source with at most
+two odd steps, regardless of the source's standard-clock length. -/
+theorem odd_target_other_branch_needs_three {x w y p : Nat}
+    (small : w < x) (floor : x ≤ y) (odd : y % 2 = 1)
+    (reaches : citer p w = oppositePredecessor y) :
+    3 ≤ countOdd p w := by
+  apply Nat.le_of_not_gt
+  intro few
+  have bound := citer_two_odd_upper (by omega : countOdd p w ≤ 2)
+  rw [reaches,oppositePredecessor,ite_eq_right (by omega : y % 2 ≠ 0),
+    collatz_odd odd] at bound
+  omega
+
+/-- The orientation cannot be discarded at unrestricted budgets:
+the first accepted target time in this box uses the odd incoming
+target branch and the other source has seven odd steps. -/
+theorem odd_target_branch_fixture :
+    boundedSmallerMeeting 1275 5 16=false ∧
+    citer 5 1275=1435 ∧ citer 6 1275=4306 ∧
+    0<1007 ∧ 1007<1275 ∧ citer 15 1007=8612 ∧
+    citer 16 1007=4306 ∧ countOdd 15 1007=7 := by decide
+
 private theorem iterate_zero (k : Nat) : citer k 0 = 0 := by
   induction k with
   | zero => rfl
