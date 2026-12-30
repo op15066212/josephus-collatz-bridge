@@ -1,6 +1,6 @@
 # 成果登记与排序 v3.0
 
-[研究索引](../RESEARCH.md) · [全榜](../index.html#rank) · [全局对应](GlobalCorrespondence.md) · [来源与假设](../REFERENCES.md)
+[主题文章目录](topics/topic-index.md) · [研究索引](../RESEARCH.md) · [全榜](../index.html#rank) · [全局对应](GlobalCorrespondence.md) · [来源与假设](../REFERENCES.md)
 
 **范围：** 49 个既有主题沿用编号，新增 #50、#51。既有主题证据仍有效；同一个数学结果在说明、Lean、计算、回执里出现，不另增主题。本表从旧 49 项及其后公开成果补录，包含旧表遗漏的单奇段结果及之后的短返回结果；不是整个工作区或全部文献的穷尽审计。本地仅有、未获公开授权、未核原件的结果不随公开版上传。
 

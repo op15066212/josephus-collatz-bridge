@@ -55,6 +55,7 @@
     </div>
     <p class="lookup-note">输入文档号（如 D00078）按回车读原文。按固定编号查主题（如 #45），按名次搜「第 24 名」。数字表示只切换该项、保留其他条件后可见的主题数。近期更新是其中一部分，不另计。</p>
 <p class="lookup-note"><strong>排序 v3.0：</strong>51 个主题，先比原目标实质推进 P，再比逐命题文献对照后的原创性 O 和可复用性 R。排序分的整数部分编码 P/O/R；仅在三项完全相同时，小数按稳定主题号区分，不代表额外数学证据。旧层级只供筛选。<a href="docs/ResearchRegister.md">逐项范围、假设、缺口与登记</a>。考拉兹终证未完成。</p>
+<p><a href="#D00138">按主题阅读：51 篇文章与逐项成果</a></p>
     <div id="document-result" role="status" hidden><span></span><a></a></div>
     <p id="empty" hidden></p>
     <article id="topic-49" data-tier="4" data-kind="新数学" data-direction="重置、旋转与高度" data-new>
@@ -68,7 +69,7 @@
           <p><b>为什么值得研究</b>相位图保留中途相遇：从 14 出发第 3 步和从 22 出发第 1 步都在 11。圆环侧可在首圈后改用旋转过的幸存排名，再映回原座号，完整保留之后的淘汰顺序。</p>
           <p><b>还有什么限制</b>任意回绕序列唯一确定圈长剩余类；同一圆环的最小共同 bulk 是逐边阈值的最大值。期限 2、余数 5 的两条边 3→5、5→8 分别需要 bulk 3、4，故最小共同 bulk 是 4，即 41 人；32 人不够。若前缀有界且 M+2≤2^K，bulk 1 的 3^K 人圆环仍可读完 K 轮；容量随期限增长不排除假想有界循环。容量增大的逆边并恰恢复标准加速考拉兹逆图；目标 2 在六人圆仅读到奇前驱 1，九人圆才两支齐备。四模类条件下降块已和约瑟夫读数接上：在 `7/15 mod 128` 或 `219/95 mod 256` 且预算成立时，下降终点是扩大的报三圆环中的实际幸存座号；轨道是否命中并满足预算仍未解决。任意有限正向轨道前缀可共用一圈；自适应读法在 3^K(x+2) 人圈上以名次 TcIter(j,x)+1 读出第 j+1 个加速状态，并用奇偶时钟记录标准步耗；圆环随期限 K 变大。具体 135 人例在 45、75、85 次淘汰后由幸存原座号 7、14、29 解码出 5→8→4，时钟 2、2、1。精确最小 bulk 仍是逐边阈值最大值。全期限最小 bulk 统一有界，当且仅当加速状态有 `C·2^j` 上界；但每步 `Tc(n)≤2n` 使所有起点都满足此条件，bulk 可取 `x+2a+2`。圆环人口仍按 `3^K` 增长，容量曲线本身无法辨别收敛、周期或逃逸。</p>
           <div class="breakdown"><p><b>P/O/R：</b>6/0/3｜第一步：实际全局对应；正整数相位黏合保留标准一步及中途合流；报三座号的边界分别交代；待解决：没有用这套结构证明每条轨道到 1。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-49">主题 #49</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2499">相位图与标准单步 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654">首圈淘汰读出奇相位 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720">回绕反例 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/actions/runs/51300596611">完整构建与审计 ↗</a><a href="documents.html#D00067">完整圆环与首圈分解 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00135">读主题文章与成果</a><a class="permalink" href="#topic-49">主题 #49</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2499">相位图与标准单步 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2654">首圈淘汰读出奇相位 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/9cf9e0e135797f9e677346def610ca21bc661867/ChainReadingCollatz.lean#L2720">回绕反例 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/actions/runs/51300596611">完整构建与审计 ↗</a><a href="documents.html#D00067">完整圆环与首圈分解 ↗</a></div>
         </div>
       </details>
     </article>
@@ -81,7 +82,7 @@
           <p><b>是什么</b>对任意固定奇起点，有限圆环容量覆盖与整轨道有界等价；可核验单圈读数与最终周期等价。</p>
           <p><b>还缺什么</b>仍需证明每个固定起点有有限容量，并排除不限容量的非平凡周期。</p>
           <div class="breakdown"><p><b>P/O/R：</b>5/0/3｜连接第一步与第二步：逐点覆盖和排环；每一固定正奇起点有限容量覆盖 iff 有界 iff 最终周期；全目标有无循环的精确归约；待解决：还须逐点存在容量并排尽非平凡周期；不预设采用此路线。</p></div>
-          <div class="refs"><a href="docs/ResearchRegister.md">评分、登记与文献边界</a><a href="docs/GlobalCorrespondence.md">证明与说明</a></div>
+          <div class="refs"><a class="topic-article" href="#D00136">读主题文章与成果</a><a href="docs/ResearchRegister.md">评分、登记与文献边界</a><a href="docs/GlobalCorrespondence.md">证明与说明</a></div>
         </div>
       </details>
     </article>
@@ -94,7 +95,7 @@
           <p><b>是什么</b>对固定的任意 3 mod 4 起点，定位首次入层和最大连续短块的有限切点，并证明此前所有标准步不跌破原起点。</p>
           <p><b>还缺什么</b>固定入层时刻不产生统一下降期限；切点之后是否能低于原起点仍待证明。</p>
           <div class="breakdown"><p><b>P/O/R：</b>4/0/2｜第二步：固定原起点的下降支点；每个 x≡3 mod 4 的首次入层与短块切点，无需另选余数；标准步全覆盖至切点；待解决：没有证成同一实际后缀低于 x；统一期限已被反例排除。</p></div>
-          <div class="refs"><a href="docs/ResearchRegister.md">评分、登记与文献边界</a><a href="ShortReturnExit.lean#L720">证明与说明</a></div>
+          <div class="refs"><a class="topic-article" href="#D00137">读主题文章与成果</a><a href="docs/ResearchRegister.md">评分、登记与文献边界</a><a href="ShortReturnExit.lean#L720">证明与说明</a></div>
         </div>
       </details>
     </article>
@@ -109,7 +110,7 @@
           <p><b>为什么值得研究</b>只要证明最小的例外不可能存在，就能证明猜想。</p>
           <p><b>还有什么限制</b>还不能证明每个剩下的数，迟早都会比起点小。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜最小反例与合流；假设正最小反例；小起点在相遇处分担整条后缀；待解决：未证每条候选轨道有较小来源。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-4">主题 #04</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/LeastCounterexample.lean">LeastCounterexample.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzLeastCounterexample.lean">CollatzLeastCounterexample.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00090">读主题文章与成果</a><a class="permalink" href="#topic-4">主题 #04</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/LeastCounterexample.lean">LeastCounterexample.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzLeastCounterexample.lean">CollatzLeastCounterexample.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -124,7 +125,7 @@
           <p><b>为什么值得研究</b>短圈可以分开排除。新证用沿途高度与标签总和排除了十六条折半边以内的非平凡闭路；折半边数不是上面所用的标准步数。</p>
           <p><b>还有什么限制</b>更长的圈还没排除，也可能一直走下去不绕圈。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜排非平凡周期；有限长度及若干不限长度的特定闭字；部分证据用文献定理；待解决：未排除其他闭字或无界轨道。</p></div>
-          <div class="refs"><a href="docs/ShortExitCycle.md">任意长度的短块＋一至四次退出排环</a><a class="permalink" href="#topic-8">主题 #08</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CycleMod3.lean">CycleMod3.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CycleMinimal.lean">CycleMinimal.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/044e775f1ac4a4265d5224b4c346f810af7b5029/ChainReadingCollatz.lean#L2363">十六边排除 · 标准公理核验 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00094">读主题文章与成果</a><a href="docs/ShortExitCycle.md">任意长度的短块＋一至四次退出排环</a><a class="permalink" href="#topic-8">主题 #08</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CycleMod3.lean">CycleMod3.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CycleMinimal.lean">CycleMinimal.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/044e775f1ac4a4265d5224b4c346f810af7b5029/ChainReadingCollatz.lean#L2363">十六边排除 · 标准公理核验 ↗</a></div>
         </div>
       </details>
     </article>
@@ -139,7 +140,7 @@
           <p><b>为什么值得研究</b>证明了哪些记录可以倒推，也找到了无论起点多大都可能混淆的情形。</p>
           <p><b>还有什么限制</b>能还原有限步的起点，仍不能保证以后一定到 1。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜固定轨道的增长与有界；奇偶记录、有限反演及有界条件；依赖实际轨道满足相应判据；待解决：不能证明每个固定起点满足判据。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-10">主题 #10</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CountRecovery.md" title="只记步数、奇数步数和终点，能找回起点吗？">D00015 · CountRecovery.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CountRecovery.lean">CountRecovery.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PrimitiveWindows.md" title="什么时候计数能推出提前返回？">D00058 · PrimitiveWindows.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00096">读主题文章与成果</a><a class="permalink" href="#topic-10">主题 #10</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CountRecovery.md" title="只记步数、奇数步数和终点，能找回起点吗？">D00015 · CountRecovery.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CountRecovery.lean">CountRecovery.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PrimitiveWindows.md" title="什么时候计数能推出提前返回？">D00058 · PrimitiveWindows.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -154,7 +155,7 @@
           <p><b>为什么值得研究</b>允许除法落点在链内互换，向上最多挪 m 步、向下不限。要让每个输入的下一次除法位置都不变，最少恰好要 m+1 种颜色。这对每个报数 q≥3 都成立。</p>
           <p><b>还有什么限制</b>这是对照系统的纸笔定理。只保留链根、入度和全部越界记录，换两个落点就能造新圈。改动系统不是原猜想的反例。尚未排除标准规则下的无界轨道或非平凡周期。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜重置—旋转—高度结构；实际系统有高度判据；对照系统的落点交换另外计；待解决：不排除实际系统的无界或周期。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-25">主题 #25</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/SyracuseLedger.lean">SyracuseLedger.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AdjacentRotation.md" title="两个相邻起点，完全一样的重置记录，完全相反的涨跌">D00009 · AdjacentRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RotationGrid.md" title="从记录反推起点：一个精确的区间宽度界">D00069 · RotationGrid.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FiniteWindows.md" title="两种取整问题：有限记录能维持多久？">D00031 · FiniteWindows.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/c2e54353d9eb5a7ca488f78f5c364ca1a6aa2a1c/ChainReadingCollatz.lean#L2151">根对逃逸与前缀净增益 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00111">读主题文章与成果</a><a class="permalink" href="#topic-25">主题 #25</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/SyracuseLedger.lean">SyracuseLedger.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AdjacentRotation.md" title="两个相邻起点，完全一样的重置记录，完全相反的涨跌">D00009 · AdjacentRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RotationGrid.md" title="从记录反推起点：一个精确的区间宽度界">D00069 · RotationGrid.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FiniteWindows.md" title="两种取整问题：有限记录能维持多久？">D00031 · FiniteWindows.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/c2e54353d9eb5a7ca488f78f5c364ca1a6aa2a1c/ChainReadingCollatz.lean#L2151">根对逃逸与前缀净增益 ↗</a></div>
         </div>
       </details>
     </article>
@@ -169,7 +170,7 @@
           <p><b>为什么值得研究</b>一个高度条件可以同时认证整段长度范围，避免把每个长度当成孤立问题。</p>
           <p><b>还有什么限制</b>指标的选取仍需依据；检验不过不等于轨道会上升。检验通过也不保证未来一直满足高度条件。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜整轨道高度障碍；给定窗口或长度满足高度判据时；待解决：未证明每个起点会出现所需窗口。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-26">主题 #26</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/WindowTest.md" title="新工具候选｜用一个旋转纪录核对整个窗口">D00083 · WindowTest.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00112">读主题文章与成果</a><a class="permalink" href="#topic-26">主题 #26</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/WindowTest.md" title="新工具候选｜用一个旋转纪录核对整个窗口">D00083 · WindowTest.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -184,7 +185,7 @@
           <p><b>为什么值得研究</b>若轨道无界，就有一个关于奇轮数的固定是非题；而旋转与半速提升还构造了“每个有限前缀都可独立实现、但共同起点未得”的严格边界。</p>
           <p><b>还有什么限制</b>有限前缀起点可能不同，不能据此构造无界轨道；固定二值障碍和首次返回判据仍未推出考拉兹反例。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜逃逸的记录障碍；实际有限记录；构造不同起点实现各前缀；待解决：前缀可实现不等于存在共同无限起点。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与最短时钟 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00114">读主题文章与成果</a><a class="permalink" href="#topic-28">主题 #28</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OrbitMass.lean">OrbitMass.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetRotation.md" title="新数学候选｜整数轨道的重置—旋转—高度理论">D00067 · ResetRotation.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetLanguage.md" title="把所有正整数起点放在一起，能读到多少种报三记录？">D00066 · 全起点记录与同字汇合 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SyncClass.md" title="固定一个起点，所有时刻的同步来路合起来有多大？">D00078 · 同步来路与最短时钟 ↗</a></div>
         </div>
       </details>
     </article>
@@ -199,7 +200,7 @@
           <p><b>为什么值得研究</b>任意高处都能构造符合带宽的六项。上限和取等例子一起确定了临界长度。</p>
           <p><b>还有什么限制</b>七项排除与六项构造有 Lean 证明；一般方向判据仍是纸笔推导，也没有排除反复出带再返回。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜带内振幅与逃逸；有给定高度带和记录条件的轨道；待解决：未证明任意固定轨道必须受控。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-34">主题 #34</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CriticalBand.md" title="旋转空隙的方向决定临界带能否达到">D00016 · CriticalBand.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CriticalBand.lean">CriticalBand.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripEntropy.md" title="高度带内的旋转提升：有限逃离与渐近振幅">D00074 · StripEntropy.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerMethod.md" title="新方法候选｜怎样把连续停留上限从 816 项压到 37 项">D00041 · LayerMethod.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SpanSpectrum.md" title="连续折半记录能挤得多紧？从无穷多个起点到 n 个剩余类">D00071 · SpanSpectrum.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LogBand.md" title="3∶2 带内，最长连续互异记录数是对数级">D00046 · LogBand.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00120">读主题文章与成果</a><a class="permalink" href="#topic-34">主题 #34</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CriticalBand.md" title="旋转空隙的方向决定临界带能否达到">D00016 · CriticalBand.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CriticalBand.lean">CriticalBand.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripEntropy.md" title="高度带内的旋转提升：有限逃离与渐近振幅">D00074 · StripEntropy.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerMethod.md" title="新方法候选｜怎样把连续停留上限从 816 项压到 37 项">D00041 · LayerMethod.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SpanSpectrum.md" title="连续折半记录能挤得多紧？从无穷多个起点到 n 个剩余类">D00071 · SpanSpectrum.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LogBand.md" title="3∶2 带内，最长连续互异记录数是对数级">D00046 · LogBand.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -214,7 +215,7 @@
           <p><b>为什么值得研究</b>最小反例不能有这样的来源。即使筛选窗口不断增长，只要剩余二进制位数趋于无穷，未降者中的占比仍趋于同一常数。</p>
           <p><b>还有什么限制</b>推导和整数证书没有覆盖每个具体目标。没有较小来源，不等于不会到达 1。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜最小反例的较小前驱；较小来源的计数与筛选；有限域有证据；待解决：不能证明每条未知轨道有更小来源。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-40">主题 #40</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AncestorDensity.md" title="有多少正整数能从更小的起点到达？">D00010 · AncestorDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/ancestor_density.py">ancestor_density.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/test_ancestor_density.py">test_ancestor_density.py ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00126">读主题文章与成果</a><a class="permalink" href="#topic-40">主题 #40</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AncestorDensity.md" title="有多少正整数能从更小的起点到达？">D00010 · AncestorDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/ancestor_density.py">ancestor_density.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/test_ancestor_density.py">test_ancestor_density.py ↗</a></div>
         </div>
       </details>
     </article>
@@ -229,7 +230,7 @@
           <p><b>为什么值得研究</b>两种主分量占比沿同一列高度同时趋近各自上限（约 59.30% 和 73.82%），或都不趋近。另有条件性检验：两边各抽一个点，不必标出 1，只看它们能否在框内连通。</p>
           <p><b>还有什么限制</b>尚未证明存在达到上限的序列。两张分量表接近不代表两点连通概率趋于 1。两点检验依赖外部定时低点、典型轨道和前驱密度结论，未在本仓独立复核。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜全域目标归约为有限集序列；部分极限条件及外部典型轨道、密度前提未闭合；待解决：未证所需子序列或全域覆盖。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-41">主题 #41</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetCover.md" title="补一段折半，使任何奇起点进入报三越界检验">D00063 · ResetCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/InverseCover.md" title="逆取样树：一个反例会产生多少个报三越界反例？">D00037 · InverseCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/LayerMinimum.md" title="同一终点、同一深度，纯折半使报三重置最少">D00042 · 奇段桥与必要时限 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PurePrefix.md" title="报三首位获胜，等价于纯折半前缀能整段越界">D00059 · PurePrefix.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SplitProfile.md" title="不补、补一次、补很多次：整段越界的精确门槛">D00072 · 原起点与全部补法 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00127">读主题文章与成果</a><a class="permalink" href="#topic-41">主题 #41</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetCover.md" title="补一段折半，使任何奇起点进入报三越界检验">D00063 · ResetCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/InverseCover.md" title="逆取样树：一个反例会产生多少个报三越界反例？">D00037 · InverseCover.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/LayerMinimum.md" title="同一终点、同一深度，纯折半使报三重置最少">D00042 · 奇段桥与必要时限 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PurePrefix.md" title="报三首位获胜，等价于纯折半前缀能整段越界">D00059 · PurePrefix.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SplitProfile.md" title="不补、补一次、补很多次：整段越界的精确门槛">D00072 · 原起点与全部补法 ↗</a></div>
         </div>
       </details>
     </article>
@@ -244,7 +245,7 @@
           <p><b>为什么值得研究</b>对所有大于 1 的起点，5754 个加速步内的判定已有 Lean 证明；计算辅助核验另推进到 75234 轮。</p>
           <p><b>还有什么限制</b>两个范围的证据等级不同。这不是说每个起点都在 75234 轮内下降，也不是无限时域的证明。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜实际首降门槛；轨道前缀达到指定倍率及修正条件时；待解决：未证每条实际轨道会越过该门槛。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-43">主题 #43</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FullHorizon.md" title="5754 步内，所有大于 1 的起点都能用倍率精确判断停时">D00033 · FullHorizon.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/BlockCorrection.md" title="任意长度、任意正起点：停时计数的有限修正公式">D00013 · BlockCorrection.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingTree.md" title="首次倍率下穿与实际下降：有限时域推进至 75234 轮">D00020 · CrossingTree.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/MultiExit.lean">MultiExit.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingCone.md" title="首次倍率下穿：按奇段数排除，并把长窗缩到 30 对计数">D00018 · CrossingCone.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingBands.md" title="用有限高度带从 30 对计数中排除两对">D00017 · CrossingBands.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingPressure.md" title="给窗口末点加权：首次倍率失配的 26 对外包">D00019 · CrossingPressure.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AnyLength.md" title="任意有限长度的精确停时计数：把长度限制换成起点门槛">D00011 · AnyLength.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PrefixPath.md" title="逐个前缀筛选：518 步未下降比例小于十亿分之 131">D00057 · PrefixPath.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SlopePath.md" title="317 个加速步的精确计数，和 517 个标准步的上界">D00070 · SlopePath.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00129">读主题文章与成果</a><a class="permalink" href="#topic-43">主题 #43</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FullHorizon.md" title="5754 步内，所有大于 1 的起点都能用倍率精确判断停时">D00033 · FullHorizon.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/BlockCorrection.md" title="任意长度、任意正起点：停时计数的有限修正公式">D00013 · BlockCorrection.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingTree.md" title="首次倍率下穿与实际下降：有限时域推进至 75234 轮">D00020 · CrossingTree.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/MultiExit.lean">MultiExit.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingCone.md" title="首次倍率下穿：按奇段数排除，并把长窗缩到 30 对计数">D00018 · CrossingCone.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingBands.md" title="用有限高度带从 30 对计数中排除两对">D00017 · CrossingBands.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CrossingPressure.md" title="给窗口末点加权：首次倍率失配的 26 对外包">D00019 · CrossingPressure.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/AnyLength.md" title="任意有限长度的精确停时计数：把长度限制换成起点门槛">D00011 · AnyLength.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PrefixPath.md" title="逐个前缀筛选：518 步未下降比例小于十亿分之 131">D00057 · PrefixPath.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SlopePath.md" title="317 个加速步的精确计数，和 517 个标准步的上界">D00070 · SlopePath.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -259,7 +260,7 @@
           <p><b>为什么值得研究</b>若有无界轨道，就有一个起点，每个前缀的倍率都不输给同终点、至多两倍轮数的来路；反过来也成立。当 e=100，追赶比例低于 0.0021524%，倍率胜出至少多走 201 轮，且能取等。</p>
           <p><b>还有什么限制</b>先固定 e、m 求极限比例。允许段长变化时，平均趋零不代表每个指数都有效；尚未排除同一条无界轨道反复满足负回程条件。纸笔推导，未形式化。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/3｜异步与同步会合；实际轨道在指定时钟及相遇条件下；待解决：缺对任意来源存在相遇的证明。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md" title="从报三上升段的相遇门槛，读出到达 1 的极端奇轮比例">D00049 · 相遇平台与 597 轮上界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md" title="用负整数的首次回程计算报三上升段的最早相遇">D00052 · 任意整除指数的算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md" title="当 3^100 整除起点时，较小起点最早何时能与报三上升段相遇？">D00050 · 3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md" title="更小起点要与上升段相遇，途中必须有多少个高点？">D00048 · 相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md" title="允许不同步相遇，哪些起点仍无法用更小的数排除？">D00027 · 限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md" title="延长窗口并继续筛掉已下降者，还剩多少种终点？">D00047 · 延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md" title="首降前的同步汇合：能删去正比例，但不能改变计数阶">D00077 · SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md" title="同步汇合：把共同观察时钟从平方缩到 k log k">D00014 · ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GainRay.md" title="无界轨道等价于存在一条每个前缀都取最大倍率的路">D00034 · 最大倍率判据 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/AscentShield.md" title="主题 #45 · 报三上升段的不限时追赶密度">D00012 · 不限时追赶密度 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00131">读主题文章与成果</a><a class="permalink" href="#topic-45">主题 #45</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/MeetingSpectrum.md" title="从报三上升段的相遇门槛，读出到达 1 的极端奇轮比例">D00049 · 相遇平台与 597 轮上界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/NegativeReturn.md" title="用负整数的首次回程计算报三上升段的最早相遇">D00052 · 任意整除指数的算法 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/3c6891213074fae17f1819ae3ba67ac5301f7a5c/docs/MeetingTime.md" title="当 3^100 整除起点时，较小起点最早何时能与报三上升段相遇？">D00050 · 3¹⁰⁰ 整除时的 202 轮相遇门槛 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/5338f8db010ac05fe2ca02272f08b38c39d2eafa/docs/MeetingCost.md" title="更小起点要与上升段相遇，途中必须有多少个高点？">D00048 · 相遇前的高点个数 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/267bff907fa454fb4d070d930ce1f31f7d076b8c/docs/EarlyMeeting.md" title="允许不同步相遇，哪些起点仍无法用更小的数排除？">D00027 · 限时异步相遇 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/cad6f61ff288afcbd752157505dd93e30d5ca2f3/docs/LongSurvival.md" title="延长窗口并继续筛掉已下降者，还剩多少种终点？">D00047 · 延长未降窗口的下界 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/13538968283ee60c14ad9547aed3d1a5c6b520d6/docs/SurvivorMerge.md" title="首降前的同步汇合：能删去正比例，但不能改变计数阶">D00077 · SurvivorMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ClockCompression.md" title="同步汇合：把共同观察时钟从平方缩到 k log k">D00014 · ClockCompression.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/clock_compression.py">clock_compression.py ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GainRay.md" title="无界轨道等价于存在一条每个前缀都取最大倍率的路">D00034 · 最大倍率判据 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/AscentShield.md" title="主题 #45 · 报三上升段的不限时追赶密度">D00012 · 不限时追赶密度 ↗</a></div>
         </div>
       </details>
     </article>
@@ -274,7 +275,7 @@
           <p><b>为什么值得研究</b>有时不用一直算到 1，光看这两次获胜就能知道一定会到 1。</p>
           <p><b>还有什么限制</b>要按完整轮次算，中间额外对半分 1 到 27766 次才在保证范围内。还没证明每条轨道都会遇到这样的两次获胜。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/2｜获胜到首降；两次指定获胜间匹配报三与轨道，另有有限步数证书；待解决：未证每条未知轨道都有所需获胜。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-3">主题 #03</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzBridgeNoMeet.lean">CollatzBridgeNoMeet.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/JOW.lean">JOW.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00089">读主题文章与成果</a><a class="permalink" href="#topic-3">主题 #03</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzBridgeNoMeet.lean">CollatzBridgeNoMeet.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/JOW.lean">JOW.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -289,7 +290,7 @@
           <p><b>为什么值得研究</b>对所有正起点刻画首次失配对内的首降：只可能在第 1、3、6、8 步，或这段内未下降；等价压缩为模 32 余数类。</p>
           <p><b>还有什么限制</b>10 条 Lean 定理仅标准公理，前 32000 个起点和 24 个长同步样例复算通过。只描述首次失配对内，不决定五个例外类之后何时下降。文献首创性未核。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/2｜首次失配定位；适用正起点的首次失配对；端点同索引分离；待解决：失配之后的逐点下降未证。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-30">主题 #30</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PairDrop.lean">PairDrop.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/WindowJosephus.md" title="一段奇偶记录能保证多少步对应？">D00082 · WindowJosephus.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00116">读主题文章与成果</a><a class="permalink" href="#topic-30">主题 #30</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PairDrop.lean">PairDrop.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/WindowJosephus.md" title="一段奇偶记录能保证多少步对应？">D00082 · WindowJosephus.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -304,7 +305,7 @@
           <p><b>为什么值得研究</b>利用旋转上纪录整数性，在非整倍分支压低通用高度界，与整除分支互补。</p>
           <p><b>还有什么限制</b>依赖闭路、高度与相邻纪录；只覆盖 Lean 声明分支，不排除所有非平凡循环。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/2｜闭轨道纪录约束；真实闭路及非整倍纪录形状；待解决：限制候选，不能排除所有形状。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-32">主题 #32</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RecordLattice.md" title="闭路高度与纪录整除：非整倍时的额外代价">D00060 · RecordLattice.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RecordPressure.md" title="报三纪录分段：高比值闭路的长度门槛">D00061 · RecordPressure.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleColumns.md" title="计数锁定后，只有一列能分裂">D00021 · CycleColumns.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00118">读主题文章与成果</a><a class="permalink" href="#topic-32">主题 #32</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RecordLattice.md" title="闭路高度与纪录整除：非整倍时的额外代价">D00060 · RecordLattice.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/RecordPressure.md" title="报三纪录分段：高比值闭路的长度门槛">D00061 · RecordPressure.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleColumns.md" title="计数锁定后，只有一列能分裂">D00021 · CycleColumns.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -319,7 +320,7 @@
           <p><b>为什么值得研究</b>约分后折半数呈上纪录 u 的精确整数倍结构，与非整倍分支构成互补。</p>
           <p><b>还有什么限制</b>依赖闭路与高度前提，不排除非平凡周期；只对所引 Lean 声明负责。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/2｜闭轨道纪录约分；整倍分支及其显式前提；待解决：剩余分支无总排除。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-33">主题 #33</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LockedCounts.md" title="纪录整倍分支：计数约分后还剩什么？">D00045 · LockedCounts.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleShifts.md" title="重置数只能偏一列，真实高度却必须偏很多列">D00025 · CycleShifts.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00119">读主题文章与成果</a><a class="permalink" href="#topic-33">主题 #33</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LockedCounts.md" title="纪录整倍分支：计数约分后还剩什么？">D00045 · LockedCounts.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleShifts.md" title="重置数只能偏一列，真实高度却必须偏很多列">D00025 · CycleShifts.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -334,7 +335,7 @@
           <p><b>为什么值得研究</b>在给定的起点高度和样本规模下，可同时控制离层次数与净下降幅度，并给出例外比例上界。</p>
           <p><b>还有什么限制</b>确定性下降判据有 Lean 证明；例外比例仍是纸笔推导，不能把大多数起点的结论推广到每个起点。</p>
           <div class="breakdown"><p><b>P/O/R：</b>3/0/2｜跨层净下降；实际跨层段满足确定性判据；比例估计另有条件；待解决：不保证每个固定起点有合格段。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-48">主题 #48</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/MultiExit.md" title="不重新抽样：连续多次离层后的净下降">D00051 · MultiExit.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerCount.md" title="同一约瑟夫层能留多久？从赢家位置到考拉兹起点计数">D00039 · LayerCount.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerExit.md" title="考拉兹轨道首次离开约瑟夫层，往哪边走？">D00040 · LayerExit.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/MultiExit.lean">MultiExit.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00134">读主题文章与成果</a><a class="permalink" href="#topic-48">主题 #48</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/MultiExit.md" title="不重新抽样：连续多次离层后的净下降">D00051 · MultiExit.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerCount.md" title="同一约瑟夫层能留多久？从赢家位置到考拉兹起点计数">D00039 · LayerCount.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LayerExit.md" title="考拉兹轨道首次离开约瑟夫层，往哪边走？">D00040 · LayerExit.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/MultiExit.lean">MultiExit.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -349,7 +350,7 @@
           <p><b>为什么值得研究</b>能把形式上允许的路径筛成真实整数路径；在指定的 8∶5 高度带内得到恰好 37 项的上限。</p>
           <p><b>还有什么限制</b>上下界有范围。两种枚举共用转移规则，脚本不是 Lean 证明；轨道仍能跨带往返。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/3｜旋转分层与排斥；给定同余层或记录窗；待解决：仍有其它相位及闭字。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-27">主题 #27</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/HalfBand.md" title="3∶2 带：精确 33 项与有限周期界">D00036 · HalfBand.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripSharp.md" title="8:5 窄带的精确停留长度：37 项">D00075 · StripSharp.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripDensity.md" title="允许反复出入的高度带：带外记录的正比例下界">D00073 · StripDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripEntropy.md" title="高度带内的旋转提升：有限逃离与渐近振幅">D00074 · StripEntropy.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00113">读主题文章与成果</a><a class="permalink" href="#topic-27">主题 #27</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/HalfBand.md" title="3∶2 带：精确 33 项与有限周期界">D00036 · HalfBand.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripSharp.md" title="8:5 窄带的精确停留长度：37 项">D00075 · StripSharp.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripDensity.md" title="允许反复出入的高度带：带外记录的正比例下界">D00073 · StripDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/StripEntropy.md" title="高度带内的旋转提升：有限逃离与渐近振幅">D00074 · StripEntropy.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -364,7 +365,7 @@
           <p><b>为什么值得研究</b>一次证明就能管无穷多个数。</p>
           <p><b>还有什么限制</b>有些组还得一直往下分，没证明分到哪一步就够了。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜分支筛选；奇偶分支及其仿射提升，固定有限前缀；待解决：未证所有分支终止。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-6">主题 #06</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzIterate.lean">CollatzIterate.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00092">读主题文章与成果</a><a class="permalink" href="#topic-6">主题 #06</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/CollatzIterate.lean">CollatzIterate.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -379,7 +380,7 @@
           <p><b>为什么值得研究</b>能看出两种规则搭配时，数字能连续变小多久。</p>
           <p><b>还有什么限制</b>两种规则混着算，结果不能直接当成只按考拉兹规则算的结果。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜时钟复合；指定两种映射和交替次序下成立；待解决：未转成全域的逐点收敛。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-12">主题 #12</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/JnextC.lean">JnextC.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00098">读主题文章与成果</a><a class="permalink" href="#topic-12">主题 #12</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/JnextC.lean">JnextC.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -394,7 +395,7 @@
           <p><b>为什么值得研究</b>接不上的走法肯定绕不成圈。</p>
           <p><b>还有什么限制</b>首尾看起来接得上，中间每一步还得真能走通。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜闭路端点；端点匹配、单正标签及其零尾；仅特定形状；待解决：未排尽其他正周期。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-14">主题 #14</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PeriodBridge.lean">PeriodBridge.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/11ebe3de08f9186fa7067c9d9d78d6c1fbf886a3/SingleRunCycles.lean">单奇段周期 Lean 源码 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00100">读主题文章与成果</a><a class="permalink" href="#topic-14">主题 #14</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PeriodBridge.lean">PeriodBridge.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/11ebe3de08f9186fa7067c9d9d78d6c1fbf886a3/SingleRunCycles.lean">单奇段周期 Lean 源码 ↗</a></div>
         </div>
       </details>
     </article>
@@ -409,7 +410,7 @@
           <p><b>为什么值得研究</b>把“两步相连的起点”推广为一步错位；新增 Lean 定理还证明两个有限前缀里唯一的交点是第 6 步与第 7 步。</p>
           <p><b>还有什么限制</b>4 条 Lean 定理仅标准公理，513 组逐前缀交点、2048 组轨道和 134 组大参数构造复算。只给出一族无界时差，不分类所有差值、不证明全体轨道下降。文献首创性未核。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜构造合流首降时差；选定合流族，时差任意大；待解决：不判定任意给定起点的首次下降。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-31">主题 #31</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/OffsetMerge.md" title="不同步数到达同一条轨道，首降能相差多远？">D00053 · OffsetMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OffsetMerge.lean">OffsetMerge.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00117">读主题文章与成果</a><a class="permalink" href="#topic-31">主题 #31</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/OffsetMerge.md" title="不同步数到达同一条轨道，首降能相差多远？">D00053 · OffsetMerge.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/OffsetMerge.lean">OffsetMerge.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -424,7 +425,7 @@
           <p><b>为什么值得研究</b>最低高度至少100000条件下，推导2M&lt;2.033su。</p>
           <p><b>还有什么限制</b>未Lean形式化；脚本只复核常数，结论依赖闭路与高度前提。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜闭路相位界；真实闭路与给定折半相位；待解决：包络界不是任意期长排除。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-35">主题 #35</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleEnvelope.md" title="折半相位包络：把单步最坏值换成整圈平均值">D00022 · CycleEnvelope.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ValleyDensity.md" title="闭路的最低高度与局部极小值密度">D00081 · ValleyDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/JointEnvelope.md" title="把奇轮数放回平窗估计">D00038 · JointEnvelope.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00121">读主题文章与成果</a><a class="permalink" href="#topic-35">主题 #35</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleEnvelope.md" title="折半相位包络：把单步最坏值换成整圈平均值">D00022 · CycleEnvelope.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ValleyDensity.md" title="闭路的最低高度与局部极小值密度">D00081 · ValleyDensity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/JointEnvelope.md" title="把奇轮数放回平窗估计">D00038 · JointEnvelope.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -439,7 +440,7 @@
           <p><b>为什么值得研究</b>n≥c₀(M+1)^(1/15)、M充分大时，得到2M+1&lt;2.0099su。</p>
           <p><b>还有什么限制</b>未Lean形式化；未知常数与充分大门槛不是有效全域界。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜相位分支和端点修正；给定闭路分支、端点及相位；待解决：不保证所有残余分支矛盾。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-36">主题 #36</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleTrim.md" title="端点延伸与相位分支：改进折半记录的平均界">D00026 · CycleTrim.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CyclePressure.md" title="折半高度的加权计数与约瑟夫重置差">D00024 · CyclePressure.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00122">读主题文章与成果</a><a class="permalink" href="#topic-36">主题 #36</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleTrim.md" title="端点延伸与相位分支：改进折半记录的平均界">D00026 · CycleTrim.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CyclePressure.md" title="折半高度的加权计数与约瑟夫重置差">D00024 · CyclePressure.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -454,7 +455,7 @@
           <p><b>为什么值得研究</b>给出两档条件渐近界；1.992改进版引用Rhin渐近输入。</p>
           <p><b>还有什么限制</b>未Lean形式化；结论依赖周期、增长门槛与外部输入，不是无条件界。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜周期长度约束；真实周期的长度和约瑟夫纪录必要条件；待解决：非平凡周期仍未全排。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-37">主题 #37</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleLength.md" title="周期长度如何改变约瑟夫纪录界">D00023 · CycleLength.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/TwoLogBridge.md" title="闭路高度与报三获胜误差：同一条双对数下界的两种用途">D00080 · TwoLogBridge.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00123">读主题文章与成果</a><a class="permalink" href="#topic-37">主题 #37</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/CycleLength.md" title="周期长度如何改变约瑟夫纪录界">D00023 · CycleLength.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/TwoLogBridge.md" title="闭路高度与报三获胜误差：同一条双对数下界的两种用途">D00080 · TwoLogBridge.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -469,7 +470,7 @@
           <p><b>为什么值得研究</b>不只找到单个解，还能找出整列解。例如首降对 (32,8) 在模 65536 下至少有五类，每类从最小正代表起都成立。</p>
           <p><b>还有什么限制</b>原构造、(19,8) 分类和插入位置的同余解类已用 Lean 证明。不同位置的参数不重合，不等于轨道一定按时首降；一般下界仍是纸笔证明。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜相连起点首降差；所造相连轨道和指定前缀；待解决：有限首降差不决定其他实际后缀。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-38">主题 #38</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedDescent.md" title="已经走在同一条轨道上，首次下降还能相差多少步？">D00056 · PairedDescent.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedClasses.md" title="同一对首降时刻，能同时容纳多少类起点？">D00055 · PairedClasses.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedAtlas.md" title="相连起点的首降图册：从五类到恰好 113 类">D00054 · PairedAtlas.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PairedResidues.lean">PairedResidues.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00124">读主题文章与成果</a><a class="permalink" href="#topic-38">主题 #38</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedDescent.md" title="已经走在同一条轨道上，首次下降还能相差多少步？">D00056 · PairedDescent.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedClasses.md" title="同一对首降时刻，能同时容纳多少类起点？">D00055 · PairedClasses.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedAtlas.md" title="相连起点的首降图册：从五类到恰好 113 类">D00054 · PairedAtlas.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/PairedResidues.lean">PairedResidues.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -484,7 +485,7 @@
           <p><b>为什么值得研究</b>旋转间隙给出唯一还原的比例。即使组大小分布的极限相同，三进制余数的重叠仍能让最低误判率不同。</p>
           <p><b>还有什么限制</b>纸笔推导附有限证书。比较的是两列观察参数的极限，不能据此判定某个起点会不会下降。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜账本辨识；在约瑟夫账本及给定观测条件下；待解决：辨识不保证会合或下降。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-39">主题 #39</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FourPointRisk.md" title="组大小分布相同，账本的最小误判率仍能不同">D00032 · FourPointRisk.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LedgerRisk.md" title="同一份约瑟夫账本，能否判断起点有较小来源？">D00044 · LedgerRisk.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/GapProfile.md" title="从旋转间隙计算约瑟夫账本的还原比例">D00035 · GapProfile.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LedgerResolution.md" title="约瑟夫指标能分辨多少个未下降起点？">D00043 · LedgerResolution.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/test_ancestor_density.py">test_ancestor_density.py ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00125">读主题文章与成果</a><a class="permalink" href="#topic-39">主题 #39</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/FourPointRisk.md" title="组大小分布相同，账本的最小误判率仍能不同">D00032 · FourPointRisk.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LedgerRisk.md" title="同一份约瑟夫账本，能否判断起点有较小来源？">D00044 · LedgerRisk.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/GapProfile.md" title="从旋转间隙计算约瑟夫账本的还原比例">D00035 · GapProfile.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/LedgerResolution.md" title="约瑟夫指标能分辨多少个未下降起点？">D00043 · LedgerResolution.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/test_ancestor_density.py">test_ancestor_density.py ↗</a></div>
         </div>
       </details>
     </article>
@@ -499,7 +500,7 @@
           <p><b>为什么值得研究</b>长度 8737 至 27766 的最坏时限恰为字长加 52。它把记录中的异常转成可检查的轨道期限。</p>
           <p><b>还有什么限制</b>计算辅助结论。取样不是标准步，不能把加 52 推到任意长度，也没证明所有起点都会出现异常。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜有限字定时；有适用条件的有限标签和期限；待解决：无任意固定起点的期限存在性。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-42">主题 #42</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetHorizon.md" title="从报三重置字反查到 1：不再逐个枚举前驱">D00065 · ResetHorizon.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetBlocks.md" title="哪些报三记录能反推出考拉兹首降？">D00062 · ResetBlocks.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00128">读主题文章与成果</a><a class="permalink" href="#topic-42">主题 #42</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetHorizon.md" title="从报三重置字反查到 1：不再逐个枚举前驱">D00065 · ResetHorizon.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/ResetBlocks.md" title="哪些报三记录能反推出考拉兹首降？">D00062 · ResetBlocks.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -514,7 +515,7 @@
           <p><b>为什么值得研究</b>同一方法能处理 3x+1 的未下降和 5x+1 的未上升。除去主要增长因子后，计数仍不趋于单个常数。</p>
           <p><b>还有什么限制</b>纸笔推导使用对数线性形式下界。结论针对整块计数，不能预测某条无限轨道。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜停时统计；给定样本域或期限的起点数量；待解决：统计振荡不能决定每点的首降。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-44">主题 #44</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SurvivalProfile.md" title="分裂树的大小：数量级、相位与一个不收敛现象">D00076 · SurvivalProfile.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/TwoDrifts.md" title="3x+1 未下降与 5x+1 未上升：从倍率词转回实际轨道">D00079 · TwoDrifts.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00130">读主题文章与成果</a><a class="permalink" href="#topic-44">主题 #44</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/SurvivalProfile.md" title="分裂树的大小：数量级、相位与一个不收敛现象">D00076 · SurvivalProfile.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/TwoDrifts.md" title="3x+1 未下降与 5x+1 未上升：从倍率词转回实际轨道">D00079 · TwoDrifts.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -529,7 +530,7 @@
           <p><b>为什么值得研究</b>样本互异时，固定字长的计数误差一致有界。连续取样 64 次，若报三赢家在前半区的次数不在 27 至 30 之间，轨道必到 1。符合范围则不能判定升降。</p>
           <p><b>还有什么限制</b>纸笔结果。常数可以依赖字长；有重复的轨道不能直接套用互异样本的结论。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜有限记录分布；固定字长；互异样本要求不能删；待解决：不能推断无限轨道或有重复样本。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-46">主题 #46</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetFrequencies.md" title="重置字的出现次数：误差不随观察时长增长">D00064 · ResetFrequencies.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/WinnerWindows.md" title="用有限轨道给报三获胜分布加误差条">D00084 · 分布误差与分段证书 ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00132">读主题文章与成果</a><a class="permalink" href="#topic-46">主题 #46</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResetFrequencies.md" title="重置字的出现次数：误差不随观察时长增长">D00064 · ResetFrequencies.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/WinnerWindows.md" title="用有限轨道给报三获胜分布加误差条">D00084 · 分布误差与分段证书 ↗</a></div>
         </div>
       </details>
     </article>
@@ -544,7 +545,7 @@
           <p><b>为什么值得研究</b>首降时刻为（32，8）的 113 类都不命中；（37，8）的 698 类里恰有两类命中。还能估计命中类占比的衰减。</p>
           <p><b>还有什么限制</b>整列反查判据有 Lean 证明，具体分类用有限核验。这里统计整类是否命中，不是单个起点的概率。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/2｜首降与赢家反推；指定末位获胜及首降终点条件；待解决：未知轨道可能不触发前提。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-47">主题 #47</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/EndpointTransfer.md" title="首降终点与报三末位获胜：整列反查">D00029 · EndpointTransfer.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/EndpointScarcity.md" title="首降终点筛选：为什么报三获胜只能覆盖越来越少的类？">D00028 · EndpointScarcity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/EndpointTransfer.lean">EndpointTransfer.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedAtlas.md" title="相连起点的首降图册：从五类到恰好 113 类">D00054 · PairedAtlas.md ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00133">读主题文章与成果</a><a class="permalink" href="#topic-47">主题 #47</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/EndpointTransfer.md" title="首降终点与报三末位获胜：整列反查">D00029 · EndpointTransfer.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/EndpointScarcity.md" title="首降终点筛选：为什么报三获胜只能覆盖越来越少的类？">D00028 · EndpointScarcity.md ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/EndpointTransfer.lean">EndpointTransfer.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/docs/PairedAtlas.md" title="相连起点的首降图册：从五类到恰好 113 类">D00054 · PairedAtlas.md ↗</a></div>
         </div>
       </details>
     </article>
@@ -559,7 +560,7 @@
           <p><b>为什么值得研究</b>这一整组都不可能是最小的例外。</p>
           <p><b>还有什么限制</b>只管 5、9、13 这一类，像 7 和 11 就不适用。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/1｜标准首降；1 mod 4 的正起点；严格下降须大于 1；待解决：经典局部证书，不涵盖 3 mod 4。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-2">主题 #02</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00088">读主题文章与成果</a><a class="permalink" href="#topic-2">主题 #02</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -574,7 +575,7 @@
           <p><b>为什么值得研究</b>把八种都查一遍，就不会漏掉这一组里的走法。</p>
           <p><b>还有什么限制</b>只看了前十步，第十一步以后还会有新走法。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/1｜有限奇偶走法；所列有限步的分支，有相应余数约束；待解决：未覆盖未知后缀。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-5">主题 #05</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00091">读主题文章与成果</a><a class="permalink" href="#topic-5">主题 #05</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -589,7 +590,7 @@
           <p><b>为什么值得研究</b>能很快筛掉一批容易处理的数。</p>
           <p><b>还有什么限制</b>两步后没变小，以后仍可能变小，不能就此判定它是例外。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/1｜局部首降；有限两步内、满足相应余数或大小条件；待解决：其余起点与后缀未覆盖。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-17">主题 #17</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00103">读主题文章与成果</a><a class="permalink" href="#topic-17">主题 #17</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -604,7 +605,7 @@
           <p><b>为什么值得研究</b>能省下重复计算，还能检查一整组例子。</p>
           <p><b>还有什么限制</b>只有符合特定规律的起点才能这样算。</p>
           <div class="breakdown"><p><b>P/O/R：</b>2/0/1｜特殊输入的多步式；显式受限输入及有限前缀；待解决：不能推广任意正起点的未来。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-21">主题 #21</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00107">读主题文章与成果</a><a class="permalink" href="#topic-21">主题 #21</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -619,7 +620,7 @@
           <p><b>为什么值得研究</b>这把约瑟夫—考拉兹的逐前缀测试抽象成无需 Mathlib、可复用的 Lean 工具；包含期限有上界/无上界时的不同最小性判据。</p>
           <p><b>还有什么限制</b>21 条 Lean 定理仅用标准公理；135726 组有限子集实验通过。只形式化通用接口，未形式化 Python，也未证明实际轨道总有有限截止。文献首创性未核。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/3｜首个超期的通用工具；给定筛选族及可用的期限比较；待解决：不提供 Collatz 全域期限。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-29">主题 #29</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/tools/DeadlineSearch/DeadlineSearch.lean">DeadlineSearch.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/tools/DeadlineSearch/RecordCounterexample.lean">RecordCounterexample.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00115">读主题文章与成果</a><a class="permalink" href="#topic-29">主题 #29</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/tools/DeadlineSearch/DeadlineSearch.lean">DeadlineSearch.lean ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/tools/DeadlineSearch/RecordCounterexample.lean">RecordCounterexample.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -634,7 +635,7 @@
           <p><b>为什么值得研究</b>算过一个数，就能少算一批数。</p>
           <p><b>还有什么限制</b>只能保证开头几步相同，后来可能各走各的。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜同余工具；满足平移与整除前提的有限比较；待解决：不强迫任何轨道下降。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-1">主题 #01</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00087">读主题文章与成果</a><a class="permalink" href="#topic-1">主题 #01</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -649,7 +650,7 @@
           <p><b>为什么值得研究</b>能查出同一项有没有被多算。</p>
           <p><b>还有什么限制</b>要先知道各组的总数，不能靠它判断最后会不会到 1。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜计数反演；给定分组计数的代数还原；待解决：没有逐点轨道结论。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-7">主题 #07</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00093">读主题文章与成果</a><a class="permalink" href="#topic-7">主题 #07</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -664,7 +665,7 @@
           <p><b>为什么值得研究</b>结果不对时，能更快找到该查哪一组。</p>
           <p><b>还有什么限制</b>知道哪组影响大，还得另外查清是什么原因。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜状态贡献；给定分解及统计窗口；待解决：不能推出逐点收敛。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-9">主题 #09</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00095">读主题文章与成果</a><a class="permalink" href="#topic-9">主题 #09</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -679,7 +680,7 @@
           <p><b>为什么值得研究</b>能成段算出谁会出局，不用挨个模拟。</p>
           <p><b>还有什么限制</b>知道何时绕回队首，还不知道最后谁能赢。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜约瑟夫递推；给定报数规则与边界；待解决：还没有任意 Collatz 轨道的闭合结论。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-13">主题 #13</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00099">读主题文章与成果</a><a class="permalink" href="#topic-13">主题 #13</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -694,7 +695,7 @@
           <p><b>为什么值得研究</b>换个写法，有时更容易看出它和考拉兹走法的关系。</p>
           <p><b>还有什么限制</b>只是换了写法，还不能保证一定会碰到这样的获胜人数。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜获胜编码；指定赢家及报数规则；待解决：不保证未知轨道命中相应事件。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-15">主题 #15</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00101">读主题文章与成果</a><a class="permalink" href="#topic-15">主题 #15</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -709,7 +710,7 @@
           <p><b>为什么值得研究</b>可以把长过程拆开检查，找错时不用从头再算。</p>
           <p><b>还有什么限制</b>能接着写下一位，不等于知道什么时候会结束。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜逐位表示；给定一步与编码；待解决：基础工具，不控制无限轨道。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-16">主题 #16</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00102">读主题文章与成果</a><a class="permalink" href="#topic-16">主题 #16</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -724,7 +725,7 @@
           <p><b>为什么值得研究</b>知道查到哪里可以停，也不容易漏掉最后一个数。</p>
           <p><b>还有什么限制</b>只对这套分组规则有效，换个分法就得重新找边界。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜区间边界；指定有限区间和端点；待解决：没有全域界。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-18">主题 #18</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00104">读主题文章与成果</a><a class="permalink" href="#topic-18">主题 #18</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -739,7 +740,7 @@
           <p><b>为什么值得研究</b>如果能证明绕一圈后长度不同，就不可能回到原数。</p>
           <p><b>还有什么限制</b>位数相同的数也可能不同，比如二进制的 10 和 11。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/2｜增长估计；指定增长量和局部时钟；待解决：不能控制任意轨道的累计增长。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-19">主题 #19</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/EvenLoss.lean">EvenLoss.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00105">读主题文章与成果</a><a class="permalink" href="#topic-19">主题 #19</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/EvenLoss.lean">EvenLoss.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -754,7 +755,7 @@
           <p><b>为什么值得研究</b>不用把整组数都列出来再找。</p>
           <p><b>还有什么限制</b>只能判断是否在这一组里，不能判断以后能不能到 1。</p>
           <div class="breakdown"><p><b>P/O/R：</b>1/0/1｜局部筛选；指定集合与判定域；待解决：没有覆盖全部候选。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-20">主题 #20</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00106">读主题文章与成果</a><a class="permalink" href="#topic-20">主题 #20</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -769,7 +770,7 @@
           <p><b>为什么值得研究</b>先统一怎么算一步，才知道两边的结果是否真的一样。</p>
           <p><b>还有什么限制</b>两边算得一样，只说明这部分对得上，没查过的数仍不知道。</p>
           <div class="breakdown"><p><b>P/O/R：</b>0/0/2｜外部复核；所列文献和有限复算范围；待解决：外部结果不能当项目原创或终证。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-11">主题 #11</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/AcceleratedBridge.lean">AcceleratedBridge.lean ↗</a></div>
+          <div class="refs"><a class="topic-article" href="#D00097">读主题文章与成果</a><a class="permalink" href="#topic-11">主题 #11</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/AcceleratedBridge.lean">AcceleratedBridge.lean ↗</a></div>
         </div>
       </details>
     </article>
@@ -784,7 +785,7 @@
           <p><b>为什么值得研究</b>能一下跳到下一个奇数，少算中间几步。</p>
           <p><b>还有什么限制</b>遇到奇数就得换规则，不能一直除以 2。</p>
           <div class="breakdown"><p><b>P/O/R：</b>0/0/1｜初等折半分解；正整数的二进赋值；待解决：基础分解，不提供后缀下降。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-22">主题 #22</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00108">读主题文章与成果</a><a class="permalink" href="#topic-22">主题 #22</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -799,7 +800,7 @@
           <p><b>为什么值得研究</b>推算更长的走法时，不必每次都从头证明。</p>
           <p><b>还有什么限制</b>知道下一步能对半分，不保证分完就比原来小。</p>
           <div class="breakdown"><p><b>P/O/R：</b>0/0/1｜基础递推；指定初等迭代定义；待解决：不是约瑟夫—考拉兹全局桥。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-24">主题 #24</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00110">读主题文章与成果</a><a class="permalink" href="#topic-24">主题 #24</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>
@@ -814,7 +815,7 @@
           <p><b>为什么值得研究</b>以后遇到同样的情况，就不用再试这个答案。</p>
           <p><b>还有什么限制</b>只排除了这一个答案，其他可能还要分别查。</p>
           <div class="breakdown"><p><b>P/O/R：</b>0/0/0｜基础集合排除；指定取值检查；待解决：不是全局命题。</p></div>
-          <div class="refs"><a class="permalink" href="#topic-23">主题 #23</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
+          <div class="refs"><a class="topic-article" href="#D00109">读主题文章与成果</a><a class="permalink" href="#topic-23">主题 #23</a><span>本项暂仅公开摘要，未附独立证明文件。</span></div>
         </div>
       </details>
     </article>

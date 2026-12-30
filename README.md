@@ -76,6 +76,8 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 ### 总榜筛选复核
 
+[主题文章目录](docs/topics/topic-index.md) 收录总榜 51 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
+
 在仓库根目录运行 `npm --prefix scripts ci --ignore-scripts`，再运行 `npm --prefix scripts test`。使用 Node.js 26 LTS（CI 锁定 26.15.1）和已安装的 Chrome。Playwright 操作页面，TanStack Table Core 独立复算分组，axe-core 检查筛选区的部分无障碍规则。依赖版本见 [锁文件](scripts/package-lock.json)，不在访客浏览器加载。搜索与重置图标来自 [Primer Octicons 19.15.3](https://github.com/primer/octicons/tree/v19.15.3)，保留原路径数据，添加无障碍和样式属性；MIT 许可见 [ranking.css](ranking.css)。
 总榜输入文档号（如 D00078）后按回车，或点击搜索结果上方的正式标题，即可在站内阅读。主题编号（如 #28）仍定位到成果卡片。分享正文可直接用 [D00078](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00078) 这样的链接。
 
