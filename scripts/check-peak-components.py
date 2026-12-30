@@ -151,6 +151,30 @@ def self_test() -> None:
     print(f"{cases} bounded component floors and 7 boundary cases agree across both graphs and forward walks")
 
 
+def self_test_rank_thresholds() -> None:
+    cases = 0
+    for q in range(24):
+        x = 12 * q + 7
+        h = 48 * q + 28
+        later = 54 * q + 34
+        floors = dict(rank_component_floor_by_height(x, later))
+        expected = [(h - 1, False), (h, q % 3 == 2)]
+        if q % 3 != 2:
+            expected.append((later - 1, False))
+            if q % 4 == 1:
+                expected.append((later, True))
+        for cap, has_smaller in expected:
+            assert (floors[cap] < x) == has_smaller, (q, cap)
+            assert floors[cap] == oracle_floor(x, cap), (q, cap)
+            cases += 1
+        sharp = h if q % 3 == 2 else later if q % 4 == 1 else None
+        if sharp is not None:
+            result = first_peak(x, sharp)
+            assert result is not None and result.height == sharp, (q, result)
+            verify_witness(x, result)
+    print(f"{cases} further rank threshold checks agree with forward walks")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", nargs="?", type=int)
@@ -159,6 +183,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.self_test and args.seed is None and args.limit is None:
         self_test()
+        self_test_rank_thresholds()
         return
     if args.self_test or args.seed is None or args.limit is None:
         parser.error("give SEED LIMIT, or --self-test")

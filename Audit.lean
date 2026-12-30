@@ -2292,6 +2292,10 @@ import CycleWordActualWindow
 #print axioms JosephusPeakBridge.smaller_peak_source_iff_josephus_rank
 #print axioms JosephusPeakBridge.reaches_one_iff_josephus_rank_coverage
 #print axioms JosephusPeakBridge.josephus_rank_threshold_eleven
+#print axioms JosephusPeakBridge.no_smaller_peak_source_at_first_two_ranks
+#print axioms JosephusPeakBridge.josephus_rank_threshold_mod36_31
+#print axioms JosephusPeakBridge.josephus_rank_threshold_later
+#print axioms JosephusPeakBridge.josephus_rank_at_four_times_iff
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -186,4 +186,117 @@ theorem josephus_rank_threshold_eleven {H : Nat} (h : 11≤H) :
   exact (smaller_peak_source_iff_josephus_rank
     (⟨11,by omega,h⟩ : PeakState H)).symm.trans (peak_threshold_eleven h)
 
+/-- The component cut for the seed 12*q+7. The optional part of the
+cut enters at height 48*q+28. The residue condition is necessary
+exactly when that part is admitted. -/
+theorem no_smaller_peak_source_at_first_two_ranks {q H : Nat} (hx : 12*q+7≤H)
+    (next : H<54*q+34) (stop : H<48*q+28 ∨ q%3≠2) :
+    ¬ ∃ w : PeakState H, w.val<12*q+7 ∧
+      Relation.EqvGen PeakEdge (⟨12*q+7,by omega,hx⟩ : PeakState H) w := by
+  let A (n : Nat) : Prop :=
+    n=12*q+7 ∨ n=24*q+14 ∨ n=36*q+22 ∨ n=18*q+11
+  let B (n : Nat) : Prop :=
+    n=48*q+28 ∨ n=16*q+9 ∨ n=32*q+18
+  let P (n : PeakState H) : Prop := A n.val ∨ (48*q+28≤H ∧ B n.val)
+  have edges (a b : PeakState H) (e : PeakEdge a b) : P a ↔ P b := by
+    have ha := a.property.2
+    have hb := b.property.2
+    change collatz a.val=b.val at e
+    dsimp only [P,A,B]
+    rcases Nat.mod_two_eq_zero_or_one a.val with h|h
+    · rw [collatz_even h] at e
+      omega
+    · rw [collatz_odd h] at e
+      omega
+  rintro ⟨w,small,hw⟩
+  have inside := (peak_component_preserves_cut edges hw).1 (Or.inl (Or.inl rfl))
+  dsimp only [P,A,B] at inside
+  omega
+
+/-- For the branch q=2 mod 3, the first competing source arrives at
+height four times the original seed, even with arbitrary clocks. -/
+theorem josephus_rank_threshold_mod36_31 {q H : Nat} (hq : q%3=2) (hx : 12*q+7≤H) :
+    (∃ w : OddPeakState H, w.val.val<12*q+7 ∧
+      Relation.EqvGen RankEdge (core (⟨12*q+7,by omega,hx⟩ : PeakState H)) w) ↔
+      48*q+28≤H := by
+  let x : PeakState H := ⟨12*q+7,by omega,hx⟩
+  have convert := smaller_peak_source_iff_josephus_rank x
+  change (∃ w : OddPeakState H, w.val.val<x.val ∧ Relation.EqvGen RankEdge (core x) w) ↔ _
+  rw [← convert]
+  constructor
+  · intro join
+    by_contra! low
+    exact no_smaller_peak_source_at_first_two_ranks hx (by omega) (Or.inl low) join
+  · intro cap
+    let p := (32*q+17)/3
+    have hp : 3*p+1=32*q+18 := by dsimp [p]; omega
+    let w : PeakState H := ⟨p,by omega,by omega⟩
+    let a : PeakState H := ⟨32*q+18,by omega,by omega⟩
+    let b : PeakState H := ⟨16*q+9,by omega,by omega⟩
+    let c : PeakState H := ⟨48*q+28,by omega,cap⟩
+    let d : PeakState H := ⟨24*q+14,by omega,by omega⟩
+    have wa : PeakEdge w a := (collatz_odd (by change p%2=1; omega)).trans hp
+    have ab : PeakEdge a b := by change collatz (32*q+18)=16*q+9; rw [collatz_even (by omega)]; omega
+    have bc : PeakEdge b c := by change collatz (16*q+9)=48*q+28; rw [collatz_odd (by omega)]; omega
+    have cd : PeakEdge c d := by change collatz (48*q+28)=24*q+14; rw [collatz_even (by omega)]; omega
+    have dx : PeakEdge d x := by change collatz (24*q+14)=12*q+7; rw [collatz_even (by omega)]; omega
+    refine ⟨w,by change p<12*q+7; omega,.symm _ _ ?_⟩
+    exact .trans _ _ _ (.rel _ _ wa)
+      (.trans _ _ _ (.rel _ _ ab) (.trans _ _ _ (.rel _ _ bc)
+        (.trans _ _ _ (.rel _ _ cd) (.rel _ _ dx))))
+
+/-- When the later odd rank is followed by three halvings, it reaches
+a smaller state. The same cut gives sharpness if the earlier rank
+cannot already supply a smaller source. -/
+theorem josephus_rank_threshold_later {q H : Nat} (three : q%3≠2) (four : q%4=1)
+    (hx : 12*q+7≤H) :
+    (∃ w : OddPeakState H, w.val.val<12*q+7 ∧
+      Relation.EqvGen RankEdge (core (⟨12*q+7,by omega,hx⟩ : PeakState H)) w) ↔
+      54*q+34≤H := by
+  let x : PeakState H := ⟨12*q+7,by omega,hx⟩
+  have convert := smaller_peak_source_iff_josephus_rank x
+  change (∃ w : OddPeakState H, w.val.val<x.val ∧ Relation.EqvGen RankEdge (core x) w) ↔ _
+  rw [← convert]
+  constructor
+  · intro join
+    by_contra! low
+    exact no_smaller_peak_source_at_first_two_ranks hx low (Or.inr three) join
+  · intro cap
+    let u : PeakState H := ⟨36*q+22,by omega,by omega⟩
+    let v : PeakState H := ⟨18*q+11,by omega,by omega⟩
+    let a : PeakState H := ⟨54*q+34,by omega,cap⟩
+    let b : PeakState H := ⟨27*q+17,by omega,by omega⟩
+    let c : PeakState H := ⟨(27*q+17)/2,by omega,by omega⟩
+    let w : PeakState H := ⟨(27*q+17)/4,by omega,by omega⟩
+    have xu : PeakEdge x u := by change collatz (12*q+7)=36*q+22; rw [collatz_odd (by omega)]; omega
+    have uv : PeakEdge u v := by change collatz (36*q+22)=18*q+11; rw [collatz_even (by omega)]; omega
+    have va : PeakEdge v a := by change collatz (18*q+11)=54*q+34; rw [collatz_odd (by omega)]; omega
+    have ab : PeakEdge a b := by change collatz (54*q+34)=27*q+17; rw [collatz_even (by omega)]; omega
+    have bc : PeakEdge b c := by change collatz (27*q+17)=(27*q+17)/2; exact collatz_even (by omega)
+    have cw : PeakEdge c w := by
+      change collatz ((27*q+17)/2)=(27*q+17)/4
+      rw [collatz_even (by omega)]
+      omega
+    refine ⟨w,by change (27*q+17)/4<12*q+7; omega,?_⟩
+    exact .trans _ _ _ (.rel _ _ xu) (.trans _ _ _ (.rel _ _ uv)
+      (.trans _ _ _ (.rel _ _ va) (.trans _ _ _ (.rel _ _ ab)
+        (.trans _ _ _ (.rel _ _ bc) (.rel _ _ cw)))))
+
+/-- The shared height boundary is a residue discriminator, not just
+an upper estimate within one successful family. -/
+theorem josephus_rank_at_four_times_iff (q : Nat) :
+    let H := 48*q+28
+    (∃ w : OddPeakState H, w.val.val<12*q+7 ∧ Relation.EqvGen RankEdge
+      (core (⟨12*q+7,by omega,by omega⟩ : PeakState H)) w) ↔ q%3=2 := by
+  dsimp only
+  let x : PeakState (48*q+28) := ⟨12*q+7,by omega,by omega⟩
+  constructor
+  · intro h
+    by_contra! miss
+    have smaller := (smaller_peak_source_iff_josephus_rank x).2 h
+    exact no_smaller_peak_source_at_first_two_ranks (H:=48*q+28)
+      (by omega) (by omega) (Or.inr miss) smaller
+  · intro h
+    exact (josephus_rank_threshold_mod36_31 (H:=48*q+28) h (by omega)).2 (by omega)
+
 end JosephusPeakBridge
