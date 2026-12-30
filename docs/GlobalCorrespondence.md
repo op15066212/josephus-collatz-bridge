@@ -441,6 +441,12 @@ python scripts\check-peak-components.py --self-test
 
 Lean 核验了[17 个没通过上一轮正向筛选的二进类](../JosephusTrunkReplay.lean#L772)。按上一节的独立整数计数，每类配 2330 个三进类，同一模数 `53747712` 下待证类从 `750260` 减到 `710650`。[脚本](../scripts/check-trunk-replay.py)另按实际标准步复核 51 条合流路径与上述固定起点对照。没有通过筛选不等于无解，[余下逐点义务](../JosephusTrunkReplay.lean#L789)未证；文献优先权未核。
 
+### 35. 在同一段轨道上区分一、两、三奇步来源
+
+[同一固定起点的反例检验](../JosephusTrunkReplay.lean#L941)：`17659` 在第 19 步到 `56578`，此前从未跌破起点；较小保留来源 `16763` 用 6 个标准步（其中 3 个奇步）同到 `56578`。在原轨道的前 20 个状态（含起点和第 19 步）中，任何一个都没有一奇步或两奇步的较小保留来源。这里的“没有”不是没搜到：对尚未跌破起点的目标，[代数界](../JosephusTrunkReplay.lean#L902)迫使两奇步来源最多只能折半三次；一奇步来源最多折半一次，有限检查因而无遗漏。
+
+[双轨仿射回放](../JosephusTrunkReplay.lean#L857)把实际路径推广给整类：逆向只提出候选，正向核验两条轨道的奇偶词、同一终点、严格大小和保留来源条件。Lean 核验 11 个此前未通过的二进类；用上一轮独立三进计数，在同一模数 `53747712` 下实减 `25630` 类，待证类从 `710650` 减到 `685020`。[独立脚本](../scripts/check-trunk-replay.py)另复走 33 条合流与严格对照。[逐点终证接口](../JosephusTrunkReplay.lean#L888)仍未闭合；文献优先权未核。
+
 ## 总命题与尚未接通的桥
 
 Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局目标精确拆为：

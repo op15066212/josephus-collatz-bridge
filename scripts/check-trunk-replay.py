@@ -284,6 +284,40 @@ def check_forward_screen() -> None:
     print("17 later-meeting slots, 39610 screened classes; "
           "51 concrete joins and the pre-descent contrast")
 
+    pair_table = text.split("def pairedWindows :", 1)[1].split("def pairedWindowSlots", 1)[0]
+    records = re.findall(r'⟨(\d+),word "([01]+)",word "([01]+)"⟩', pair_table)
+    pair_slots = set()
+    for r, forward, inverse in records:
+        r = int(r)
+        assert r in bslots and r not in selected and r not in late and r not in pair_slots
+        pair_slots.add(r)
+        for q in (0, 1, 7):
+            n = r + 8192 * q
+            z = walk(n, forward)
+            w = concrete_predecessor(z, inverse)
+            assert 0 < w < n and w % 2 and w % 3 and walk(w, inverse) == z
+    assert len(pair_slots) == 11 and len(pair_slots) * len(tslots) == 25630
+    assert (len(bslots) - len(selected) - len(late) - len(pair_slots)) * len(tslots) == 685020
+
+    n = 17659
+    path = [n]
+    for _ in range(19):
+        path.append(step(path[-1]))
+    assert min(path) == n and path[-1] == walk(16763, "101001") == 56578
+    # Bounds of 1 and 3 halvings respectively come from Lean, not search fuel.
+    for z in path:
+        for a in range(2):
+            y = 2**a * z
+            w = (y - 1) // 3
+            assert not (0 < w < n and w % 2 and w % 3 and 3 * w + 1 == y)
+        for a in range(1, 4):
+            for b in range(4 - a):
+                v = (2**b * z - 1) // 3
+                w = (2**a * v - 1) // 3
+                assert not (0 < w < n and w % 2 and w % 3 and v % 2
+                            and 3 * w + 1 == 2**a * v and 3 * v + 1 == 2**b * z)
+    print("11 paired slots, 25630 screened classes; 33 concrete joins and a strict shorter-source contrast")
+
 
 if __name__ == "__main__":
     main()

@@ -2382,6 +2382,11 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.late_window_covers
 #print axioms JosephusTrunkReplay.reaches_one_iff_forward_window_residual
 #print axioms JosephusTrunkReplay.later_meeting_before_descent_example
+#print axioms JosephusTrunkReplay.paired_windows_checked
+#print axioms JosephusTrunkReplay.paired_window_covers
+#print axioms JosephusTrunkReplay.reaches_one_iff_paired_window_residual
+#print axioms JosephusTrunkReplay.two_odd_source_total_halvings_le_three
+#print axioms JosephusTrunkReplay.three_odd_join_beyond_shorter_source_windows
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

@@ -818,4 +818,167 @@ theorem later_meeting_before_descent_example :
 
 end LaterMeetings
 
+section PairedWindows
+
+/-- A static pair of parity words is checked by replay, not inferred
+from the offset example alone. Candidate inversion is untrusted. -/
+structure PairedWindow where
+  residue : Nat
+  forward : List Bool
+  inverse : List Bool
+
+private def PairedWindow.asCertificate (row : PairedWindow) : Certificate :=
+  let start : Form := ⟨8192,row.residue⟩
+  let target := (replay start row.forward).getD ⟨0,0⟩
+  ⟨start,row.inverse.reverse.foldl proposesPredecessor target,row.forward,row.inverse⟩
+
+private def PairedWindow.accepted (row : PairedWindow) : Bool :=
+  haveI : Decidable (BinaryFront row.residue) := by unfold BinaryFront; infer_instance
+  decide (row.residue<8192 ∧ BinaryFront row.residue ∧ row.residue ∉ lateWindowSlots) &&
+    !wordCheck 8192 row.residue 64 && row.asCertificate.check &&
+    decide (row.asCertificate.small.slope%6=0 ∧ row.asCertificate.small.offset%2=1 ∧
+      row.asCertificate.small.offset%3≠0)
+
+def pairedWindows : List PairedWindow :=
+  [⟨283,word "101001010101010100",word "1010101001"⟩,
+   ⟨1275,word "1010010100101010100",word "101001"⟩,
+   ⟨2299,word "101001010010101010100",word "10101001"⟩,
+   ⟨3399,word "1010100100101010100",word "101001"⟩,
+   ⟨3611,word "1010010101010100",word "10101001"⟩,
+   ⟨4379,word "101001010101010100",word "1010101001"⟩,
+   ⟨4423,word "101010010010101010100",word "10101001"⟩,
+   ⟨4635,word "1010010101010100",word "10101001"⟩,
+   ⟨5659,word "1010010101010100",word "10101001"⟩,
+   ⟨6427,word "101001010101010100",word "1010101001"⟩,
+   ⟨7707,word "1010010101010100",word "10101001"⟩]
+
+def pairedWindowSlots : List Nat := pairedWindows.map PairedWindow.residue
+
+theorem paired_windows_checked :
+    pairedWindows.all PairedWindow.accepted=true ∧ pairedWindowSlots.Nodup ∧
+      pairedWindowSlots.length=11 := by decide
+
+theorem paired_window_covers {n : Nat} (old : ForwardWindowResidual n)
+    (slot : n%8192 ∈ pairedWindowSlots) : TrunkCovered n := by
+  obtain ⟨row,mem,eq⟩ := List.mem_map.mp slot
+  have h := List.all_eq_true.mp paired_windows_checked.1 row mem
+  simp only [PairedWindow.accepted,Bool.and_eq_true] at h
+  obtain ⟨⟨_,checked⟩,labels⟩ := h
+  obtain ⟨div,odd,tag⟩ := of_decide_eq_true labels
+  obtain ⟨_,small,_,meet⟩ := row.asCertificate.sound checked (n/8192)
+  have val : row.asCertificate.large.eval (n/8192)=n := by
+    change 8192*(n/8192)+row.residue=n
+    rw [eq,Nat.div_add_mod]
+  rw [val] at small meet
+  have shift : (row.asCertificate.small.slope*(n/8192))%6=0 := by
+    rw [Nat.mul_mod,div,Nat.zero_mul,Nat.zero_mod]
+  obtain ⟨bi,tri⟩ := (seven_odd_front_factorizes n).1 old.1.1
+  have nt : n%3≠0 := by rcases tri.1 with h|h <;> omega
+  apply trunk_covered_of_actual_meeting _ nt _ _ small meet
+  · have := bi.1
+    omega
+  · unfold Form.eval
+    omega
+  · unfold Form.eval
+    omega
+
+def PairedWindowResidual (n : Nat) : Prop :=
+  ForwardWindowResidual n ∧ n%8192 ∉ pairedWindowSlots
+
+theorem reaches_one_iff_paired_window_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, PairedWindowResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_forward_window_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro cover n res
+    by_cases hit : n%8192 ∈ pairedWindowSlots
+    · exact paired_window_covers res hit
+    · exact cover n ⟨res,hit⟩
+
+/-- With two odd steps and no descent of the target below the original
+threshold, a smaller source has at most three halvings. This is an
+exact finite budget deduction, not a cap chosen by a search. -/
+theorem two_odd_source_total_halvings_le_three {x z w v a b : Nat}
+    (xlarge : 3≤x) (floor : x≤z) (small : w<x)
+    (first : 3*w+1=2^a*v) (second : 3*v+1=2^b*z) : a+b≤3 := by
+  by_contra! late
+  let s := (2:Nat)^(a+b)
+  have big : 16≤s := by
+    simpa only [s,show (2:Nat)^4=16 by decide] using
+      Nat.pow_le_pow_right (by decide : 0<(2:Nat)) (show 4≤a+b by omega)
+  have le : 2^a≤s := Nat.pow_le_pow_right (by decide : 0<(2:Nat)) (by omega)
+  have scale : s*z=9*w+3+2^a := by
+    calc
+      _ = 2^a*(2^b*z) := by dsimp [s]; rw [pow_add,Nat.mul_assoc]
+      _ = 3*(2^a*v)+2^a := by rw [← second]; ring
+      _ = _ := by rw [← first]; omega
+  have bound := Nat.mul_le_mul_right (z-1) big
+  have cut : s*(z-1)+s=s*z := by
+    have combine := congrArg (fun n => s*n) (show z-1+1=z by omega)
+    simpa only [Nat.mul_add,Nat.mul_one] using combine
+  omega
+
+private def representedTwoOdd (x z a b : Nat) : Bool :=
+  let v := (2^b*z-1)/3
+  let w := (2^a*v-1)/3
+  decide (0<w ∧ w<x ∧ w%2=1 ∧ w%3≠0 ∧ v%2=1 ∧
+    3*w+1=2^a*v ∧ 3*v+1=2^b*z)
+
+private theorem representedTwoOdd_accepts {x z a b w v : Nat}
+    (wp : 0<w) (small : w<x) (odd : w%2=1) (ret : w%3≠0) (vo : v%2=1)
+    (first : 3*w+1=2^a*v) (second : 3*v+1=2^b*z) :
+    representedTwoOdd x z a b=true := by
+  have ev : (2^b*z-1)/3=v := by omega
+  have ew : (2^a*v-1)/3=w := by omega
+  unfold representedTwoOdd
+  simp only [ev,ew,decide_eq_true_eq]
+  exact ⟨wp,small,odd,ret,vo,first,second⟩
+
+/-- Comparison at the same forward checkpoints. No one- or two-odd
+retained source works, even if an arbitrary number of halves was
+initially permitted, but the exhibited three-odd source does work. -/
+theorem three_odd_join_beyond_shorter_source_windows :
+    citer 19 17659=56578 ∧ citer 6 16763=56578 ∧ countOdd 6 16763=3 ∧
+      (∀ i≤19, 17659≤citer i 17659) ∧
+      (∀ i≤19, ∀ w a : Nat, 0<w → w<17659 → w%2=1 → w%3≠0 →
+        3*w+1≠2^a*citer i 17659) ∧
+      ∀ i≤19, ∀ w v a b : Nat, 0<a → 0<w → w<17659 → w%2=1 →
+        w%3≠0 → v%2=1 → 3*w+1=2^a*v → 3*v+1≠2^b*citer i 17659 := by
+  have floor : ∀ i≤19, 17659≤citer i 17659 := by
+    have checks : (List.range 20).all (fun i => decide (17659≤citer i 17659))=true := by decide
+    intro i hi
+    exact of_decide_eq_true (List.all_eq_true.mp checks i (List.mem_range.mpr (by omega)))
+  refine ⟨by decide,by decide,by decide,floor,?_,?_⟩
+  · intro i hi w a wp small odd ret eq
+    have al : a≤1 := by
+      by_contra! exceed
+      have bound : 4≤(2:Nat)^a := by
+        simpa only [show (2:Nat)^2=4 by decide] using Nat.pow_le_pow_right (by decide : 0<(2:Nat)) exceed
+      have p := Nat.mul_le_mul_right (citer i 17659) bound
+      have lower := floor i hi
+      omega
+    have tests : (List.range 20).all (fun j =>
+        (List.range 2).all (fun e =>
+          let z := 2^e*citer j 17659
+          let u := (z-1)/3
+          !(decide (0<u ∧ u<17659 ∧ u%2=1 ∧ u%3≠0 ∧ 3*u+1=z))))=true := by decide
+    have inner := List.all_eq_true.mp tests i (List.mem_range.mpr (by omega))
+    have bad := List.all_eq_true.mp inner a (List.mem_range.mpr (by omega))
+    have ew : (2^a*citer i 17659-1)/3=w := by omega
+    simp only [ew,Bool.not_eq_true',decide_eq_false_iff_not] at bad
+    exact bad ⟨wp,small,odd,ret,eq⟩
+  · intro i hi w v a b ap wp small odd ret vo first second
+    have budget := two_odd_source_total_halvings_le_three (by decide) (floor i hi) small first second
+    have tests : (List.range 20).all (fun j =>
+        (List.range 4).all (fun a =>
+          (List.range 4).all (fun b =>
+            !(decide (a>0 ∧ a+b≤3) && representedTwoOdd 17659 (citer j 17659) a b))))=true := by decide
+    have middle := List.all_eq_true.mp tests i (List.mem_range.mpr (by omega))
+    have inner := List.all_eq_true.mp middle a (List.mem_range.mpr (by omega))
+    have out := List.all_eq_true.mp inner b (List.mem_range.mpr (by omega))
+    simp [ap,budget,representedTwoOdd_accepts wp small odd ret vo first second] at out
+
+end PairedWindows
+
 end JosephusTrunkReplay
