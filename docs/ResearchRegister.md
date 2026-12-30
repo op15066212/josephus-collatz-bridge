@@ -77,6 +77,7 @@
 | M08-DENSITY-01 | 8 | 定理 | 按真实奇偶步计数得到闭合非平凡周期的幂次与密度区间；不是排尽所有周期。 | [CycleActualCounts](../CycleActualCounts.lean)、[规范字的密度窗口](../CycleWordActualWindow.lean) |
 | M08-DENSITY-02 | 8 | 反例 | 密度必要条件本身容许任意长候选非平凡字；反例不是实际 Collatz 周期。 | [density_bound_alone_has_unbounded_nontrivial_words](../CycleWordActualWindow.lean) |
 | M08-SHORTEXIT-01 | 8 | 纸笔证明＋精确整数核对 | 排除任意多个五步短块后仅接一次奇步和连续折半便闭合的非平凡周期；不排除其他返回字。 | [ShortExitCycle.md](ShortExitCycle.md)；Lean 核验闭路等式，解析上界引用 Matveev，整段未在 Lean 形式化；优先权未核。 |
+| M08-SHORTEXIT-02 | 8 | 纸笔证明＋精确整数核对 | 排除恰有两次直接折半退出（短段长度与折半数可不同）的非平凡闭字，也排除固定轨道最终反复读到这种闭字；不排除其他返回形状。 | [ShortExitCycle 第 5 节](ShortExitCycle.md#5-同一坐标再排除恰有两次直接退出的闭字)：Matveev 与同一有理区间，8 个总时钟、21 个拆分；未在 Lean 形式化，优先权未核。 |
 | M14-SINGLE-01 | 14 | 定理 | 单正折叠标签后接零标签的闭路整除、互素障碍；只覆盖该形状及其移位和正重复。 | [SingleRunCycles](../SingleRunCycles.lean) |
 | M30-SPLIT-01 | 30 | 定理 | 固定初段的像是满足三幂整除的终点；若首次偶分岔存在，索引唯一。 | [jiter_prefix_endpoint_range、first_even_split_index_unique](../JnextC.lean) |
 | M30-SPLIT-02 | 30 | 反例 | JnextC 的二步因子解释并非全局成立；首次偶分岔后仍强行使用同一对应无效。 | [jiter_two_two_factor_counterexample](../JnextC.lean) |

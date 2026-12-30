@@ -47,6 +47,37 @@ def main() -> None:
     assert hits == [(0, 2, 2)]
     print(f"Rational interval and determinant: OK; {cases} pairs; only (n,b,q)=(0,2,2).")
 
+    # Two direct exits, rotated so the first short run is the longer one.
+    assert Fraction(n_upper, 2) - 2 > 4 * 10**9 * 51
+    assert Fraction(16, 2**100) < Fraction(1, 10**27)
+    two_exit_hits = []
+    clock_pairs = 0
+    splits = 0
+    for s in range(100):
+        gain = 3 ** (2 * s + 2)
+        for total_halvings in range(4, s + 5):
+            den = 2 ** (3 * s + total_halvings)
+            gap = den - gain
+            if gap <= 0 or gap * 2**s >= 4 * den:
+                continue
+            clock_pairs += 1
+            for n in range((s + 1) // 2, s + 1):
+                m = s - n
+                for b in range(2, total_halvings - 1):
+                    splits += 1
+                    c = total_halvings - b
+                    numerator = (
+                        8**n * (7 * 2**b - 20) * 3 * 9**m
+                        + 8**s * 2**b * (7 * 2**c - 20)
+                    )
+                    u, rem = divmod(numerator, gap)
+                    if rem or u < 8 or u % (4 * 8**n):
+                        continue
+                    v = Fraction(3 * 9**n * u, 8**n * 2**b) + 7 - Fraction(20, 2**b)
+                    if v.denominator == 1 and v >= 8 and not v.numerator % (4 * 8**m):
+                        two_exit_hits.append((n, m, b, c, u - 7, v.numerator - 7))
+    assert two_exit_hits == [(0, 0, 2, 2, 1, 1)]
+    print(f"Two exits: {clock_pairs} clock pairs, {splits} splits, only the trivial cycle.")
 
 if __name__ == "__main__":
     main()
