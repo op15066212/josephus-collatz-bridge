@@ -44,6 +44,11 @@ import IntegerClockBudget
 import InverseClockChecker
 import MeetingBarrier
 import RankDistance
+import ReturnBands
+import FirstExit
+import BatchRank
+import RankExcursion
+import RankCut
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2345,10 +2350,232 @@ import CycleWordActualWindow
 #print axioms MeetingBarrier.collatz_iff_pointwise_radius
 #check MeetingBarrier.walk_exists
 #print axioms MeetingBarrier.walk_exists
+#check MeetingBarrier.shield_double
+#print axioms MeetingBarrier.shield_double
+#check MeetingBarrier.shield_anchor
+#print axioms MeetingBarrier.shield_anchor
+#check MeetingBarrier.shield_rank
+#print axioms MeetingBarrier.shield_rank
+#check MeetingBarrier.partner_cost
+#print axioms MeetingBarrier.partner_cost
+#check MeetingBarrier.rank_distance_lower
+#print axioms MeetingBarrier.rank_distance_lower
+#check MeetingBarrier.block_drop
+#print axioms MeetingBarrier.block_drop
+#check MeetingBarrier.exact_distance_of_residues
+#print axioms MeetingBarrier.exact_distance_of_residues
 #check MeetingBarrier.build_seed
 #print axioms MeetingBarrier.build_seed
 #check MeetingBarrier.exact_rank_distance
 #print axioms MeetingBarrier.exact_rank_distance
+#check MeetingBarrier.missing_three_example
+#print axioms MeetingBarrier.missing_three_example
+#check MeetingBarrier.missing_shift_example
+#print axioms MeetingBarrier.missing_shift_example
+#check MeetingBarrier.forced_endpoint
+#print axioms MeetingBarrier.forced_endpoint
+#check MeetingBarrier.within_budget_iff
+#print axioms MeetingBarrier.within_budget_iff
+#check MeetingBarrier.five_step_comparison
+#print axioms MeetingBarrier.five_step_comparison
+#check MeetingBarrier.partner_cost_extra
+#print axioms MeetingBarrier.partner_cost_extra
+#check MeetingBarrier.extended_lower
+#print axioms MeetingBarrier.extended_lower
+#check MeetingBarrier.seven_step_comparison
+#print axioms MeetingBarrier.seven_step_comparison
+#check MeetingBarrier.prescribe
+#print axioms MeetingBarrier.prescribe
+#check MeetingBarrier.prescribed_distance
+#print axioms MeetingBarrier.prescribed_distance
+#check MeetingBarrier.all_iff_fixed_distance
+#print axioms MeetingBarrier.all_iff_fixed_distance
+#check MeetingBarrier.all_iff_fixed_residues
+#print axioms MeetingBarrier.all_iff_fixed_residues
+#check MeetingBarrier.exact_of_fixed_residues
+#print axioms MeetingBarrier.exact_of_fixed_residues
+#check MeetingBarrier.all_iff_144_99
+#print axioms MeetingBarrier.all_iff_144_99
+#check ReturnIndex.lift_bound
+#print axioms ReturnIndex.lift_bound
+#check ReturnIndex.doubling_sharp
+#print axioms ReturnIndex.doubling_sharp
+#check ReturnIndex.criterion
+#print axioms ReturnIndex.criterion
+#check ReturnIndex.long_wait
+#print axioms ReturnIndex.long_wait
+#check ReturnIndex.one_odd_sharp
+#print axioms ReturnIndex.one_odd_sharp
+#check ReturnIndex.one_odd
+#print axioms ReturnIndex.one_odd
+#check ReturnIndex.smaller_iff_tail
+#print axioms ReturnIndex.smaller_iff_tail
+#check ReturnIndex.last_exception
+#print axioms ReturnIndex.last_exception
+#check ReturnIndex.tail_criterion
+#print axioms ReturnIndex.tail_criterion
+#check ReturnIndex.explicit_wait
+#print axioms ReturnIndex.explicit_wait
+#check ReturnIndex.high_odd
+#print axioms ReturnIndex.high_odd
+#check ReturnIndex.missed_count
+#print axioms ReturnIndex.missed_count
+#check ReturnIndex.exponential
+#print axioms ReturnIndex.exponential
+#check ReturnIndex.tail_exceptions
+#print axioms ReturnIndex.tail_exceptions
+#check ReturnIndex.stride
+#print axioms ReturnIndex.stride
+#check ReturnIndex.even_obstruction
+#print axioms ReturnIndex.even_obstruction
+#check ReturnIndex.valid
+#print axioms ReturnIndex.valid
+#check ReturnIndex.high_odd_late
+#print axioms ReturnIndex.high_odd_late
+#check ReturnIndex.missed_late_count
+#print axioms ReturnIndex.missed_late_count
+#check ReturnIndex.exponential_late
+#print axioms ReturnIndex.exponential_late
+#check ReturnIndex.late_tail
+#print axioms ReturnIndex.late_tail
+#check ReturnIndex.obstruction
+#print axioms ReturnIndex.obstruction
+#check ReturnIndex.stay_from_band
+#print axioms ReturnIndex.stay_from_band
+#check ReturnIndex.band_criterion
+#print axioms ReturnIndex.band_criterion
+#check FirstExit.scan_bound
+#print axioms FirstExit.scan_bound
+#check FirstExit.scan_success
+#print axioms FirstExit.scan_success
+#check FirstExit.member
+#print axioms FirstExit.member
+#check FirstExit.all_times
+#print axioms FirstExit.all_times
+#check FirstExit.sound
+#print axioms FirstExit.sound
+#check FirstExit.least
+#print axioms FirstExit.least
+#check FirstExit.scan_time
+#print axioms FirstExit.scan_time
+#check FirstExit.fits_iff
+#print axioms FirstExit.fits_iff
+#check FirstExit.complete
+#print axioms FirstExit.complete
+#check FirstExit.iff_certify
+#print axioms FirstExit.iff_certify
+#check FirstExit.boundaries
+#print axioms FirstExit.boundaries
+#check FirstExit.full_bound
+#print axioms FirstExit.full_bound
+#check FirstExit.full_peak
+#print axioms FirstExit.full_peak
+#check FirstExit.capped_time
+#print axioms FirstExit.capped_time
+#check FirstExit.unique
+#print axioms FirstExit.unique
+#check FirstExit.by_capacity
+#print axioms FirstExit.by_capacity
+#check FirstExit.all_by_capacity
+#print axioms FirstExit.all_by_capacity
+#check FirstExit.extend
+#print axioms FirstExit.extend
+#check FirstExit.extend_easy
+#print axioms FirstExit.extend_easy
+#check FirstExit.record
+#print axioms FirstExit.record
+#check FirstExit.prior_power
+#print axioms FirstExit.prior_power
+#check FirstExit.record_iff
+#print axioms FirstExit.record_iff
+#check FirstExit.record_induction
+#print axioms FirstExit.record_induction
+#check FirstExit.cycle_suffix
+#print axioms FirstExit.cycle_suffix
+#check FirstExit.new_capacity
+#print axioms FirstExit.new_capacity
+#check FirstExit.timeout_iff
+#print axioms FirstExit.timeout_iff
+#check FirstExit.cycle_witness
+#print axioms FirstExit.cycle_witness
+#check FirstExit.update_sound
+#print axioms FirstExit.update_sound
+#check FirstExit.update_exact
+#print axioms FirstExit.update_exact
+#check FirstExit.updates_iff
+#print axioms FirstExit.updates_iff
+#check FirstExit.seed_to_clear
+#print axioms FirstExit.seed_to_clear
+#check FirstExit.clear_to_seed
+#print axioms FirstExit.clear_to_seed
+#check FirstExit.batch_iff
+#print axioms FirstExit.batch_iff
+#check FirstExit.coverage_iff
+#print axioms FirstExit.coverage_iff
+#check FirstExit.exact_height
+#print axioms FirstExit.exact_height
+#check FirstExit.seat_shape
+#print axioms FirstExit.seat_shape
+#check FirstExit.last_rank
+#print axioms FirstExit.last_rank
+#check FirstExit.unique_last
+#print axioms FirstExit.unique_last
+#check FirstExit.increase_iff
+#print axioms FirstExit.increase_iff
+#check FirstExit.exact_update_event
+#print axioms FirstExit.exact_update_event
+#check FirstExit.rank_test
+#print axioms FirstExit.rank_test
+#check FirstExit.all_iff_rank_extension
+#print axioms FirstExit.all_iff_rank_extension
+#check FirstExit.visits_low
+#print axioms FirstExit.visits_low
+#check FirstExit.drop_to_rank
+#print axioms FirstExit.drop_to_rank
+#check FirstExit.rank_iff_drop
+#print axioms FirstExit.rank_iff_drop
+#check FirstExit.height_needed
+#print axioms FirstExit.height_needed
+#check FirstExit.transport
+#print axioms FirstExit.transport
+#check FirstExit.touch_same
+#print axioms FirstExit.touch_same
+#check FirstExit.last_departure
+#print axioms FirstExit.last_departure
+#check FirstExit.touching_or_drop
+#print axioms FirstExit.touching_or_drop
+#check FirstExit.exact_touch
+#print axioms FirstExit.exact_touch
+#check FirstExit.obstruction
+#print axioms FirstExit.obstruction
+#check FirstExit.exact_relevant
+#print axioms FirstExit.exact_relevant
+#check FirstExit.lift_touch
+#print axioms FirstExit.lift_touch
+#check FirstExit.inherit_drop
+#print axioms FirstExit.inherit_drop
+#check RankCut.back
+#print axioms RankCut.back
+#check RankCut.div3
+#print axioms RankCut.div3
+#check RankCut.small_power
+#print axioms RankCut.small_power
+#check RankCut.side
+#print axioms RankCut.side
+#check RankCut.step
+#print axioms RankCut.step
+#check RankCut.block
+#print axioms RankCut.block
+#check RankCut.rank_lower
+#print axioms RankCut.rank_lower
+#check RankCut.run_bound
+#print axioms RankCut.run_bound
+#check RankCut.paired_upper
+#print axioms RankCut.paired_upper
+#check RankCut.exact_seven
+#print axioms RankCut.exact_seven
+#check RankCut.eight_sharp
+#print axioms RankCut.eight_sharp
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay

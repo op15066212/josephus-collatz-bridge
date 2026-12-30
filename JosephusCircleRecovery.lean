@@ -1997,12 +1997,12 @@ theorem circleOddCyclePeak_short_return {r p : ℕ} (h : CircleOddCyclePeak r p)
       ← CollatzLeastCounterexample.citer_add,split,qSpec.2]
   exact Nat.find_min h0 smaller ⟨by omega,ret⟩
 
-/-- Scan positive times only. Abort on a larger odd rank, rather than
-mistaking a return below some loose circle bound for a return at the peak. -/
+/-- Stop at a larger odd rank, or inside the trivial cycle if r exceeds 4.
+The latter cannot return to r, even when the remaining budget is large. -/
 private def circleOddCyclePeakScan (r : ℕ) : ℕ → ℕ → Bool
   | 0,_ => false
   | h+1,x =>
-      if x%2=1 ∧ r<x then false
+      if (x%2=1 ∧ r<x) ∨ (x=1 ∧ 4<r) then false
       else if x=r then true
       else circleOddCyclePeakScan r h (collatz x)
 
@@ -2013,31 +2013,31 @@ private theorem circleOddCyclePeakScan_iff (r h x : ℕ) :
   | zero => simp [circleOddCyclePeakScan]
   | succ h ih =>
     have tail (i : ℕ) : citer (i+1) x=citer i (collatz x) := by
-      rw [Nat.add_comm i 1,CollatzLeastCounterexample.citer_add]
-      rfl
+      rw [citer,citer_comm]
     simp only [circleOddCyclePeakScan]
     split
     · rename_i bad
-      constructor
-      · simp
-      · rintro ⟨i,_,_,fit⟩
-        have hx := fit 0 (Nat.zero_le _) bad.1
-        change x≤r at hx
-        exact (Nat.not_lt_of_ge hx bad.2).elim
+      refine iff_of_false (by decide) ?_
+      rintro ⟨i,_,hit,fit⟩
+      rcases bad with ⟨odd,gt⟩ | ⟨rfl,big⟩
+      · exact (Nat.not_lt_of_ge (fit 0 (by omega) odd)) gt
+      · have cycle (j : ℕ) : citer j 1=1 ∨ citer j 1=4 ∨ citer j 1=2 := by
+          induction j with
+          | zero => exact .inl rfl
+          | succ j step =>
+            rw [citer]
+            rcases step with e|e|e <;> rw [e] <;> decide
+        have := cycle i
+        omega
     · rename_i ok
-      have fit0 (odd : x%2=1) : x≤r := by
-        by_contra gt
-        exact ok ⟨odd,by omega⟩
+      have fit0 (odd : x%2=1) : x≤r :=
+        Nat.le_of_not_gt (fun gt => ok (.inl ⟨odd,gt⟩))
       split
       · rename_i eq
-        constructor
-        · intro _
-          refine ⟨0,by omega,eq,?_⟩
-          intro t ht ot
-          have tz : t=0 := by omega
-          subst t
-          exact fit0 ot
-        · simp
+        refine iff_of_true rfl ⟨0,by omega,eq,?_⟩
+        intro t ht ot
+        rw [show t=0 by omega] at ot ⊢
+        exact fit0 ot
       · rename_i ne
         rw [ih]
         constructor
@@ -2061,19 +2061,19 @@ private theorem circleOddCyclePeakScan_iff (r h x : ℕ) :
 /-- An executable test for one proposed cycle peak. The congruence
 restriction is necessary; return and all intervening odd states are checked. -/
 def circleOddCyclePeakCheck (r : ℕ) : Bool :=
-  if r%12=5 then circleOddCyclePeakScan r (circleOddSeatEnvelopeHorizon (firstSweepSeat 3 r))
+  if r%12=5 then circleOddCyclePeakScan r (2*((r+1)/2)+(r+3)/4)
     (collatz r)
   else false
 
 theorem circleOddCyclePeakCheck_iff (r : ℕ) :
     circleOddCyclePeakCheck r=true ↔ ∃ p, CircleOddCyclePeak r p := by
-  have tail (i : ℕ) : citer (i+1) r=citer i (collatz r) := by
-    rw [Nat.add_comm i 1,CollatzLeastCounterexample.citer_add]
-    rfl
+  have tail (i : ℕ) : citer (i+1) r=citer i (collatz r) := by rw [citer,citer_comm]
+  have horizon : 0<r → circleOddSeatEnvelopeHorizon (firstSweepSeat 3 r)=2*((r+1)/2)+(r+3)/4 :=
+    fun pos => by simp only [circleOddSeatEnvelopeHorizon,(firstSweepSeat_spec (by decide : 2≤3) pos).2.2]
   unfold circleOddCyclePeakCheck
   split
   · rename_i residue
-    rw [circleOddCyclePeakScan_iff]
+    rw [← horizon (by omega),circleOddCyclePeakScan_iff]
     constructor
     · rintro ⟨i,hi,eq,fit⟩
       refine ⟨i+1,by omega,by omega,by omega,by rwa [tail],?_⟩
