@@ -127,4 +127,112 @@ theorem descent_mod131072_81913 (x : Nat) (h : x%131072=81913) :
   have endEq : citer 24 x=49205+78732*k := (short_exit_exact entry exitEq).1
   exact ⟨endEq,by rw [endEq,xk]; omega⟩
 
+private theorem short_streak_sample_ge {n x q : Nat} (entry : x+7=4*8^n*q) :
+    ∀ i≤n, x≤citer (5*i) x := by
+  intro i
+  induction i with
+  | zero => intro _; exact le_rfl
+  | succ i ih =>
+    intro hi
+    obtain ⟨r,hr⟩ := (short_streak n x q entry).2 i (Nat.lt_of_succ_le hi)
+    have next : citer (5*(i+1)) x=36*r+29 := by
+      rw [show 5*(i+1)=5*i+5 by omega,join,hr]
+      exact (short_first_return r).1
+    have le := ih (by omega)
+    rw [hr] at le
+    rw [next]
+    omega
+
+/-- For the full family q = 4k+2, the first exit after n short returns
+is a two-halving return and descends locally. It descends from the
+original seed exactly for n = 1 or n = 2, and increases it for n ≥ 3.
+The comparisons concern the sampled return states. -/
+theorem short_streak_two_halving_exit (n k : Nat) (hn : 1≤n) :
+    let q := 4*k+2
+    let x := 4*8^n*q-7
+    let y := citer (5*n) x
+    let z := 3*9^n*q-5
+    (∀ i≤n, x≤citer (5*i) x) ∧
+      citer (5*n+3) x=z ∧ z%4=1 ∧ z<y ∧
+      (∀ i : Nat, 0<i → i<3 → citer i y%4≠1) ∧
+      (z<x ↔ n≤2) ∧ (3≤n → x<z) := by
+  dsimp only
+  let q := 4*k+2
+  let x := 4*8^n*q-7
+  let y := citer (5*n) x
+  let z := 3*9^n*q-5
+  change (∀ i≤n, x≤citer (5*i) x) ∧
+    citer (5*n+3) x=z ∧ z%4=1 ∧ z<y ∧
+    (∀ i : Nat, 0<i → i<3 → citer i y%4≠1) ∧
+    (z<x ↔ n≤2) ∧ (3≤n → x<z)
+  have hq : 2≤q := by dsimp only [q]; omega
+  have a8 : 8≤(8:Nat)^n := by
+    simpa only [pow_one] using Nat.pow_le_pow_right (by decide : 0<(8:Nat)) hn
+  have a9 : 9≤(9:Nat)^n := by
+    simpa only [pow_one] using Nat.pow_le_pow_right (by decide : 0<(9:Nat)) hn
+  have umin : 16≤(8:Nat)^n*q := (show 16≤8*2 by decide).trans (Nat.mul_le_mul a8 hq)
+  have vmin : 18≤(9:Nat)^n*q := (show 18≤9*2 by decide).trans (Nat.mul_le_mul a9 hq)
+  have entry : x+7=4*8^n*q := by
+    dsimp only [x]
+    rw [Nat.mul_assoc]
+    omega
+  have xs : x+7=4*(8^n*q) := by rw [entry,Nat.mul_assoc]
+  have xp : 1<x := by omega
+  have ys : y+7=4*(9^n*q) := by
+    have e := (short_streak n x q entry).1
+    rw [Nat.mul_assoc] at e
+    exact e
+  have zs : z+5=3*(9^n*q) := by
+    dsimp only [z]
+    rw [Nat.mul_assoc]
+    omega
+  have yodd : y%2=1 := by omega
+  have exitEq : 3*y+1=4*z := by omega
+  have zmod : z%4=1 := by
+    have pmod : (9:Nat)^n%4=1 := by rw [Nat.pow_mod]; simp
+    have qmod : q%4=2 := by dsimp only [q]; omega
+    have vmod : ((9:Nat)^n*q)%4=2 := by rw [Nat.mul_mod,pmod,qmod]
+    omega
+  have zlt : z<y := by omega
+  have clock : citer (5*n+3) x=z :=
+    (short_exit_exact (b:=2) entry (show 3*citer (5*n) x+1=2^2*z from exitEq)).1
+  have h₁ : citer 1 y=4*z := by change collatz y=4*z; rw [collatz_odd yodd]; exact exitEq
+  have h₂ : citer 2 y=2*z := by
+    change collatz (citer 1 y)=2*z
+    rw [h₁,collatz_even (by omega)]
+    omega
+  have late (big : 3≤n) : x<z := by
+    let r := n-3
+    have nr : n=3+r := by dsimp only [r]; omega
+    have base : (4:Nat)*8^n≤3*9^n := by
+      rw [nr,pow_add (8:Nat),pow_add (9:Nat),← Nat.mul_assoc 4,← Nat.mul_assoc 3]
+      change 2048*8^r≤2187*9^r
+      exact Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left (by decide) r)
+    have cmp := Nat.mul_le_mul_right q base
+    rw [Nat.mul_assoc (4:Nat),Nat.mul_assoc (3:Nat),← xs,← zs] at cmp
+    omega
+  refine ⟨short_streak_sample_ge entry,clock,zmod,zlt,?_,?_,late⟩
+  · intro i lo hi
+    have h : i=1 ∨ i=2 := by omega
+    rcases h with h|h
+    · rw [h,h₁]; omega
+    · rw [h,h₂]; omega
+  · constructor
+    · intro lt
+      by_contra no
+      exact Nat.lt_asymm lt (late (by omega))
+    · intro le
+      rw [← Nat.mul_assoc 4] at xs
+      rw [← Nat.mul_assoc 3] at zs
+      have casesN : n=1 ∨ n=2 := by omega
+      rcases casesN with h|h
+      · rw [h] at xs zs
+        change x+7=32*q at xs
+        change z+5=27*q at zs
+        omega
+      · rw [h] at xs zs
+        change x+7=256*q at xs
+        change z+5=243*q at zs
+        omega
+
 end ShortReturnExit
