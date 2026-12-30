@@ -775,4 +775,30 @@ theorem fixed_seed_short_streak_cutoff (x : Nat) (xm : x%4=3) :
   · rintro ⟨t,ht⟩
     exact ⟨2*s+5*n+t,by rw [join]; exact ht⟩
 
+/-- The closed shape consisting of n five-step short blocks and one odd
+step followed by b halvings forces this exact integer equation.
+No bound on the period or on the seed is assumed. -/
+theorem single_exit_cycle_equation {n x q b : Nat} (entry : x+7=4*8^n*q)
+    (hb : 2≤b) (exitEq : 3*citer (5*n) x+1=2^b*x) :
+    q*2^(3*n+b)+5 = q*3^(2*n+1)+7*2^(b-2) := by
+  let y := citer (5*n) x
+  have hy : y+7=4*9^n*q := (short_streak n x q entry).1
+  have hz : 3*y+1=2^b*x := exitEq
+  have e : 2^b*(4*8^n*q)+20=12*9^n*q+7*2^b := by
+    rw [← entry]
+    calc
+      _ = (2^b*x)+20+7*2^b := by ring
+      _ = 3*(y+7)+7*2^b := by rw [← hz]; ring
+      _ = _ := by rw [hy]; ring
+  have a : (2:Nat)^(3*n+b)=8^n*2^b := by rw [pow_add,pow_mul]; rfl
+  have g : (3:Nat)^(2*n+1)=3*9^n := by rw [pow_add,pow_mul,pow_one]; ring
+  have bpow : (2:Nat)^b=4*2^(b-2) := by
+    conv_lhs => rw [show b=2+(b-2) by omega,pow_add]
+    rfl
+  apply Nat.eq_of_mul_eq_mul_left (show 0<4 by decide)
+  calc
+    _ = 2^b*(4*8^n*q)+20 := by rw [a]; ring
+    _ = 12*9^n*q+7*2^b := e
+    _ = _ := by rw [g,bpow]; ring
+
 end ShortReturnExit
