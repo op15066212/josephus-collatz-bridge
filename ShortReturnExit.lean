@@ -13,10 +13,10 @@ private theorem join (a b x : Nat) : citer (a+b) x=citer b (citer a x) := by
   | zero => rfl
   | succ b ih => exact congrArg collatz ih
 
-/-- The label `(2,1)` is a five-step first return to `1 mod 4` on this class. -/
-theorem short_first_return (q : Nat) :
-    citer 5 (32*q+25)=36*q+29 ∧ (36*q+29)%4=1 ∧
-      ∀ i : Nat, 0<i → i<5 → citer i (32*q+25)%4≠1 := by
+private theorem short_block_clock (q : Nat) :
+    citer 1 (32*q+25)=96*q+76 ∧ citer 2 (32*q+25)=48*q+38 ∧
+    citer 3 (32*q+25)=24*q+19 ∧ citer 4 (32*q+25)=72*q+58 ∧
+    citer 5 (32*q+25)=36*q+29 := by
   have e1 : citer 1 (32*q+25)=96*q+76 := by
     change collatz (32*q+25)=96*q+76
     rw [collatz_odd (by omega)]; omega
@@ -32,6 +32,13 @@ theorem short_first_return (q : Nat) :
   have e5 : citer 5 (32*q+25)=36*q+29 := by
     change collatz (citer 4 (32*q+25))=36*q+29
     rw [e4,collatz_even (by omega)]; omega
+  exact ⟨e1,e2,e3,e4,e5⟩
+
+/-- The label `(2,1)` is a five-step first return to `1 mod 4` on this class. -/
+theorem short_first_return (q : Nat) :
+    citer 5 (32*q+25)=36*q+29 ∧ (36*q+29)%4=1 ∧
+      ∀ i : Nat, 0<i → i<5 → citer i (32*q+25)%4≠1 := by
+  obtain ⟨e1,e2,e3,e4,e5⟩ := short_block_clock q
   refine ⟨e5,by omega,?_⟩
   intro i lo hi
   have casesI : i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
@@ -528,5 +535,244 @@ theorem longer_return_repays_entry (s : Nat) (hs : 0<s) :
     citer (2*s) x<citer (2*s+(5*n+3)) x ∧
     citer (2*s+(6*n+6)) x%4=1 ∧ citer (2*s+(6*n+6)) x<x
   simpa only [atY,atZ,atW] using And.intro xmod ⟨before,ymod,grow,hgain,hwmod,wlt⟩
+
+/-- Between short returns the orbit can dip, but not below three quarters
+of its entry height. This holds at every standard step, not just at return times. -/
+private theorem short_streak_standard_window {n y q : Nat} (entry : y+7=4*8^n*q) :
+    ∀ t≤5*n, 3*y≤4*citer t y ∧ (citer t y%4=1 ↔ t%5=0) := by
+  intro t ht
+  let i := t/5
+  let j := t%5
+  have ti : t=5*i+j := by dsimp only [i,j]; omega
+  have jin : j<5 := by dsimp only [j]; omega
+  have ii : i≤n := by omega
+  have base := short_streak_sample_ge entry i ii
+  by_cases hj : j=0
+  · have he : t=5*i := by omega
+    have hm : citer t y%4=1 := by
+      rw [he]
+      by_cases hie : i=n
+      · rw [hie]
+        have hend := (short_streak n y q entry).1
+        rw [Nat.mul_assoc] at hend
+        omega
+      · obtain ⟨v,hv⟩ := (short_streak n y q entry).2 i (by omega)
+        rw [hv]
+        omega
+    refine ⟨?_,by dsimp only [j] at hj; simp [hm,hj]⟩
+    rw [he]
+    omega
+  · obtain ⟨v,hv⟩ := (short_streak n y q entry).2 i (by omega)
+    have value : citer t y=citer j (32*v+25) := by rw [ti,join,hv]
+    rw [hv] at base
+    rw [value]
+    have hm := (short_first_return v).2.2 j (by omega) jin
+    refine ⟨?_,by change _ ↔ j=0; simp [hm,hj]⟩
+    obtain ⟨h₁,h₂,h₃,h₄,_⟩ := short_block_clock v
+    have hcases : j=1 ∨ j=2 ∨ j=3 ∨ j=4 := by omega
+    rcases hcases with h|h|h|h
+    · rw [h,h₁]; omega
+    · rw [h,h₂]; omega
+    · rw [h,h₃]; omega
+    · rw [h,h₄]; omega
+
+private theorem before_first_layer (s r t : Nat) (rpos : 0<r) (ht : t<2*s) :
+    let x := 2^(s+1)*r-1
+    x≤citer t x ∧ citer t x%4≠1 := by
+  let x := 2^(s+1)*r-1
+  let i := t/2
+  have hi : i<s := by dsimp only [i]; omega
+  have hs : (s+1-i)+i=s+1 := by omega
+  have val := citer_odd_blocks i (s+1-i) r rpos
+  rw [hs] at val
+  change citer (2*i) x=2^(s+1-i)*3^i*r-1 at val
+  have hig : x≤citer (2*i) x := by
+    have aux : 2^(s+1)*r ≤ 2^(s+1-i)*3^i*r := by
+      conv_lhs => rw [← hs,pow_add]
+      exact Nat.mul_le_mul_right r
+        (Nat.mul_le_mul_left (2^(s+1-i)) (Nat.pow_le_pow_left (by decide : (2:Nat)≤3) i))
+    rw [val]
+    exact Nat.sub_le_sub_right aux 1
+  have hmod : citer (2*i) x%4=3 := by
+    rw [val,show s+1-i=2+(s-1-i) by omega,pow_add,show (2:Nat)^2=4 by decide]
+    simp only [Nat.mul_assoc]
+    have hp : 0<2^(s-1-i)*(3^i*r) :=
+      Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.mul_pos (Nat.pow_pos (by decide)) rpos)
+    omega
+  change x≤citer t x ∧ citer t x%4≠1
+  by_cases he : t%2=0
+  · have h : t=2*i := by dsimp only [i]; omega
+    rw [h,hmod]
+    exact ⟨hig,by decide⟩
+  · have h : t=2*i+1 := by dsimp only [i]; omega
+    rw [h]
+    change x≤collatz (citer (2*i) x) ∧ collatz (citer (2*i) x)%4≠1
+    rw [collatz_odd (by omega)]
+    omega
+
+private theorem entry_short_window {s r n q : Nat} (hs : 0<s) (rpos : 0<r)
+    (entry : 2*3^s*r-1+7=4*8^n*q) :
+    let x := 2^(s+1)*r-1
+    ∀ t≤2*s+5*n, x≤citer t x ∧
+      (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0) := by
+  let x := 2^(s+1)*r-1
+  let y := 2*3^s*r-1
+  have atY : citer (2*s) x=y := by
+    have h := citer_odd_blocks s 1 r rpos
+    rw [Nat.add_comm 1 s,pow_one] at h
+    exact h
+  have ratio : 4*x≤3*y := by
+    have coeff : 4*2^s≤3*3^s := by
+      obtain ⟨k,hk⟩ := Nat.exists_eq_succ_of_ne_zero (show s≠0 by omega)
+      rw [hk,pow_succ,pow_succ]
+      have hc := Nat.mul_le_mul_left 8 (Nat.pow_le_pow_left (by decide : (2:Nat)≤3) k)
+      omega
+    have hh := Nat.mul_le_mul_right r coeff
+    rw [Nat.mul_assoc,Nat.mul_assoc] at hh
+    have hpos : 0<2^s*r := Nat.mul_pos (Nat.pow_pos (by decide)) rpos
+    dsimp only [x,y]
+    rw [pow_succ]
+    rw [show (2:Nat)^s*2*r=2*(2^s*r) by ring,Nat.mul_assoc]
+    omega
+  change ∀ t≤2*s+5*n, x≤citer t x ∧
+    (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0)
+  intro t ht
+  by_cases h : t<2*s
+  · obtain ⟨a,b⟩ := before_first_layer s r t rpos h
+    change x≤citer t x at a
+    change citer t x%4≠1 at b
+    exact ⟨a,by omega⟩
+  · let b := t-2*s
+    have bmax : b≤5*n := by dsimp only [b]; omega
+    have clock : citer t x=citer b y := by
+      rw [show t=2*s+b by dsimp only [b]; omega,join,atY]
+    obtain ⟨floor,ret⟩ := short_streak_standard_window entry b bmax
+    change 3*y≤4*citer b y at floor
+    change (citer b y%4=1 ↔ b%5=0) at ret
+    change x≤citer t x ∧ (citer t x%4=1 ↔ 2*s≤t ∧ b%5=0)
+    rw [clock,ret]
+    exact ⟨by omega,by omega⟩
+
+/-- Fix the first entrance time `2*s`. Even after arbitrarily many later
+five-step first returns, a suitably chosen seed need not have descended at
+any standard step. This rules out a bound based only on that entrance time. -/
+theorem no_uniform_descent_at_fixed_layer_entry (s n : Nat) (hs : 0<s) :
+    ∃ r : Nat, 0<r ∧
+      let x := 2^(s+1)*r-1
+      x%4=3 ∧
+        ∀ t≤2*s+5*n, x≤citer t x ∧
+          (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0) := by
+  let Y := (3:Nat)^s
+  have Yodd : Y%2=1 := by dsimp only [Y]; rw [Nat.pow_mod]; simp
+  obtain ⟨r,q,eq⟩ := odd_linear_dvd_power Y 3 (3*n+1) Yodd
+  have Mform : (2:Nat)^(3*n+1)=2*8^n := by
+    rw [pow_add,pow_mul,pow_one,show (2:Nat)^3=8 by decide,Nat.mul_comm]
+  rw [Mform,Nat.mul_assoc] at eq
+  have rpos : 0<r := by
+    by_contra h
+    have hr : r=0 := by omega
+    rw [hr,Nat.mul_zero,Nat.zero_add] at eq
+    omega
+  let x := 2^(s+1)*r-1
+  let y := 2*Y*r-1
+  have atY : citer (2*s) x=y := by
+    have h := citer_odd_blocks s 1 r rpos
+    rw [Nat.add_comm 1 s,pow_one] at h
+    exact h
+  have entry : y+7=4*8^n*q := by
+    have e : 4*8^n*q=2*(2*(8^n*q)) := by ring
+    rw [e,← eq]
+    dsimp only [y]
+    rw [Nat.mul_assoc]
+    omega
+  have xmod : x%4=3 := by
+    dsimp only [x]
+    rw [show s+1=2+(s-1) by omega,pow_add,show (2:Nat)^2=4 by decide,Nat.mul_assoc]
+    have hp : 0<2^(s-1)*r := Nat.mul_pos (Nat.pow_pos (by decide)) rpos
+    omega
+  exact ⟨r,rpos,xmod,entry_short_window hs rpos entry⟩
+
+private theorem factorUntil (b u : Nat) (hb : 1<b) (hu : 0<u) :
+    ∃ e r : Nat, 0<r ∧ r%b≠0 ∧ u=b^e*r := by
+  induction u using Nat.strongRecOn with
+  | ind u ih =>
+    by_cases h : u%b=0
+    · have eu : u=b*(u/b) := by
+        have hh := Nat.mod_add_div u b
+        rw [h,Nat.zero_add] at hh
+        exact hh.symm
+      have hp : 0<u/b := by
+        apply Nat.pos_of_ne_zero
+        intro hz
+        rw [hz,Nat.mul_zero] at eu
+        omega
+      obtain ⟨e,r,hr,rm,eq⟩ := ih (u/b) (Nat.div_lt_self hu hb) hp
+      refine ⟨e+1,r,hr,rm,?_⟩
+      calc
+        u = b*(u/b) := eu
+        _ = b*(b^e*r) := by rw [eq]
+        _ = b^(e+1)*r := by rw [pow_succ]; ring
+    · exact ⟨0,u,hu,h,by simp⟩
+
+/-- For an arbitrary fixed seed in `3 mod 4`, the first layer entrance
+and the end of the maximal consecutive short-return streak are finite.
+No standard step up to that cutoff descends below the original seed. -/
+theorem fixed_seed_short_streak_cutoff (x : Nat) (xm : x%4=3) :
+    ∃ s n : Nat, 0<s ∧
+      (∀ t≤2*s+5*n, x≤citer t x ∧
+        (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0)) ∧
+      citer (2*s+5*n) x%32≠25 ∧
+      ((∃ t : Nat, citer t x<x) ↔
+        ∃ t : Nat, citer t (citer (2*s+5*n) x)<x) := by
+  obtain ⟨e,r,rpos,rm,equ⟩ := factorUntil 2 (x+1) (by decide) (by omega)
+  have he : 2≤e := by
+    by_contra hc
+    have ee : e=0 ∨ e=1 := by omega
+    rcases ee with h|h
+    · rw [h,pow_zero,Nat.one_mul] at equ
+      omega
+    · rw [h,pow_one] at equ
+      omega
+  let s := e-1
+  have hs : 0<s := by dsimp only [s]; omega
+  have es : e=s+1 := by dsimp only [s]; omega
+  have seed : x=2^(s+1)*r-1 := by rw [es] at equ; omega
+  let y := 2*3^s*r-1
+  have Aodd : (3:Nat)^s%2=1 := by rw [Nat.pow_mod]; simp
+  have productOdd : (3:Nat)^s*r%2=1 := by rw [Nat.mul_mod,Aodd]; omega
+  have ym : y%4=1 := by
+    dsimp only [y]
+    rw [Nat.mul_assoc]
+    omega
+  have atY : citer (2*s) x=y := by
+    rw [seed]
+    have h := citer_odd_blocks s 1 r rpos
+    rw [Nat.add_comm 1 s,pow_one] at h
+    exact h
+  have fact : y+7=4*((y+7)/4) := by omega
+  obtain ⟨n,q,_,qm,qn⟩ := factorUntil 8 ((y+7)/4) (by decide) (by omega)
+  have entry : y+7=4*8^n*q := by rw [fact,qn,Nat.mul_assoc]
+  have all : ∀ t≤2*s+5*n, x≤citer t x ∧
+        (citer t x%4=1 ↔ 2*s≤t ∧ (t-2*s)%5=0) := by
+    simpa only [← seed] using entry_short_window hs rpos entry
+  have ex : citer (2*s+5*n) x%32≠25 := by
+    rw [join,atY]
+    intro hm
+    have z := (short_streak n y q entry).1
+    rw [Nat.mul_assoc] at z
+    have a : (9:Nat)^n%8=1 := by rw [Nat.pow_mod]; simp
+    have p : (9:Nat)^n*q%8≠0 := by rw [Nat.mul_mod,a,Nat.one_mul]; simpa using qm
+    omega
+  refine ⟨s,n,hs,all,ex,?_⟩
+  constructor
+  · rintro ⟨t,ht⟩
+    have h : 2*s+5*n≤t := by
+      by_contra hn
+      exact (Nat.not_lt_of_ge (all t (by omega)).1) ht
+    refine ⟨t-(2*s+5*n),?_⟩
+    rw [← join,show 2*s+5*n+(t-(2*s+5*n))=t by omega]
+    exact ht
+  · rintro ⟨t,ht⟩
+    exact ⟨2*s+5*n+t,by rw [join]; exact ht⟩
 
 end ShortReturnExit
