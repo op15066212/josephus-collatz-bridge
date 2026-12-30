@@ -96,6 +96,39 @@ def main() -> None:
     assert (previous, removed, previous - removed) == (1800, 40, 1760)
     print(f"{removed} new classes, {checks} triadic walks including rejected sources")
 
+    families = ((1139, 799), (2597, 1823), (1333, 935),
+                (4249, 2983), (1891, 1327), (3349, 2351))
+
+    def was_pending(x: int) -> bool:
+        return bool(old_residual(x) and x % 256 not in templates and x % 486 not in (91, 253))
+
+    period = 559872
+    before = sum(was_pending(x) for x in range(period))
+    counts = []
+    for x0, w0 in families:
+        checked = 0
+        for i in range(128):
+            if not was_pending(x0 + 4374 * i):
+                continue
+            for m in (i, i + 128, i + 7 * 128):
+                x, w = 4374 * m + x0, 3072 * m + w0
+                assert 0 < w < x and w % 2 and w % 3
+                y = w
+                for _ in range(15):
+                    y = step(y)
+                assert y == x
+            checked += 1
+        counts.append(checked)
+    assert (before, counts, before - sum(counts)) == (15840, [20] * 6, 15720)
+    for w, x in ((2847, 4055), (1959, 2791), (303, 433)):
+        # These use the same words but the source label was pruned.
+        assert 0 < w < x and w % 3 == 0
+        y = w
+        for _ in range(15):
+            y = step(y)
+        assert y == x
+    print("120 six-odd classes, 360 concrete checks and 3 pruned-source contrasts")
+
 
 if __name__ == "__main__":
     main()

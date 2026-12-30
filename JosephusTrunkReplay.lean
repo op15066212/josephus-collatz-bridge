@@ -188,4 +188,100 @@ theorem replay_triadic_removed_count :
       ((List.range 128).filter (fun i => triadicRemoved (486*i+253))).length=40 := by
   decide
 
+section SixOddSources
+
+/-- These three inverse words share the same two scales. With no
+binary restriction on the target, each lifts to an entire odd family. -/
+theorem six_odd_source_families (m : Nat) :
+    citer 15 (1024*m+799)=1458*m+1139 ∧
+    citer 15 (1024*m+935)=1458*m+1333 ∧
+    citer 15 (1024*m+303)=1458*m+433 := by
+  have a : replay (⟨1024,799⟩ : Form) (word "101010101001000")=some ⟨1458,1139⟩ := by decide
+  have b : replay (⟨1024,935⟩ : Form) (word "101010010100100")=some ⟨1458,1333⟩ := by decide
+  have c : replay (⟨1024,303⟩ : Form) (word "101010100100100")=some ⟨1458,433⟩ := by decide
+  exact ⟨replay_sound a m,replay_sound b m,replay_sound c m⟩
+
+private theorem six_odd_source_family_sound {x w : Nat}
+    (xo : x%2=1) (xt : x%3≠0) (wo : w%2=1) (wt : w%3≠0)
+    (small : w<x) (n : Nat) (eq : n%4374=x)
+    (hit : ∀ m, citer 15 (3072*m+w)=4374*m+x) :
+    TrunkCovered n := by
+  let m := n/4374
+  have nx : 4374*m+x=n := by dsimp [m]; omega
+  refine trunk_covered_of_actual_meeting (w:=3072*m+w) (a:=0) (b:=15)
+    (by omega) (by omega) (by omega) (by omega) (by omega) ?_
+  exact nx.symm.trans (hit m).symm
+
+def SixOddScreen (n : Nat) : Prop :=
+  n%4374=1139 ∨ n%4374=2597 ∨ n%4374=1333 ∨ n%4374=4249 ∨
+    n%4374=1891 ∨ n%4374=3349
+
+instance (n : Nat) : Decidable (SixOddScreen n) := by unfold SixOddScreen; infer_instance
+
+theorem trunk_covered_six_odd_screen {n : Nat} (h : SixOddScreen n) :
+    TrunkCovered n := by
+  rcases h with h|h|h|h|h|h
+  · apply six_odd_source_family_sound (w:=799) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m)+799=3072*m+799 by omega,
+      show 1458*(3*m)+1139=4374*m+1139 by omega] using (six_odd_source_families (3*m)).1
+  · apply six_odd_source_family_sound (w:=1823) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m+1)+799=3072*m+1823 by omega,
+      show 1458*(3*m+1)+1139=4374*m+2597 by omega] using (six_odd_source_families (3*m+1)).1
+  · apply six_odd_source_family_sound (w:=935) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m)+935=3072*m+935 by omega,
+      show 1458*(3*m)+1333=4374*m+1333 by omega] using (six_odd_source_families (3*m)).2.1
+  · apply six_odd_source_family_sound (w:=2983) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m+2)+935=3072*m+2983 by omega,
+      show 1458*(3*m+2)+1333=4374*m+4249 by omega] using (six_odd_source_families (3*m+2)).2.1
+  · apply six_odd_source_family_sound (w:=1327) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m+1)+303=3072*m+1327 by omega,
+      show 1458*(3*m+1)+433=4374*m+1891 by omega] using (six_odd_source_families (3*m+1)).2.2
+  · apply six_odd_source_family_sound (w:=2351) (by decide) (by decide)
+      (by decide) (by decide) (by decide) n h
+    intro m
+    simpa only [show 1024*(3*m+2)+303=3072*m+2351 by omega,
+      show 1458*(3*m+2)+433=4374*m+3349 by omega] using (six_odd_source_families (3*m+2)).2.2
+
+def SixOddResidual (n : Nat) : Prop :=
+  ReplayTriadicResidual n ∧ ¬SixOddScreen n
+
+theorem reaches_one_iff_six_odd_residual :
+    (∀ n : Nat, 0<n → ∃ t, citer t n=1) ↔
+      ∀ n : Nat, SixOddResidual n → TrunkCovered n := by
+  rw [reaches_one_iff_replay_triadic_residual]
+  constructor
+  · exact fun h n r => h n r.1
+  · intro reduce n r
+    by_cases h : SixOddScreen n
+    · exact trunk_covered_six_odd_screen h
+    · exact reduce n ⟨r,h⟩
+
+/-- Two out of three parameters keep each source in the pruned graph.
+An excluded source is not a counterexample to eventual coverage. -/
+theorem six_odd_source_retention (m : Nat) :
+    ((1024*m+799)%3≠0 ↔ m%3≠2) ∧
+    ((1024*m+935)%3≠0 ↔ m%3≠1) ∧
+    ((1024*m+303)%3≠0 ↔ m%3≠0) := by omega
+
+private def sixOddRemoved (n : Nat) : Bool :=
+  remainingBool n && !(templates.map Template.base).contains (n%256) &&
+    decide (n%486≠91 ∧ n%486≠253) && decide (SixOddScreen n)
+
+theorem six_odd_removed_count :
+    ([1139,2597,1333,4249,1891,3349].map (fun r =>
+      ((List.range 128).filter (fun i => sixOddRemoved (4374*i+r))).length)).sum=120 := by
+  decide
+
+end SixOddSources
+
 end JosephusTrunkReplay
