@@ -934,4 +934,117 @@ theorem smaller_one_odd_source_iff {x z : Nat} (floor : x≤z) :
     have eq : 3*w+1=2*z := by dsimp only [w]; omega
     exact ⟨w,1,by omega,by omega,by decide,by simpa only [pow_one] using eq⟩
 
+-- Propagate the coefficient alongside a single reference trajectory.
+private def clockRate (x a : Nat) : Nat → Nat
+  | 0 => a
+  | t+1 =>
+    if citer t x%2=0 then clockRate x a t/2 else 3*clockRate x a t
+
+private theorem citer_clock_lift (x a t k : Nat)
+    (aligned : ∀ j<t, clockRate x a j%2=0) :
+    citer t (x+a*k)=citer t x+clockRate x a t*k := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    let y := citer t x
+    let r := clockRate x a t
+    have hr : r%2=0 := aligned t (by omega)
+    have hm : (y+r*k)%2=y%2 := by
+      rw [Nat.add_mod,Nat.mul_mod,hr,Nat.zero_mul,Nat.zero_mod,Nat.add_zero,Nat.mod_mod]
+    change collatz (citer t (x+a*k))=collatz y+clockRate x a (t+1)*k
+    rw [ih (fun j hj => aligned j (by omega))]
+    change collatz (y+r*k)=collatz y+clockRate x a (t+1)*k
+    by_cases he : y%2=0
+    · have h : (y+r*k)%2=0 := hm.trans he
+      rw [collatz_even h,collatz_even he,clockRate,ite_eq_left he]
+      change (y+r*k)/2=y/2+(r/2)*k
+      have yr : 2*(y/2)=y := by omega
+      have rr : 2*(r/2)=r := by omega
+      rw [show y+r*k=2*(y/2+(r/2)*k) by rw [Nat.mul_add,← Nat.mul_assoc,yr,rr]]
+      exact Nat.mul_div_cancel_left _ (by decide)
+    · have ho : y%2=1 := by omega
+      rw [collatz_odd (hm.trans ho),collatz_odd ho,clockRate,ite_eq_right he]
+      change 3*(y+r*k)+1=3*y+1+3*r*k
+      ring
+
+private theorem two_odd_meeting_reference (t : Nat) (ht : t≤38) :
+    let y := citer t 31999
+    let r := clockRate 31999 25165824 t
+    31999≤y ∧ 25165824≤r ∧ r%3=0 ∧
+      (y%3≠2 ∨ (3*31999+1≤2*y ∧ 3*25165824≤2*r)) ∧
+      (t<38 → r%2=0) := by
+  have h : (List.range 39).all (fun t =>
+    let y := citer t 31999
+    let r := clockRate 31999 25165824 t
+    decide (31999≤y ∧ 25165824≤r ∧ r%3=0 ∧
+      (y%3≠2 ∨ (3*31999+1≤2*y ∧ 3*25165824≤2*r)) ∧
+      (t<38 → r%2=0))) = true := by decide
+  exact of_decide_eq_true (List.all_eq_true.mp h t (List.mem_range.mpr (by omega)))
+
+/-- A class where the smaller-source search must go beyond one odd step:
+no descent and no one-odd-plus-halvings certificate at any of the first
+38 target steps, but a smaller source meets at time 38 using two odd steps. -/
+theorem two_odd_meeting_mod25165824_31999 (k : Nat) :
+    let x := 31999+25165824*k
+    let w := 24327+19131876*k
+    let z := 54737+43046721*k
+    0<w ∧ w<x ∧ citer 38 x=z ∧ citer 4 w=z ∧ countOdd 4 w=2 ∧
+      ∀ t≤38, x≤citer t x ∧
+        ¬ ∃ u b : Nat, 0<u ∧ u<x ∧ 0<b ∧ 3*u+1=2^b*citer t x := by
+  let x := 31999+25165824*k
+  let w := 24327+19131876*k
+  let z := 54737+43046721*k
+  have target (t : Nat) (ht : t≤38) : citer t x =
+      citer t 31999+clockRate 31999 25165824 t*k := by
+    exact citer_clock_lift _ _ _ _ (fun j hj =>
+      (two_odd_meeting_reference j (by omega)).2.2.2.2 (by omega))
+  have atZ : citer 38 x=z := by
+    rw [target 38 (by decide)]
+    rfl
+  have align : ∀ j<4, clockRate 24327 19131876 j%2=0 := by
+    intro j h
+    have all : (List.range 4).all (fun i =>
+      decide (clockRate 24327 19131876 i%2=0)) = true := by decide
+    exact of_decide_eq_true (List.all_eq_true.mp all j (List.mem_range.mpr h))
+  have fromW : citer 4 w=z := by
+    change citer 4 (24327+19131876*k)=z
+    rw [citer_clock_lift _ _ _ _ align]
+    rfl
+  have co : countOdd 4 w=2 := by
+    have p : w%2=1 := by dsimp only [w]; omega
+    have a : collatz w=72982+57395628*k := by rw [collatz_odd p]; dsimp only [w]; omega
+    have b : collatz (72982+57395628*k)=36491+28697814*k := by
+      rw [collatz_even (by omega)]; omega
+    have c : collatz (36491+28697814*k)=109474+86093442*k := by
+      rw [collatz_odd (by omega)]; omega
+    simp only [countOdd, a,b,c,show ¬ w%2=0 by omega,
+      show (72982+57395628*k)%2=0 by omega,
+      show ¬ (36491+28697814*k)%2=0 by omega,
+      show (109474+86093442*k)%2=0 by omega,
+      ite_eq_left,ite_false]
+  refine ⟨by omega,by omega,atZ,fromW,co,?_⟩
+  intro t ht
+  let y := citer t 31999
+  let r := clockRate 31999 25165824 t
+  obtain ⟨hy,hr,hr3,hm,_⟩ := two_odd_meeting_reference t ht
+  change 31999≤y at hy
+  change 25165824≤r at hr
+  change r%3=0 at hr3
+  change y%3≠2 ∨ (3*31999+1≤2*y ∧ 3*25165824≤2*r) at hm
+  have te : citer t x=y+r*k := target t ht
+  have floor : x≤citer t x := by
+    rw [te]
+    exact Nat.add_le_add hy (Nat.mul_le_mul_right k hr)
+  refine ⟨floor,?_⟩
+  intro one
+  obtain ⟨zm,height⟩ := (smaller_one_odd_source_iff floor).mp one
+  rw [te] at zm height
+  rcases hm with h|⟨h,hk⟩
+  · rw [Nat.add_mod,Nat.mul_mod,hr3,Nat.zero_mul,Nat.zero_mod,Nat.add_zero,Nat.mod_mod] at zm
+    exact h zm
+  · have hkk := Nat.mul_le_mul_right k hk
+    rw [Nat.mul_assoc,Nat.mul_assoc] at hkk
+    dsimp only [x] at height
+    omega
+
 end ShortReturnExit

@@ -84,6 +84,36 @@ theorem citer_actual_counts_floor_bound (F p n : Nat)
         _ ≤ (3 * F + 1) ^ b * ((3 * F + 1) * n) := Nat.mul_le_mul_left _ hfac
         _ = _ := by ac_rfl
 
+/-- The actual branch counts give a strict bound on a smaller source
+that reaches the specified height. The floor is only on odd pre-states
+of the source segment; it need not hold on the target orbit. -/
+theorem smaller_source_count_window {F p w x : Nat} (hp : 0<F)
+    (small : w<x) (reaches : x≤citer p w)
+    (floor : ∀ t<p, citer t w%2=1 → F≤citer t w) :
+    F^countOdd p w * 2^countEven p w < (3*F+1)^countOdd p w := by
+  let L := F^countOdd p w * 2^countEven p w
+  let R := (3*F+1)^countOdd p w
+  have h : L * citer p w ≤ R*w := citer_actual_counts_floor_bound F p w floor
+  have rpos : 0<R := Nat.pow_pos (by omega)
+  have lt : L*x < R*x :=
+    Nat.lt_of_le_of_lt (Nat.mul_le_mul_left L reaches)
+      (Nat.lt_of_le_of_lt h (Nat.mul_lt_mul_of_pos_left small rpos))
+  exact Nat.lt_of_mul_lt_mul_right lt
+
+/-- Search depth is bounded by the number of odd steps, uniformly in the
+seed and endpoint. This applies to a smaller source meeting an orbit at
+or above the original seed, not to reaching arbitrary lower endpoints. -/
+theorem smaller_source_clock_lt {p w x : Nat} (small : w<x) (reaches : x≤citer p w) :
+    p < 3*countOdd p w := by
+  have h := smaller_source_count_window (F:=1) (by decide) small reaches
+    (fun t _ odd => by omega)
+  have pow : 2^countEven p w < 2^(2*countOdd p w) := by
+    simpa only [Nat.one_pow,Nat.one_mul,show 3*1+1=4 by decide,Nat.pow_mul,
+      show (2:Nat)^2=4 by decide] using h
+  have lt := (Nat.pow_lt_pow_iff_right (by decide : 1<(2:Nat))).mp pow
+  have counts := count_add w p
+  omega
+
 /-- An arbitrary positive return satisfies a two-sided integer power window
 with its actual counts, at any floor valid for its odd states. -/
 theorem cycle_actual_counts_power_window {F p n : Nat} (hn : 0 < n) (hp : 0 < p)
