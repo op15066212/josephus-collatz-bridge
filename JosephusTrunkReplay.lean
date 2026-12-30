@@ -380,4 +380,157 @@ theorem seven_odd_first_row_rejected :
 
 end DirectCatalogues
 
+section ReflectedPreimages
+
+private theorem citer_first (t w : Nat) : citer (t+1) w=citer t (collatz w) := by
+  simpa only [show 1+t=t+1 by omega, show citer 1 w=collatz w by rfl] using CollatzLeastCounterexample.citer_add 1 t w
+
+/-- Translate a finite backward itinerary to a smaller positive target.
+The factor of two preserves parity; the factor of three is consumed
+only at odd predecessors. Both clocks count genuine standard steps. -/
+theorem reflect_preimage (t w z q : Nat) (pos : 0<z)
+    (endEq : citer t w=z+(2*3^countOdd t w)*q) :
+    ∃ v : Nat, 0<v ∧ citer t v=z ∧
+      w=v+(2*2^countEven t w)*q ∧
+      countOdd t v=countOdd t w ∧ countEven t v=countEven t w := by
+  induction t generalizing w z q with
+  | zero => exact ⟨z,pos,rfl,by simpa [citer,countOdd,countEven] using endEq,rfl,rfl⟩
+  | succ t ih =>
+    have e := endEq
+    rw [citer_first] at e
+    rcases Nat.mod_two_eq_zero_or_one w with even|odd
+    · rw [countOdd,ite_eq_left even,zero_add,collatz_even even] at e
+      obtain ⟨u,up,hit,off,oc,ec⟩ := ih (w/2) z q pos e
+      have uv : collatz (2*u)=u := by rw [collatz_even (by omega)]; omega
+      have eu : (2*u)%2=0 := by omega
+      refine ⟨2*u,by omega,by rwa [citer_first,uv],?_,?_,?_⟩
+      · rw [countEven,ite_eq_left even,collatz_even even,pow_add]
+        change w=2*u+(2*(2*2^countEven t (w/2)))*q
+        rw [Nat.mul_assoc 2 (2*2^countEven t (w/2)) q]
+        omega
+      · simp only [countOdd,eu,even,ite_true,uv,collatz_even even,oc]
+      · simp only [countEven,eu,even,ite_true,uv,collatz_even even,ec]
+    · have ne : w%2≠0 := by omega
+      rw [countOdd,ite_eq_right ne,pow_add,Nat.mul_assoc 2] at e
+      have e' : citer t (collatz w)=z+(2*3^countOdd t (collatz w))*(3*q) := by
+        calc
+          _ = z+(2*(3^1*3^countOdd t (collatz w)*q)) := e
+          _ = _ := by ring
+      obtain ⟨u,up,hit,off,oc,ec⟩ := ih (collatz w) z (3*q) pos e'
+      have gap : (2*2^countEven t (collatz w))*(3*q)=
+          6*(2^countEven t (collatz w)*q) := by ring
+      rw [gap,collatz_odd odd] at off
+      let v := (u-1)/3
+      have vo : v%2=1 := by dsimp [v]; omega
+      have vu : collatz v=u := by rw [collatz_odd vo]; dsimp [v]; omega
+      have vn : v%2≠0 := by omega
+      refine ⟨v,by omega,by rwa [citer_first,vu],?_,?_,?_⟩
+      · rw [countEven,ite_eq_right ne,zero_add,Nat.mul_assoc]
+        rw [collatz_odd odd]
+        dsimp [v]
+        omega
+      · simp only [countOdd,vn,ne,ite_false,vu,oc]
+      · simp only [countEven,vn,ne,ite_false,vu,ec]
+
+/-- Any first-generation source certificate into this congruence
+class needs more than B odd steps, with no limit on halvings. -/
+theorem no_bounded_odd_smaller_preimage {B t w n : Nat}
+    (cong : ∃ q, n=1+(2*3^B)*q) (budget : countOdd t w≤B)
+    (meet : citer t w=n) : n≤w := by
+  obtain ⟨q,nq⟩ := cong
+  obtain ⟨k,hk⟩ := Nat.pow_dvd_pow 3 budget
+  have endEq : citer t w=1+(2*3^countOdd t w)*(k*q) := by rw [meet,nq,hk]; ring
+  obtain ⟨v,pos,hv,off,oc,ec⟩ := reflect_preimage t w 1 (k*q) (by decide) endEq
+  obtain ⟨c,hc⟩ := iterate_explicit v t
+  rw [hv,oc,ec,Nat.mul_one] at hc
+  have le : 3^countOdd t w≤(2:Nat)^countEven t w := by
+    have l := Nat.mul_le_mul_left (3^countOdd t w) pos
+    omega
+  have scaled := Nat.mul_le_mul_right (k*q) (Nat.mul_le_mul_left 2 le)
+  rw [meet] at endEq
+  omega
+
+private theorem current_residual_of_near_one {n : Nat}
+    (binary : n%256=255) (triadic : n%2187=1) : SevenOddResidual n := by
+  have tri27 : n%27=1 := by rw [← Nat.mod_mod_of_dvd n (by decide : 27∣2187),triadic]
+  have tri3 : n%3=1 := by omega
+  have prem : RemainingTrunkSeed n := by unfold RemainingTrunkSeed; omega
+  have b : n%256 ∉ templates.map Template.base := by rw [binary]; decide
+  have six : ¬ SixOddScreen n := by
+    have h : (n%4374)%2187=1 := by
+      rw [Nat.mod_mod_of_dvd n (by decide : 2187∣4374),triadic]
+    unfold SixOddScreen
+    omega
+  have seven : n%13122 ∉ sevenOddResidues := by
+    have h : (n%13122)%2187=1 := by
+      rw [Nat.mod_mod_of_dvd n (by decide : 2187∣13122),triadic]
+    rw [seven_odd_checked_rows]
+    simp only [List.mem_cons,List.not_mem_nil,or_false]
+    omega
+  exact ⟨⟨⟨⟨prem,b⟩,by omega,by omega⟩,six⟩,seven⟩
+
+/-- For every odd-step budget there are still-uncovered arithmetic
+progressions it cannot settle by landing directly at the original
+seed. This rules out a uniform budget for this route, not meetings
+at later states or the existence of longer direct preimages. -/
+theorem residual_direct_clock_barrier (B : Nat) :
+    ∃ r < 256*3^(B+7), ∀ j : Nat,
+      let n := r+(256*3^(B+7))*j
+      1<n ∧ SevenOddResidual n ∧
+        ∀ w t : Nat, w<n → countOdd t w≤B → citer t w≠n := by
+  let M := 3^(B+7)
+  have co : Nat.Coprime 256 M := (show Nat.Coprime 256 3 by decide).pow_right _
+  have mp : 0<M := by dsimp [M]; positivity
+  let r := Nat.chineseRemainder co 255 1
+  have r₂ : r.val%256=255 := r.property.1
+  have r₃ : r.val%M=1 := by
+    have h := r.property.2
+    change r.val%M=1%M at h
+    have big : 1<M := by
+      have le : 3≤M := by
+        simpa only [pow_one] using
+          Nat.pow_le_pow_right (by decide : 0<(3:Nat)) (show 1≤B+7 by omega)
+      omega
+    simpa only [Nat.mod_eq_of_lt big] using h
+  refine ⟨r.val,Nat.chineseRemainder_lt_mul co 255 1 (by decide) mp.ne',?_⟩
+  intro j
+  let n := r.val+(256*M)*j
+  change 1<n ∧ SevenOddResidual n ∧ _
+  have n₂ : n%256=255 := by
+    dsimp only [n]
+    rw [Nat.mul_assoc,Nat.add_mul_mod_self_left,r₂]
+  have n₃ : n%M=1 := by
+    dsimp only [n]
+    rw [Nat.mul_comm 256 M,Nat.mul_assoc,Nat.add_mul_mod_self_left,r₃]
+  have d7 : 2187∣M := by
+    simpa only [show (3:Nat)^7=2187 by decide] using
+      Nat.pow_dvd_pow 3 (show 7≤B+7 by omega)
+  have n7 : n%2187=1 := by rw [← Nat.mod_mod_of_dvd n d7,n₃]
+  refine ⟨by omega,current_residual_of_near_one n₂ n7,?_⟩
+  have q : n=1+M*(n/M) := by
+    have eq := Nat.div_add_mod n M
+    rw [n₃] at eq
+    omega
+  have oddQ : (n/M)%2=0 := by
+    have oddM : M%2=1 := by dsimp [M]; rw [Nat.pow_mod]; simp
+    have h := congrArg (fun x : Nat => x%2) q
+    change n%2=(1+M*(n/M))%2 at h
+    rw [Nat.add_mod 1 (M*(n/M)), Nat.mul_mod M (n/M),oddM,Nat.one_mul,Nat.mod_mod] at h
+    omega
+  obtain ⟨a,qa⟩ := Nat.dvd_of_mod_eq_zero oddQ
+  have lift : n=1+(2*3^B)*((3:Nat)^7*a) := by rw [q,qa]; dsimp [M]; rw [pow_add]; ring
+  intro w t small clock eq
+  exact (Nat.not_le_of_gt small) (no_bounded_odd_smaller_preimage ⟨_,lift⟩ clock eq)
+
+/-- A direct-preimage obstruction need not delay actual descent. -/
+theorem direct_clock_barrier_descent_example :
+    SevenOddResidual 406783 ∧ citer 24 406783=244346 ∧
+      ∀ w t : Nat, w<406783 → countOdd t w≤7 → citer t w≠406783 := by
+  refine ⟨current_residual_of_near_one (by decide) (by decide),by decide,?_⟩
+  intro w t small clock hit
+  exact (Nat.not_le_of_gt small)
+    (no_bounded_odd_smaller_preimage (B:=7) ⟨93,by decide⟩ clock hit)
+
+end ReflectedPreimages
+
 end JosephusTrunkReplay

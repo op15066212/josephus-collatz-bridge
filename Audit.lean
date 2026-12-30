@@ -2363,6 +2363,10 @@ import CycleWordActualWindow
 #print axioms JosephusTrunkReplay.reaches_one_iff_seven_odd_residual
 #print axioms JosephusTrunkReplay.seven_odd_removed_count
 #print axioms JosephusTrunkReplay.seven_odd_first_row_rejected
+#print axioms JosephusTrunkReplay.reflect_preimage
+#print axioms JosephusTrunkReplay.no_bounded_odd_smaller_preimage
+#print axioms JosephusTrunkReplay.residual_direct_clock_barrier
+#print axioms JosephusTrunkReplay.direct_clock_barrier_descent_example
 
 #check PaddedCycleCore.padded_start_iff
 #print axioms PaddedCycleCore.padded_start_iff

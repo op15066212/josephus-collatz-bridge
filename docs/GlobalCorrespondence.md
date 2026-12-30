@@ -417,6 +417,14 @@ python scripts\check-peak-components.py --self-test
 
 共同模数为 `1679616`。先前的 15720 个模 559872 类在这里有 47160 个类，[实际相交消去 560 个](../JosephusTrunkReplay.lean#L367)，剩下 46600 个。[等价终证接口](../JosephusTrunkReplay.lean#L348)仍要求其余类中每个给定起点的有限保留域证书。[独立复算](../scripts/check-trunk-replay.py)走了 1680 条具体路径并检查 14 个被剪来源；文献优先权待核。
 
+### 32. 直接逆向目录不能靠统一预算覆盖
+
+上一节的目录只验收「较小来源直接走到原起点」的证书。[平移定理](../JosephusTrunkReplay.lean#L391)说明：若原路径以 `z + 2·3^b·q` 为终点，使用 `b` 个奇步、`e` 个折半步，就可将其移到正终点 `z`，保持这两个计数，并使来源恰少 `2·2^e·q`。从后向前，折半的逆步乘二，奇步的逆步消去一个三的因子；带上的二因子保持奇偶条件。
+
+取 `z = 1`。平移后的正来源到 1 时，显式迭代式迫使 `2^e ≥ 3^b`，因此原来源不小于原终点。[推论](../JosephusTrunkReplay.lean#L437)：若 `n ≡ 1 (mod 2·3^B)`，任何直接到 `n` 的较小来源都需要超过 `B` 个奇步，不限折半次数。
+
+[在当前待证域内构造等差族](../JosephusTrunkReplay.lean#L476)：同时取 `n ≡ 255 (mod 256)` 和 `n ≡ 1 (mod 3^(B+7))`，得到对每个预算都适用的无限族。它不否定下降：[固定起点 `406783`](../JosephusTrunkReplay.lean#L526) 通过七奇步预算内的无来源判据，却在标准第 24 步降到 `244346`。独立复算核对了 798 次平移后的正向路径、18 个同余样本和该下降。文献优...
+
 ## 总命题与尚未接通的桥
 
 Lean 定理 `collatz_iff_all_odd_eventually_periodic_and_cycle_clear` 把全局目标精确拆为：

@@ -165,5 +165,43 @@ def main() -> None:
     print("28 seven-odd offsets, 560 new classes, 1680 replayed paths and 14 pruned sources")
 
 
+def check_direct_clock_barrier() -> None:
+    # Build the reference paths by direct inverse steps, then run the
+    # translated paths with the ordinary forward step function.
+    frontier = [(1, 0, 0)]
+    checks = 0
+    for clock in range(19):
+        following = []
+        for v, odds, evens in frontier:
+            for q in (1, 3):
+                w = v + (2 * 2**evens) * q
+                n = 1 + (2 * 3**odds) * q
+                y, got_odds = w, 0
+                for _ in range(clock):
+                    got_odds += y % 2
+                    y = step(y)
+                assert (y, got_odds, clock - got_odds) == (n, odds, evens)
+                assert w >= n
+                checks += 1
+            following.append((2 * v, odds, evens + 1))
+            if v % 6 == 4:
+                following.append(((v - 1) // 3, odds + 1, evens))
+        frontier = following
+    for budget in (0, 1, 2, 5, 8, 15):
+        modulus = 3 ** (budget + 7)
+        residue = 1 + modulus * ((254 * pow(modulus, -1, 256)) % 256)
+        assert 1 < residue < 256 * modulus
+        for q in (0, 1, 7):
+            x = residue + 256 * modulus * q
+            assert x % 256 == 255 and x % 2187 == 1
+            assert (x - 1) % (2 * 3**budget) == 0
+    n = y = 406783
+    for _ in range(24):
+        y = step(y)
+    assert y == 244346 < n and (n - 1) == 2 * 3**7 * 93
+    print(f"{checks} reflected forward walks, 18 residue checks and the 24-step contrast")
+
+
 if __name__ == "__main__":
     main()
+    check_direct_clock_barrier()
