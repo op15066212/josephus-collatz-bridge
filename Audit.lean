@@ -53,6 +53,7 @@ import RankCutFamily
 import UniformPrefix
 import ClockCoverage
 import ThinBand
+import BandTransfer
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2710,6 +2711,26 @@ import CycleWordActualWindow
 #print axioms ThinBand.choose_depth
 #check ThinBand.dominant_iff
 #print axioms ThinBand.dominant_iff
+#check ThinBand.chain
+#print axioms ThinBand.chain
+#check ThinBand.cross_limit
+#print axioms ThinBand.cross_limit
+#check ThinBand.locate
+#print axioms ThinBand.locate
+#check ThinBand.count_transfer
+#print axioms ThinBand.count_transfer
+#check ThinBand.bad_count
+#print axioms ThinBand.bad_count
+#check ThinBand.amplify
+#print axioms ThinBand.amplify
+#check ThinBand.full_count
+#print axioms ThinBand.full_count
+#check ThinBand.no_loss
+#print axioms ThinBand.no_loss
+#check ThinBand.triple
+#print axioms ThinBand.triple
+#check ThinBand.outside_component
+#print axioms ThinBand.outside_component
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
