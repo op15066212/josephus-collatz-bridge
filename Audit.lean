@@ -55,6 +55,7 @@ import ClockCoverage
 import ThinBand
 import BandTransfer
 import BandMass
+import BandReach
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2770,6 +2771,40 @@ import CycleWordActualWindow
 #print axioms BandMass.moving_width
 #check BandMass.power_iff
 #print axioms BandMass.power_iff
+#check CloseBand.join
+#print axioms CloseBand.join
+#check CloseBand.up
+#print axioms CloseBand.up
+#check CloseBand.halving
+#print axioms CloseBand.halving
+#check CloseBand.branch
+#print axioms CloseBand.branch
+#check CloseBand.bounded_lower
+#print axioms CloseBand.bounded_lower
+#check CloseBand.child_cap
+#print axioms CloseBand.child_cap
+#check CloseBand.free_root
+#print axioms CloseBand.free_root
+#check CloseBand.direct
+#print axioms CloseBand.direct
+#check CloseBand.reach_core
+#print axioms CloseBand.reach_core
+#check CloseBand.rank_bound
+#print axioms CloseBand.rank_bound
+#check CloseBand.transfer_direct
+#print axioms CloseBand.transfer_direct
+#check CloseBand.own_peak
+#print axioms CloseBand.own_peak
+#check CloseBand.anchored
+#print axioms CloseBand.anchored
+#check CloseBand.finite_prefix
+#print axioms CloseBand.finite_prefix
+#check CloseBand.bounded_prefix
+#print axioms CloseBand.bounded_prefix
+#check CloseBand.excluded
+#print axioms CloseBand.excluded
+#check CloseBand.exact_scope
+#print axioms CloseBand.exact_scope
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
