@@ -56,6 +56,7 @@ import ThinBand
 import BandTransfer
 import BandMass
 import BandReach
+import BandEscape
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2805,6 +2806,24 @@ import CycleWordActualWindow
 #print axioms CloseBand.excluded
 #check CloseBand.exact_scope
 #print axioms CloseBand.exact_scope
+#check BandEscape.height
+#print axioms BandEscape.height
+#check BandEscape.valuation
+#print axioms BandEscape.valuation
+#check BandEscape.unique_power
+#print axioms BandEscape.unique_power
+#check BandEscape.separate
+#print axioms BandEscape.separate
+#check BandEscape.one_per
+#print axioms BandEscape.one_per
+#check BandEscape.exception_floor
+#print axioms BandEscape.exception_floor
+#check BandEscape.scale_obstruction
+#print axioms BandEscape.scale_obstruction
+#check BandEscape.height_power
+#print axioms BandEscape.height_power
+#check BandEscape.no_linear
+#print axioms BandEscape.no_linear
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
