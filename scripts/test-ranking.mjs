@@ -149,11 +149,35 @@ try {
     const crossChecks = await compareFacets(frame);
     await accessibility(frame);
     if (await frame.locator('#document-result').count()) {
-      const list = frame.locator('article[data-band]:not([hidden])');
+      const list = frame.locator('article[data-score]:not([hidden])');
       const field = frame.locator('#query');
-      await field.fill('第1组');
-      assert.deepEqual(await list.evaluateAll(nodes => nodes.map(n => n.id)), ['topic-49','topic-50']);
-      await field.fill('序3');
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({width, height:844});
+        const clipped = await list.evaluateAll(nodes => nodes.filter(node => {
+          const score = node.querySelector('.score');
+          const rect = score.getBoundingClientRect();
+          return rect.left < 0 || rect.right > innerWidth || score.scrollWidth > score.clientWidth + 1;
+        }).map(node => node.id));
+        assert.deepEqual(clipped, [], 'score overflow at '+width);
+      }
+      await page.setViewportSize({width:390, height:844});
+      const cards = await list.evaluateAll(nodes => nodes.map(node => ({
+        id: node.id,
+        rank: node.querySelector('.position').innerText,
+        score: node.querySelector('.score').innerText,
+        axes: node.dataset.axes.split('/').map(Number),
+      })));
+      assert.equal(cards.length, 51);
+      for (const [i, card] of cards.entries()) {
+        const [a,b,c,d,e,f,g] = card.axes;
+        assert.equal(card.score, [a+b+c+d+e+f+g, [b,c,a,d,e,f].join('')].join('.'));
+        assert.equal(card.rank, '第'+(i+1)+'名');
+        if (i) assert(Number(cards[i-1].score) > Number(card.score));
+      }
+      await field.fill('第3名');
+      assert.equal(await list.count(), 1);
+      assert.equal(await list.first().getAttribute('id'), cards[2].id);
+      await field.fill('#4');
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), 'topic-4');
       const detail = list.first().locator('details');

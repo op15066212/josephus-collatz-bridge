@@ -34,29 +34,59 @@ def check_local_links(path: Path, body: str) -> None:
                 f"{path.name}: missing or non-public link {link}")
 
 
-def check_groups(register: str, ranking: str) -> None:
-    rows = re.findall(r"^\| (\d+) \| \[#(\d+) [^\n]+? \| ([0-3]/[1-3]/[1-3]) \| .*? \| 第(\d+)组 \| ", register, re.M)
-    require(len(rows) == 51, "missing importance profiles")
-    axes = {int(n): tuple(map(int, key.split("/"))) for _, n, key, _ in rows}
-    require(len(axes) == len(rows), "duplicate profile")
-    remaining = set(axes)
-    expected = []
-    group = 0
-    while remaining:
-        group += 1
-        front = sorted(n for n in remaining if not any(
-            axes[m] != axes[n] and all(a >= b for a, b in zip(axes[m], axes[n]))
-            for m in remaining))
-        require(bool(front), "no maximal element")
-        for n in front:
-            expected.append((str(len(expected)+1), str(n), "/".join(map(str, axes[n])), str(group)))
-        remaining.difference_update(front)
-    require(expected == rows, "register disagrees with dominance order")
-    html = re.findall(r'<article id="topic-(\d+)" data-band="(\d+)" data-axes="([^"]+)"[^>]*>(.*?)</article>', ranking, re.S)
-    require([(n, b, key) for n, b, key, _ in html] ==
-            [(n, b, key) for _, n, key, b in expected], "group order differs on page")
-    for pos, (_, band, _, body) in enumerate(html, 1):
-        require(f">序{pos}</span>" in body and f">第{band}组</span>" in body, "visible group or position drift")
+def check_scores(register: str, ranking: str, index: str) -> None:
+    """Independently reproduce the visible fixed-point scores, ranks and sensitivity."""
+    rows = re.findall(
+        r"^\| (\d+) \| \[#(\d+) (.*?)\]\(topics/topic-(\d+)\.md\) \| (\d+\.\d{6}) "
+        r"\| ([0-4](?:/[0-4]){6}) \| ([\d–]+) \| ([^|]+) \|", register, re.M)
+    require(len(rows) == 51 and {int(r[1]) for r in rows} == set(range(1, 52)), "missing or duplicate topic")
+    axes = {n: tuple(map(int, raw.split("/"))) for _, n, _, _, _, raw, _, _ in rows}
+    names = "少特设 保区别 跨域稳定 高压缩 可重复检验 可形式验证 可持续修正".split()
+    def value(n: str, axis: int = -1, sign: int = 0) -> int:
+        a, b, c, d, e, f, g = axes[n]
+        base = (a + b + c + d + e + f + g) * (2 if sign else 1) + sign * axes[n][axis]
+        return base * 1000000 + b * 100000 + c * 10000 + a * 1000 + d * 100 + e * 10 + f
+
+    scores = [value(n) for n in axes]
+    require(len(set(scores)) == len(rows), "duplicate AWM display scores")
+    audit = read(ROOT / "Audit.lean")
+    audited = {m.split(".")[-1] for m in re.findall(r"^#print axioms (\S+)", audit, re.M)}
+    require(all(x > y for x, y in zip(scores, scores[1:])), "tied or inverted AWM scores")
+    require(len(set(s // 10 for s in scores)) < len(scores), "recheck minimum display precision")
+    trials = []
+    for axis in range(7):
+        for sign in (-1, 1):
+            varied = {n: value(n, axis, sign) for n in axes}
+            require(len(set(varied.values())) == len(rows), "unresolved sensitivity tie")
+            trials.append(sorted(axes, key=varied.get, reverse=True))
+    flips = sum(any(t.index(i) > t.index(j) for t in trials)
+                for i, j in zip(list(axes), list(axes)[1:]))
+    require(f"有 {flips} 对至少换序一次" in register, "outdated sensitivity summary")
+    cards = re.findall(r'<article id="topic-(\d+)" data-score="([^"]+)" data-axes="([^"]+)"[^>]*>(.*?)</article>', ranking, re.S)
+    require(len(cards) == len(rows), "missing scores on cards")
+    for rank, (row, card) in enumerate(zip(rows, cards), 1):
+        pos, n, title, link_id, shown, raw, interval, why = row
+        topic, score, profile, body = card
+        exact = f"{value(n) // 1000000}.{value(n) % 1000000:06d}"
+        places = [rank] + [t.index(n)+1 for t in trials]
+        span = str(rank) if min(places) == max(places) else f"{min(places)}–{max(places)}"
+        require(int(pos) == rank and n == topic and int(n) == int(link_id), f"topic order mismatch #{n}")
+        require(score == shown == exact and profile == raw, f"AWM calculation mismatch #{n}")
+        require(f">第{rank}名</span>" in body and f">{exact}</span>" in body and
+                f"<strong>{title}</strong>" in body, f"visible ranking drift #{n}")
+        require(f"| #{n} | 第 {rank} 名 · {exact} |" in index, f"topic index score drift #{n}")
+        require(interval == span and f"权重试验名次 {span}。" in body and why in body and
+                f"基本分 {sum(axes[n])}/28" in body, f"rationale or sensitivity drift #{n}")
+        evidence = register.split(f"### #{n} {title}\n", 1)
+        require(len(evidence) == 2, f"evidence absent #{n}")
+        parts = re.findall(r"<li><b>([^<]+)</b> · ([^<]+)</li>", body)
+        require(len(parts) == 7, f"missing sub-scores #{n}")
+        if axes[n][5] == 4:
+            require(parts[5][1] in audited, f"missing formal audit anchor #{n}")
+        for (label, anchor), key, mark in zip(parts, names, axes[n]):
+            require(label == f"{key} {mark}" and f"{label}（{unescape(anchor)}）" in evidence[1].strip().split("\n\n", 1)[0],
+                    f"evidence mismatch #{n} {key}")
+    print(f"{len(rows)} unique AWM totals, 6 decimals, {flips} sensitive adjacent pairs")
 
 
 def main() -> None:
@@ -70,7 +100,7 @@ def main() -> None:
     }
     require(len(cards) == len(titles) and Counter(int(n) for n, _ in cards) == Counter(titles.keys()),
             "ranking and register contain different or duplicate topics")
-    check_groups(register, ranking)
+
     entries = defaultdict(list)
     all_keys = set()
     for key, topic, state in re.findall(r"^\| (M\d\S*) \| (\d+) \| ([^|]+) \|", register, re.M):
@@ -88,6 +118,7 @@ def main() -> None:
     require(docs.get(doc_id(52)) == ("index.html#D00138", "数学成果：主题文章目录", "docs/topics/topic-index.md"),
             "missing public topic index")
     require('href="#D00138"' in ranking, "ranking does not link the topic index")
+    check_scores(register, ranking, idx)
     check_local_links(index, idx)
     require({f.name for f in TOPICS.glob("topic-*.md")} ==
             {index.name, *(f"topic-{n:02d}.md" for n in titles)}, "contents of docs/topics differ from topic inventory")
@@ -122,6 +153,7 @@ def main() -> None:
         require(seen == dict(entries[n]), f"#{n}: article's registered results differ from register")
         pending += sum(seen.values())
         check_local_links(path, body)
+    require(len(all_keys) == 95 and pending == 3, "review registration and pending counts")
     print(f"{len(titles)} topic articles; {len(all_keys)} registered entries "
           f"({pending} pending); all ranking and catalog links agree")
 

@@ -18,9 +18,9 @@
 
 ## 全量重排与本轮补登记
 
-**[51 个主题的分组与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [95 条登记，含 3 条待证](docs/topics/topic-index.md)。#49 与 #50 并列第一组。原创榜暂无已核准条目。
+**[51 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [95 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
 
-本次补齐的公开证明如下。
+v4 补齐的公开证明如下。
 
 - [M08-CLOCK-01 · 非平凡闭字的标准步下界](docs/topics/topic-08.md)。有正整数起点且含非 1 标签的非平凡闭字至少用 14,543 个标准步。较短时钟检查器全部拒绝。此为仓内证书，不能与局部极小点个数直接比较。
 - [M40-LAYER-01 · 全奇逆层的统一周期](docs/topics/topic-40.md)。固定 q。对所有正终点 y，同时保持 Walk x q 0 y 的起点存在性不变的非负平移恰为 3^q 的倍数。全奇层不能替代混合层。
@@ -108,7 +108,7 @@
 
 ## 按研究方向找主题
 
-按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按当期名次搜“第 24 名”。
+按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按本版名次搜“第 6 名”。
 
 <details><summary>按固定编号查标题、相关名称和直达链接（51 项）</summary>
 
