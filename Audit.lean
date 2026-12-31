@@ -52,6 +52,7 @@ import RankCut
 import RankCutFamily
 import UniformPrefix
 import ClockCoverage
+import ThinBand
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2669,6 +2670,46 @@ import CycleWordActualWindow
 #print axioms ShortPeriod.minimal_three
 #check ShortPeriod.minimal_five
 #print axioms ShortPeriod.minimal_five
+#check ThinBand.halve
+#print axioms ThinBand.halve
+#check ThinBand.choices
+#print axioms ThinBand.choices
+#check ThinBand.sep
+#print axioms ThinBand.sep
+#check ThinBand.children
+#print axioms ThinBand.children
+#check ThinBand.anchor_mul
+#print axioms ThinBand.anchor_mul
+#check ThinBand.child_parent
+#print axioms ThinBand.child_parent
+#check ThinBand.leaves
+#print axioms ThinBand.leaves
+#check ThinBand.half
+#print axioms ThinBand.half
+#check ThinBand.scale
+#print axioms ThinBand.scale
+#check ThinBand.cross
+#print axioms ThinBand.cross
+#check ThinBand.reverse
+#print axioms ThinBand.reverse
+#check ThinBand.ratio
+#print axioms ThinBand.ratio
+#check ThinBand.branch_band
+#print axioms ThinBand.branch_band
+#check ThinBand.many_meet
+#print axioms ThinBand.many_meet
+#check ThinBand.criterion
+#print axioms ThinBand.criterion
+#check ThinBand.depth_margin
+#print axioms ThinBand.depth_margin
+#check ThinBand.representative
+#print axioms ThinBand.representative
+#check ThinBand.cluster_iff
+#print axioms ThinBand.cluster_iff
+#check ThinBand.choose_depth
+#print axioms ThinBand.choose_depth
+#check ThinBand.dominant_iff
+#print axioms ThinBand.dominant_iff
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
