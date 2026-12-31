@@ -57,6 +57,7 @@ import BandTransfer
 import BandMass
 import BandReach
 import BandEscape
+import TwoLengths
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2824,6 +2825,40 @@ import CycleWordActualWindow
 #print axioms BandEscape.height_power
 #check BandEscape.no_linear
 #print axioms BandEscape.no_linear
+#check TwoLengths.backward
+#print axioms TwoLengths.backward
+#check TwoLengths.forward
+#print axioms TwoLengths.forward
+#check TwoLengths.bound_path
+#print axioms TwoLengths.bound_path
+#check TwoLengths.unique_starts
+#print axioms TwoLengths.unique_starts
+#check TwoLengths.distinct
+#print axioms TwoLengths.distinct
+#check TwoLengths.concat
+#print axioms TwoLengths.concat
+#check TwoLengths.finite
+#print axioms TwoLengths.finite
+#check TwoLengths.eight
+#print axioms TwoLengths.eight
+#check TwoLengths.choose_digit
+#print axioms TwoLengths.choose_digit
+#check TwoLengths.digits_ne
+#print axioms TwoLengths.digits_ne
+#check TwoLengths.branch
+#print axioms TwoLengths.branch
+#check TwoLengths.many
+#print axioms TwoLengths.many
+#check TwoLengths.enter
+#print axioms TwoLengths.enter
+#check TwoLengths.family
+#print axioms TwoLengths.family
+#check TwoLengths.counted
+#print axioms TwoLengths.counted
+#check TwoLengths.growth
+#print axioms TwoLengths.growth
+#check TwoLengths.power
+#print axioms TwoLengths.power
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
