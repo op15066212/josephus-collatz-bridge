@@ -23,7 +23,9 @@ const contents = items.map(item => {
 });
 function lookup(value) {
   const raw = value.normalize('NFKC').trim().toLowerCase();
-  const rank = /^第\s*0*(\d+)\s*名$/.exec(raw);
+  const band = /^第?\s*(\d+)\s*组$/.exec(raw);
+  if (band) return item => Number(item.dataset.band) === Number(band[1]);
+  const rank = /^(?:序|第)\s*0*(\d+)\s*名?$/.exec(raw);
   if (rank) return (_, i) => i + 1 === Number(rank[1]);
   const code = /^(?:主题(?:编号)?\s*[:：]?\s*#?|#(?:topic-)?|topic-)\s*0*(\d+)(?!\d)/.exec(raw);
   const words = raw.slice(code?.[0].length || 0).split(/[\s|·]+/).map(normalize).filter(Boolean);

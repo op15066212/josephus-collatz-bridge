@@ -696,7 +696,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GlobalCorrespondence.md"
   },
   "D00718": {
-    "title": "成果登记与排序 v3.0",
+    "title": "成果登记与排序 v4",
     "file": "docs/ResearchRegister.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResearchRegister.md"
   },

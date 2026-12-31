@@ -67,8 +67,8 @@ article summary::-webkit-details-marker { display:none }
 article:has(summary:hover) { border-color:var(--brand) }
 .position,.score { font:650 1.45rem/1.2 var(--num); font-variant-numeric:tabular-nums }
 .position { display:grid; place-items:center; background:var(--paper); color:var(--muted); border-radius:14px; aspect-ratio:1 }
-article:nth-of-type(-n+3) .position { background:var(--tint); color:var(--brand) }
-article:first-of-type .position { background:var(--brand); color:var(--surface) }
+article[data-band="2"] .position { background:var(--tint); color:var(--brand) }
+article[data-band="1"] .position { background:var(--brand); color:var(--surface) }
 .score { letter-spacing:-.04em }
 .score small { color:var(--muted); font-size:.75rem; font-weight:500; letter-spacing:0 }
 .meta { gap:.35rem .7rem; font-size:.79rem; font-weight:550; color:var(--muted); margin-bottom:.28rem }

@@ -4,7 +4,7 @@
 
 **考拉兹猜想仍未解决。** 两种递推从同一个奇数出发会暂时重合，从偶数出发就会分开。这里研究怎样用报三游戏的记录，判断一段考拉兹轨道是否下降。
 
-[成果总榜 · 49 项](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
+[成果总榜 · 51 个主题](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
 
 **[七个研究方向](RESEARCH.md#按研究方向找主题)** · [首尾获胜的等价](docs/LayerMinimum.md) · [分布误差的新界](docs/WinnerWindows.md) · [相遇时钟](docs/MeetingSpectrum.md)
 
@@ -62,7 +62,7 @@
 GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消息含 `[lean]` 才运行该任务。手动运行须勾选 `run_lean`。阅读页一致性单独核验；判断远端 Lean 是否通过，要看 `build` 任务是否成功，不能只看整个工作流是否显示绿色。
 
 同一 Git ref 的核验仍串行，但使用 GitHub Actions 的 [`queue: max`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。后续推送不会按默认单等待位规则替换前一个待运行核验；每组最多允许 100 个等待项，超过上限仍可能取消。排队不是核验通过，请查目标提交对应的 `build` 任务。
-第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的指定声明，具体范围见[证据台账](docs/EvidenceLedger.md)。其中包括[两根恢复与取整链计数](ChainReading.lean)，不是审计整个依赖图。使用 Lean 4.35.0，Mathlib 和传递依赖版本已锁定。
+第一条命令只下载上游构建缓存。构建后，先跑[检查器正反例](test_verify.py)、[首降分类测试](test_local_global_bridge.py)、[前驱与账本测试](test_ancestor_density.py)、[有限窗测试](test_finite_windows.py)和整列复算，再用 [verify.py](verify.py) 核验 [Audit.lean](Audit.lean) 的指定声明，具体范围见[证据台账](docs/EvidenceLedger.md)。其中包括[两根恢复与取整链计数](ChainReading.lean)，不是审计整个依赖图。使用 Lean 4.37.1，Mathlib 和传递依赖版本已锁定。
 
 检查器逐行匹配 Lean 的 JSON 输出，每个完整名称必须有一份类型报告和一份公理报告。明确的“无公理依赖”是有效报告，缺失、重复、额外报告或未知格式都不能通过。允许的公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。[取整链的五项类型检查](ChainReadingSpec.lean)在构建时另外用 Lean 固定关键命题，避免仅凭名称相同就接受变弱的结论；其余声明的假设仍需人工核对。增减核验入口要同时审阅 `REQUIRED` 和 Lean 文件中的命令对。
 
@@ -75,6 +75,8 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 [原问题的等价表述](OrbitMass.lean#L6936)仍需要排除非平凡周期，并排除同一正整数能产生任意长的增长路径。有限例子、密度结果或等价变换均不足以完成这两步。
 
 ### 总榜筛选复核
+
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。旧版 49 个主题加上 #50、#51 后共 51 个主题，95 条登记含 3 条待证。分组内并列，原创榜仅接纳经核定的新数学结论，目前空缺。
 
 [主题文章目录](docs/topics/topic-index.md) 收录总榜 51 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 

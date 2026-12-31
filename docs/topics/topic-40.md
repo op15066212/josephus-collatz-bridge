@@ -28,6 +28,12 @@
 - [ancestor_density.py](https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/scripts/ancestor_density.py)
 - [test_ancestor_density.py](https://github.com/op15066212/josephus-collatz-bridge/blob/b7ed6a3d7dacf58e4b952b1fce6488b5c3f849a6/test_ancestor_density.py)
 
+### 2. 全奇逆层的统一周期 · `M40-LAYER-01`
+
+固定 q。对所有正终点 y，同时保持 Walk x q 0 y 的起点存在性不变的非负平移恰为 3^q 的倍数。全奇层不能替代混合层。
+
+**证据与范围：** [`all_odd_inverse_layer_period_iff`](../../JosephusOrbitChart.lean#L594)。新意待核。
+
 ## 仍未解决
 
 **主要缺口：** 不能证明每条未知轨道有更小来源。

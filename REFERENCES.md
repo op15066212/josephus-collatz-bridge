@@ -20,3 +20,17 @@
 ## 如何核验
 
 从[核验入口](Audit.lean)开始。导入文件含辅助引理、例子和研究笔记。说明与形式陈述有差异时，以 Lean 声明中的全部前提和量词为准。复现不需要私人研究记录或其他外部证明库。[数学库 Mathlib](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)由 Lake 单独获取。
+
+## 总榜逐项对照的原文与计量单位
+
+[按主题查对照](docs/ResearchRegister.md)。下表只列已定位的范围。摘要、综述和预印本均保留其证据边界。
+
+- **J** [Halbeisen 与 Hungerbühler，The Josephus Problem，1997，第 303 页及报三公式](https://jtnb.centre-mersenne.org/item/JTNB_1997__9_2_303_0.pdf)。已给出步长 2、3 的 Josephus 数公式。跨到另一动力系统时，须另验时钟与映射。
+- **P** [Rozier 与 Terracol，Paradoxical behavior in Collatz sequences，§1–2](https://arxiv.org/pdf/2502.00948)。加速步的奇偶向量、仿射余项及首降后的反常片段。比较标准时钟时要还原折半。
+- **B** [Beale，Three is a Magic Number，预印本摘要与同步预算](https://arxiv.org/pdf/2612.31375)。首次同步合流且双方奇偶步计数相同。乘数 3 的最小纯折半预算允许任意正奇步数。
+- **H** [Hercher，arXiv:2201.00406，摘要及 §1](https://arxiv.org/pdf/2201.00406)。周期下界的 m 按局部极小点计。它不同于标准时钟、记录数或指定退出次数。
+- **T** [Tao，Almost all orbits，定理 1.3](https://arxiv.org/pdf/1909.03562)。任意趋于无穷的界，对对数密度意义下几乎所有起点约束轨道最小值。未给出每个起点的统一轨道高度。
+- **K** [Krasikov 与 Lagarias，Bounds for the 3x+1 Problem，摘要](https://arxiv.org/pdf/math/0205002)。固定不被 3 整除的目标，在足够大截断下给出前驱数量下界，非短区间自身高度限制。
+- **S** [Le、Pavlov 与 Schlortt，On subshifts with low maximal pattern complexity，导言](https://arxiv.org/pdf/2508.13420)。区分连续子字复杂度和任意位置的模式复杂度。这里只核背景，未核定具体重置定理的优先权。
+- **L** [Lagarias，The 3x+1 Problem: An Overview，§1](https://arxiv.org/pdf/2111.02635)。标准迭代与问题定义。综述仅作背景定位，不能独立认证首创。
+- **V** [Barina，Improved verification limit，2025，摘要](https://doi.org/10.1007/s11227-025-07337-0)。报道计算验证至 2^71。较小范围的 Lean 证书须与扩大数学范围分开。

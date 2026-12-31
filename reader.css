@@ -48,7 +48,7 @@ main[hidden],footer[hidden],#reading[hidden] {display:none}
 .prose img {max-width:100%}
 .prose blockquote {margin-inline:0;border-left:3px solid var(--brand);padding-left:1rem;color:var(--muted)}
 .prose .column-label {display:none}
-@media (max-width:47rem) {
+@media (max-width:60rem) {
   .prose .long-text thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .prose .long-text tbody {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
   .prose .long-text tr {display:block;border:1px solid var(--line);border-radius:.65rem;overflow:hidden}

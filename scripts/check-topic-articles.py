@@ -34,6 +34,31 @@ def check_local_links(path: Path, body: str) -> None:
                 f"{path.name}: missing or non-public link {link}")
 
 
+def check_groups(register: str, ranking: str) -> None:
+    rows = re.findall(r"^\| (\d+) \| \[#(\d+) [^\n]+? \| ([0-3]/[1-3]/[1-3]) \| .*? \| 第(\d+)组 \| ", register, re.M)
+    require(len(rows) == 51, "missing importance profiles")
+    axes = {int(n): tuple(map(int, key.split("/"))) for _, n, key, _ in rows}
+    require(len(axes) == len(rows), "duplicate profile")
+    remaining = set(axes)
+    expected = []
+    group = 0
+    while remaining:
+        group += 1
+        front = sorted(n for n in remaining if not any(
+            axes[m] != axes[n] and all(a >= b for a, b in zip(axes[m], axes[n]))
+            for m in remaining))
+        require(bool(front), "no maximal element")
+        for n in front:
+            expected.append((str(len(expected)+1), str(n), "/".join(map(str, axes[n])), str(group)))
+        remaining.difference_update(front)
+    require(expected == rows, "register disagrees with dominance order")
+    html = re.findall(r'<article id="topic-(\d+)" data-band="(\d+)" data-axes="([^"]+)"[^>]*>(.*?)</article>', ranking, re.S)
+    require([(n, b, key) for n, b, key, _ in html] ==
+            [(n, b, key) for _, n, key, b in expected], "group order differs on page")
+    for pos, (_, band, _, body) in enumerate(html, 1):
+        require(f">序{pos}</span>" in body and f">第{band}组</span>" in body, "visible group or position drift")
+
+
 def main() -> None:
     register = read(ROOT / "docs" / "ResearchRegister.md")
     ranking = read(ROOT / "index.html")
@@ -45,6 +70,7 @@ def main() -> None:
     }
     require(len(cards) == len(titles) and Counter(int(n) for n, _ in cards) == Counter(titles.keys()),
             "ranking and register contain different or duplicate topics")
+    check_groups(register, ranking)
     entries = defaultdict(list)
     all_keys = set()
     for key, topic, state in re.findall(r"^\| (M\d\S*) \| (\d+) \| ([^|]+) \|", register, re.M):
@@ -77,6 +103,8 @@ def main() -> None:
                 f"ranking card #{n} has no unique article link")
         require(idx.count(f"]({path.name})") == 1 and f"../../index.html#{doc}" in idx,
                 f"topic index omits #{n}")
+        require(re.search(rf"^\| #{n} \| .*? \| {len(entries[n])} \|$", idx, re.M),
+                f"topic #{n} count differs from register")
         body = read(path)
         require(body.startswith(f"# 主题 {n}：{titles[n]}\n"), f"{path.name}: title drift")
         require(body.count("\n## 主题介绍\n") == body.count("\n## 主题下的成果\n") ==

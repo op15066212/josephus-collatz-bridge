@@ -149,6 +149,18 @@ try {
     const crossChecks = await compareFacets(frame);
     await accessibility(frame);
     if (await frame.locator('#document-result').count()) {
+      const list = frame.locator('article[data-band]:not([hidden])');
+      const field = frame.locator('#query');
+      await field.fill('第1组');
+      assert.deepEqual(await list.evaluateAll(nodes => nodes.map(n => n.id)), ['topic-49','topic-50']);
+      await field.fill('序3');
+      assert.equal(await list.count(), 1);
+      assert.equal(await list.first().getAttribute('id'), 'topic-4');
+      const detail = list.first().locator('details');
+      await detail.locator('summary').click();
+      assert.equal(await detail.evaluate(n => n.open), true);
+      await detail.locator('summary').click();
+      await frame.locator('#reset').click();
       const search = frame.locator('#query');
       const direct = frame.locator('#document-result a');
       const name = '固定一个起点，所有时刻的同步来路合起来有多大？';
