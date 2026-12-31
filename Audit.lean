@@ -54,6 +54,7 @@ import UniformPrefix
 import ClockCoverage
 import ThinBand
 import BandTransfer
+import BandMass
 import JosephusPeakBridge
 import JosephusTrunkReplay
 import JosephusSourceBand
@@ -2731,6 +2732,44 @@ import CycleWordActualWindow
 #print axioms ThinBand.triple
 #check ThinBand.outside_component
 #print axioms ThinBand.outside_component
+#check BandMass.table
+#print axioms BandMass.table
+#check BandMass.total
+#print axioms BandMass.total
+#check BandMass.split_size
+#print axioms BandMass.split_size
+#check BandMass.append
+#print axioms BandMass.append
+#check BandMass.disjoint
+#print axioms BandMass.disjoint
+#check BandMass.inherit_free
+#print axioms BandMass.inherit_free
+#check BandMass.props
+#print axioms BandMass.props
+#check BandMass.shrink
+#print axioms BandMass.shrink
+#check BandMass.lower
+#print axioms BandMass.lower
+#check BandMass.one_free
+#print axioms BandMass.one_free
+#check BandMass.same_fate
+#print axioms BandMass.same_fate
+#check BandMass.free_origin
+#print axioms BandMass.free_origin
+#check BandMass.reservoir
+#print axioms BandMass.reservoir
+#check BandMass.transfer
+#print axioms BandMass.transfer
+#check BandMass.gain
+#print axioms BandMass.gain
+#check BandMass.square_iff
+#print axioms BandMass.square_iff
+#check BandMass.retained
+#print axioms BandMass.retained
+#check BandMass.moving_width
+#print axioms BandMass.moving_width
+#check BandMass.power_iff
+#print axioms BandMass.power_iff
 #check InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #print axioms InverseClockChecker.global_reaches_one_iff_checker_exhaustive
 #check InverseClockChecker.witness_replay
