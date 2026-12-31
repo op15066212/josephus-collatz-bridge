@@ -125,13 +125,35 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'JSON'):
             verify.check(self.source, 'not JSON')
 
+    def test_stale_build_never_reads_cached_declarations(self):
+        for status in (1, 3):
+            result = verify.subprocess.CompletedProcess(['lake'], status, stdout='stale Sample')
+            with self.subTest(status=status), patch('sys.stderr', new=StringIO()), \
+                    patch.object(verify.subprocess, 'run', return_value=result) as run:
+                with self.assertRaises(verify.subprocess.CalledProcessError):
+                    verify.main()
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.args[0], ['lake', '--no-build', 'build', 'Bridge'])
+                self.assertEqual(run.call_args.kwargs['cwd'], verify.ROOT)
+
+    def test_missing_lock_does_not_trigger_dependency_resolution(self):
+        for missing in ('lakefile.toml', 'lake-manifest.json', 'lean-toolchain'):
+            with self.subTest(missing=missing), \
+                    patch.object(verify.Path, 'is_file', autospec=True,
+                                 side_effect=lambda path: path.name != missing), \
+                    patch.object(verify.subprocess, 'run') as run:
+                with self.assertRaises(FileNotFoundError) as error:
+                    verify.main()
+                self.assertEqual(error.exception.args[0], verify.ROOT / missing)
+                run.assert_not_called()
+
     def test_redirected_success(self):
         output = '\n'.join(map(json.dumps, self.rows))
         result = verify.subprocess.CompletedProcess(['lean'], 0, stdout=output)
         for encoding in ('utf-8', 'cp936', 'cp1252'):
             with self.subTest(encoding=encoding), \
                     TextIOWrapper(BytesIO(), encoding=encoding, errors='strict') as sink, \
-                    redirect_stdout(sink), patch.object(verify.subprocess, 'run', return_value=result):
+                    redirect_stdout(sink), patch.object(verify.subprocess, 'run', side_effect=[verify.subprocess.CompletedProcess(['lake'], 0), result]):
                 verify.main()
                 sink.flush()
                 log = sink.buffer.getvalue().decode(encoding).splitlines()
@@ -145,7 +167,7 @@ class AuditTests(unittest.TestCase):
         for encoding in ('utf-8', 'cp936', 'cp1252'):
             with self.subTest(encoding=encoding), \
                     TextIOWrapper(BytesIO(), encoding=encoding, errors='strict') as sink, \
-                    patch('sys.stderr', sink), patch.object(verify.subprocess, 'run', return_value=result):
+                    patch('sys.stderr', sink), patch.object(verify.subprocess, 'run', side_effect=[verify.subprocess.CompletedProcess(['lake'], 0), result]):
                 with self.assertRaises(verify.subprocess.CalledProcessError) as error:
                     verify.main()
                 self.assertEqual(error.exception.returncode, 7)
@@ -154,7 +176,7 @@ class AuditTests(unittest.TestCase):
 
     def test_lean_error_is_not_a_pass(self):
         result = verify.subprocess.CompletedProcess(['lean'], 1, stdout='broken input')
-        with patch.object(verify.subprocess, 'run', return_value=result), \
+        with patch.object(verify.subprocess, 'run', side_effect=[verify.subprocess.CompletedProcess(['lake'], 0), result]), \
                 patch('sys.stderr', new=StringIO()), \
                 self.assertRaises(verify.subprocess.CalledProcessError):
             verify.main()

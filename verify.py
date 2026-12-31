@@ -1700,6 +1700,15 @@ def check(source: str, output: str) -> None:
 
 def main() -> None:
     source = (ROOT / 'Audit.lean').read_text(encoding='utf8')
+    # 缺失或过期的源码仍可能留下可导入的 .olean。交给 Lake 检查构建图。
+    for name in ('lakefile.toml', 'lake-manifest.json', 'lean-toolchain'):
+        if not (ROOT / name).is_file():
+            raise FileNotFoundError(ROOT / name)
+    build = subprocess.run(['lake', '--no-build', 'build', 'Bridge'], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf8')
+    if build.returncode:
+        write_log(sys.stderr, build.stdout)
+        build.check_returncode()
     # 使用同一份源码快照，避免读取清单后再由 Lean 打开另一版文件。
     result = subprocess.run(['lake', 'env', 'lean', '--json', '--stdin'], cwd=ROOT,
                             input=source, stdout=subprocess.PIPE, encoding='utf8')
