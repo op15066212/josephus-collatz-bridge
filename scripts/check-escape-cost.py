@@ -764,6 +764,48 @@ def check_periodic_cost():
         nearest = round(a*lo)
         assert max(abs(a*z-nearest) for z in (lo, hi)) < 4*lo-1
 
+    # All lengths: the forced periodic past makes the entire segment high.
+    upper = Fraction(8066, 27767)
+    assert base**upper.numerator > turn**upper.denominator
+    assert upper.numerator*lo.denominator-lo.numerator*upper.denominator == 1
+    assert lo > Fraction(29, 100)
+    for s in (6, 7):
+        length = 3*s+1
+        assert 0 < 9**s-(1 << length) < 1 << 20
+        assert (1 << length)*9**s < 1 << 45
+        assert length*(38//(s+1)) >= 88
+        assert 7*length >= 19*(s+1)
+    assert 3*20000*upper.denominator < 1 << 66
+    assert 3*20000 > 700*(44+15) and 20000 < 1 << 15
+
+    num, den = lo.numerator+upper.numerator, lo.denominator+upper.denominator
+    assert 2*max(9125, 8*2003) < den
+    for k, expected_gap in ((9124, 12), (9125, 7)):
+        ticks = sorted((-i*num) % den for i in range(k+1))+[den]
+        widest = max(y-x for x, y in zip(ticks, ticks[1:]))
+        assert widest == expected_gap
+        distances = {(p, j): min(p*j*num % den, -p*j*num % den)
+                     for p in (7, 8) for j in range(1, 2004)}
+        assert min(distances.values()) == 8
+        assert {key for key, v in distances.items() if v < widest} == (
+            {(8, 1238)} if k == 9124 else set())
+    assert 1238 % 2 == 0 and 1238 % 3 != 0
+
+    # Equal history/distance ratios do not imply equal memory costs.
+    for n, expected in ((23, {7: [], 8: []}),
+                        (849, {7: [389, 748, 778], 8: [389, 460, 778, 849]})):
+        assert 16*n < den
+        ticks = sorted((-i*num) % den for i in range(4*n+1))+[den]
+        widest = max(y-x for x, y in zip(ticks, ticks[1:]))
+        for p in (7, 8):
+            hit_list = [j for j in range(1, n+1)
+                        if min(p*j*num % den, -p*j*num % den) < widest]
+            assert hit_list == expected[p]
+            assert all(j % 7 for j in hit_list)
+        if n == 849:
+            assert all(any(j % d == 0 for j in expected[8]) for d in range(1, 6))
+            assert all(j % 6 for j in expected[8])
+
 
 def check_repeat_descent():
     def remaining(x):
