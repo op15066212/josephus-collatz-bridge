@@ -262,6 +262,44 @@ def prefix_cost(words, weights, labels, limit, cap):
     return tables[0][labels].get(zero, inf)
 
 
+def first_read_mass(words, weights, labels, limit, cap):
+    """Minimum weight still waiting after the free label, under the deadline."""
+    if len(words) <= labels*limit:
+        return 0
+    groups = {}
+    for word, weight in zip(words, weights, strict=True):
+        groups.setdefault(tuple(word[:cap]), []).append(weight)
+    groups = [sorted(group) for group in groups.values()]
+    best = float('inf')
+    for reserved in range(labels):
+        slots = (labels-reserved)*limit
+        need = len(words)-reserved*limit
+        pool = sorted(w for group in groups for w in group[:slots])
+        if len(pool) >= need:
+            best = min(best, sum(pool[:need]))
+    return best
+
+
+def rounded_cost(words, weights, labels, limit, cap, precision):
+    """Upper estimate within 1 + 1/precision. Exact integer arithmetic."""
+    assert len(words) == len(weights) and labels > 0 and limit > 0
+    assert cap >= 0 and all(len(w) >= cap for w in words)
+    assert isinstance(precision, int) and precision >= 1
+    assert all(isinstance(w, int) and w > 0 for w in weights)
+    mass = first_read_mass(words, weights, labels, limit, cap)
+    if mass in (0, float('inf')):
+        return mass
+    from fractions import Fraction
+    ratio = Fraction(2*precision+1, 2*precision)
+    ceiling = 2*cap*mass+1
+    grid = [Fraction(mass, 2*precision*len(words)*cap)]
+    while grid[-1] < ceiling:
+        grid.append(min(ceiling, grid[-1]*ratio))
+    from bisect import bisect_left
+    rounded = [grid[bisect_left(grid, min(w, ceiling))] for w in weights]
+    return prefix_cost(words, rounded, labels, limit, cap)
+
+
 def check_general_observation():
     """Independent literal label enumeration, including unresolved terminal ties."""
     from itertools import product
@@ -300,12 +338,21 @@ def check_general_observation():
         samples = [[1]*size, list(range(size, 0, -1)), [1+i%2 for i in range(size)]]
         if words == paired:
             samples.extend([(9,9,1,1,1), (9,1,1,9,1)])
+        samples.append([10**80] + [i*i for i in range(1, size)])
         for weights in samples:
             for cap in range(depth+1):
                 expected = min((sum(w*t for w, t in zip(weights, ts))
                                 for ts in profiles.values() if max(ts) <= cap),
                                default=float('inf'))
-                assert prefix_cost(words, weights, labels, limit, cap) == expected
+                args = words, weights, labels, limit, cap
+                assert prefix_cost(*args) == expected
+                mass = min((sum(w for w, t in zip(weights, ts) if t)
+                            for ts in profiles.values() if max(ts) <= cap),
+                           default=float('inf'))
+                assert first_read_mass(*args) == mass
+                for precision in (1, 5):
+                    estimate = rounded_cost(*args, precision)
+                    assert expected <= estimate and precision*estimate <= (precision+1)*expected
         if limit == 1 and size == 2*labels:
             assert min(map(sum, profiles.values())) == size
             assert min(sum(ts) for tags, ts in profiles.items()

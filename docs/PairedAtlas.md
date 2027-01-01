@@ -91,13 +91,9 @@ m 人从位置 0 开始报 1，逢 3 淘汰，下一人重新报 1。以 W(m) �
 
 ## 5. 粘合做了什么，没做什么
 
-**历史方法说明（保留当时的引用）**
+**复核方法**
 
-> 按[双域协同 1.8](https://github.com/op15066212/dual-domain-agent/tree/dcdc67f06a66c857dcae9ce3cf27ee0c61e64aa1)先区分任务：要数量时可忘掉截距，要列出 q 时不能，要判断实际下降还要核查例外。借用格罗滕迪克拓扑中[覆盖与层条件](https://stacks.math.columbia.edu/tag/00VL)的最简单实例，不把术语当作证明。
-
-**现行复核方法**
-
-AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/main/PROMPT.md) 是可替换的协作方法。在可说域先区分“命中多少类”和“哪一类命中”，在显形域把候选代回两条标准轨道。探索和交付都要经过这两步。
+AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/2f7c0b55/PROMPT.md) 是可替换的协作方法。在可说域先区分“命中多少类”和“哪一类命中”，在显形域把候选代回两条标准轨道。计数时可省去截距，列举 q 时必须保留。判断实际下降还需核查例外。局部拼合参见[覆盖与层条件](https://stacks.math.columbia.edu/tag/00VL)。
 
 例如，若把表中的 141 换成未命中的 145，类数仍为 113，首降时钟却从 (32, 8) 变为 (11, 8)。因此交付名单时还要逐类复算。局部表能拼合，只表明它们在重叠处一致。
 

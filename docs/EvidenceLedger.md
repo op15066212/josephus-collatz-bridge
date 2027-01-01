@@ -599,12 +599,8 @@
 
 公开仓当前最适合复用的入口是 OffsetMerge、PairDrop、MultiExit 和 BlockCorrection。总仓最近的无限刷新与窗口结果值得继续抽取，但仍需依赖闭包和独立构建。考拉兹猜想、Terras 猜想以及所有正整数轨道都有无限刷新均未解决。
 
-**历史审查记录（保留当时的版本和署名）**
+**复核方法**
 
-> 本轮审查采用 op15066212 的[双域协同 Agent 1.8](https://github.com/op15066212/dual-domain-agent/blob/bfb96107eb233c651a51000bd86741f953d1fe0d/README.md)（[CC BY 4.0](https://github.com/op15066212/dual-domain-agent/blob/bfb96107eb233c651a51000bd86741f953d1fe0d/LICENSE)）。在本项目中的用法：分开核验同余定理、轨道推导和脚本算例。若某处前提失效，只撤回依赖它的判断。审计入口增加不代表研究能力提升，后者需要在可比条件下换题复验并检查原有能力。此方法不替代数学证明。
-
-**现行复核方法**
-
-AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/main/PROMPT.md) 是可替换的协作方法。可说域要分清“满足充分条件”和“轨道实际下降”，显形域分别复算不等式与标准步。探索时寻找能区分两者的输入，交付时两项都要报告。
+AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/2f7c0b55/PROMPT.md) 是可替换的协作方法。可说域要分清“满足充分条件”和“轨道实际下降”，显形域分别复算不等式与标准步。探索时寻找能区分两者的输入，交付时两项都要报告。同余定理、轨道推导和脚本算例分别核验。前提失效时只撤回依赖它的判断。评价研究能力还须在可比条件下换题复验并检查原有能力。
 
 用[起点 95 的算例](../ChainReadingCollatz.lean#L4650)复查。第 2 步是 143，第 12 步仍为 182，第 13 步到 91，已低于 95。预算检验却要求 35,036 小于 24,320。这个算例推翻了“预算不通过就不会下降”的推断，充分条件本身仍保留。

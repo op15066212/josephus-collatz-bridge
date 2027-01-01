@@ -288,6 +288,18 @@ P、Q 各有 128 个非空片段。各自按时间前后隔 64 个配对，或�
 
 三次首扫的起点区间也不交，故可把满足 R>0 的各项下界相加。每个子集都允许单独设计标签来算下界，未证明一套标签能在整个返回段同时取等。原参数 n=8、N=791761176 下，b=M=1 时，仅 X 首扫就给出最坏至少 1583522171 次读数。若 bM 相对最长首扫的 K 至少短一个固定正比例，则全段最坏和均匀平均仍与 D 同阶。
 
+**权重相差极大时，如何保留可行性？** 设 n 个候选，截止读数 H，正整数权重。令 L 为满足截止的方案中至少读一次的候选的最小总权重。n≤bM 时返回零。否则按前 H 个读数相同分组，枚举零读停止的标签数 t=0,…,b−1。
+
+每组取最轻的至多 (b−t)M 人，合在一起，再取最轻的 n−tM 人。若人数不足跳过此 t。所有 t 都跳过则无解，否则最小入选总权重就是 L。因为零读标签可填满，余下每组人数受上述容量限制，同组换轻者不影响容量。反过来，未入选者分到 t 个满组，入选者在每个同文组独立复用剩余标签，到 H 即可停止。若还能提前停，实际等待权重只会更低。两向合起来给出等号。原最小加权总读数 C 满足 L≤C≤HL。
+
+**只近似费用，不放宽名单或截止。** 有解且 L>0 时取整数 q≥1。把大于 B=2HL+1 的权重截到 B。其余权重向上取到从 L/(2qnH) 开始、公比 1+1/(2q) 的几何网格，最后一级用 B 封顶。把新权重交给原来的 `prefix_cost`，得到 C′。则
+
+    C ≤ C′ ≤ (1+1/q)C。
+
+证明。任何固定标签方案的停止条件都没变。原最优方案在首级以下增加的费用至多 nH·L/(2qnH)，其余增加至多 C/(2q)，故 C′≤(1+1/q)C≤2HL。新最优方案不可能让被截低的人读一次，否则单人就要 B。其余权重都没降低，所以把这个方案按原权重计价，费用介于 C 和 C′ 之间。此处比较总费用，换算平均值要同除原总权重。
+
+网格级数为 O(q log(2qnH²))，与最大、最小权重之比无关。固定 q 时计数向量数至多 (n+1) 的对数级次幂，因此对显式输入给出准多项式时间近似，未证明多项式时间。正有理权重可先同乘公分母。程序只返回费用估计。排序和几何取整是通用工具，按 weighted stopping、prefix tree、partition quota、geometric rounding 反查，未核实本模型中相同的首读尺度与截断公式，不能据此声称首创。
+
 **查重与边界。** 有限树的分解、标签重命名与[树上背包的逐子树合并](https://arxiv.org/abs/1807.04942)是方法近邻。这里要保留每个子树可自行选择交出哪些人、同一批标签可跨分支复用这两个条件。按 trie、weight classes、prefix、list decoding、side information 与 tree knapsack 反查，未找到同一停止模型下的计数向量公式。若有相同递推或可直接套用的一般定理，改列已有或直接应用。另按 prefix tree、side information、list size、weighted stopping time 检索，未确认同一停止条件下满组递推及两分支反例的优先权。 [Bunte 与 Lapidoth](https://arxiv.org/abs/1312.3735)研究固定描述下要执行的同组任务数。这里另有逐步观察和零错名单停止条件。另按 first deviation、sequential identification、fixed labels、weighted stopping time 反查，未检出相同的专属组归并与时间上限公式。若已有等价的嵌套候选分组定理，将这里的应用与一般结论分列。补查 nonuniform prior、list size、prefix observation、deadline 与 A6，未核实上述逐时判据的优先权。 [上版定位界](https://github.com/op15066212/josephus-collatz-bridge/commit/c8798aabd5196bec1bc2ab74759867f6f8cbd9b0)给出重复入口下界与共同首越上界。相同前缀形成候选组是经典思路，参见[后缀数组与最长公共前缀](https://www.rahmannlab.de/lehre/alsa21/02-2-suffixarrays.pdf)。按机码、92633、首扫、旁信息与首次偏离反查，未找到同机三处延迟与该观察模型下的同范围公式。若已有等价的扫描表或逐时最优编码结论，则按覆盖范围改列已有或直接推论，未认定首创。
 
 **来源与改判条件。** [Cryptids 原始提交说明](https://github.com/google-deepmind/cryptids/pull/21)给出入口、不停机与返回时长，段首公式直接给出净增 308。跨界剪接和计数平移沿用已有方法。[本仓前版](https://github.com/op15066212/josephus-collatz-bridge/commit/ad5339a9e451795c602ffa12a9716cc068c8bf91)已有值域和首次峰时。按完整机码、返回参数与峰值计数检索，并对照[同机资料](https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/9783741a35c9fece27ffdcff12f375048cddea31/holdouts/1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---)，本次未找到外部同范围的逐微步占用表和最小周期判别；以完整机码及 cyclic rotation、154、ink 补查也未找到上述片段配对。[本仓上版](https://github.com/op15066212/josephus-collatz-bridge/commit/598a64193acd9d74f1c795380d97f590ac93c5e7)已给出这两个周期。按机码、92633、154、308、访问配对和占用生成函数反查，未检出相同的 P、Q 有序配对。因式分解是该配对的直接推论。暂列可能新增，未认定首创。若早期同机公式或等价生成函数已包含这些系数，按覆盖范围改列已有结果或其直接推论。另按 A6、92633、586、observability、ink 查找起点辨识，未见同范围界。未穷尽同构机器和未公开材料。
