@@ -468,6 +468,89 @@ def check_periodic_cost():
     assert [depth(y, v) for v in roots[:2]] == [19, 44]
     assert (x-y) % (1 << 20)
 
+    def replay(x, bits):
+        for bit in bits:
+            if x % 2 != int(bit):
+                return None
+            x = (3*x+1)//2 if x % 2 else x//2
+        return x
+
+    def outgoing(x, family):
+        hits = []
+        for unit, bits in family.items():
+            end = replay(x, bits)
+            if end and end % 2 == 0:
+                hits.append((unit, end))
+        assert len(hits) <= 1
+        return hits[0] if hits else (None, None)
+
+    def predecessor(z, family):
+        x = z
+        units = []
+        for _ in range(len(next(iter(family)))):
+            q, s = x+5, 0
+            while q % 9 == 0:
+                q //= 9
+                s += 1
+            if q % 3 == 0 or not s:
+                return None
+            x = 2*(8**s*q-5)
+            if x <= 0 or x % 3 != 1:
+                return None
+            units.append(s)
+        unit = tuple(reversed(units))
+        if unit in family and replay(x, family[unit]) == z:
+            return x
+        return None
+
+    def color(x, family):
+        if x % 2:
+            return 0
+        if x % 3 != 1:
+            name, end = outgoing(x, family)
+            if end is None:
+                return 0
+            return color(end, family) ^ int(name != outgoing(end, family)[0])
+        bit = 0
+        while True:
+            prev = predecessor(x, family)
+            if prev is None:
+                return bit
+            assert prev < x
+            bit ^= int(outgoing(prev, family)[0] != outgoing(x, family)[0])
+            x = prev
+
+    families: list[tuple[list[tuple[int, ...]], int]] = [([(s,) for s in range(6, 10)], 26)]
+    for r in (1, 2, 3):
+        families.append((list(product((6, 7), repeat=r)), 22*r-2))
+    for choices, bits_needed in families:
+        family = {u: ''.join(block(s) for s in u) for u in choices}
+        anchors = [root(w) for w in family.values()]
+        assert 1+max(depth(0, u-v) for u in anchors for v in anchors if u != v) == bits_needed
+        for u, v in product(choices, repeat=2):
+            bits = family[u]*2+family[v]*6
+            start = 0
+            a = 1
+            z = 0
+            for i, bit in enumerate(bits):
+                if z % 2 != int(bit):
+                    start += 1 << i
+                    z += a
+                if z % 2:
+                    a *= 3
+                z = (3*z+1)//2 if z % 2 else z//2
+            mid = replay(start, family[u])
+            end = replay(mid, family[u])
+            assert mid and end and predecessor(end, family) == mid
+            assert color(start, family) == color(mid, family)
+            assert (color(start, family) != color(end, family)) == (u != v)
+            delta = sum(depth(start, t)-depth(end, t) for t in anchors)
+            if u == v:
+                assert delta == 2*len(family[u])
+            else:
+                assert delta < 0
+                assert depth(start, Fraction(end)) == depth(0, root(family[u])-root(family[v]))
+
 
 def check_repeat_descent():
     def remaining(x):
