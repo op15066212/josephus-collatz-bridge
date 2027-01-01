@@ -913,6 +913,27 @@ def check_periodic_cost():
     assert sum(clocks[c] for c in 'BBA') == 301994
     assert sum(clocks[c] for c in 'BBCCBA') == 654496
 
+    assert sum(2*d-r for d, r in [(37282, 10830)]*2+[(36893, 10717)]) == 190537
+    assert 190537+2*46408-13481+2*46408-13481+2*37282-10830 == 412941
+    assert 654496 < 2**20
+    assert 17338+15*(3999+21) < 79595
+    assert 301994*4000 > 17338+15*(4000+21)
+    assert 2**4000 >= 2**3901*4000
+    assert (2**4000-4000+1) > 2**3900*4001
+
+    # Consecutive lifts of one word have exactly this spacing at its cut.
+    for size in range(2, 11):
+        for seed in range(1, (1 << size)+1):
+            x, y, odd_power = seed, seed+(1 << size), 1
+            for cut in range(size):
+                assert y-x == odd_power << (size-cut)
+                assert x % 2 == y % 2
+                if x % 2:
+                    odd_power *= 3
+                    x, y = 3*x+1, 3*y+1
+                x, y = x//2, y//2
+            assert y-x == odd_power
+
 
 def check_repeat_descent():
     def remaining(x):
