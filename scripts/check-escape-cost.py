@@ -889,6 +889,30 @@ def check_periodic_cost():
     assert 3*37282+2*46408+36893 == 241555
     assert 18641*2651-9126*5415 == 1
 
+    # Return to the same winner band by balancing the unused groups.
+    forced_groups = 4+2378*8+1435*7
+    forced_odds = 8+2378*14+1435*12
+    assert (forced_groups, forced_odds) == (29073, 50520)
+    assert 2**(forced_groups+479) < base**forced_odds < 2**(forced_groups+480)
+    clocks = {}
+    for marker, distance, resets, twos in [('A', 36893, 10717, 4729),
+                                           ('B', 37282, 10830, 5005),
+                                           ('C', 46408, 13481, 11480)]:
+        assert round(distance*near) == round(distance*high_r) == resets
+        gap_size = distance-forced_groups
+        assert 0 < twos < gap_size
+        last = 0
+        for i in range(1, gap_size+1):
+            count = (i*twos+gap_size-1)//gap_size
+            assert count-last in (0, 1)
+            assert 0 <= count*gap_size-i*twos < gap_size
+            last = count
+        odd_count = forced_odds+gap_size+last
+        assert odd_count+resets == 2*distance
+        clocks[marker] = distance+odd_count
+    assert sum(clocks[c] for c in 'BBA') == 301994
+    assert sum(clocks[c] for c in 'BBCCBA') == 654496
+
 
 def check_repeat_descent():
     def remaining(x):
