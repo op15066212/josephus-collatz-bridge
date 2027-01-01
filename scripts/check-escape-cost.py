@@ -806,6 +806,59 @@ def check_periodic_cost():
             assert all(any(j % d == 0 for j in expected[8]) for d in range(1, 6))
             assert all(j % 6 for j in expected[8])
 
+    # First non-decrease for k=9124, n=2003. The mediant orders cuts;
+    # use actual rational powers, not the mediant, for the height test.
+    history, separation = 9124, 8*1238
+    ordered_cuts = sorted(((-i*num) % den, i) for i in range(history+1))
+    ordered_cuts.append((den, 0))
+    delta = separation*num % den
+    assert delta == 8
+    assert [(i, j) for (x, i), (y, j) in zip(ordered_cuts, ordered_cuts[1:])
+            if y-x > delta] == [(388, 8736)]
+
+    def cut_power(i):
+        ceiling = (i*num+den-1)//den
+        return base**ceiling / turn**i
+
+    scale = 10**12
+    low, high = 1124950890197, 1124991826979
+    assert int(scale*cut_power(388)) == low
+    assert int(scale*cut_power(8736+separation)) == high
+    past = '110'*4+block(7)*1140
+    bridge = block(7)*1238
+    need = len(bridge)+19
+    tape = past+bridge+(block(6)*(1+need//19))[:need]
+    assert len(tape) == 79583
+    modulus = 1 << len(tape)
+    u = root(tape)
+    residue = u.numerator*pow(u.denominator, -1, modulus) % modulus
+    assert residue.bit_length() == 79582
+    stair = 1
+    for i in range(6726):
+        start = residue+i*modulus
+        while stair <= 2*start:
+            stair = (3*stair+1)//2
+        phase = 3*start*scale//stair
+        if i < 6725:
+            assert phase < low-2 or phase > high+2
+        else:
+            assert phase == 1124975382605 and low+2 < phase < high-2
+
+    first = residue+6725*modulus
+    assert first.bit_length() == 79596 and first % 1000000007 == 910872943
+    assert first % 3 == 2
+    assert replay(first, tape) is not None
+    after_drop = replay(first, '110'*4+'0')
+    assert after_drop and after_drop < first
+    left = replay(first, past)
+    assert left and left.bit_length() == 79813
+    right = replay(left, bridge)
+    assert right and right.bit_length() == 80047
+    assert sum(depth(left, v) for v in pair_roots) == 27274
+    assert sum(depth(right, v) for v in pair_roots) == 27281
+    assert (4*right).bit_length() == 80049
+    assert turn**7*(15000+5)-5 < 3*15000+1
+
 
 def check_repeat_descent():
     def remaining(x):
