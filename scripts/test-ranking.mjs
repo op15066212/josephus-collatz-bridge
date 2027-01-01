@@ -167,7 +167,7 @@ try {
         score: node.querySelector('.score').innerText,
         axes: node.dataset.axes.split('/').map(Number),
       })));
-      assert.equal(cards.length, 52);
+      assert.equal(cards.length, 54);
       for (const [i, card] of cards.entries()) {
         const [a,b,c,d,e,f,g] = card.axes;
         assert.equal(card.score, [a+b+c+d+e+f+g, [b,c,a,d,e,f].join('')].join('.'));
@@ -217,6 +217,10 @@ try {
       await frame.locator('#reading .original').filter({hasText:'D00825'}).waitFor();
       await frame.locator('.prose').getByText('M52-SWAP', {exact:true}).first().waitFor();
       assert.match(await frame.locator('.prose').innerText(), /M52-BUDGET/);
+      for (const [key, entry] of [['D00826', 'M53-MIN'], ['D00827', 'M54-LOWER']]) {
+        await frame.evaluate(id => { location.hash = id; }, key);
+        await frame.locator('.prose').getByText(entry, {exact:true}).first().waitFor();
+      }
       // Check the wide numerical and prose tables in the bundled reader.
       for (const id of ['D00717', 'D00718', 'D00066']) {
         await frame.evaluate(key => { location.hash = key; }, id);

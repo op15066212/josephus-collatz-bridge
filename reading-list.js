@@ -709,5 +709,15 @@ window.publicDocs = {
     "title": "主题 #52：两条轨道首次相遇前，逆推关系能变号多少次？",
     "file": "docs/topics/topic-52.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-52.md"
+  },
+  "D00826": {
+    "title": "主题 #53：两条较小来路能否拥有完全相同的时钟差？",
+    "file": "docs/topics/topic-53.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-53.md"
+  },
+  "D00827": {
+    "title": "主题 #54：三条分支共用一段逆路，至少要备几种选择？",
+    "file": "docs/topics/topic-54.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-54.md"
   }
 };

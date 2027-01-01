@@ -21,7 +21,7 @@ def read(path: Path) -> str:
 
 
 def doc_id(topic: int) -> str:
-    return "D00825" if topic == 52 else f"D{86 + topic:05d}"
+    return f"D{773 + topic:05d}" if topic >= 52 else f"D{86 + topic:05d}"
 
 
 def check_local_links(path: Path, body: str) -> None:
@@ -39,7 +39,7 @@ def check_scores(register: str, ranking: str, index: str) -> None:
     rows = re.findall(
         r"^\| (\d+) \| \[#(\d+) (.*?)\]\(topics/topic-(\d+)\.md\) \| (\d+\.\d{6}) "
         r"\| ([0-4](?:/[0-4]){6}) \| ([\d–]+) \| ([^|]+) \|", register, re.M)
-    require(len(rows) == 52 and {int(r[1]) for r in rows} == set(range(1, 53)), "missing or duplicate topic")
+    require(len(rows) == 54 and {int(r[1]) for r in rows} == set(range(1, 55)), "missing or duplicate topic")
     axes = {n: tuple(map(int, raw.split("/"))) for _, n, _, _, _, raw, _, _ in rows}
     names = "少特设 保区别 跨域稳定 高压缩 可重复检验 可形式验证 可持续修正".split()
     def value(n: str, axis: int = -1, sign: int = 0) -> int:
@@ -155,7 +155,7 @@ def main() -> None:
         require(seen == dict(entries[n]), f"#{n}: article's registered results differ from register")
         pending += sum(seen.values())
         check_local_links(path, body)
-    require(len(all_keys) == 98 and pending == 3, "review registration and pending counts")
+    require(len(all_keys) == 108 and pending == 3, "review registration and pending counts")
     print(f"{len(titles)} topic articles; {len(all_keys)} registered entries "
           f"({pending} pending); all ranking and catalog links agree")
 
