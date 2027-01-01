@@ -583,6 +583,71 @@ def check_periodic_cost():
                 cycles.add(len(seen)-seen.index(state))
         assert cycles == set(range(1, size+size % 2))
 
+    # Output colors are distinct from internal states.
+    def least_cycle(r, n, colors):
+        for d in range(1, (n+1)*r+1):
+            g = d//gcd(d, r)
+            if g <= colors*(g//(n+1)):
+                return d
+        return None
+
+    for r in (1, 2, 3, 6, 9, 12, 27):
+        for n in range(1, 8):
+            assert least_cycle(r, n, n) is None
+            for colors in range(n+1, n+5):
+                d = least_cycle(r, n, colors)
+                assert d is not None
+                g = d//gcd(d, r)
+                quota = g//(n+1)
+                paint = {}
+                for start in range(gcd(d, r)):
+                    for j in range(g):
+                        paint[(start-j*r) % d] = (j*quota % g)//quota
+                assert len(paint) == d and max(paint.values()) < colors
+                if d % 2 == 0:
+                    paint[d] = paint[0]
+                assert all(c != paint[(i-j*r) % d] for i, c in paint.items()
+                           for j in range(1, n+1))
+    for r in (3, 9, 27):
+        assert least_cycle(r, 2, 3) == 3*r
+        assert least_cycle(r, 2, 4) == 4
+
+    # One integer rules out all initial states of this three-color machine.
+    # It uses the five-state bit transitions for k=4, r=3, n=2.
+    unit, switch = block(7)*3, block(6)*3
+    paint3 = (0, 1, 2, 0, 0)
+    def advance(state, bits):
+        for bit in bits:
+            state = (state-1) % 4 if bit == '0' else (state+3) % 5
+        return state
+
+    tape = ''
+    conflicts = []
+    for first in range(5):
+        state = advance(first, tape)
+        history = [(len(tape), paint3[state])]
+        for _ in range(6):
+            tape += unit
+            state = advance(state, unit)
+            matches = [i for i, c in history[-2:] if c == paint3[state]]
+            if matches:
+                conflicts.append((first, matches[-1], len(tape)))
+                tape += switch*12
+                break
+            history.append((len(tape), paint3[state]))
+    assert len(conflicts) == 5
+    anchors = [root(''.join(block(s) for s in seq)) for seq in product((6, 7), repeat=3)]
+    u = root(tape)
+    modulus = 1 << len(tape)
+    seed = modulus + (u.numerator*pow(u.denominator, -1, modulus)) % modulus
+    assert replay(seed, tape) is not None
+    for first, i, j in conflicts:
+        assert tape[i:j] in (unit, unit*2)
+        assert paint3[advance(first, tape[:i])] == paint3[advance(first, tape[:j])]
+        left, right = replay(seed, tape[:i]), replay(seed, tape[:j])
+        assert left and right
+        assert sum(depth(left, v)-depth(right, v) for v in anchors) < 0
+
 
 def check_repeat_descent():
     def remaining(x):
