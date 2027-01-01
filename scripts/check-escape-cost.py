@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import product
+from math import gcd
 
 if not __debug__:
     raise RuntimeError("Assertions must be enabled")
@@ -550,6 +551,37 @@ def check_periodic_cost():
             else:
                 assert delta < 0
                 assert depth(start, Fraction(end)) == depth(0, root(family[u])-root(family[v]))
+
+    # Read one parity bit at a time. Even k needs one extra state.
+    for r in (1, 2, 3, 6, 12):
+        for n in range(1, 9):
+            k = next(i for i in range(n+1, n*r+2) if i//gcd(i, r) > n)
+            size = k if k % 2 else k+1
+            for start in range(size):
+                for s in (6, 7, 8, 9):
+                    state = start
+                    for bit in block(s):
+                        if bit == '0':
+                            state = (state-1) % k
+                        else:
+                            state = (state+(size+1)//2) % size
+                    assert state == (start-1) % k
+                assert all((start-j*r) % k != start for j in range(1, n+1))
+
+    # Enumerate every pair of bit transitions, including non-permutations.
+    for size in range(1, 4):
+        cycles = set()
+        maps = list(product(range(size), repeat=size))
+        for pair in product(maps, repeat=2):
+            for start in range(size):
+                state = start
+                seen = []
+                while state not in seen:
+                    seen.append(state)
+                    for bit in block(7):
+                        state = pair[int(bit)][state]
+                cycles.add(len(seen)-seen.index(state))
+        assert cycles == set(range(1, size+size % 2))
 
 
 def check_repeat_descent():
