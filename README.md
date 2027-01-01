@@ -2,6 +2,8 @@
 
 [文档 D00001](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00001) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
+[#49 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 · 五筛交集](docs/topics/topic-40.md) · [#54 · 为什么需要读 2900 位](docs/topics/topic-54.md)
+
 [新增 #53 · 同差来源](docs/topics/topic-53.md) · [#54 · 六点逆路覆盖](docs/topics/topic-54.md) · [同尺重排与漏项核对](docs/ResearchRegister.md)
 
 [新专题 #52 · 任意次变号与首次相遇](docs/topics/topic-52.md) · [整数复算程序](scripts/check-signed-meetings.py)
@@ -82,7 +84,7 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 
-[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。保留前 52 题，新增两题后共 54 个主题，108 条登记含 3 条待证。按 AWM 七项评分严格降序。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜仅接纳经核定的新数学结论，目前空缺。
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。保留前 52 题，新增两题后共 54 个主题，111 条登记含 3 条待证。按 AWM 七项评分严格降序。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜仅接纳经核定的新数学结论，目前空缺。
 
 [主题文章目录](docs/topics/topic-index.md) 收录总榜 54 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 

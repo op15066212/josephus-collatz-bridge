@@ -215,10 +215,71 @@ def check_lower():
                 assert F(gap, n)-width > F(4, 15)
 
 
+def real_tree(u):
+    t = 8+3**26*u
+    start = 285880856066139+(t << 59)
+    cap = 93889110186159640+((3**16*t) << 42)
+    current = [(127677341234254434927+(u << 105), 0)]
+    for _ in range(1833):
+        children = []
+        for x, total in current:
+            if x % 3 == 0:
+                continue
+            p = 3-x % 3
+            value = x << p
+            while value <= cap:
+                if value > 3*start:
+                    children.append((value//3, total+p))
+                p += 2
+                value *= 4
+        current = children
+    face = sorted(x for x, total in current if total == 2901)
+    assert tuple(x-face[0] for x in face) == OFFSETS
+    assert all(total >= 2901 for _, total in current)
+    hits = [(2*x-1)//3 for x in face if x % 3 == 2 and 2*x <= cap and 2*x <= 3*start]
+    assert len(hits) == 2
+    return face[0], hits[1]-hits[0]
+
+
+def first_clock():
+    word = []
+    a, b = 2**46, 3**26
+    for _ in range(1833):
+        p = 1 if 2*a > 3*b else 3
+        word.append(p)
+        a <<= p
+        b *= 3
+    word[17:19] = word[17:19][::-1]
+    word[-304:] = witness()
+    modulus = 3**1833
+    origin = 127677341234254434927
+    minima = []
+    orders = set()
+    for prefix in ([1, 1, 3], [1, 2, 2], [2, 1, 2]):
+        word[:9] = prefix+[1]*6
+        assert sum(word) == 2901
+        c = intercept(word)
+        u = ((c-(origin << 2901))*pow(2, -3006, modulus)) % modulus
+        z, rem = divmod(((origin+(u << 105)) << 2901)-c, modulus)
+        assert rem == 0
+        row = []
+        for r in range(3):
+            y, distance = real_tree(u+r*modulus)
+            assert y == z+(r << 3006)
+            row.append(distance)
+        assert sorted(row) == [4, 8, 12]
+        orders.add(tuple(row))
+        minima.append(z)
+    assert len(orders) == 3
+    assert (minima[1]-minima[2]) % 2**2900 == 2**2899
+    print('Nine integer trees and three orders OK')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run without -O')
     check_resets()
     check_words()
     check_lower()
+    first_clock()
     print('Six offsets, resets, common rotations and short-tail obstructions OK')
