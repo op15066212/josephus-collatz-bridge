@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>数学成果总榜 · 约瑟夫与考拉兹</title>
   <meta name="description" content="一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？ 研究愿景 · 我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。">
-  <link rel="stylesheet" href="ranking.css">
+  <link rel="stylesheet" href="ranking.css?v=survivor-route">
   <link rel="stylesheet" href="reader.css">
   <script defer src="reading-list.js?v=8c3d754c481287ee"></script>
-  <script defer src="reader.js?v=5782e92f449bd0d1" data-body="reading-body.js?v=add8a24125d1a622"></script>
+  <script defer src="reader.js?v=5782e92f449bd0d1" data-body="reading-body.js?v=5f0d80b9ba91065a"></script>
   <script defer src="ranking.js"></script>
 </head>
 <body>
@@ -25,6 +25,28 @@
       <p><strong>我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。</strong></p>
       <div class="eyebrow">研究追问</div>
       <p><strong>简单规则如何产生复杂世界，而复杂世界又为什么无法任意逃离自身的结构。</strong></p>
+      <section id="mainline" aria-labelledby="mainline-title">
+        <h2 id="mainline-title">当前主线的问题</h2>
+        <p><strong>一个世界为了永远逃离自身已经形成的结构，可能必须不断增加某种代价；而它自身的生成规则，又限制了它能够承担的代价。</strong></p>
+        <p>原路线最有创造力的部分，在于 #49、#4、#28 三者之间的相互制约。</p>
+        <p>假设存在永久幸存者，它必须满足的这些必要条件，能否同时成立？</p>
+        <div class="capacity-map">
+          <p>假设存在永久幸存者<br>↓<br>必须避免已知结构</p>
+          <div class="paths">
+            <p><a href="#D00090">#4 避免较小来源合流</a><br>限制可用的轨道</p>
+            <p><a href="#D00114">#28 维持足够的信息复杂度</a><br>要求产生更多不同记录</p>
+          </div>
+          <p>↓<br><a href="#D00135">#49 共同相位世界</a><br>将两种要求放到同一结构中</p>
+          <p><strong>可用的结构容量够不够容纳必须产生的信息复杂度？</strong></p>
+          <div class="paths">
+            <p><strong>不够</strong> → 产生矛盾<br>排除一类轨道</p>
+            <p><strong>足够</strong> → 仍然相容<br>寻找新的幸存结构</p>
+          </div>
+        </div>
+        <p><strong>为了逃离而必须保留的可能性，是否超过了为了逃离而实际能够保留的可能性？</strong></p>
+        <p><a href="#D00008">永久幸存者的容量矛盾猜想 · 三条研究路线与证据</a></p>
+        <p>仍待证明。对同一条假设无界的最小反例轨道，固定尾部和长度 n，比较同一种联合记录的需求下界与容量上界。容量足够时，还要检验同一个正整数起点能否实现所有长度。最终进入非平凡周期的情形另查。</p>
+      </section>
       <section id="conjecture">
           <h2>我最看好的方向</h2>
           <p class="eyebrow">研究猜想 · 未证明</p>
@@ -47,11 +69,17 @@
       <p>7 个研究方向，<b>54</b> 个主题。按双域协同 2.0 评估。核心问题占 60 分，AWM 七项证据占 40 分。</p>
       <p class="note">考拉兹和强哥德巴赫猜想仍未解决。原创榜暂空，文献待核与已知结论分列。</p>
     </div>
+    <div class="route-media">
+      <figure>
+        <a href="assets/survivor-route.png"><img src="assets/survivor-route.png" width="916" height="1086" alt="原路线图：从共同相位世界分出最小反例与记录复杂度两条线，汇合后检验永久幸存者的必要条件。"></a>
+        <figcaption><a href="assets/survivor-route.png">放大查看原路线截图</a></figcaption>
+      </figure>
     <a class="diagram" href="experiment.html"><svg viewBox="0 0 300 132" role="img" aria-label="从 7 出发，峰值 52，第 11 步首次降至 5，第 16 步到 1">
       <path d="M12 21H284M12 57H284M12 94H284" stroke="currentColor" stroke-dasharray="2 5" opacity=".32"/>
       <polyline points="12,93.8 29,69.8 46,87.4 63,50.6 80,77.8 97,21.8 114,63.4 131,84.2 148,41.0 165,73.0 182,89.0 199,97.0 216,79.4 233,92.2 250,98.6 267,101.8 284,103.4" fill="none" stroke="currentColor" stroke-width="2.1"/>
       <circle cx="12" cy="93.8" r="4" fill="#bb4e24"/><circle cx="29" cy="69.8" r="2.25" fill="currentColor"/><circle cx="46" cy="87.4" r="2.25" fill="currentColor"/><circle cx="63" cy="50.6" r="2.25" fill="currentColor"/><circle cx="80" cy="77.8" r="2.25" fill="currentColor"/><circle cx="97" cy="21.8" r="4" fill="#bb4e24"/><circle cx="114" cy="63.4" r="2.25" fill="currentColor"/><circle cx="131" cy="84.2" r="2.25" fill="currentColor"/><circle cx="148" cy="41.0" r="2.25" fill="currentColor"/><circle cx="165" cy="73.0" r="2.25" fill="currentColor"/><circle cx="182" cy="89.0" r="2.25" fill="currentColor"/><circle cx="199" cy="97.0" r="4" fill="#bb4e24"/><circle cx="216" cy="79.4" r="2.25" fill="currentColor"/><circle cx="233" cy="92.2" r="2.25" fill="currentColor"/><circle cx="250" cy="98.6" r="2.25" fill="currentColor"/><circle cx="267" cy="101.8" r="2.25" fill="currentColor"/><circle cx="284" cy="103.4" r="4" fill="#bb4e24"/>
       <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
+    </div>
   </div>
   <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-28">#28 全起点记录</a><a href="#topic-41">#41 越界门槛</a><a href="#topic-46">#46 重叠禁块</a><a href="#topic-45">#45 跨指数求和</a></div>
   <details class="rules" id="rules"><summary>怎样排名？</summary>
