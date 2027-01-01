@@ -348,6 +348,64 @@ def check_peaks():
     assert small == {7, 9, 11, 17} and units[83501] == 297
 
 
+def check_conditional_futures():
+    # Count actual continuations and compare with arithmetic classes.
+    winners = [0, 0]
+    def future(x, length):
+        bits = []
+        for _ in range(length):
+            bits.append(x % 2)
+            x = (3*x+1)//2 if x % 2 else x//2
+        return tuple(bits)
+
+    for seed in (27, 73, 97, 207, 323, 615, 703, 871):
+        x, seen, tape, ends = seed, set(), [], []
+        while x not in seen:
+            seen.add(x)
+            a = 0
+            while x % 2:
+                a += 1
+                x = (3*x+1)//2
+            x //= 2
+            while len(winners) <= x:
+                winners.append((winners[-1]+3) % len(winners))
+            tape.append((int(3*winners[x] < x), a))
+            ends.append(x)
+        for k in range(1, 5):
+            groups = defaultdict(list)
+            for i in range(k, len(tape)+1):
+                groups[tuple(tape[i-k:i])].append(ends[i-1])
+            for key, ys in groups.items():
+                if len(ys) < 2:
+                    continue
+                scale = 3**sum(a for _, a in key)
+                assert all((y-ys[0]) % scale == 0 for y in ys)
+                for h in range(1, 10):
+                    expected = len({future(y, h) for y in ys})
+                    assert expected == len({((y-ys[0])//scale) % (1 << h) for y in ys})
+                    if scale > 1:
+                        ranks = [y-y//3 for y in ys]
+                        assert all(r+(r-1)//2 == y for r, y in zip(ranks, ys))
+                        assert expected == len({((r-ranks[0])//(2*scale//3)) % (1 << h)
+                                                for r in ranks})
+            if seed == 27 and k == 1:
+                ys = groups[((0, 1),)]
+                assert ys == [91, 334, 433, 325, 46]
+                assert [y & 37 for y in ys] == [1, 4, 33, 5, 36]
+                assert 334 % 32 == 46 % 32 and 334 % 64 != 46 % 64
+                states = []
+                y = ys[0]
+                while y not in states:
+                    states.append(y)
+                    y = (3*y+1)//2 if y % 2 else y//2
+                assert set(ys) <= set(states) and len(states) == 60
+                assert states[-2:] == [2, 1] and y == 2
+                assert states[:3] == [91, 137, 206]
+                assert [z & 37 for z in states[:3]] == [1, 1, 4]
+                assert len({future(z, 16) for z in states}) == 60
+                assert [len({future(y, h) for y in ys}) for h in range(1, 7)] == [2, 3, 4, 4, 4, 5]
+
+
 def check_joint():
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
@@ -462,6 +520,7 @@ if __name__ == "__main__":
     check_forest()
     check_peaks()
     check_joint()
+    check_conditional_futures()
     check_pairs()
     check_ranks()
     print("Root boundaries, fork injection, forest weights, peak multiplicities and joint records verified")
