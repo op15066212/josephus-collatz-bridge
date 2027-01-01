@@ -4,6 +4,7 @@ Machine and word definitions: google-deepmind/cryptids, artifacts/a6/PROOF.md
 at b4d84c3c5a9561a5b5eaac611262014a367e8446. Independent literal simulation.
 """
 from bisect import bisect_right
+from pathlib import Path
 
 if not __debug__:
     raise RuntimeError("Assertions required")
@@ -48,10 +49,13 @@ def merge(parts):
     while True:
         start = expected
         net = low = high = length = first = 0
+        counts = {}
         while True:
-            entry, exit_event, delta, lo, hi, ticks, when = parts[i][cursor[i]]
+            entry, exit_event, delta, lo, hi, ticks, when, bins = parts[i][cursor[i]]
             cursor[i] += 1
             assert entry == expected
+            for j, count in bins.items():
+                counts[net+j] = counts.get(net+j, 0) + count
             low = min(low, net+lo)
             if net+hi > high:
                 high = net+hi
@@ -67,7 +71,7 @@ def merge(parts):
                 break
             expected = (direction, state)
             i = j
-        result.append((start, exit_event, net, low, high, length, first))
+        result.append((start, exit_event, net, low, high, length, first, counts))
         if cursor == list(map(len, parts)):
             return result
         assert exit_event is not None
@@ -119,9 +123,13 @@ def verify(n, size):
     entry = None
     net = lo = hi = ticks = first = 0
     baseline = len(ones)
+    local, direct = {}, {}
     earliest = None
     for elapsed in range(1, duration+1):
         before = head in ones
+        delta = len(ones)-baseline
+        direct[delta] = direct.get(delta, 0)+1
+        local[net] = local.get(net, 0)+1
         rule = RULE[state][before]
         assert rule is not None
         bit, move, state = rule
@@ -145,7 +153,8 @@ def verify(n, size):
         if dest != segment:
             i = min(segment, dest)
             event = (move, state)
-            visits[segment].append((entry, event, net, lo, hi, ticks, first))
+            visits[segment].append((entry, event, net, lo, hi, ticks, first, local))
+            local = {}
             entry = event
             net = lo = hi = ticks = first = 0
             records[i].append((move, state))
@@ -170,9 +179,9 @@ def verify(n, size):
     assert high == [301, 5, 5, 3, 5, 5, 328]
     assert sum(low[::2]) + min(low[1::2]) == -26
     assert sum(high[::2]) + max(high[1::2]) == 644
-    visits[6].append((entry, None, net, lo, hi, ticks, first))
+    visits[6].append((entry, None, net, lo, hi, ticks, first, local))
     assert list(map(len, visits)) == [99, 198, 195, 192, 192, 192, 97]
-    assert merge(visits) == [(None, None, 308, 0, 310, duration, earliest)]
+    assert merge(visits) == [(None, None, 308, 0, 310, duration, earliest, direct)]
     print(n, size, duration, earliest)
     return visits
 
@@ -194,7 +203,7 @@ def check_powers(visits):
         parts += [visits[3]]*(1+m) + visits[4:5]
         parts += [visits[5]]*(1+k) + visits[6:]
         [row] = merge(parts)
-        assert row == (None, None, 308, 0, 310,
+        assert row[:7] == (None, None, 308, 0, 310,
                        1162362 + 119808*k + 384*m, 1131649 + 116752*k + 370*m)
         return row
 
@@ -202,6 +211,50 @@ def check_powers(visits):
         for m in range(2):
             joined(k, m)
     return joined
+
+
+def check_occupations(visits, joined):
+    # Signed differences: Counter subtraction would discard negative entries.
+    def diff(a, b):
+        assert [r[:3] for r in a] == [r[:3] for r in b]
+        return [{j: x[7].get(j, 0) - y[7].get(j, 0)
+                 for j in x[7].keys() | y[7].keys()
+                 if x[7].get(j, 0) != y[7].get(j, 0)}
+                for x, y in zip(a, b)]
+
+    for block in visits[1::2]:
+        twice = merge([block, block])
+        thrice = merge([twice, block])
+        assert diff(thrice, twice) == diff(twice, block)
+
+    base = joined(0, 0)[7]
+    x, y = joined(1, 0)[7], joined(0, 1)[7]
+    assert set(base) == set(x) == set(y) == set(range(311))
+    rows = [(base[j], x[j]-base[j], y[j]-base[j]) for j in range(311)]
+    assert all(r > 0 and a >= 0 and b >= 0 for r, a, b in rows)
+    assert [sum(col) for col in zip(*rows)] == [1162362, 119808, 384]
+    assert rows[0] == (8, 0, 0) and rows[310] == (1510, 150, 1)
+    rare = [r for r, a, b in rows if not a and not b]
+    assert len(rare) == sum(a == 0 for _, a, _ in rows) == 115
+    assert sum(rare) == 18686
+    data = 'increment,base,n_slope,N_slope\n' + ''.join(
+        f'{i},{r},{a},{b}\n' for i, (r, a, b) in enumerate(rows))
+    assert Path(__file__).with_name('a6-occupation.csv').read_text(encoding='ascii') == data
+
+    # Absolute ink, grouped by the 308-unit baseline increment.
+    slopes = [a for _, a, _ in rows[:308]]
+    for j in range(3):
+        slopes[j] += rows[308+j][1]
+    assert sum(a == 0 for a in slopes) == 112
+    assert slopes[:154] == slopes[154:]
+    assert [j for j, a in enumerate(slopes) if a == max(slopes)] == [93, 247]
+    assert max(slopes) == 988
+    assert rows[3] == (48, 0, 0)
+    assert rows[154] == (8748, 924, 2)
+    assert rows[0][0] + rows[308][0] - rows[308][1] == 8380
+    assert rows[308] == (9296, 924, 4)
+    print('311 exact bins, 115 zero-frequency offsets, absolute slope period 154')
+    return rows
 
 
 def wrong_state():
@@ -225,7 +278,12 @@ def wrong_state():
 if __name__ == '__main__':
     assert 384*791761176 + 167034 + 119808*8 == 304037417082
     assert 7296 + 112512 == 2*59904 == 119808
-    joined = check_powers(verify(8, 96))
+    visits = verify(8, 96)
+    joined = check_powers(visits)
+    rows = check_occupations(visits, joined)
     for n, size in [(11, 117), (16, 103)]:
-        assert merge(verify(n, size)) == [joined(n-8, size-96)]
+        [actual] = merge(verify(n, size))
+        assert actual == joined(n-8, size-96)
+        assert actual[7] == {j: r + (n-8)*a + (size-96)*b
+                             for j, (r, a, b) in enumerate(rows)}
     wrong_state()
