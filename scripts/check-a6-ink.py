@@ -24,6 +24,11 @@ P = X*8 + Y*10 + Z
 Q = X*36 + Y*17 + Z + X*91 + Y*38 + Z + X*15 + Y*93 + Z
 
 
+# Repeated block, skipped copies on the left, first mismatch after exit.
+ENTRY_SIZE = 791761176
+SCANS = ((P, 1, 61), (X, 4, 10), (Q, 1, 883))
+
+
 def configuration(n, size):
     u = X + Y + Z + X*8 + Z + X*5 + Y*11 + Z
     tail = Y*9 + Z + X*21 + Y*41 + Z + X*15 + Y*93 + Z
@@ -135,20 +140,73 @@ def check_insertions(visits, words):
             assert any(shifted[k:]+shifted[:k] == b for k in range(1, len(a)))
 
 
+def check_delay(tape, end, p, delay):
+    state, ink = 'C', 0
+    values = [ink]
+    for x in range(end-1, end-p-delay-1, -1):
+        old = int(x in tape)
+        bit, direction, state = RULE[state][old]
+        assert direction == -1
+        ink += bit-old
+        values.append(ink)
+        if x == end-p:
+            assert (state, ink) == ('C', 0)
+    assert values[:-1] == [values[j % p] for j in range(p+delay)]
+    assert values[-1] != values[delay % p]
+
+
+def entry_cost(p, delay, count, labels, limit):
+    """Worst readings and sum over uniform entrance candidates, excluding division."""
+    excess = count - labels*limit
+    if excess <= 0:
+        return 0, 0
+    total = (excess+limit)*(p+delay+1) + p*(excess-1)*(excess+2*limit)//2
+    return p*excess+delay+1, total
+
+
+def check_entry_cost():
+    from itertools import product
+
+    word, _, delay = SCANS[1]
+    width = len(word)
+    # Exhaust all assignments on small marker traces. At time t all unmarked
+    # candidates with the same label still agree, while marked ones are unique.
+    for count in range(1, 8):
+        for labels in range(1, 4):
+            for limit in range(1, 4):
+                expected = entry_cost(width, delay, count, labels, limit)
+                attainable = False
+                for tags in product(range(labels), repeat=count):
+                    times = []
+                    for i, tag in enumerate(tags):
+                        for j in range(i+2):
+                            if j > i or tags[j:].count(tag) <= limit:
+                                times.append(width*j + delay + 1 if j else 0)
+                                break
+                    actual = max(times), sum(times)
+                    assert all(a >= b for a, b in zip(actual, expected))
+                    attainable |= actual == expected
+                assert attainable
+    assert entry_cost(width, delay, ENTRY_SIZE-96+1, 1, 1)[0] == 1583522171
+
+
 def verify(n, size):
     head, ones, starts = configuration(n, size)
     final_head, final_ones, ends = configuration(n+1, size)
-    blocks = (P, X, Q)
     copies = (n, size, n)
     cuts = []
-    for a, b, word, offset, count, shift in zip(
-            starts, ends, blocks, (1, 4, 1), copies, (-102, -64, -64)):
+    for a, b, (word, offset, delay), count, shift in zip(
+            starts, ends, SCANS, copies, (-102, -64, -64)):
         width = len(word)
         lo = a + offset*width
         hi = lo + width
         assert b-a == shift and b <= lo < hi <= b + (count + (word != X))*width
         assert a <= lo < hi <= a + count*width
         cuts.extend((lo, hi))
+        # First arrival from the right: these cells are still untouched.
+        left_limit = (-363-102*n, starts[1]-len(P), starts[1]+size*len(X))[len(cuts)//2-1]
+        assert lo-delay >= left_limit
+        check_delay(ones, hi, width, delay)
     assert sorted(set(cuts)) == cuts and min(head, final_head) >= cuts[-1]
     records = [[] for _ in cuts]
     steps = [0]*7
@@ -230,7 +288,8 @@ def verify(n, size):
     assert steps[1::2] == [7296, 384, 112512]
     assert turns[1::2] == [70, 0, 64]
     # First sweep enters each untouched copy from the right in C.
-    for i, width in ((1, 38), (3, 2), (5, 586)):
+    for i, (word, _, _) in zip((1, 3, 5), SCANS, strict=True):
+        width = len(word)
         enter, leave, change, _, _, sweep_ticks, _, _ = visits[i][0]
         assert enter == leave == (-1, 'C') and sweep_ticks == width and change == 0
     assert low == [-1, -5, -17, -1, -3, -3, 0]
@@ -393,8 +452,9 @@ def wrong_state():
 
 
 if __name__ == '__main__':
-    assert 384*791761176 + 167034 + 119808*8 == 304037417082
+    assert 384*ENTRY_SIZE + 167034 + 119808*8 == 304037417082
     assert 7296 + 112512 == 2*59904 == 119808
+    check_entry_cost()
     visits = verify(8, 96)
     joined = check_powers(visits)
     rows = check_occupations(visits, joined)
