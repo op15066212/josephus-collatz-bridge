@@ -1,4 +1,4 @@
-"""Finite checks for M04-FOREST, M04-PEAK and M28-JOINT and M49-SEAT-58. Run without -O."""
+"""Finite checks for M04-FOREST, M04-PEAK and M28-JOINT, M39 periodic costs and M49-SEAT-58. Run without -O."""
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import product
@@ -406,6 +406,69 @@ def check_conditional_futures():
                 assert [len({future(y, h) for y in ys}) for h in range(1, 7)] == [2, 3, 4, 4, 4, 5]
 
 
+def check_periodic_cost():
+    """Count distinct start phases and test the last endpoint without padding."""
+    def root(word):
+        a, c, d = 1, 0, 1
+        for bit in word:
+            if bit == '1':
+                a, c = 3*a, 3*c+d
+            d *= 2
+        assert a > d
+        return Fraction(-c, a-d)
+
+    def depth(x, u):
+        v = x*u.denominator-u.numerator
+        return (v & -v).bit_length()-1
+
+    def block(s):
+        return '0'+'110'*s
+
+    for r in range(1, 6):
+        sets = [set(), set(), set()]
+        for seq in product((6, 7), repeat=r):
+            word = ''.join(map(block, seq))
+            for j in range(len(word)):
+                u = root(word[j:]+word[:j])
+                sets[2].add(u)
+                if word[j-1] == '0':
+                    sets[1].add(u)
+                if j == 0:
+                    sets[0].add(u)
+        assert list(map(len, sets)) == [2**r, 15*2**(r-1), 41*2**(r-1)]
+
+    words = [block(s) for s in range(6, 13)]
+    roots = [root(w) for w in words]
+    assert len(set(roots)) == len(words)
+    # The endpoint can enter a different block. Test the low-bit label.
+    length = 1+max(depth(0, u-v) for i, u in enumerate(roots) for v in roots[:i])
+    for w, u in zip(words, roots):
+        for n in (1, 2, 5):
+            t = n*len(w)
+            m = 1 << t
+            first = u.numerator*pow(u.denominator, -1, m) % m
+            for k in (1, 2, 7):
+                x = first+k*m
+                y = x
+                for bit in w*n:
+                    assert y % 2 == int(bit)
+                    y = (3*y+1)//2 if y % 2 else y//2
+                assert y > x and depth(x, u) == t+depth(y, u)
+                if (x-y) % (1 << length) == 0:
+                    assert sum(depth(x, v)-depth(y, v) for v in roots) == t
+
+    x = 5182050827905794038
+    y = x
+    for bit in words[0]:
+        assert y % 2 == int(bit)
+        y = (3*y+1)//2 if y % 2 else y//2
+    assert y == 5252750919405142006
+    assert depth(0, roots[0]-roots[1]) == 19
+    assert [depth(x, v) for v in roots[:2]] == [38, 19]
+    assert [depth(y, v) for v in roots[:2]] == [19, 44]
+    assert (x-y) % (1 << 20)
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -578,6 +641,7 @@ if __name__ == "__main__":
     check_peaks()
     check_joint()
     check_repeat_descent()
+    check_periodic_cost()
     check_conditional_futures()
     check_pairs()
     check_ranks()
