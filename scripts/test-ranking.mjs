@@ -154,6 +154,7 @@ try {
       const hero = await frame.locator('#vision').innerText();
       assert.ok(hero.includes(question) && hero.includes('研究愿景') && hero.includes(vision));
       const conjecture = frame.locator('#vision #conjecture');
+      assert.equal(await conjecture.locator('h2').innerText(), '我最看好的方向');
       assert.equal(await conjecture.locator('li').count(), 4);
       assert.ok((await conjecture.innerText()).includes('研究猜想 · 未证明'));
       assert.equal(await conjecture.locator('strong').innerText(), '在适当条件下，永久逃离所需的代价可以转移，却不能同时消除。');
