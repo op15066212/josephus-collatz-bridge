@@ -362,12 +362,42 @@ def deep_bound(words, labels, limit):
 
 
 def check_integer_windows():
-    def history(x, depth):
-        bits = []
+    def orbit(x, depth):
+        yield x
         for _ in range(depth):
-            bits.append(str(x % 2))
             x = x//2 if x % 2 == 0 else (3*x+1)//2
-        return ''.join(bits)
+            yield x
+
+    def history(x, depth):
+        return ''.join(str(y % 2) for y in orbit(x, depth-1))
+
+    # Exhaust short templates, including nonprimitive words for peak bounds.
+    from itertools import product
+    for period in range(1, 6):
+        for block in product((0, 1), repeat=period):
+            for length in (3*period, 5*period+1, 9*period+2):
+                bits = [block[i % period] ^ int(i == length) for i in range(length+1)]
+                start = 0
+                for i, bit in enumerate(bits):
+                    if list(orbit(start, i))[-1] % 2 != bit:
+                        start += 1 << i
+                start = start or 1 << (length+1)
+                xs = list(orbit(start, length))
+                assert [x % 2 for x in xs] == bits
+                assert all(a < b for a, b in zip(xs, orbit(start+(1 << (length+1)), length)))
+                diff = xs[period]-xs[0]
+                assert abs(diff) % (1 << (length-period+1)) == 1 << (length-period)
+                envelope = 0
+                for j, value in enumerate(xs):
+                    scale = (1 << (length-j))*3**sum(bits[:j])
+                    assert scale <= value*(1 << (2*period)) and value < 3*scale
+                    envelope = max(envelope, scale)
+                    peak = max(xs[:j+1])
+                    assert envelope <= peak*(1 << (2*period)) and peak < 3*envelope
+                    if j >= period:
+                        edge = xs[j-period+1:j+1] if diff > 0 else xs[:period]
+                        assert peak == max(edge)
+                        assert (value-xs[j-period])*(1 << (j-period)) == diff*3**sum(bits[:j-period])
 
     for k in (0, 1, 3, 11, 35):
         sparse = [history(x, k+3) for x in (1, 2, 2**(k+2), 2**(k+3))]

@@ -382,6 +382,30 @@ M=1 总能达到 Kraft 下界。M>1 时恰在 pM 整除 n 时达到，因为相�
 
 取 x₀=2^L+1。与从 1 出发的循环相比，奇偶恰好相同 L 位，因此可取 p=2、重复块 10。第 i≤L 步与循环的差是 2^(L−i)·3^⌈i/2⌉，每两步缩为原来的 3/4，最高点是 x₁=3·2^(L−1)+2。对充分大的 X 取 L=1+⌊log₂((X−2)/3)⌋，便得到开头的下界。例如 n=4、M=1 时 S=4L−6。L=5 从 33 开始，连续四个候选为 33、50、25、38，分别要读 4、3、4、3 位。这一族只借用已知循环的有限奇偶前缀，未断言整族都收敛。
 
+**把限高范围延长，能换来多少辨识时间？** 固定上面的原始块 w，长 p，奇步比例为 ρ。仍要求第 L 位首次偏离。对 0≤r≤L，记 Xᵣ(L) 为所有合格正起点中，从第 0 到第 r 个状态的最小峰值。取 r=n−1 就只限制候选，取 r=L 就限制整个观察段。记 Aⱼ 为前 j 位中 1 的个数。令
+
+    Eᵣ = max_{0≤j≤r} 2^(L−j)·3^Aⱼ。
+
+则 Eᵣ/2^(2p) ≤ Xᵣ(L) < 3Eᵣ。这个估计保留奇步出现的先后顺序。
+
+**证明。** 指定到第 L 位共 L+1 位奇偶，恰好确定模 2^(L+1) 的一个余类。取最小正代表 x₀，所有合格起点在每一步都按原大小排列，所以它同时给出所有 r 的最小峰值。由上面的差值下界和 xₚ≤2^p x₀ 得 x₀≥2^(L−2p)。展开每步递推得
+
+    2^j xⱼ / 3^Aⱼ = x₀ + Σ_{0≤i<j 且第 i 位为 1} 2^i / 3^Aᵢ₊₁。
+
+加项非负，总和小于 2^j。代入 x₀≤2^(L+1) 得两边估计。对 0≤j≤L−p，差 xⱼ₊ₚ−xⱼ 等于 (xₚ−x₀)·3^Aⱼ/2^j，故符号不变。若为正，峰必在最后 p 个状态中；若为负，峰必在最前 p 个状态中。区间短于 p 就查全段。
+
+**首项的分界。** 固定块时 Aⱼ=ρj+O(p)，故
+
+    log₂ Xᵣ(L) = L + r·max(0,ρ log₂ 3−1) + O(p)。
+
+若限到 r=max(n−1,⌊αL⌋)，固定 0≤α≤1，在预算 X 下，这一类窗口可达到的最大总读数为
+
+    n log₂ X / [1+α·max(0,ρ log₂ 3−1)] + O_{w,n,M}(1)。
+
+上界由上式反推 L。反向把 log₂ X 除以分母，减去足够大的固定常数再取整，所得 L 的最小代表就符合预算，无需假设最小峰随 L 单调。全奇块的整段峰为 3^L−1（最小起点 2^L−1），严格交替块的峰只有 2^L 同阶。只有 ρ>log₃2 时，扩大限高比例才改变首项。这里每个 L 可以另选起点，不能把这些有限窗口拼成同一条无限轨道，也不能将固定块的有界误差直接推广到周期随 L 增长的情形。
+
+[重复奇偶块与初值高度的相关研究](https://github.com/stgoa/collatz/blob/main/areas/convergence/results/powered-parity-blocks-force-nearly-full-seed-height.md)另讨论多段拼接及其假设。这里用单块后的指定偏离和整数递推，不依赖其条件性结论。按 repeated parity blocks、maximum excursion 和 minimum representative 查重，未确认限高比例公式的优先权。沿用 `check_integer_windows` 检验短块的所有限高截点，未作 Lean 认证。
+
 上述计算沿用奇偶余类双射和公共前缀计数。按 periodic parity words、Collatz cycle shadowing、shortest unique prefix、suffix trie 反查，未核实这个名单费用公式的优先权。程序在 `check_integer_windows` 中用实际轨道与 `prefix_cost` 复核，未作 Lean 形式化。
 
 **查重与边界。** 有限树的分解、标签重命名与[树上背包的逐子树合并](https://arxiv.org/abs/1807.04942)是方法近邻。这里要保留每个子树可自行选择交出哪些人、同一批标签可跨分支复用这两个条件。按 trie、weight classes、prefix、list decoding、side information 与 tree knapsack 反查，未找到同一停止模型下的计数向量公式。若有相同递推或可直接套用的一般定理，改列已有或直接应用。另按 prefix tree、side information、list size、weighted stopping time 检索，未确认同一停止条件下满组递推及两分支反例的优先权。 [Bunte 与 Lapidoth](https://arxiv.org/abs/1312.3735)研究固定描述下要执行的同组任务数。这里另有逐步观察和零错名单停止条件。另按 first deviation、sequential identification、fixed labels、weighted stopping time 反查，未检出相同的专属组归并与时间上限公式。若已有等价的嵌套候选分组定理，将这里的应用与一般结论分列。补查 nonuniform prior、list size、prefix observation、deadline 与 A6，未核实上述逐时判据的优先权。 [上版定位界](https://github.com/op15066212/josephus-collatz-bridge/commit/c8798aabd5196bec1bc2ab74759867f6f8cbd9b0)给出重复入口下界与共同首越上界。相同前缀形成候选组是经典思路，参见[后缀数组与最长公共前缀](https://www.rahmannlab.de/lehre/alsa21/02-2-suffixarrays.pdf)。按机码、92633、首扫、旁信息与首次偏离反查，未找到同机三处延迟与该观察模型下的同范围公式。若已有等价的扫描表或逐时最优编码结论，则按覆盖范围改列已有或直接推论，未认定首创。
