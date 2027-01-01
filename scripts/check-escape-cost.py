@@ -406,6 +406,63 @@ def check_conditional_futures():
                 assert [len({future(y, h) for y in ys}) for h in range(1, 7)] == [2, 3, 4, 4, 4, 5]
 
 
+def check_repeat_descent():
+    def remaining(x):
+        z = x+5
+        return ((z & -z).bit_length()-1)//3
+
+    def step(x):
+        return (3*x+1)//2 if x % 2 else x//2
+
+    for x in range(1, 4097):
+        assert (remaining(x) > 0) == (x % 8 == 3)
+        if remaining(x):
+            y = step(step(step(x)))
+            assert x < y and 8*(y+5) == 9*(x+5)
+            assert remaining(y) == remaining(x)-1
+    for n in (1, 2, 3, 8, 21, 60):
+        x = 8**n-5
+        last = {}
+        for i in range(n+1):
+            assert x == 9**i * 8**(n-i)-5
+            assert remaining(x) == n-i
+            for b in range(1, 9):
+                value, tag = divmod(remaining(x), b)
+                assert value < last.get((b, tag), n//b+1)
+                last[b, tag] = value
+            if i < n:
+                x = step(step(step(x)))
+                rank = x-x//3
+                assert x % 3 == 1 and rank+(rank-1)//2 == x
+    assert step(4) == 2 and remaining(4) == remaining(2) == 0
+
+    # Independently lift the prescribed bits, then replay the actual integers.
+    for s in (6, 7, 10, 16):
+        block = '0'+'110'*s
+        x = y = 0
+        odd_factor = 1
+        for j, bit in enumerate(block*12):
+            if y % 2 != int(bit):
+                x += 1 << j
+                y += odd_factor
+            if y % 2:
+                odd_factor *= 3
+            y = step(y)
+        snapshot = None
+        for _ in range(10):
+            values = (x, x+5, x+10, x*x+2*x-3)
+            current = tuple(v & -v for v in values)
+            if snapshot is None:
+                snapshot = current
+            assert snapshot == current
+            start = x
+            for bit in block:
+                assert x % 2 == int(bit)
+                x = step(x)
+            assert x > start and x % 3 == 1
+            assert 2*8**s*x == 9**s*start+10*(9**s-8**s)
+
+
 def check_joint():
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
@@ -520,6 +577,7 @@ if __name__ == "__main__":
     check_forest()
     check_peaks()
     check_joint()
+    check_repeat_descent()
     check_conditional_futures()
     check_pairs()
     check_ranks()
