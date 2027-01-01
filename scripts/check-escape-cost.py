@@ -722,6 +722,48 @@ def check_periodic_cost():
         assert tuple(sum(depth(ends[h-1], v) for v in pair_roots)
                      for h in (i, j)) == expected
 
+    # Two different block cycles share the same counter. No boundary input.
+    def check_shared_counter(d6, d7):
+        m = max(d6, d7) | 1
+        # Counter 0..m-1, A0..A7, C0..C7 in that order.
+        zero = [m, *range(m-1), *([0]*6), d6-2, d7-2, 0, *range(m+1, m+8)]
+        one = [(i+(m+1)//2) % m for i in range(m)]
+        one.extend([*range(m+8, m+16), *range(m+9, m+16), m+8])
+        assert len(zero) == len(one) == m+16
+        for s, d in ((6, d6), (7, d7)):
+            jump = list(range(m+16))
+            for bit in block(s):
+                update = zero if bit == '0' else one
+                jump = [update[i] for i in jump]
+            ring = [0, m+s, *range(d-2, 0, -1)]
+            assert len(ring) == d
+            assert [jump[i] for i in ring] == ring[1:]+ring[:1]
+            # C states leave in one block, A states then enter the counter.
+            for start in range(m+16):
+                i = start
+                for _ in range(m+2):
+                    i = jump[i]
+                assert i in ring
+        return m+16
+
+    for d6, d7 in product(range(2, 12), repeat=2):
+        check_shared_counter(d6, d7)
+    assert check_shared_counter(334, 336) == 353
+    lo, hi = Fraction(5415, 18641), Fraction(2651, 9126)
+    assert base**lo.numerator < turn**lo.denominator
+    assert base**hi.numerator > turn**hi.denominator
+    endpoints = sorted(cuts[:7]+[base])
+    assert max(v/u for u, v in zip(endpoints, endpoints[1:])) == turn**4/base
+    assert Fraction(16, 100) < 4*lo-1 < 4*hi-1 < Fraction(162, 1000)
+    for p, d in ((7, 334), (8, 336)):
+        for t in range(1, 6):
+            a = p*d*t
+            floor = a*lo//1
+            assert min(a*lo-floor, floor+1-a*hi) > Fraction(1625, 10000)
+    for a in (8*334*5, 8*335*2):
+        nearest = round(a*lo)
+        assert max(abs(a*z-nearest) for z in (lo, hi)) < 4*lo-1
+
 
 def check_repeat_descent():
     def remaining(x):
