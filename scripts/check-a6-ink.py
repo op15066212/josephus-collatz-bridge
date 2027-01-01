@@ -183,22 +183,70 @@ def weighted_frontier(markers, weights, labels, limit):
     return frontier
 
 
+def prefix_cost(words, weights, labels, limit, cap):
+    """Minimum weighted total with a fixed label per candidate, or infinity."""
+    from functools import cache
+    from itertools import combinations
+    assert len(words) == len(weights) and labels > 0 and limit > 0
+    assert all(len(w) >= cap for w in words) and cap >= 0
+    assert all(w > 0 for w in weights)
+
+    @cache
+    def cost(ids, h, available):
+        if len(ids) <= available*limit:
+            return 0
+        if h == cap:
+            return float('inf')
+        best = float('inf')
+        for reserved in range(available):
+            for stopped in combinations(ids, reserved*limit):
+                pending = set(ids).difference(stopped)
+                children = {}
+                for i in sorted(pending):
+                    children.setdefault(words[i][h], []).append(i)
+                value = sum(weights[i] for i in pending)
+                for child in children.values():
+                    value += cost(tuple(child), h+1, available-reserved)
+                best = min(best, value)
+        return best
+    return cost(tuple(range(len(words))), 0, labels)
+
+
 def check_general_observation():
-    """Two live branches: a dedicated label need not be optimal."""
+    """Independent literal label enumeration, including unresolved terminal ties."""
     from itertools import product
-    words = ('00', '01', '10', '11')
-    costs = {}
-    for tags in product(range(2), repeat=4):
-        times = []
-        for i, tag in enumerate(tags):
-            for h in range(3):
-                if sum(t == tag and word[:h] == words[i][:h]
-                       for t, word in zip(tags, words)) == 1:
-                    times.append(h)
-                    break
-        costs[tags] = sum(times)
-    assert min(costs.values()) == 4
-    assert min(v for t, v in costs.items() if sum(t) in (1, 3)) == 5
+    cases = [
+        (('00', '01', '10', '11'), 2, 1),
+        (('000', '001', '010', '100', '101', '110'), 3, 1),
+        (('00', '00', '00', '01', '10'), 2, 1),
+        (('00', '00', '00', '01', '10', '11', '11'), 3, 2),
+    ]
+    for words, labels, limit in cases:
+        size, depth = len(words), len(words[0])
+        profiles = {}
+        for tags in product(range(labels), repeat=size):
+            if tags[0]:
+                continue  # rename only
+            times = [float('inf')]*size
+            for h in range(depth+1):
+                keys = list(zip(tags, (w[:h] for w in words)))
+                freq = Counter(keys)
+                for i, key in enumerate(keys):
+                    if freq[key] <= limit:
+                        times[i] = min(times[i], h)
+            profiles[tags] = times
+        for weights in ([1]*size, list(range(size, 0, -1))):
+            for cap in range(depth+1):
+                expected = min((sum(w*t for w, t in zip(weights, ts))
+                                for ts in profiles.values() if max(ts) <= cap),
+                               default=float('inf'))
+                assert prefix_cost(words, weights, labels, limit, cap) == expected
+        if limit == 1 and size == 2*labels:
+            assert min(map(sum, profiles.values())) == size
+            assert min(sum(ts) for tags, ts in profiles.items()
+                       if 1 in Counter(tags).values()) == size+1
+            assert all(len(set(tags)) == labels and set(ts) == {1}
+                       for tags, ts in profiles.items() if sum(ts) == size)
 
 
 def check_weighted(times, weights, labels, limit, worst, markers):
