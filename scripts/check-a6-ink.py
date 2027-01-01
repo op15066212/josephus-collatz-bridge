@@ -164,6 +164,37 @@ def entry_cost(p, delay, count, labels, limit):
     return p*excess+delay+1, total
 
 
+def check_weighted(times, weights, labels, limit, worst, markers):
+    """Compare all fixed assignments with the proposed simultaneous optimum."""
+    count = len(weights)
+    cut = count-labels*limit
+    if cut <= 0:
+        return
+    quota = (labels-1)*limit
+    tail = sorted(weights[cut:], reverse=True)
+    selected = sum(tail[:quota])
+    deadlines = sorted({0, worst, *(t for row in times for t in row)})
+    best = [sum(weights)]*len(deadlines)
+    constrained = best.copy()
+    attainable = False
+    target, envelope = [], []
+    for h in deadlines:
+        # A candidate with its own first deviation already observed is unique.
+        left = [w for j, w in enumerate(weights) if h < markers[j]]
+        target.append(sum(left)-selected if h < worst else 0)
+        envelope.append(sum(sorted(left, reverse=True)[quota:]) if h < worst else 0)
+    for row in times:
+        waiting = [sum(w for w, t in zip(weights, row) if t > h) for h in deadlines]
+        best = list(map(min, best, waiting))
+        if max(row) == worst:
+            constrained = list(map(min, constrained, waiting))
+            attainable |= waiting == target
+    assert best == envelope
+    assert attainable and constrained == target
+    assert (best == target) == (selected == sum(sorted(weights, reverse=True)[:quota]))
+    return min(sum(t*w for t, w in zip(row, weights)) for row in times)
+
+
 def check_entry_cost():
     from itertools import product
 
@@ -176,6 +207,7 @@ def check_entry_cost():
             for limit in range(1, 4):
                 expected = entry_cost(width, delay, count, labels, limit)
                 attainable = False
+                assignments = set()
                 for tags in product(range(labels), repeat=count):
                     times = []
                     for i, tag in enumerate(tags):
@@ -183,10 +215,17 @@ def check_entry_cost():
                             if j > i or tags[j:].count(tag) <= limit:
                                 times.append(width*j + delay + 1 if j else 0)
                                 break
+                    assignments.add(tuple(times))
                     actual = max(times), sum(times)
                     assert all(a >= b for a, b in zip(actual, expected))
                     attainable |= actual == expected
                 assert attainable
+                markers = [width*j+delay+1 for j in range(1, count+1)]
+                for weights in product((1, 2), repeat=count):
+                    check_weighted(assignments, weights, labels, limit, expected[0], markers)
+                if (count, labels, limit) == (3, 2, 1):
+                    for weights, optimum in [((3, 2, 1), 45), ((10, 9, 1), 143)]:
+                        assert check_weighted(assignments, weights, labels, limit, expected[0], markers) == optimum
     assert entry_cost(width, delay, ENTRY_SIZE-96+1, 1, 1)[0] == 1583522171
 
 
