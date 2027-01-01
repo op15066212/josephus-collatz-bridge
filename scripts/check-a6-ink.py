@@ -229,6 +229,10 @@ def verify(n, size):
     assert [len(r) for r in records] == [198, 198, 192, 192, 192, 192]
     assert steps[1::2] == [7296, 384, 112512]
     assert turns[1::2] == [70, 0, 64]
+    # First sweep enters each untouched copy from the right in C.
+    for i, width in ((1, 38), (3, 2), (5, 586)):
+        enter, leave, change, _, _, sweep_ticks, _, _ = visits[i][0]
+        assert enter == leave == (-1, 'C') and sweep_ticks == width and change == 0
     assert low == [-1, -5, -17, -1, -3, -3, 0]
     assert high == [301, 5, 5, 3, 5, 5, 328]
     assert sum(low[::2]) + min(low[1::2]) == -26
