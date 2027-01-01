@@ -233,7 +233,7 @@ try {
       await frame.locator('#reading .original').filter({hasText:'D00825'}).waitFor();
       await frame.locator('.prose').getByText('M52-SWAP', {exact:true}).first().waitFor();
       assert.match(await frame.locator('.prose').innerText(), /M52-BUDGET/);
-      for (const [key, entry] of [['D00826', 'M53-MIN'], ['D00827', 'M54-LOWER'], ['D00827', 'M54-ORDER'], ['D00135', 'M49-SEAT-57'], ['D00126', 'M40-FIVE'], ['D00090', 'M04-FOREST'], ['D00090', 'M04-PEAK'], ['D00114', 'M28-JOINT'], ['D00135', 'M49-SEAT-58']]) {
+      for (const [key, entry] of [['D00826', 'M53-MIN'], ['D00827', 'M54-LOWER'], ['D00827', 'M54-ORDER'], ['D00135', 'M49-SEAT-57'], ['D00126', 'M40-FIVE'], ['D00090', 'M04-FOREST'], ['D00090', 'M04-PEAK'], ['D00114', 'M28-JOINT'], ['D00114', 'M28-A6'], ['D00135', 'M49-SEAT-58']]) {
         await frame.evaluate(id => { location.hash = id; }, key);
         await frame.locator('.prose').getByText(entry, {exact:true}).first().waitFor();
       }

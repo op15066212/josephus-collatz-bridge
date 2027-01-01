@@ -157,7 +157,7 @@ def main() -> None:
         require(seen == dict(entries[n]), f"#{n}: article's registered results differ from register")
         pending += sum(seen.values())
         check_local_links(path, body)
-    require(len(all_keys) == 115 and pending == 3, "review registration and pending counts")
+    require(len(all_keys) == 116 and pending == 3, "review registration and pending counts")
     print(f"{len(titles)} topic articles; {len(all_keys)} registered entries "
           f"({pending} pending); all ranking and catalog links agree")
 

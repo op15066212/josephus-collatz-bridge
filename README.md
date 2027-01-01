@@ -16,6 +16,8 @@
 
 ## 研究入口
 
+[跨系统对照 · A6 纸带上的 1 如何随时间增长](docs/topics/topic-28.md) · [逐步复算](scripts/check-a6-ink.py)
+
 [#4 · 多少起点会一起汇入，峰值能重复几次](docs/topics/topic-04.md) · [#28 · 至少 2n+1 种联合记录](docs/topics/topic-28.md) · [#49 · 两种覆盖率](docs/topics/topic-49.md) · [整数复算](scripts/check-escape-cost.py)
 
 [#49 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 · 五筛交集](docs/topics/topic-40.md) · [#54 · 为什么需要读 2900 位](docs/topics/topic-54.md)
@@ -100,7 +102,7 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 
-[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。保留前 52 题，新增两题后共 54 个主题，115 条登记含 3 条待证。双域协同 2.0 加权榜把 60 分分给核心问题（直接性 36、代价 24），40 分分给 AWM 七项证据。前三位为 [#4 共同来路](docs/topics/topic-04.md)、[#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)。54 个总分互异，名次范围给出 18 次权重试验的影响。原创榜仅接纳经核定的新数学结论，目前空缺。
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。保留前 52 题，新增两题后共 54 个主题，116 条登记含 3 条待证。双域协同 2.0 加权榜把 60 分分给核心问题（直接性 36、代价 24），40 分分给 AWM 七项证据。前三位为 [#4 共同来路](docs/topics/topic-04.md)、[#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)。54 个总分互异，名次范围给出 18 次权重试验的影响。原创榜仅接纳经核定的新数学结论，目前空缺。
 
 [主题文章目录](docs/topics/topic-index.md) 收录总榜 54 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 
