@@ -153,6 +153,10 @@ try {
       const question = '一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？';
       const hero = await frame.locator('#vision').innerText();
       assert.ok(hero.includes(question) && hero.includes('研究愿景') && hero.includes(vision));
+      const conjecture = frame.locator('#vision #conjecture');
+      assert.equal(await conjecture.locator('li').count(), 4);
+      assert.ok((await conjecture.innerText()).includes('研究猜想 · 未证明'));
+      assert.equal(await conjecture.locator('strong').innerText(), '在适当条件下，永久逃离所需的代价可以转移，却不能同时消除。');
       for (const id of ['D00001', 'D00006', 'D00008', 'D00138', 'D00718']) {
         await frame.evaluate(key => { location.hash = key; }, id);
         await frame.locator('#reading .original').filter({hasText:id}).waitFor();
