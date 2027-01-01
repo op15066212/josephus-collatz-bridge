@@ -859,6 +859,36 @@ def check_periodic_cost():
     assert (4*right).bit_length() == 80049
     assert turn**7*(15000+5)-5 < 3*15000+1
 
+    # Two occurrences cannot overlap before this many complete groups.
+    pattern = [len(run) for run in tape.split('0')[:-1]]
+    assert pattern == [2]*4 + ([0]+[2]*7)*2378 + ([0]+[2]*6)*1434 + [0, 2, 2]
+    borders = [0]*len(pattern)
+    for i in range(1, len(pattern)):
+        j = borders[i-1]
+        while j and pattern[j] != pattern[i]:
+            j = borders[j-1]
+        borders[i] = j+int(pattern[j] == pattern[i])
+    assert len(pattern) == 29069 and borders[-1] == 7
+    assert 4+2378*8+1435*7 == 29073 < 36893
+    low_r = Fraction(18896, 65049)
+    high_r = Fraction(32377, 111457)
+    assert high_r.numerator*low_r.denominator-low_r.numerator*high_r.denominator == 1
+    near = Fraction(18896+4*32377, 65049+4*111457)
+    assert low_r < near < high_r
+    assert 9**near.denominator * 2**near.numerator > 8**near.denominator * 3**near.numerator
+    assert 9**high_r.denominator * 2**high_r.numerator < 8**high_r.denominator * 3**high_r.numerator
+    assert 4*(32377-111457*near) < 18641*near-5415
+    assert 3*65436*111457 < 2**(79595-65436)
+    num2, den2 = 51273, 176506
+    assert Fraction(num2, den2) == Fraction(18896+32377, 65049+111457)
+    width = 5302*den2-18252*num2
+    returns = [j for j in range(len(pattern)-borders[-1], 46409)
+               if min(j*num2 % den2, -j*num2 % den2) < width]
+    assert returns == [36893, 37282, 46408]
+    assert 2*37282+36893 == 111457
+    assert 3*37282+2*46408+36893 == 241555
+    assert 18641*2651-9126*5415 == 1
+
 
 def check_repeat_descent():
     def remaining(x):
