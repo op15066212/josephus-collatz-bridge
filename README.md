@@ -2,6 +2,16 @@
 
 [文档 D00001](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00001) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
+## 核心研究 · 开放问题
+
+> **一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？**
+
+我们用约瑟夫环和考拉兹轨道检验这个问题。逃离可能意味着进入未知的循环，也可能意味着永不重复。代价是什么、是否必然增长，仍待回答。
+
+已有成果用来检验这些可能性。从核心问题引出的推论须逐项证明，并注明成立条件。
+
+## 研究入口
+
 [#49 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 · 五筛交集](docs/topics/topic-40.md) · [#54 · 为什么需要读 2900 位](docs/topics/topic-54.md)
 
 [新增 #53 · 同差来源](docs/topics/topic-53.md) · [#54 · 六点逆路覆盖](docs/topics/topic-54.md) · [同尺重排与漏项核对](docs/ResearchRegister.md)
