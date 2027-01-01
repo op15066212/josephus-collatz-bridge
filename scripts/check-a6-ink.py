@@ -38,6 +38,52 @@ def configuration(n, size):
     return head, ones, (a, b, c)
 
 
+def merge(parts):
+    """Follow the head through ordered visits. Check both sides and states."""
+    cursor = [0]*len(parts)
+    i = len(parts)-1
+    result = []
+    expected = parts[i][0][0]
+    assert expected is None or expected[0] == -1
+    while True:
+        start = expected
+        net = low = high = length = first = 0
+        while True:
+            entry, exit_event, delta, lo, hi, ticks, when = parts[i][cursor[i]]
+            cursor[i] += 1
+            assert entry == expected
+            low = min(low, net+lo)
+            if net+hi > high:
+                high = net+hi
+                first = length+when
+            length += ticks
+            net += delta
+            if exit_event is None:
+                assert i == len(parts)-1
+                break
+            direction, state = exit_event
+            j = i + direction
+            if not 0 <= j < len(parts):
+                break
+            expected = (direction, state)
+            i = j
+        result.append((start, exit_event, net, low, high, length, first))
+        if cursor == list(map(len, parts)):
+            return result
+        assert exit_event is not None
+        expected = parts[i][cursor[i]][0]
+        assert expected[0] == -exit_event[0]
+
+
+def shape(table):
+    return [row[:5] for row in table]
+
+
+def difference(a, b):
+    assert shape(a) == shape(b)
+    return [(x[5]-y[5], x[6]-y[6]) for x, y in zip(a, b)]
+
+
 def verify(n, size):
     head, ones, starts = configuration(n, size)
     final_head, final_ones, ends = configuration(n+1, size)
@@ -69,7 +115,12 @@ def verify(n, size):
     last_entry = [None]*7
     turns = [0]*7
     duration = 384*size + 167034 + 119808*n
-    for _ in range(duration):
+    visits = [[] for _ in range(7)]
+    entry = None
+    net = lo = hi = ticks = first = 0
+    baseline = len(ones)
+    earliest = None
+    for elapsed in range(1, duration+1):
         before = head in ones
         rule = RULE[state][before]
         assert rule is not None
@@ -78,12 +129,25 @@ def verify(n, size):
             ones.add(head)
         else:
             ones.discard(head)
+        ticks += 1
+        net += bit-before
+        if net < lo:
+            lo = net
+        if net > hi:
+            hi, first = net, ticks
+        assert 0 <= len(ones)-baseline <= 310
+        if earliest is None and len(ones)-baseline == 310:
+            earliest = elapsed
         steps[segment] += 1
         residual[segment] += 2*(bit-before)
         head += move
         dest = bisect_right(cuts, head)
         if dest != segment:
             i = min(segment, dest)
+            event = (move, state)
+            visits[segment].append((entry, event, net, lo, hi, ticks, first))
+            entry = event
+            net = lo = hi = ticks = first = 0
             records[i].append((move, state))
             residual[i] += 1
             residual[i+1] -= 1
@@ -106,11 +170,62 @@ def verify(n, size):
     assert high == [301, 5, 5, 3, 5, 5, 328]
     assert sum(low[::2]) + min(low[1::2]) == -26
     assert sum(high[::2]) + max(high[1::2]) == 644
-    print(n, size, duration, low, high)
+    visits[6].append((entry, None, net, lo, hi, ticks, first))
+    assert list(map(len, visits)) == [99, 198, 195, 192, 192, 192, 97]
+    assert merge(visits) == [(None, None, 308, 0, 310, duration, earliest)]
+    print(n, size, duration, earliest)
+    return visits
+
+
+def check_powers(visits):
+    # The fixed itinerary makes the time coordinates of a merge linear.
+    for i in (1, 3, 5):
+        block = visits[i]
+        twice = merge([block, block])
+        assert (shape(twice) != shape(block)) == (i == 1)
+        base = twice if i == 1 else block
+        following = merge([base, block])
+        third = merge([following, block])
+        assert difference(third, following) == difference(following, base)
+        assert third == merge([base, block, block])
+
+    def joined(k, m):
+        parts = visits[:1] + [visits[1]]*(1+k) + visits[2:3]
+        parts += [visits[3]]*(1+m) + visits[4:5]
+        parts += [visits[5]]*(1+k) + visits[6:]
+        [row] = merge(parts)
+        assert row == (None, None, 308, 0, 310,
+                       1162362 + 119808*k + 384*m, 1131649 + 116752*k + 370*m)
+        return row
+
+    for k in range(3):
+        for m in range(2):
+            joined(k, m)
+    return joined
+
+
+def wrong_state():
+    # Changing just B to A destroys this return.
+    head, ones, _ = configuration(8, 96)
+    state = 'A'
+    baseline = len(ones)
+    reached = set()
+    for _ in range(1162362):
+        reached.add(len(ones)-baseline)
+        bit, move, state = RULE[state][head in ones]
+        if bit:
+            ones.add(head)
+        else:
+            ones.discard(head)
+        head += move
+    assert reached == set(range(281))
+    assert (state, head, ones) != ('B', *configuration(9, 96)[:2])
 
 
 if __name__ == '__main__':
     assert 384*791761176 + 167034 + 119808*8 == 304037417082
     assert 7296 + 112512 == 2*59904 == 119808
-    verify(8, 96)
-    verify(11, 117)
+    joined = check_powers(verify(8, 96))
+    for n, size in [(11, 117), (16, 103)]:
+        assert merge(verify(n, size)) == [joined(n-8, size-96)]
+    wrong_state()
