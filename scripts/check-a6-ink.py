@@ -333,6 +333,54 @@ def sibling_bound(counts, labels, limit):
     return bound, sum(not tight(a, b) for a, b in zip(parents[::2], parents[1::2]))
 
 
+def deep_bound(words, labels, limit):
+    """Equal-length binary histories, including duplicate histories."""
+    cap = labels*limit
+    if len(words) <= cap:
+        return 0
+    h = ((len(words)-1)//cap).bit_length()
+    depth = len(words[0])
+    assert all(len(w) == depth and set(w) <= {'0', '1'} for w in words)
+    if depth < h:
+        return float('inf')
+    counts = Counter(w[:h] for w in words)
+    base, bad = sibling_bound([counts[format(i, f'0{h}b')] for i in range(1 << h)],
+                              labels, limit)
+    # Replace the single charge for each overloaded sibling pair.
+    bad -= len({v[:max(0, h-2)] for v, n in counts.items() if n > cap})
+    assert bad >= 0
+    total = base + bad
+    for j in range(h, depth):
+        children = Counter(w[:j+1] for w in words)
+        for v, n in counts.items():
+            if n > cap:
+                total += n-cap
+                if v+'0' not in children or v+'1' not in children:
+                    total += limit
+        counts = children
+    return total if max(counts.values()) <= cap else float('inf')
+
+
+def check_integer_windows():
+    def history(x, depth):
+        bits = []
+        for _ in range(depth):
+            bits.append(str(x % 2))
+            x = x//2 if x % 2 == 0 else (3*x+1)//2
+        return ''.join(bits)
+
+    for k in (0, 1, 3, 11, 35):
+        sparse = [history(x, k+3) for x in (1, 2, 2**(k+2), 2**(k+3))]
+        assert deep_bound(sparse, 1, 1) == 9+2*k == prefix_cost(sparse, [1]*4, 1, 1, k+3)
+        for count, labels, limit in ((4, 1, 1), (7, 2, 2), (9, 3, 1)):
+            for odd in (1, 5):
+                words = [history(odd << (k+i), k+count) for i in range(count)]
+                worst, cost = entry_cost(1, k-1, count, labels, limit)
+                assert prefix_cost(words, [1]*count, labels, limit, worst) == cost
+                assert prefix_cost(words, [1]*count, labels, limit, worst-1) == float('inf')
+                assert prefix_cost(words, [1]*count, labels, limit, k+count) == cost
+
+
 def check_siblings():
     from random import Random
     rng = Random(158)
@@ -343,7 +391,7 @@ def check_siblings():
                  for i, count in enumerate(counts) for j in range(count)]
         cost = prefix_cost(words, [1]*len(words), labels, limit, h+5)
         assert (cost == bound) == (bad == 0)
-        assert cost-bound >= bad
+        assert bound+bad <= deep_bound(words, labels, limit) <= cost
         return bound, bad, cost
 
     for labels, limit in ((1, 1), (2, 1), (2, 2), (2, 3), (3, 2)):
@@ -763,6 +811,7 @@ if __name__ == '__main__':
     check_entry_cost()
     check_general_observation()
     check_siblings()
+    check_integer_windows()
     visits = verify(8, 96)
     joined = check_powers(visits)
     rows = check_occupations(visits, joined)
