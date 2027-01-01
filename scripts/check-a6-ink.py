@@ -184,39 +184,101 @@ def weighted_frontier(markers, weights, labels, limit):
 
 
 def prefix_cost(words, weights, labels, limit, cap):
-    """Minimum weighted total with a fixed label per candidate, or infinity."""
-    from functools import cache
-    from itertools import combinations
+    """Minimum weighted total with fixed labels, or infinity if the deadline fails."""
     assert len(words) == len(weights) and labels > 0 and limit > 0
     assert all(len(w) >= cap for w in words) and cap >= 0
     assert all(w > 0 for w in weights)
+    if len(words) <= labels*limit:
+        return 0
 
-    @cache
-    def cost(ids, h, available):
-        if len(ids) <= available*limit:
-            return 0
-        if h == cap:
-            return float('inf')
-        best = float('inf')
-        for reserved in range(available):
-            for stopped in combinations(ids, reserved*limit):
-                pending = set(ids).difference(stopped)
-                children = {}
-                for i in sorted(pending):
-                    children.setdefault(words[i][h], []).append(i)
-                value = sum(weights[i] for i in pending)
-                for child in children.values():
-                    value += cost(tuple(child), h+1, available-reserved)
-                best = min(best, value)
-        return best
-    return cost(tuple(range(len(words))), 0, labels)
+    # A node keeps its original children, even if their weights coincide.
+    kinds = sorted(set(weights))
+    kind = {w: i for i, w in enumerate(kinds)}
+    zero = (0,)*len(kinds)
+    children, counts = [{}], [list(zero)]
+    for word, w in zip(words, weights):
+        v = 0
+        counts[v][kind[w]] += 1
+        for h in range(cap):
+            y = word[h]
+            if y not in children[v]:
+                children[v][y] = len(children)
+                children.append({})
+                counts.append(list(zero))
+            v = children[v][y]
+            counts[v][kind[w]] += 1
+
+    def profiles(bounds, budget):
+        # Never enumerate the full Cartesian product when few can be exempt.
+        partial = [((), budget)]
+        for bound in bounds:
+            partial = [(p+(n,), left-n) for p, left in partial
+                       for n in range(min(bound, left)+1)]
+        return [p for p, _ in partial]
+
+    inf = float('inf')
+    tables = {}
+    for v in reversed(range(len(children))):
+        total = sum(counts[v])
+        weight = sum(n*w for n, w in zip(counts[v], kinds))
+        options = profiles(counts[v], (labels-1)*limit)
+        node = {}
+        # pool[r] includes the cost of the next read by all continuing candidates.
+        pool = {}
+        if children[v]:
+            for r in range(1, labels+1):
+                merged = {zero: 0}
+                for child in children[v].values():
+                    combined = {}
+                    for x, base in merged.items():
+                        for y, add in tables[child][r].items():
+                            z = tuple(i+j for i, j in zip(x, y))
+                            if sum(z) <= (labels-r)*limit:
+                                combined[z] = min(combined.get(z, inf), base+add)
+                    merged = combined
+                pool[r] = [(z, cost+weight-sum(n*w for n, w in zip(z, kinds)))
+                           for z, cost in merged.items()]
+        for a in range(1, labels+1):
+            row = {}
+            for e in options:
+                excluded = sum(e)
+                if excluded > (labels-a)*limit:
+                    continue
+                if total-excluded <= a*limit:
+                    row[e] = 0
+                    continue
+                best = inf
+                for r in range(1, a+1):
+                    target = excluded + (a-r)*limit
+                    for z, cost in pool.get(r, ()):
+                        if sum(z) == target and all(i <= j for i, j in zip(e, z)):
+                            best = min(best, cost)
+                if best < inf:
+                    row[e] = best
+            node[a] = row
+        tables[v] = node
+        for child in children[v].values():
+            del tables[child]
+    return tables[0][labels].get(zero, inf)
 
 
 def check_general_observation():
     """Independent literal label enumeration, including unresolved terminal ties."""
     from itertools import product
+    # Identical totals need not give identical costs. Equal weights do not
+    # license erasing which next symbol each candidate produces.
+    split = ('0', '1', '2')
+    assert prefix_cost(split, (4, 1, 1), 2, 1, 1) == 2
+    assert prefix_cost(split, (2, 2, 2), 2, 1, 1) == 4
+    assert prefix_cost(('0','0','0','1'), [1]*4, 2, 1, 1) == float('inf')
+    assert prefix_cost(tuple((i,) for i in range(256)), [1]*256, 4, 1, 1) == 253
+    paired = ('00', '01', '02', '10', '11')
+    assert prefix_cost(paired, (9,9,1,1,1), 2, 1, 2) == 24
+    assert prefix_cost(paired, (9,1,1,9,1), 2, 1, 2) == 23
     cases = [
+        (paired, 2, 1),
         (('00', '01', '10', '11'), 2, 1),
+        (('000', '001', '010', '011', '100', '100', '111'), 3, 2),
         (('000', '001', '010', '100', '101', '110'), 3, 1),
         (('00', '00', '00', '01', '10'), 2, 1),
         (('00', '00', '00', '01', '10', '11', '11'), 3, 2),
@@ -235,7 +297,10 @@ def check_general_observation():
                     if freq[key] <= limit:
                         times[i] = min(times[i], h)
             profiles[tags] = times
-        for weights in ([1]*size, list(range(size, 0, -1))):
+        samples = [[1]*size, list(range(size, 0, -1)), [1+i%2 for i in range(size)]]
+        if words == paired:
+            samples.extend([(9,9,1,1,1), (9,1,1,9,1)])
+        for weights in samples:
             for cap in range(depth+1):
                 expected = min((sum(w*t for w, t in zip(weights, ts))
                                 for ts in profiles.values() if max(ts) <= cap),
