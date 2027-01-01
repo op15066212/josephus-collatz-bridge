@@ -164,11 +164,49 @@ def entry_cost(p, delay, count, labels, limit):
     return p*excess+delay+1, total
 
 
+def weighted_frontier(markers, weights, labels, limit):
+    """Earliest stopping. Return (worst cap, best weighted sum) at improvements."""
+    count = len(weights)
+    assert count == len(markers) and labels > 0 and limit > 0
+    assert all(w > 0 for w in weights)
+    assert all(a < b for a, b in zip([0] + list(markers), markers))
+    excess = count - labels*limit
+    if excess <= 0:
+        return [(0, 0)]
+    frontier = []
+    for j in range(excess-1, count-limit):
+        early = sorted(w*t for w, t in zip(weights[:j], markers[:j]))
+        late = sorted(weights[j+1:])
+        cost = sum(early[:excess-1]) + markers[j]*(weights[j] + sum(late[:limit]))
+        if not frontier or cost < frontier[-1][1]:
+            frontier.append((markers[j], cost))
+    return frontier
+
+
+def check_general_observation():
+    """Two live branches: a dedicated label need not be optimal."""
+    from itertools import product
+    words = ('00', '01', '10', '11')
+    costs = {}
+    for tags in product(range(2), repeat=4):
+        times = []
+        for i, tag in enumerate(tags):
+            for h in range(3):
+                if sum(t == tag and word[:h] == words[i][:h]
+                       for t, word in zip(tags, words)) == 1:
+                    times.append(h)
+                    break
+        costs[tags] = sum(times)
+    assert min(costs.values()) == 4
+    assert min(v for t, v in costs.items() if sum(t) in (1, 3)) == 5
+
+
 def check_weighted(times, weights, labels, limit, worst, markers):
     """Compare all fixed assignments with the proposed simultaneous optimum."""
     count = len(weights)
     cut = count-labels*limit
     if cut <= 0:
+        assert weighted_frontier(markers, weights, labels, limit) == [(0, 0)]
         return
     quota = (labels-1)*limit
     tail = sorted(weights[cut:], reverse=True)
@@ -192,7 +230,18 @@ def check_weighted(times, weights, labels, limit, worst, markers):
     assert best == envelope
     assert attainable and constrained == target
     assert (best == target) == (selected == sum(sorted(weights, reverse=True)[:quota]))
-    return min(sum(t*w for t, w in zip(row, weights)) for row in times)
+    # Reuse the same exhaustive stopping vectors for all worst-time caps.
+    by_time = {}
+    for row in times:
+        cost = sum(t*w for t, w in zip(row, weights))
+        cap = max(row)
+        by_time[cap] = min(cost, by_time.get(cap, cost))
+    exact = []
+    for cap, cost in sorted(by_time.items()):
+        if not exact or cost < exact[-1][1]:
+            exact.append((cap, cost))
+    assert exact == weighted_frontier(markers, weights, labels, limit)
+    return exact[-1][1]
 
 
 def check_entry_cost():
@@ -494,6 +543,7 @@ if __name__ == '__main__':
     assert 384*ENTRY_SIZE + 167034 + 119808*8 == 304037417082
     assert 7296 + 112512 == 2*59904 == 119808
     check_entry_cost()
+    check_general_observation()
     visits = verify(8, 96)
     joined = check_powers(visits)
     rows = check_occupations(visits, joined)
