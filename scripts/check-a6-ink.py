@@ -427,6 +427,34 @@ def check_integer_windows():
                 assert prefix_cost(words, [1]*count, 1, limit, worst) == total
                 assert prefix_cost(words, [1]*count, 1, limit, worst-1) == float('inf')
 
+    # Shared labels across rotations. Compare with the full prefix tree.
+    for block in ('0', '10', '001', '1011'):
+        p = len(block)
+        rotations = [block[i:]+block[:i] for i in range(p)]
+        depths = [next(j for j in range(p+1)
+                       if sum(y[:j] == x[:j] for y in rotations) == 1)
+                  for x in rotations]
+        for b, m in ((2, 1), (2, 2), (3, 1)):
+            for n in (b*m*p, b*m*p+1, (b*m+1)*p):
+                for length in (n+p-1, n+2*p):
+                    tape = (block*(length+1))[:length]+str(1-int(block[length % p]))
+                    words = [(tape[i:]+'0'*i) for i in range(n)]
+                    upper = loss = 0
+                    for r, depth in enumerate(depths):
+                        size = len(words[r::p])
+                        common = length-r-(size-1)*p
+                        zero = size if size == b*m else (b-1)*m
+                        _, local = entry_cost(p, common-p, size, b, m)
+                        upper += local+zero*depth
+                        loss += zero*max(0, 2*depth-common)
+                    worst = length+1-b*m*p if n > b*m*p else max(depths)
+                    cost = prefix_cost(words, [1]*n, b, m, length+1)
+                    assert upper-loss <= cost <= upper
+                    assert prefix_cost(words, [1]*n, b, m, worst) <= upper
+                    if worst:
+                        assert prefix_cost(words, [1]*n, b, m, worst-1) == float('inf')
+    assert prefix_cost(['10', '01', '10'], [1]*3, 2, 1, 2) == 2
+
 
 def check_siblings():
     from random import Random

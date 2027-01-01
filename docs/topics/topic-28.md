@@ -408,6 +408,41 @@ M=1 总能达到 Kraft 下界。M>1 时恰在 pM 整除 n 时达到，因为相�
 
 上述计算沿用奇偶余类双射和公共前缀计数。按 periodic parity words、Collatz cycle shadowing、shortest unique prefix、suffix trie 反查，未核实这个名单费用公式的优先权。程序在 `check_integer_windows` 中用实际轨道与 `prefix_cost` 复核，未作 Lean 形式化。
 
+**多给几个标签，辨别相位还要花多少？** 沿用首次偏离模型，允许 b 个固定标签，仍然等权。要求原始块长 p，L≥n+p−1，n≥bMp。相位 r 包含位置 r,r+p,…，人数记为 sᵣ，末位置记为 jᵣ。令 dᵣ 是从该相位开始，足以把它和其他相位区分开的最短模板前缀长度。p=1 时 d₀=0。
+
+假设事先知道相位，记本相位的最小总读数为 Cᵣ，零读人数为 Zᵣ，取前面首次偏离公式的最优分组。各相位都至少有 bM 人。
+
+- sᵣ=bM 时，Cᵣ=0，Zᵣ=bM。
+- sᵣ>bM 时，Zᵣ=(b−1)M。按位置从大到小排列，首次偏离时刻依次为 L+1−jᵣ、L+1−jᵣ+p、……。令 Rᵣ=sᵣ−bM，得到
+
+      Cᵣ = (Rᵣ+M)(L+1−jᵣ) + p(Rᵣ−1)(Rᵣ+2M)/2。
+
+令 Tᵣ=L−jᵣ。若每个相位都满足 Tᵣ≥2dᵣ，例如 L≥n−1+2p，则相位未知时的最小总读数恰为
+
+    B = Σᵣ (Cᵣ + Zᵣ dᵣ)。
+
+只要求原来的 L≥n+p−1 时，最小总读数 S 与最优最坏读数 D 满足
+
+    B − Σᵣ Zᵣ max(0,2dᵣ−Tᵣ) ≤ S ≤ B，
+    D = L+1−bMp（n>bMp），或 maxᵣ dᵣ（n=bMp）。
+
+**构造。** 每个相位独立用首次偏离的最优分组，标签名可以重用。本相位的零读者至多补读 dᵣ 位，其他人本来就要等到相位分开之后，故总费至多 B。超出 bM 的相位即使已知相位，也需要最坏 L+1−r−bMp 次，最大值在 r=0。若各相位都恰满，在最难区分的两个相位分开前，同一前缀下至少有 2bM 人，不可能全部停止。这就证明 D。上述构造同时达到 D，在长窗口条件下也达到 B。
+
+**下界。** 任取固定标签分配。把同一相位内同标签人数超过 M 的人称为等待者，人数为 Wᵣ。令 δᵣ=Wᵣ−(sᵣ−Zᵣ)，有 0≤δᵣ≤Zᵣ。因为在超出 bM 的相位，至少一个标签必须等待。
+
+先算每个相位从读完 dᵣ 位起还要花多少。直到读完 Tᵣ 位，本相位的记录都相同，等待者还要付 (Tᵣ−dᵣ)Wᵣ 次。删掉共同的 Tᵣ 位再用首次偏离公式，余下总费用至少 Cᵣ−Tᵣ(sᵣ−Zᵣ)。两项之和是 Cᵣ−dᵣ(sᵣ−Zᵣ)+(Tᵣ−dᵣ)δᵣ。
+
+再算分清相位之前的费用。已读 j 位时，取仍有多个相位的一个前缀。设有 q 个标签在这个前缀下各自总人数不超过 M，含空标签。最多 qM 人能免读下一位，而这些相位的 δᵣ 之和至少为 qM。
+
+- 若其中有超出 bM 的相位，除去这 q 个标签，还必须有一个标签在该相位内等待。该相位至少有 sᵣ−(b−q−1)M 人等待。
+- 若 k 个相位都恰有 bM 人，另外 b−q 个标签在每个相位内至多让 (b−q)M 人免于等待。于是至少 kbM−qM−k(b−q)M=(k−1)qM 人等待。
+
+每个相位恰在 dᵣ 层处于这样的混合前缀中。分清相位前的费用因此至少为 Σᵣ dᵣ(sᵣ−δᵣ)。两段相加得到 S≥B+Σᵣ(Tᵣ−2dᵣ)δᵣ，推出上述界。若某项系数为负，这个证明无法判定是否仍能达到等式 S=B。
+
+**算例与边界。** 取重复块 10，b=2、M=1、n=5、L=6。两个相位各需一位辨别，人数分别为 3 和 2。已知相位的总费用是 6 和 0，补读 1+2 次后，最小总费用为 9，最坏为 3。若改为 n=3，人数不足的相位使直接补读可能高估。三人各读一位要 3 次，给一人独用标签、另外两名不同相位的人共用标签，只要 2 次，且不可能再少。
+
+固定块、n、b、M 后，L 足够大时每多重复一位，总费用恰增加 Σᵣ(sᵣ−Zᵣ)。因此在上面的限高首项中，只需把分子里的 n 换成这个人数。这里比较不同起点实现的窗口。按 fixed labels、list decoding、cyclic shifts 和 distinguishing prefixes 反查，前缀区分与首次偏离方法沿用前文，未核实跨相位费用界的优先权。短例用 `check_integer_windows` 与 `prefix_cost` 对照，未作 Lean 认证。
+
 **查重与边界。** 有限树的分解、标签重命名与[树上背包的逐子树合并](https://arxiv.org/abs/1807.04942)是方法近邻。这里要保留每个子树可自行选择交出哪些人、同一批标签可跨分支复用这两个条件。按 trie、weight classes、prefix、list decoding、side information 与 tree knapsack 反查，未找到同一停止模型下的计数向量公式。若有相同递推或可直接套用的一般定理，改列已有或直接应用。另按 prefix tree、side information、list size、weighted stopping time 检索，未确认同一停止条件下满组递推及两分支反例的优先权。 [Bunte 与 Lapidoth](https://arxiv.org/abs/1312.3735)研究固定描述下要执行的同组任务数。这里另有逐步观察和零错名单停止条件。另按 first deviation、sequential identification、fixed labels、weighted stopping time 反查，未检出相同的专属组归并与时间上限公式。若已有等价的嵌套候选分组定理，将这里的应用与一般结论分列。补查 nonuniform prior、list size、prefix observation、deadline 与 A6，未核实上述逐时判据的优先权。 [上版定位界](https://github.com/op15066212/josephus-collatz-bridge/commit/c8798aabd5196bec1bc2ab74759867f6f8cbd9b0)给出重复入口下界与共同首越上界。相同前缀形成候选组是经典思路，参见[后缀数组与最长公共前缀](https://www.rahmannlab.de/lehre/alsa21/02-2-suffixarrays.pdf)。按机码、92633、首扫、旁信息与首次偏离反查，未找到同机三处延迟与该观察模型下的同范围公式。若已有等价的扫描表或逐时最优编码结论，则按覆盖范围改列已有或直接推论，未认定首创。
 
 **来源与改判条件。** [Cryptids 原始提交说明](https://github.com/google-deepmind/cryptids/pull/21)给出入口、不停机与返回时长，段首公式直接给出净增 308。跨界剪接和计数平移沿用已有方法。[本仓前版](https://github.com/op15066212/josephus-collatz-bridge/commit/ad5339a9e451795c602ffa12a9716cc068c8bf91)已有值域和首次峰时。按完整机码、返回参数与峰值计数检索，并对照[同机资料](https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/9783741a35c9fece27ffdcff12f375048cddea31/holdouts/1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---)，本次未找到外部同范围的逐微步占用表和最小周期判别；以完整机码及 cyclic rotation、154、ink 补查也未找到上述片段配对。[本仓上版](https://github.com/op15066212/josephus-collatz-bridge/commit/598a64193acd9d74f1c795380d97f590ac93c5e7)已给出这两个周期。按机码、92633、154、308、访问配对和占用生成函数反查，未检出相同的 P、Q 有序配对。因式分解是该配对的直接推论。暂列可能新增，未认定首创。若早期同机公式或等价生成函数已包含这些系数，按覆盖范围改列已有结果或其直接推论。另按 A6、92633、586、observability、ink 查找起点辨识，未见同范围界。未穷尽同构机器和未公开材料。
