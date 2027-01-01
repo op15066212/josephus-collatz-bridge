@@ -4,6 +4,7 @@ Machine and word definitions: google-deepmind/cryptids, artifacts/a6/PROOF.md
 at b4d84c3c5a9561a5b5eaac611262014a367e8446. Independent literal simulation.
 """
 from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 
 if not __debug__:
@@ -213,6 +214,60 @@ def check_powers(visits):
     return joined
 
 
+def check_half_turn(visits, changes, rows):
+    """Test the ordered pairing before folding, keeping the two blocks separate."""
+    cursor = [0]*7
+    segment, offset = 6, 0
+    streams = {i: [] for i in changes}
+    joint = []
+    while True:
+        pos = cursor[segment]
+        entry, leave, net = visits[segment][pos][:3]
+        cursor[segment] += 1
+        if segment in changes and changes[segment][pos]:
+            terms = changes[segment][pos]
+            assert all(c > 0 for c in terms.values())
+            bins = tuple(sorted((offset+j, c) for j, c in terms.items()))
+            assert all(0 <= j <= 310 for j, _ in bins)
+            assert entry == leave and net == 0
+            item = (segment, entry, bins)
+            streams[segment].append(item)
+            if segment != 3:
+                joint.append(item)
+        offset += net
+        if leave is None:
+            break
+        segment += leave[0]
+    assert cursor == list(map(len, visits)) and offset == 308
+
+    totals = {}
+    for i, stream in streams.items():
+        total = [0]*311
+        for _, _, bins in stream:
+            for j, c in bins:
+                total[j] += c
+        totals[i] = total
+        folded = [sum(total[j::308]) for j in range(308)]
+        period = next(p for p in range(1, 309) if folded[p:]+folded[:p] == folded)
+        assert period == (308 if i == 3 else 154)
+        if i == 3:
+            assert len(stream) == 192
+            def counts(shift):
+                return Counter(tuple(sorted(((j+shift) % 308, c) for j, c in bins))
+                               for _, _, bins in stream)
+            assert sum((counts(0)-counts(154)).values()) == 102
+        else:
+            assert len(stream) == 128
+            assert sum(a[1] == b[1] for a, b in zip(stream, stream[64:])) == (24 if i == 1 else 32)
+    assert len(joint) == 256
+    for (i, entry, bins), (j, other, shifted) in zip(joint, joint[128:]):
+        assert (i, entry[0]) == (j, other[0])
+        assert tuple((x+154, c) for x, c in bins) == shifted
+    assert all((totals[1][j]+totals[5][j], totals[3][j]) == (a, b)
+               for j, (_, a, b) in enumerate(rows))
+    print('128 ordered pairs; separate periods P=154 X=308 Q=154')
+
+
 def check_occupations(visits, joined):
     # Signed differences: Counter subtraction would discard negative entries.
     def diff(a, b):
@@ -222,10 +277,13 @@ def check_occupations(visits, joined):
                  if x[7].get(j, 0) != y[7].get(j, 0)}
                 for x, y in zip(a, b)]
 
-    for block in visits[1::2]:
+    changes = {}
+    for i in (1, 3, 5):
+        block = visits[i]
         twice = merge([block, block])
         thrice = merge([twice, block])
-        assert diff(thrice, twice) == diff(twice, block)
+        changes[i] = diff(twice, block)
+        assert diff(thrice, twice) == changes[i]
 
     base = joined(0, 0)[7]
     x, y = joined(1, 0)[7], joined(0, 1)[7]
@@ -254,6 +312,7 @@ def check_occupations(visits, joined):
     assert rows[0][0] + rows[308][0] - rows[308][1] == 8380
     assert rows[308] == (9296, 924, 4)
     print('311 exact bins, 115 zero-frequency offsets, absolute slope period 154')
+    check_half_turn(visits, changes, rows)
     return rows
 
 
