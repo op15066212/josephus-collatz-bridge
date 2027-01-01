@@ -371,17 +371,38 @@ def check_integer_windows():
     def history(x, depth):
         return ''.join(str(y % 2) for y in orbit(x, depth-1))
 
+    def representative(bits):
+        start = 0
+        for i, bit in enumerate(bits):
+            if list(orbit(start, i))[-1] % 2 != bit:
+                start += 1 << i
+        return start or 1 << len(bits)
+
+    # All phases full. Test the endpoint where the two objectives separate.
+    for m in (2, 4, 5, 6, 9):
+        x = ('0'*(m-1)+'1')*2+'0'
+        block = x[1:]+x[0]
+        p = len(block)
+        for extra in sorted({0, max(0, (m-4)//2), m//2}):
+            length = 3*p-1+extra
+            bits = [int(block[i % p]) ^ int(i == length) for i in range(length+1)]
+            start = representative(bits)
+            tape = history(start, length+2*p)
+            assert list(map(int, tape[:length+1])) == bits
+            words = [tape[i:i+length+1] for i in range(2*p)]
+            baseline = 6*m*m+4*m
+            assert prefix_cost(words, [1]*len(words), 2, 1, 2*m-1) == float('inf')
+            for cap in (2*m, 2*m+1+extra, 2*m+2+extra, length+1):
+                saving = max(0, m-4-2*extra) if cap >= 2*m+2+extra else 0
+                assert prefix_cost(words, [1]*len(words), 2, 1, cap) == baseline-saving
+
     # Exhaust short templates, including nonprimitive words for peak bounds.
     from itertools import product
     for period in range(1, 6):
         for block in product((0, 1), repeat=period):
             for length in (3*period, 5*period+1, 9*period+2):
                 bits = [block[i % period] ^ int(i == length) for i in range(length+1)]
-                start = 0
-                for i, bit in enumerate(bits):
-                    if list(orbit(start, i))[-1] % 2 != bit:
-                        start += 1 << i
-                start = start or 1 << (length+1)
+                start = representative(bits)
                 xs = list(orbit(start, length))
                 assert [x % 2 for x in xs] == bits
                 assert all(a < b for a, b in zip(xs, orbit(start+(1 << (length+1)), length)))
