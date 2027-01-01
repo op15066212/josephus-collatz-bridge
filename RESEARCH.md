@@ -26,7 +26,7 @@
 
 ## 全量重排与本轮补登记
 
-**[54 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [115 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
+**[54 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [115 条登记，含 3 条待证](docs/topics/topic-index.md)。双域协同 2.0 加权榜把 60 分分给核心问题（直接性 36、代价 24），40 分分给 AWM 七项证据。前三位为 [#4 共同来路](docs/topics/topic-04.md)、[#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)。54 个总分互异，名次范围给出 18 次权重试验的影响。原创榜暂无已核准条目。
 
 v4 补齐的公开证明如下。
 

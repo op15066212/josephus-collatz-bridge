@@ -165,12 +165,15 @@ try {
         id: node.id,
         rank: node.querySelector('.position').innerText,
         score: node.querySelector('.score').innerText,
+        core: node.dataset.core.split('/').map(Number),
         axes: node.dataset.axes.split('/').map(Number),
       })));
       assert.equal(cards.length, 54);
       for (const [i, card] of cards.entries()) {
         const [a,b,c,d,e,f,g] = card.axes;
-        assert.equal(card.score, [a+b+c+d+e+f+g, [b,c,a,d,e,f].join('')].join('.'));
+        const [direct, cost] = card.core;
+        const cents = 900*direct + 600*cost + 125*a + 230*b + 145*c + 95*d + 155*e + 150*f + 100*g;
+        assert.equal(card.score, (cents/100).toFixed(2));
         assert.equal(card.rank, '第'+(i+1)+'名');
         if (i) assert(Number(cards[i-1].score) > Number(card.score));
       }
@@ -181,8 +184,9 @@ try {
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), 'topic-4');
       const detail = list.first().locator('details');
+      const wasOpen = await detail.evaluate(n => n.open);
       await detail.locator('summary').click();
-      assert.equal(await detail.evaluate(n => n.open), true);
+      assert.equal(await detail.evaluate(n => n.open), !wasOpen);
       await detail.locator('summary').click();
       await frame.locator('#reset').click();
       const search = frame.locator('#query');

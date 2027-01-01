@@ -105,29 +105,9 @@ def check_forks():
     tree = fork_tree(v)
     assert odd_step(v) == r and check_injection(tree) == (2, 1, 1)
     assert {x for x in tree if x % 3 == 0} == {21033}
-    starts = set()
-    for x in range(1, v+1, 2):
-        y, visited = x, set()
-        while y != r and y <= v and y not in visited:
-            visited.add(y)
-            y = odd_step(y)
-        if y == r and v in visited:
-            starts.add(x)
+    starts = first_hit_starts(v, r)
     assert starts == set(tree) and len(starts) == 13
-    # Check every coefficient of the affine family, not just sample heights.
-    assert period == 2*3**10
-    todo = [(v, period)]
-    while todo:
-        x, slope = todo.pop()
-        assert slope % 3 == 0
-        if not x % 3:
-            continue
-        a = 1 if x % 3 == 2 else 2
-        for child in tree[x]:
-            assert (x << a) == 3*child + 1 and slope << a <= 3*period
-            todo.append((child, (slope << a)//3))
-            a += 2
-        assert x << a > 3*v+1 and slope << a > 3*period
+    check_affine_tree(v, tree, period)
     # Same local shape need not give a peak that reaches a smaller target.
     assert check_injection(fork_tree(4967)) == (2, 1, 1)
     assert odd_step(4967) == 7451
@@ -176,6 +156,87 @@ def check_forest():
                     count += 1
                     todo.extend(3*x + i for i in range(digits))
             assert count == sum(digits**k for k in range(j+1))
+
+
+def first_hit_starts(v, r):
+    starts = set()
+    for x in range(1, v+1, 2):
+        y, visited = x, set()
+        while y != r and y <= v and y not in visited:
+            visited.add(y)
+            y = odd_step(y)
+        if y == r and v in visited:
+            starts.add(x)
+    return starts
+
+
+def check_affine_tree(v, tree, period):
+    # Check every coefficient of the affine family, not just sample heights.
+    assert period == 2*3**10
+    todo = [(v, period)]
+    while todo:
+        x, slope = todo.pop()
+        assert slope % 3 == 0
+        if not x % 3:
+            continue
+        a = 1 if x % 3 == 2 else 2
+        for child in tree[x]:
+            assert (x << a) == 3*child + 1 and slope << a <= 3*period
+            todo.append((child, (slope << a)//3))
+            a += 2
+        assert x << a > 3*v+1 and slope << a > 3*period
+
+
+def depth_profile(v, cap):
+    """Discard a tree as soon as it cannot have 14 retained points at depth <= cap."""
+    todo = [(v, 0)]
+    kept = lost = depth = 0
+    while todo:
+        x, i = todo.pop()
+        if not x % 3:
+            lost += 1
+            continue
+        kept += 1
+        if kept > 14 or i > cap:
+            return None
+        depth = max(depth, i)
+        t = x * (2 if x % 3 == 2 else 4)
+        while t <= 3*v + 1:
+            todo.append(((t-1)//3, i+1))
+            t *= 4
+    return (depth, lost) if kept == 14 else None
+
+
+def check_depth_loss():
+    threshold = ((3**9+1)*3**9 + 511)//512
+    assert threshold == 756720
+    assert (2**21 - 3**13)*threshold > 200*2**21 and 3**13 < 200*2**13
+    assert 4*2**20 < 3**14
+    q = 3**10
+    large = {}
+    for c in range(1, q):
+        if c % 3:
+            v = c + (14 if c % 2 else 15)*q
+            assert v >= threshold and v % 2
+            pair = depth_profile(v, 8)
+            if pair:
+                large[c] = pair
+    assert large == {26486: (8, 6)}
+    small = Counter()
+    for v in range(3, threshold, 2):
+        if v % 3:
+            pair = depth_profile(v, 13)
+            if pair:
+                small[pair] += 1
+    assert sum(small.values()) == 249
+    assert all(d >= 8 and loss >= 1 and (d != 8 or loss == 6) for d, loss in small)
+    for peak, target, pair in [(78893, 29585, (9, 1)), (203633, 152725, (8, 6))]:
+        assert odd_step(peak) == target and depth_profile(peak, 13) == pair
+        tree = fork_tree(peak)
+        assert len(tree) == 14 + pair[1]
+        check_affine_tree(peak, tree, 2*q)
+        check_injection(tree)
+        assert first_hit_starts(peak, target) == set(tree)
 
 
 def peak_class(m, end):
@@ -359,6 +420,7 @@ def check_ranks():
 if __name__ == "__main__":
     check_root_boundary()
     check_forks()
+    check_depth_loss()
     check_forest()
     check_peaks()
     check_joint()
