@@ -1,0 +1,253 @@
+"""Finite checks for M04-FOREST, M04-PEAK and M28-JOINT and M49-SEAT-58. Run without -O."""
+from collections import Counter, defaultdict
+from fractions import Fraction
+from itertools import product
+
+if not __debug__:
+    raise RuntimeError("Assertions must be enabled")
+
+WEIGHTS = {1: 2304, 2: 3492, 4: 1740, 5: 1516, 7: 1000, 8: 2637}
+SCALE = 10**12
+
+
+def lower(x):
+    """Round x^(3/5) down by integer comparison."""
+    target = x**3 * SCALE**5
+    lo, hi = 0, 1
+    while hi**5 <= target:
+        hi *= 2
+    while hi - lo > 1:
+        mid = (hi + lo) // 2
+        if mid**5 <= target:
+            lo = mid
+        else:
+            hi = mid
+    return Fraction(lo, SCALE)
+
+
+def edges(v):
+    for a in range(1, 17):
+        u, rem = divmod((v << a) - 1, 3)
+        if not rem and u % 3:
+            yield a, u
+
+
+def check_forest():
+    floor = Fraction(31452, 10)
+    assert floor < 1152 * lower(Fraction(16, 3))
+    exceptional = []
+    for v in range(1, 54, 2):
+        if not v % 3:
+            continue
+        weight = WEIGHTS[v % 9]
+        slopes = []
+        for a, u in edges(v):
+            if a >= 2 and sum(slopes) < weight:
+                t = lower(Fraction(2**a, 3)) + Fraction(1, SCALE)
+                deficit = weight * t - sum(max(floor, s*t) for s in slopes)
+                if deficit >= floor:
+                    exceptional.append((v % 27, a, len(slopes), weight))
+            slopes.append(WEIGHTS[u % 9] * lower(Fraction(3, 2**a)))
+        assert sum(slopes) >= weight
+    assert exceptional == [(19, 4, 1, 2304)]
+    for v in (73, 127, 54000019):
+        cap = (16*v - 1)//3 - 1
+        [child] = [u for _, u in edges(v) if u <= cap]
+        assert child % 9 == 7 and all(u > cap for _, u in edges(child))
+    assert 2304 * lower(Fraction(cap, v)) > 2*3145
+    for j in range(8):
+        for digits in (1, 2, 3):
+            todo = [3]
+            count = 0
+            while todo:
+                x = todo.pop()
+                if x + 1 <= 4 * 3**j:
+                    count += 1
+                    todo.extend(3*x + i for i in range(digits))
+            assert count == sum(digits**k for k in range(j+1))
+
+
+def peak_class(m, end):
+    residue, modulus = end, 9
+    power = 3**(m-1)
+    for _ in range(m-1):
+        a = power.bit_length() - (power//3).bit_length()
+        assert a in (1, 2)
+        modulus *= 3
+        residue = (3*residue + 1) * pow(2**a, -1, modulus) % modulus
+        power //= 3
+    assert residue % 3 and modulus == 3**(m+1)
+    return residue, modulus
+
+
+def tree_counts(v):
+    # Enumerate all actual children, without imposing a short-edge cutoff.
+    seen, todo = set(), [v]
+    while todo:
+        x = todo.pop()
+        assert x not in seen
+        seen.add(x)
+        t = 2*x
+        while t <= 3*v+1:
+            u, rem = divmod(t-1, 3)
+            if not rem:
+                todo.append(u)
+            t *= 2
+    return sum(x % 3 != 0 for x in seen), len(seen)
+
+
+def check_peaks():
+    for m in [*range(1, 301), 512, 1000]:
+        for end in (5, 7):
+            c, q = peak_class(m, end)
+            v = c + q * (4*m//q + 1)
+            if v % 2 == 0:
+                v += q
+            units, total = tree_counts(v)
+            assert units == m and (end != 5 or total == m+1)
+    for r, m in product((1, 5, 7, 13, 17, 53, 85), range(1, 9)):
+        c, q = peak_class(m, 5)
+        a = 1
+        while (r << a) <= 3*max(r, 4*m)+1:
+            a += 1
+        t = (r << a) % (3*q)
+        for j in range(a, a+2*q):
+            if t == 3*c+1:
+                v = ((r << j)-1)//3
+                assert tree_counts(v) == (m, m+1)
+                break
+            t = (2*t) % (3*q)
+        else:
+            raise AssertionError((r, m))
+    # Independent forward scan to the first hit of 5.
+    units = Counter()
+    small = set()
+    for x in range(1, 100001, 2):
+        v, seen = x, set()
+        while v != 5 and v <= 100000 and v not in seen:
+            seen.add(v)
+            v = 3*v+1
+            while v % 2 == 0:
+                v //= 2
+        if v == 5 and seen:
+            peak = max(seen)
+            if x % 3:
+                units[peak] += 1
+            if peak == 17:
+                small.add(x)
+    assert small == {7, 9, 11, 17} and units[83501] == 297
+
+
+def check_joint():
+    for p, q in ((7, 24), (16, 55), (23, 79)):
+        for n in range(1, q//2):
+            words = defaultdict(set)
+            for start in range(2*q):
+                z = [(start + j*2*p) % (2*q) for j in range(n)]
+                words[tuple(t >= 2*q-2*p for t in z)].add(tuple(t >= q for t in z))
+            assert len(words) == n+1 and sum(map(len, words.values())) == 2*n+1
+            counts = [sum(len({w[:j] for w in group}) for group in words.values())
+                      for j in range(n+1)]
+            assert counts == list(range(n+1, 2*n+2))
+    for x in (27, 6171, 276199, 837799):
+        inputs, runs = [], []
+        while x not in inputs:
+            inputs.append(x)
+            a = 0
+            while x % 2:
+                x = (3*x+1)//2
+                a += 1
+            runs.append(a)
+            x //= 2
+        for n in range(1, 13):
+            first = {}
+            for i in range(len(runs)-n+1):
+                w = tuple(runs[i:i+n])
+                delta = inputs[i] - first.setdefault(w, inputs[i])
+                assert delta % (1 << (n+sum(w))) == 0
+
+
+def check_pairs():
+    for m in range(1, 10):
+        excess = set()
+        for c in range(1, 3**(m+1)):
+            if c % 3 == 0:
+                continue
+            todo = [(c, 1, 1)]
+            units, leaves = 1, 0
+            while todo and units <= m:
+                y, p, q = todo.pop()
+                factor = 2
+                while factor*p < 3*q:
+                    x, rem = divmod(factor*y-1, 3)
+                    if not rem:
+                        if x % 3:
+                            units += 1
+                            todo.append((x, factor*p, 3*q))
+                        else:
+                            leaves += 1
+                    factor *= 2
+            if units == m:
+                excess.add(leaves)
+        diagonal = 4 * (1 << ((3**(m-1)).bit_length()-1)) > 3**m
+        assert 1 in excess and (0 in excess) == diagonal
+        if m == 6:
+            assert excess == {1, 3}
+
+
+def prediction(k):
+    if k % 2:
+        return 0, 3*k+2
+    if k % 3 != 2:
+        return 1, 2*k+1
+    q = k//6
+    if q % 4 == 3:
+        return 2, 9*q+4
+    if not q % 3:
+        return 3, 8*q+3
+    if q % 9 in (2, 5):
+        return 4, 8*q+3
+    if q % 9 == 7 and (not q % 2 or q % 8 == 1):
+        return 5, (16*q+5)//3
+    return None
+
+
+def check_ranks():
+    counts = [0]*6
+    steps = [1296, 864, 648, 576, 576, 384]
+    parent = list(range(6*43200+5))
+
+    def minimum(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for h in range(2, len(parent), 2):
+        parent[h] = minimum(h//2)
+        if h % 6 != 4 or h == 4:
+            continue
+        k = (h-4)//6
+        left, right = minimum((h-1)//3), minimum(h)
+        lost = max(left, right) if left != right else None
+        if k in (6*8+2, 6*61+2):
+            assert lost == (39 if k == 50 else 415)
+        result = prediction(k)
+        if result:
+            group, seed = result
+            assert seed == lost and seed % 2
+            assert prediction(k+432) == (group, seed+steps[group])
+            if k <= 432:
+                counts[group] += 1
+        parent[max(left, right)] = min(left, right)
+    assert counts == [216, 144, 18, 18, 12, 5]
+    assert sum(2*Fraction(n, d) for n, d in zip(counts, steps)) == Fraction(491, 576)
+
+
+if __name__ == "__main__":
+    check_forest()
+    check_peaks()
+    check_joint()
+    check_pairs()
+    check_ranks()
+    print("Forest weights, peak multiplicities and joint records verified")

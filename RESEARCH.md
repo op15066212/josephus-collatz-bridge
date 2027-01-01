@@ -14,6 +14,8 @@
 
 [全局依赖与验收边界](docs/GlobalCorrespondence.md#全局依赖与验收边界)区分已证的约瑟夫读数、固定轨道上的较小源强归纳，以及可选的有界／排环路线。当前最直接的缺口不是改检查器，而是证明每个剩余固定起点都有有效证书。
 
+[#4 · 多少起点会一起汇入，峰值能重复几次](docs/topics/topic-04.md) · [#28 · 至少 2n+1 种联合记录](docs/topics/topic-28.md) · [#49 · 两种覆盖率](docs/topics/topic-49.md) · [整数复算](scripts/check-escape-cost.py)
+
 [#49 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 · 五筛交集](docs/topics/topic-40.md) · [#54 · 为什么需要读 2900 位](docs/topics/topic-54.md)
 
 [新增 #53 · 同差来源](docs/topics/topic-53.md) · [#54 · 六点逆路覆盖](docs/topics/topic-54.md) · [同尺重排与漏项核对](docs/ResearchRegister.md)
@@ -24,7 +26,7 @@
 
 ## 全量重排与本轮补登记
 
-**[54 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [111 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
+**[54 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [115 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
 
 v4 补齐的公开证明如下。
 
