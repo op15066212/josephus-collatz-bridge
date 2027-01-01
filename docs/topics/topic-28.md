@@ -365,6 +365,25 @@ M=1 总能达到 Kraft 下界。M>1 时恰在 pM 整除 n 时达到，因为相�
 
 程序用 `deep_bound`、`check_integer_windows` 与原 `prefix_cost` 对照。按 parity words、consecutive orbit、bucket trie、unary nodes 复查，重复奇偶字与同余的联系另见[相关预印本](https://zenodo.org/records/24786578)。逐层界未核首创，连续段公式是已有首次偏离结论的应用。未作 Lean 认证。
 
+**没有连续折半，辨识还会很慢吗？** 可以。以下只用一个标签，名单上限 M，沿缩步考拉兹轨道连续取 n 个互不相同的状态，位置从 0 编到 n−1，等权。只限制这 n 个状态不超过 X，后续观察可以越过窗口。固定 n≥2(M+1)，即使窗口内奇偶严格交替，最大总读数也能达到
+
+    n log₂ X + O_{n,M}(1)。
+
+这里的最大值随高度预算 X 增长。上界对所有窗口成立。任意两个不同候选的距离小于 X，所以读 ⌈log₂ X⌉ 位后，模 2 的相应幂已能区分所有人。下面算出交替记录的实际费用。
+
+**重复到第一次偏离。** 令长度 p 的二元块没有更短的重复单元，前 L 位是无限重复该块的开头，第 L 位（从 0 计）第一次不符。若 n≥(M+1)p 且 L≥n+p−1，则最坏和总读数分别为
+
+    D = L+1−Mp，
+    S = n(L+1) − n(n−1)/2 − p²M(M+1)/2。
+
+证明。按位置模 p 的余数 r 分组。前 p 位区分不同组，因为块的循环移位互异。每组至少 M+1 人，读完 p 位仍不能停。同组 i<j 的记录恰好共用 L−j 位。下一位，位置 j 先撞上偏离，位置 i 仍按原块继续。于是位置 i 的读数为 L+1−max(i,r+Mp)。确实，组内前 M+1 人要等到其中最后一人偏离，其余人各在自身偏离时就能区分。求和时先按 L+1−i 计算，每组再减 p(1+…+M)，共 p 组。真正所需的最后一位在原轨道的第 L 位以内。
+
+**高度从哪里来？** 写 xᵢ 为第 i 个状态。x₀ 与 xₚ 恰好共用 L−p 位，因此差的绝对值是 2^(L−p) 的奇数倍，必有 X≥1+2^(L−p)。若另要求一直到第 L 个状态也不超过 X，前 L−p 位含 A 次奇步，则还要 X≥1+3^A。因为把这对状态同步推进 L−p 步，每步差值除二，奇步再乘三。第二条约束需要更长的受限区间。
+
+取 x₀=2^L+1。与从 1 出发的循环相比，奇偶恰好相同 L 位，因此可取 p=2、重复块 10。第 i≤L 步与循环的差是 2^(L−i)·3^⌈i/2⌉，每两步缩为原来的 3/4，最高点是 x₁=3·2^(L−1)+2。对充分大的 X 取 L=1+⌊log₂((X−2)/3)⌋，便得到开头的下界。例如 n=4、M=1 时 S=4L−6。L=5 从 33 开始，连续四个候选为 33、50、25、38，分别要读 4、3、4、3 位。这一族只借用已知循环的有限奇偶前缀，未断言整族都收敛。
+
+上述计算沿用奇偶余类双射和公共前缀计数。按 periodic parity words、Collatz cycle shadowing、shortest unique prefix、suffix trie 反查，未核实这个名单费用公式的优先权。程序在 `check_integer_windows` 中用实际轨道与 `prefix_cost` 复核，未作 Lean 形式化。
+
 **查重与边界。** 有限树的分解、标签重命名与[树上背包的逐子树合并](https://arxiv.org/abs/1807.04942)是方法近邻。这里要保留每个子树可自行选择交出哪些人、同一批标签可跨分支复用这两个条件。按 trie、weight classes、prefix、list decoding、side information 与 tree knapsack 反查，未找到同一停止模型下的计数向量公式。若有相同递推或可直接套用的一般定理，改列已有或直接应用。另按 prefix tree、side information、list size、weighted stopping time 检索，未确认同一停止条件下满组递推及两分支反例的优先权。 [Bunte 与 Lapidoth](https://arxiv.org/abs/1312.3735)研究固定描述下要执行的同组任务数。这里另有逐步观察和零错名单停止条件。另按 first deviation、sequential identification、fixed labels、weighted stopping time 反查，未检出相同的专属组归并与时间上限公式。若已有等价的嵌套候选分组定理，将这里的应用与一般结论分列。补查 nonuniform prior、list size、prefix observation、deadline 与 A6，未核实上述逐时判据的优先权。 [上版定位界](https://github.com/op15066212/josephus-collatz-bridge/commit/c8798aabd5196bec1bc2ab74759867f6f8cbd9b0)给出重复入口下界与共同首越上界。相同前缀形成候选组是经典思路，参见[后缀数组与最长公共前缀](https://www.rahmannlab.de/lehre/alsa21/02-2-suffixarrays.pdf)。按机码、92633、首扫、旁信息与首次偏离反查，未找到同机三处延迟与该观察模型下的同范围公式。若已有等价的扫描表或逐时最优编码结论，则按覆盖范围改列已有或直接推论，未认定首创。
 
 **来源与改判条件。** [Cryptids 原始提交说明](https://github.com/google-deepmind/cryptids/pull/21)给出入口、不停机与返回时长，段首公式直接给出净增 308。跨界剪接和计数平移沿用已有方法。[本仓前版](https://github.com/op15066212/josephus-collatz-bridge/commit/ad5339a9e451795c602ffa12a9716cc068c8bf91)已有值域和首次峰时。按完整机码、返回参数与峰值计数检索，并对照[同机资料](https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/9783741a35c9fece27ffdcff12f375048cddea31/holdouts/1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---)，本次未找到外部同范围的逐微步占用表和最小周期判别；以完整机码及 cyclic rotation、154、ink 补查也未找到上述片段配对。[本仓上版](https://github.com/op15066212/josephus-collatz-bridge/commit/598a64193acd9d74f1c795380d97f590ac93c5e7)已给出这两个周期。按机码、92633、154、308、访问配对和占用生成函数反查，未检出相同的 P、Q 有序配对。因式分解是该配对的直接推论。暂列可能新增，未认定首创。若早期同机公式或等价生成函数已包含这些系数，按覆盖范围改列已有结果或其直接推论。另按 A6、92633、586、observability、ink 查找起点辨识，未见同范围界。未穷尽同构机器和未公开材料。

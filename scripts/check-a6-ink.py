@@ -380,6 +380,23 @@ def check_integer_windows():
                 assert prefix_cost(words, [1]*count, labels, limit, worst-1) == float('inf')
                 assert prefix_cost(words, [1]*count, labels, limit, k+count) == cost
 
+    # A repeated parity block followed by one differing bit.
+    for block, base in (('0', 0), ('1', -1), ('10', 1), ('01', 2)):
+        period = len(block)
+        for limit in (1, 2, 3):
+            count = (limit+1)*period+1
+            for length in (count+period-1, count+period+7):
+                start = (1 << length)+base
+                tape = history(start, length+count)
+                expected = (block*(length+1))[:length+1]
+                assert tape[:length] == expected[:length] and tape[length] != expected[length]
+                words = [tape[i:i+length+1] for i in range(count)]
+                worst = length+1-limit*period
+                total = (count*(length+1)-count*(count-1)//2
+                         -period**2*limit*(limit+1)//2)
+                assert prefix_cost(words, [1]*count, 1, limit, worst) == total
+                assert prefix_cost(words, [1]*count, 1, limit, worst-1) == float('inf')
+
 
 def check_siblings():
     from random import Random
