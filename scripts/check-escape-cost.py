@@ -100,7 +100,42 @@ def check_injection(tree):
     return full, pruned, len(deleted)
 
 
+def check_short_pairs(tree):
+    # Each retained split with exactly two close tips requires an extra deletion.
+    profile = {}
+    for x in reversed(tree):
+        if x % 3 == 0:
+            profile[x] = (0, 1, 0, 0, 0)
+            continue
+        children = [profile[y] for y in tree[x]]
+        live = [row for row in children if row[0]]
+        tips = sum(row[0] for row in live) or 1
+        lost = sum(row[1] for row in children)
+        lo = min((row[2]+1 for row in live), default=0)
+        hi = max((row[3]+1 for row in live), default=0)
+        close = len(live) == 2 and tips == 2 and hi-lo < 2
+        extra = sum(row[4] for row in live) + int(close)
+        assert lost >= tips-1+extra
+        if close:
+            first = tree[x][0]
+            assert first % 3 != 2 and lost >= 2 + int(first % 3 == 0)
+        profile[x] = (tips, lost, lo, hi, extra)
+    return profile[next(iter(tree))]
+
+
 def check_forks():
+    assert odd_step(233) == 175
+    example = fork_tree(233)
+    assert set(example) == first_hit_starts(233, 175)
+    assert len(example) == 26 and check_short_pairs(example) == (3, 5, 12, 14, 0)
+    depths = {233: 0}
+    for x, children in example.items():
+        for child in children:
+            depths[child] = depths[x] + 1
+    assert depths[97] == depths[193] == 14 and depths[221] == 12
+    assert 3**12 > 2**19 and 2**71 > 3*2**69
+    assert 31*137500000000//12 + 1 == 355208333334
+    short_count = 0
     v, r, period = 89849, 67387, 118098
     tree = fork_tree(v)
     assert odd_step(v) == r and check_injection(tree) == (2, 1, 1)
@@ -119,8 +154,11 @@ def check_forks():
             if nodes is None:
                 continue
             pairs, _, _ = check_injection(nodes)
+            if cap is None:
+                short_count += check_short_pairs(nodes)[4]
             if cap is None or cap >= 4:
                 assert sum(x % 3 != 0 and 16*x <= 3*peak+1 for x in nodes) <= pairs
+    assert short_count > 0
 
 
 def check_forest():

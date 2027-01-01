@@ -1,5 +1,6 @@
 // Public inventory only. Do not read the workspace's private document list.
 import {readFileSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
 import MarkdownIt from 'markdown-it';
 const {unescapeAll} = new MarkdownIt().utils;
@@ -48,5 +49,19 @@ for (const [name,key,data] of [['reading-list.js','publicDocs',docs],['reading-b
   if (process.argv.includes('--check')) {
     if (read(name)!==content) throw Error(name+' 已过期，请运行 npm --prefix scripts run build');
   } else writeFileSync(new URL(name,root),content);
+}
+// A new HTML response must select the matching reader and bundled documents.
+const home = read('index.html');
+let versioned = home;
+for (const asset of ['reading-list.js', 'reading-body.js', 'reader.js']) {
+  const digest = createHash('sha256').update(read(asset)).digest('hex').slice(0, 16);
+  const attr = asset === 'reading-body.js' ? 'data-body' : 'src';
+  const ref = new RegExp(attr + '="' + asset.replace('.', '[.]') + '(?:[?]v=[a-f0-9]+)?"', 'g');
+  if (versioned.match(ref)?.length !== 1) throw Error('Missing or duplicate reader asset: '+asset);
+  versioned = versioned.replace(ref, attr+'="'+asset+'?v='+digest+'"');
+}
+if (home !== versioned) {
+  if (process.argv.includes('--check')) throw Error('请重新构建首页的阅读器版本号');
+  writeFileSync(new URL('index.html',root),versioned);
 }
 console.log(ids.size,'份公开文档，',Object.keys(bodies).length,'篇站内正文');

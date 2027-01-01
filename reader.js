@@ -1,5 +1,6 @@
 // A document is not a topic. Resolve its permanent ID before filtering topics.
 (() => {
+  const bodyURL = document.currentScript.dataset.body || 'reading-body.js';
   const docs = window.publicDocs;
   if (!docs) return;
   const entries = Object.entries(docs);
@@ -48,7 +49,7 @@
   function loadBodies() {
     return loading ||= new Promise((resolve,reject) => {
       const script = document.createElement('script');
-      script.src = 'reading-body.js';
+      script.src = bodyURL;
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);

@@ -149,6 +149,18 @@ try {
     const crossChecks = await compareFacets(frame);
     await accessibility(frame);
     if (await frame.locator('#document-result').count()) {
+      const vision = '我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。';
+      const question = '一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？';
+      const hero = await frame.locator('#vision').innerText();
+      assert.ok(hero.includes(question) && hero.includes('研究愿景') && hero.includes(vision));
+      for (const id of ['D00001', 'D00006', 'D00008', 'D00138', 'D00718']) {
+        await frame.evaluate(key => { location.hash = key; }, id);
+        await frame.locator('#reading .original').filter({hasText:id}).waitFor();
+        await frame.locator('.prose').getByText(vision, {exact:false}).first().waitFor({timeout:5000});
+        const body = await frame.locator('.prose').innerText();
+        assert.ok(body.includes(question) && body.includes(vision), 'vision drift '+id);
+      }
+      await frame.locator('#reading .bar a').first().click();
       const list = frame.locator('article[data-score]:not([hidden])');
       const field = frame.locator('#query');
       for (const width of [320, 390, 768, 1280]) {

@@ -2,6 +2,8 @@
 
 [文档 D00718](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00718) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
+**研究愿景**　我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。
+
 [主题文章目录](topics/topic-index.md) · [研究索引](../RESEARCH.md) · [全榜](../index.html#rank) · [全局对应](GlobalCorrespondence.md) · [来源与假设](../REFERENCES.md)
 
 **范围：** 原 52 项补入 #53、#54，共 54 个稳定编号。既有主题证据仍有效；同一个数学结果在说明、Lean、计算、回执里出现，不另增主题。本表从旧 49 项及其后公开成果补录，包含旧表遗漏的单奇段结果及之后的短返回结果；不是整个工作区或全部文献的穷尽审计。本地仅有、未获公开授权、未核原件的结果不随公开版上传。
