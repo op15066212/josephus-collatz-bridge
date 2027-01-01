@@ -671,6 +671,25 @@ def check_periodic_cost():
         assert (gap > shift) == (history in (2, 29))
         assert (gap == shift) == (history == 30)
 
+    # The acceptance test compares matching histories at arbitrary distances.
+    turn = Fraction(9, 8)
+    assert base**290 < turn**1000 < base**291
+    phases = [Fraction(1)]
+    for _ in range(511):
+        phases.append(normalize(phases[-1]*turn**2))
+    ordered = sorted(phases+[base])
+    assert max(v/u for u, v in zip(ordered, ordered[1:]))**256 < base
+    assert 3*(8*3+5)*10000 < 2**(19*3-30)
+    for history, q, states in [(2, 2, 17), (3, 3, 69), (4, 3, 69), (5, 3, 69)]:
+        endpoints = sorted(cuts[:history+1]+[base])
+        gap = max(v/u for u, v in zip(endpoints, endpoints[1:]))
+        assert gap == (Fraction(32, 27) if q == 2 else turn)
+        assert gap**q < base < gap**(q+1)
+        for period in (7, 8):
+            for multiple in range(1, q):
+                shift = normalize(turn**(period*multiple*states))
+                assert min(shift, base/shift)**1000 > gap**1000*base
+
     def reset(y):
         d = 1
         while d <= 2*y:
