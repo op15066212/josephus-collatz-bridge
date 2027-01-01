@@ -14,11 +14,13 @@
 
 [全局依赖与验收边界](docs/GlobalCorrespondence.md#全局依赖与验收边界)区分已证的约瑟夫读数、固定轨道上的较小源强归纳，以及可选的有界／排环路线。当前最直接的缺口不是改检查器，而是证明每个剩余固定起点都有有效证书。
 
-[主题文章目录](docs/topics/topic-index.md) · 51 篇独立 Markdown，逐项介绍主题成果、证据与仍未解决的问题。
+[新增 #52 · 轨道交换与搜索边界](docs/topics/topic-52.md)
+
+[主题文章目录](docs/topics/topic-index.md) · 52 篇独立 Markdown，逐项介绍主题成果、证据与仍未解决的问题。
 
 ## 全量重排与本轮补登记
 
-**[51 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [95 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
+**[52 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [98 条登记，含 3 条待证](docs/topics/topic-index.md)。前三位为 #49、#50、#30。七项各 0–4 分，整数部分是等权和，小数是同基本分比较码。按保区别、跨域稳定、少特设、高压缩、可重复检验、可形式验证依次比较。小数只定顺序，不量化数学差距。原创榜暂无已核准条目。
 
 v4 补齐的公开证明如下。
 
@@ -110,7 +112,7 @@ v4 补齐的公开证明如下。
 
 按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按本版名次搜“第 6 名”。
 
-<details><summary>按固定编号查标题、相关名称和直达链接（51 项）</summary>
+<details><summary>按固定编号查标题、相关名称和直达链接（52 项）</summary>
 
 | 固定编号 | 总榜标题 | 相关名称 |
 |---|---|---|
@@ -165,6 +167,7 @@ v4 补齐的公开证明如下。
 | [#49](https://op15066212.github.io/josephus-collatz-bridge/#topic-49) | 约瑟夫淘汰与考拉兹的共同相位世界 | 相位黏合 · 首圈幸存座号 · 回绕边界 |
 | [#50](https://op15066212.github.io/josephus-collatz-bridge/#topic-50) | 固定奇起点的有限圆环覆盖与周期桥 | 有限容量 · 整轨道有界 · 完整单圈读数 |
 | [#51](https://op15066212.github.io/josephus-collatz-bridge/#topic-51) | 固定起点的短返回切点与下降期限障碍 | 首次入层 · 连续短块 · 同一原起点 |
+| [#52](https://op15066212.github.io/josephus-collatz-bridge/#topic-52) | 两条轨道首次相遇前，逆推关系能变号多少次？ | 逆推变号 · 轨道交换 · 有限树 |
 
 </details>
 

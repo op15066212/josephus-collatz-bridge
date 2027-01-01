@@ -37,6 +37,7 @@ jobs:
       - run: npm --prefix scripts ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build-reader.mjs --check
       - run: python3 -B scripts/check-topic-articles.py
+      - run: python3 -B scripts/check-signed-meetings.py
       - run: python3 -B scripts/build-topic-navigation.py --check
       - run: python3 -B scripts/search-least-uncovered-residues.py --selftest
       - run: python3 -B scripts/search-least-uncovered-residues.py

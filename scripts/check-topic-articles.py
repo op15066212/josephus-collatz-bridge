@@ -21,7 +21,7 @@ def read(path: Path) -> str:
 
 
 def doc_id(topic: int) -> str:
-    return f"D{86 + topic:05d}"
+    return "D00825" if topic == 52 else f"D{86 + topic:05d}"
 
 
 def check_local_links(path: Path, body: str) -> None:
@@ -39,7 +39,7 @@ def check_scores(register: str, ranking: str, index: str) -> None:
     rows = re.findall(
         r"^\| (\d+) \| \[#(\d+) (.*?)\]\(topics/topic-(\d+)\.md\) \| (\d+\.\d{6}) "
         r"\| ([0-4](?:/[0-4]){6}) \| ([\d–]+) \| ([^|]+) \|", register, re.M)
-    require(len(rows) == 51 and {int(r[1]) for r in rows} == set(range(1, 52)), "missing or duplicate topic")
+    require(len(rows) == 52 and {int(r[1]) for r in rows} == set(range(1, 53)), "missing or duplicate topic")
     axes = {n: tuple(map(int, raw.split("/"))) for _, n, _, _, _, raw, _, _ in rows}
     names = "少特设 保区别 跨域稳定 高压缩 可重复检验 可形式验证 可持续修正".split()
     def value(n: str, axis: int = -1, sign: int = 0) -> int:
@@ -62,6 +62,8 @@ def check_scores(register: str, ranking: str, index: str) -> None:
     flips = sum(any(t.index(i) > t.index(j) for t in trials)
                 for i, j in zip(list(axes), list(axes)[1:]))
     require(f"有 {flips} 对至少换序一次" in register, "outdated sensitivity summary")
+    require(f"{len(rows)-1} 对相邻主题有 {flips} 对至少换序一次" in ranking,
+            "outdated ranking sensitivity summary")
     cards = re.findall(r'<article id="topic-(\d+)" data-score="([^"]+)" data-axes="([^"]+)"[^>]*>(.*?)</article>', ranking, re.S)
     require(len(cards) == len(rows), "missing scores on cards")
     for rank, (row, card) in enumerate(zip(rows, cards), 1):
@@ -115,7 +117,7 @@ def main() -> None:
     require(f"共 {len(docs)} 份" in catalog, "public document count is stale")
     index = TOPICS / "topic-index.md"
     idx = read(index)
-    require(docs.get(doc_id(52)) == ("index.html#D00138", "数学成果：主题文章目录", "docs/topics/topic-index.md"),
+    require(docs.get("D00138") == ("index.html#D00138", "数学成果：主题文章目录", "docs/topics/topic-index.md"),
             "missing public topic index")
     require('href="#D00138"' in ranking, "ranking does not link the topic index")
     check_scores(register, ranking, idx)
@@ -153,7 +155,7 @@ def main() -> None:
         require(seen == dict(entries[n]), f"#{n}: article's registered results differ from register")
         pending += sum(seen.values())
         check_local_links(path, body)
-    require(len(all_keys) == 95 and pending == 3, "review registration and pending counts")
+    require(len(all_keys) == 98 and pending == 3, "review registration and pending counts")
     print(f"{len(titles)} topic articles; {len(all_keys)} registered entries "
           f"({pending} pending); all ranking and catalog links agree")
 

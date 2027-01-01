@@ -32,7 +32,7 @@ function check() {
   };
   const areas = values(direction), types = values(kind);
   let cases = 0;
-  for (const [word, allowed] of [['',data],['时间',data.filter(c=>['topic-31','topic-45'].includes(c.id))],['#999999',[]]]) {
+  for (const [word, allowed] of [['',data],['时间',data.filter(c=>['topic-31','topic-45','topic-52'].includes(c.id))],['#999999',[]]]) {
     get('reset').click();
     set(query,word,'input');
     const freshModes = recent ? [false,true] : [false];
@@ -90,7 +90,7 @@ async function compareFacets(frame) {
   if (isPublic) samples.push({recent:true}, {recent:true, time:true});
   for (const {time,...chosen} of samples) {
     const table = constructTable({
-      data: time ? data.filter(c=>['topic-31','topic-45'].includes(c.id)) : data,
+      data: time ? data.filter(c=>['topic-31','topic-45','topic-52'].includes(c.id)) : data,
       columns: ['direction','kind','recent','level'].map(accessorKey=>({accessorKey,filterFn:'equals'})),
       state: {columnFilters:Object.entries(chosen).map(([id,value])=>({id,value}))},
       features: tableFeatures({
@@ -167,7 +167,7 @@ try {
         score: node.querySelector('.score').innerText,
         axes: node.dataset.axes.split('/').map(Number),
       })));
-      assert.equal(cards.length, 51);
+      assert.equal(cards.length, 52);
       for (const [i, card] of cards.entries()) {
         const [a,b,c,d,e,f,g] = card.axes;
         assert.equal(card.score, [a+b+c+d+e+f+g, [b,c,a,d,e,f].join('')].join('.'));
@@ -213,6 +213,10 @@ try {
       await frame.locator('#reading .bar a').first().click();
       await frame.locator('#reset').click();
       assert.ok(!await direct.isVisible());
+      await frame.evaluate(() => { location.hash = 'D00825'; });
+      await frame.locator('#reading .original').filter({hasText:'D00825'}).waitFor();
+      await frame.locator('.prose').getByText('M52-SWAP', {exact:true}).first().waitFor();
+      assert.match(await frame.locator('.prose').innerText(), /M52-BUDGET/);
       // Check the wide numerical and prose tables in the bundled reader.
       for (const id of ['D00717', 'D00718', 'D00066']) {
         await frame.evaluate(key => { location.hash = key; }, id);

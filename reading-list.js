@@ -704,5 +704,10 @@ window.publicDocs = {
     "title": "短返回与直接折半退出：排环和固定轨道限制",
     "file": "docs/ShortExitCycle.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ShortExitCycle.md"
+  },
+  "D00825": {
+    "title": "主题 #52：两条轨道首次相遇前，逆推关系能变号多少次？",
+    "file": "docs/topics/topic-52.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-52.md"
   }
 };
