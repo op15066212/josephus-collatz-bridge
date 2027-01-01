@@ -300,6 +300,64 @@ def rounded_cost(words, weights, labels, limit, cap, precision):
     return prefix_cost(words, rounded, labels, limit, cap)
 
 
+def sibling_bound(counts, labels, limit):
+    """Counts in binary lexicographic order at the first sufficient depth."""
+    width = len(counts)
+    size, cap = sum(counts), labels*limit
+    assert width >= 2 and not width & (width-1)
+    assert width*cap//2 < size <= width*cap
+    parents = list(zip(counts[::2], counts[1::2]))
+    bound = size*width.bit_length() - width*cap
+    bound += sum((-x-y) % limit for x, y in parents)
+    if width == 2:
+        return bound, int(max(counts) > cap)
+
+    def tight(left, right):
+        if max(*left, *right) > cap:
+            return False
+        poor, other = sorted((left, right), key=sum)
+        if sum(poor) >= cap:
+            return True
+        spare = cap-limit
+        take = sum(poor)-spare
+        if take <= 0:
+            return False
+        for pair, quota in ((poor, take), (other, limit-take)):
+            total = sum(pair)
+            if total-quota < spare or (total-1) % limit + 1 > quota:
+                return False
+            if sum(max(0, x-spare) for x in pair) > quota:
+                return False
+        return True
+
+    return bound, sum(not tight(a, b) for a, b in zip(parents[::2], parents[1::2]))
+
+
+def check_siblings():
+    from random import Random
+    rng = Random(158)
+    def check(counts, labels, limit):
+        bound, bad = sibling_bound(counts, labels, limit)
+        h = len(counts).bit_length()-1
+        words = [format(i, f'0{h}b')+format(j, '05b')
+                 for i, count in enumerate(counts) for j in range(count)]
+        cost = prefix_cost(words, [1]*len(words), labels, limit, h+5)
+        assert (cost == bound) == (bad == 0)
+        assert cost-bound >= bad
+        return bound, bad, cost
+
+    for labels, limit in ((1, 1), (2, 1), (2, 2), (2, 3), (3, 2)):
+        for h in range(1, 5):
+            cap = labels*limit
+            for _ in range(30):
+                counts = [rng.randrange(cap+2) for _ in range(1 << h)]
+                if cap << (h-1) < sum(counts) <= cap << h:
+                    check(counts, labels, limit)
+    assert check([1,2,2,3,2,3,2,3], 2, 2) == (44, 0, 44)
+    assert check([1,2,1,4,2,3,2,3], 2, 2) == (44, 1, 45)
+    assert check([1]+[0]*7+[1]*8, 1, 1) == (29, 2, 33)
+
+
 def check_general_observation():
     """Independent literal label enumeration, including unresolved terminal ties."""
     from itertools import product
@@ -704,6 +762,7 @@ if __name__ == '__main__':
     assert 7296 + 112512 == 2*59904 == 119808
     check_entry_cost()
     check_general_observation()
+    check_siblings()
     visits = verify(8, 96)
     joined = check_powers(visits)
     rows = check_occupations(visits, joined)
