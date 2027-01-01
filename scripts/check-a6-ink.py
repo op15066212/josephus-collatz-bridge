@@ -40,7 +40,7 @@ def configuration(n, size):
     return head, ones, (a, b, c)
 
 
-def merge(parts):
+def merge(parts, *, words=None, merged=None):
     """Follow the head through ordered visits. Check both sides and states."""
     cursor = [0]*len(parts)
     i = len(parts)-1
@@ -51,8 +51,11 @@ def merge(parts):
         start = expected
         net = low = high = length = first = 0
         counts = {}
+        word = []
         while True:
             entry, exit_event, delta, lo, hi, ticks, when, bins = parts[i][cursor[i]]
+            if words is not None:
+                word.extend(net+x for x in words[cursor[i]])
             cursor[i] += 1
             assert entry == expected
             for j, count in bins.items():
@@ -72,6 +75,8 @@ def merge(parts):
                 break
             expected = (direction, state)
             i = j
+        if merged is not None:
+            merged.append(word)
         result.append((start, exit_event, net, low, high, length, first, counts))
         if cursor == list(map(len, parts)):
             return result
@@ -87,6 +92,47 @@ def shape(table):
 def difference(a, b):
     assert shape(a) == shape(b)
     return [(x[5]-y[5], x[6]-y[6]) for x, y in zip(a, b)]
+
+
+def check_insertions(visits, words):
+    """Compare the actual pre-write words for one block versus two."""
+    pieces = {}
+    for i in (1, 5):
+        block = visits[i]
+        doubled = []
+        both = merge([block, block], words=words[i], merged=doubled)
+        assert [v[:3] for v in both] == [v[:3] for v in block]
+        for j, (one, two) in enumerate(zip(words[i], doubled, strict=True)):
+            if one == two:
+                continue
+            size = len(two)-len(one)
+            assert size > 0
+            k = next((k for k in range(len(one)) if one[k] != two[k]), len(one))
+            assert one[k:] == two[k+size:]
+            pieces[i, j] = two[k:k+size]
+
+    joint = []
+    cursor = [0]*7
+    i, offset = 6, 0
+    while True:
+        j = cursor[i]
+        entry, leave, net = visits[i][j][:3]
+        if (i, j) in pieces:
+            joint.append((i, entry[0], [offset+x for x in pieces[i, j]]))
+        cursor[i] += 1
+        offset += net
+        if leave is None:
+            break
+        i += leave[0]
+    assert len(joint) == 256 and cursor == list(map(len, visits))
+    for stream in (joint, *(list(filter(lambda v: v[0] == i, joint)) for i in (1, 5))):
+        half = len(stream)//2
+        assert half == (128 if stream is joint else 64)
+        for (i, d, a), (j, e, b) in zip(stream[:half], stream[half:], strict=True):
+            assert (i, d, len(a)) == (j, e, len(b))
+            shifted = [x+154 for x in a]
+            assert shifted != b
+            assert any(shifted[k:]+shifted[:k] == b for k in range(1, len(a)))
 
 
 def verify(n, size):
@@ -125,11 +171,15 @@ def verify(n, size):
     net = lo = hi = ticks = first = 0
     baseline = len(ones)
     local, direct = {}, {}
+    words = {1: [], 5: []}
+    word = []
     earliest = None
     for elapsed in range(1, duration+1):
         before = head in ones
         delta = len(ones)-baseline
         direct[delta] = direct.get(delta, 0)+1
+        if segment in words:
+            word.append(net)
         local[net] = local.get(net, 0)+1
         rule = RULE[state][before]
         assert rule is not None
@@ -155,6 +205,9 @@ def verify(n, size):
             i = min(segment, dest)
             event = (move, state)
             visits[segment].append((entry, event, net, lo, hi, ticks, first, local))
+            if segment in words:
+                words[segment].append(word)
+                word = []
             local = {}
             entry = event
             net = lo = hi = ticks = first = 0
@@ -184,6 +237,7 @@ def verify(n, size):
     assert list(map(len, visits)) == [99, 198, 195, 192, 192, 192, 97]
     assert merge(visits) == [(None, None, 308, 0, 310, duration, earliest, direct)]
     print(n, size, duration, earliest)
+    check_insertions(visits, words)
     return visits
 
 
