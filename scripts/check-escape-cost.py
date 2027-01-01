@@ -32,6 +32,117 @@ def edges(v):
             yield a, u
 
 
+def odd_step(x):
+    y = 3*x + 1
+    return y // (y & -y)
+
+
+def check_root_boundary():
+    def classify(route, cap, blocked):
+        # Candidate 5 enters 1. A point already on the route is never extra.
+        return {r: "cut" if r in blocked else "inside"
+                for r in (5,) if r not in route and odd_step(r) in route and r <= cap}
+
+    assert odd_step(5) == odd_step(1) == 1
+    assert classify({5, 1}, 5, set()) == {}
+    assert classify({1}, 4, set()) == {}
+    assert classify({1}, 5, {5}) == {5: "cut"}
+    assert classify({1}, 5, set()) == {5: "inside"}
+
+
+def fork_tree(v, limit=None):
+    tree, todo = {}, [v]
+    while todo:
+        x = todo.pop()
+        if x in tree:
+            return None
+        children = []
+        a = 1
+        while x << a <= 3*v+1 and (limit is None or a <= limit):
+            u, rem = divmod((x << a)-1, 3)
+            if not rem:
+                assert odd_step(u) == x
+                children.append(u)
+            a += 1
+        tree[x] = children
+        todo.extend(children)
+    return tree
+
+
+def check_injection(tree):
+    deleted = {x for x in tree if x % 3 == 0}
+    assert all(not tree[x] for x in deleted)
+    used = set()
+    full = pruned = single = 0
+    for children in tree.values():
+        full += max(len(children)-1, 0)
+        single += len(children) == 1 and children[0] in deleted
+        keep = [i for i, x in enumerate(children) if x not in deleted]
+        pruned += max(len(keep)-1, 0)
+        for i, j in zip(keep, keep[1:]):
+            if j == i+2:
+                leaf = children[i+1]
+            else:
+                assert j == i+1
+                u, w = children[i], children[j]
+                assert w == 4*u+1
+                z, t = tree[u][0], tree[w][0]
+                while z not in deleted and t not in deleted:
+                    assert t == 2*z+1 and tree[z][0] < z
+                    z, t = tree[z][0], tree[t][0]
+                assert t == 2*z+1
+                leaf = z if z in deleted else t
+            assert leaf in deleted and leaf not in used
+            used.add(leaf)
+    assert len(used) == pruned <= len(deleted)
+    assert full == pruned + len(deleted) - single
+    assert full + single <= 2*len(deleted)
+    return full, pruned, len(deleted)
+
+
+def check_forks():
+    v, r, period = 89849, 67387, 118098
+    tree = fork_tree(v)
+    assert odd_step(v) == r and check_injection(tree) == (2, 1, 1)
+    assert {x for x in tree if x % 3 == 0} == {21033}
+    starts = set()
+    for x in range(1, v+1, 2):
+        y, visited = x, set()
+        while y != r and y <= v and y not in visited:
+            visited.add(y)
+            y = odd_step(y)
+        if y == r and v in visited:
+            starts.add(x)
+    assert starts == set(tree) and len(starts) == 13
+    # Check every coefficient of the affine family, not just sample heights.
+    assert period == 2*3**10
+    todo = [(v, period)]
+    while todo:
+        x, slope = todo.pop()
+        assert slope % 3 == 0
+        if not x % 3:
+            continue
+        a = 1 if x % 3 == 2 else 2
+        for child in tree[x]:
+            assert (x << a) == 3*child + 1 and slope << a <= 3*period
+            todo.append((child, (slope << a)//3))
+            a += 2
+        assert x << a > 3*v+1 and slope << a > 3*period
+    # Same local shape need not give a peak that reaches a smaller target.
+    assert check_injection(fork_tree(4967)) == (2, 1, 1)
+    assert odd_step(4967) == 7451
+    for cap in (2, 3, 4, 16, None):
+        for peak in range(5, 50001, 2):
+            if peak % 3 == 0:
+                continue
+            nodes = fork_tree(peak, cap)
+            if nodes is None:
+                continue
+            pairs, _, _ = check_injection(nodes)
+            if cap is None or cap >= 4:
+                assert sum(x % 3 != 0 and 16*x <= 3*peak+1 for x in nodes) <= pairs
+
+
 def check_forest():
     floor = Fraction(31452, 10)
     assert floor < 1152 * lower(Fraction(16, 3))
@@ -139,6 +250,7 @@ def check_peaks():
 
 
 def check_joint():
+    # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
         for n in range(1, q//2):
             words = defaultdict(set)
@@ -245,9 +357,11 @@ def check_ranks():
 
 
 if __name__ == "__main__":
+    check_root_boundary()
+    check_forks()
     check_forest()
     check_peaks()
     check_joint()
     check_pairs()
     check_ranks()
-    print("Forest weights, peak multiplicities and joint records verified")
+    print("Root boundaries, fork injection, forest weights, peak multiplicities and joint records verified")

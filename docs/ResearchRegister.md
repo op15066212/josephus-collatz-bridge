@@ -559,7 +559,7 @@ v4 从既有公开证明补列 7 条，归入 #8、#40、#49、#50。与主结�
 | M49-SEAT-57 | 49 | 有限双向判据 | 任意给定高度，头两个奇点加模36两类的闭合检查等价于限高到1。 | [说明](topics/topic-49.md) · [复算](../scripts/check-two-ranks.py) · 新增纸笔结论与计算，优先权待核，未作 Lean 认证。 |
 | M54-ORDER | 54 | 连续低位下界 | 指定六点层的三支次序恰需2900个连续低位，逐树复核九例。 | [说明](topics/topic-54.md) · [复算](../scripts/check-six-offsets.py) · 新增纸笔结论与计算，优先权待核，未作 Lean 认证。 |
 | M04-FOREST | 4 | 首次汇入的逆树 | 旁支按首次入口分开，给出守恒质量的双向判据与指定权的最佳系数。 | [说明](topics/topic-04.md) · [复算](../scripts/check-escape-cost.py) · 纸笔证明，优先权待核，未作 Lean 认证。 |
-| M04-PEAK | 4 | 固定目标的精确峰值重数 | 正跳跃覆盖全部正整数，删去三倍数无损的大小具有密度 log₂(4/3)。 | [说明](topics/topic-04.md) · [复算](../scripts/check-escape-cost.py) · 纸笔证明，优先权待核，未作 Lean 认证。 |
+| M04-PEAK | 4 | 固定目标的精确峰值重数 | 正跳跃覆盖全部正整数。删去三倍数后每对相邻孩子至少对应一个不同的漏计起点，无损的大小密度为 log₂(4/3)。 | [说明](topics/topic-04.md) · [复算](../scripts/check-escape-cost.py) · 纸笔证明，优先权待核，未作 Lean 认证。 |
 | M28-JOINT | 28 | 联合记录下界 | 无界轨道任意尾部至少 2n+1 种联合字，固定尾另有条件均值门槛。 | [说明](topics/topic-28.md) · [复算](../scripts/check-escape-cost.py) · 纸笔证明，优先权待核，未作 Lean 认证。 |
 | M49-SEAT-58 | 49 | 排名反查首次高度 | 显式公式覆盖 413/432 的下标，按奇起点计为 491/576。 | [说明](topics/topic-49.md) · [复算](../scripts/check-escape-cost.py) · 纸笔证明，优先权待核，未作 Lean 认证。 |
 
