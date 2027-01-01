@@ -648,6 +648,61 @@ def check_periodic_cost():
         assert left and right
         assert sum(depth(left, v)-depth(right, v) for v in anchors) < 0
 
+    # Same past is an acceptance condition, never an input to the updater.
+    base = Fraction(3, 2)
+
+    def normalize(z):
+        while z < 1:
+            z *= base
+        while z >= base:
+            z /= base
+        return z
+
+    cuts = [normalize(Fraction(8, 9)**j) for j in range(38)]
+    assert max(37*z/(z-1) for z in cuts[1:]) < 3247
+    assert 524279*Fraction(8, 9)**30-1 > 15000
+    for period, history, gap in [(8, 2, Fraction(32, 27)), (8, 3, Fraction(9, 8)),
+                                 (7, 29, Fraction(2**46, 3**29)),
+                                 (7, 30, Fraction(531441, 524288))]:
+        endpoints = sorted(cuts[:history+1]+[base])
+        assert max(b/a for a, b in zip(endpoints, endpoints[1:])) == gap
+        shift = normalize(Fraction(9, 8)**period)
+        assert shift**2 < base
+        assert (gap > shift) == (history in (2, 29))
+        assert (gap == shift) == (history == 30)
+
+    def reset(y):
+        d = 1
+        while d <= 2*y:
+            d = (3*d+1)//2
+        return int(8*y < 3*d)
+
+    pair_roots = [root(block(s)) for s in (6, 7)]
+    for s, copies, history, high, expected in [(6, 6, 29, 22, (57, 107)),
+                                                (7, 2, 2, 2, (60, 96))]:
+        bits = block(s)*copies+block(13-s)*4
+        u = root(bits)
+        modulus = 1 << len(bits)
+        x = high*modulus+(u.numerator*pow(u.denominator, -1, modulus)) % modulus
+        records, ends = [], []
+        count = 0
+        for bit in bits:
+            assert x > 1 and x % 2 == int(bit)
+            if x % 2:
+                x = (3*x+1)//2
+                count += 1
+            else:
+                x //= 2
+                records.append((reset(x), count))
+                ends.append(x)
+                count = 0
+        j = copies*(s+1)
+        i = j-s-1
+        assert records[i-history:i] == records[j-history:j]
+        assert records[i-history-1:i] != records[j-history-1:j]
+        assert tuple(sum(depth(ends[h-1], v) for v in pair_roots)
+                     for h in (i, j)) == expected
+
 
 def check_repeat_descent():
     def remaining(x):
