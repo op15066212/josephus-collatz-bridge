@@ -1032,6 +1032,26 @@ def check_ordered_layers():
                 bound = (tri(height)-tri(start-1)+height*(2*d+u)
                          + d*d+2*d*u)
                 assert bill+missed+crossed+inverted == bound
+                # The two subpaths count the level at the cut twice.
+                levels = [start]
+                for delta in steps:
+                    levels.append(levels[-1]+delta)
+
+                def weight(path):
+                    return path[0]+sum(y for x, y in zip(path, path[1:]) if x != y)
+
+                def capacity(lo, hi, count):
+                    return tri(hi)-tri(lo-1)+3*count*(hi+count)
+
+                for j, h in enumerate(levels):
+                    left = sum(delta < 0 for delta in steps[:j])
+                    right = d-left
+                    rise = sum(max(0, delta) for delta in steps[j:])
+                    assert height+2*right-h == rise+steps[j:].count(-1)
+                    assert weight(levels[:j+1])+weight(levels[j:])-h == bill
+                    split = capacity(start, h, left)+capacity(h, height, right)-h
+                    assert split == capacity(start, height, d)-3*left*(height+2*right-h)
+                    assert bill <= split
 
     stair = [1]
     while stair[-1] <= 2*10**12:
