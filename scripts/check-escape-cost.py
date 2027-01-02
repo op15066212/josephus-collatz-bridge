@@ -2087,7 +2087,60 @@ def check_cross_length_templates():
                     assert bounds[m-1] < q-min(0, net) <= bounds[m]
 
 
+def check_equal_suffixes():
+    """同值族从完整奇轮向量和展开单步两条路径复核。"""
+    from itertools import product
+
+    def back(word, value):
+        for k in reversed(word):
+            value = 1+(2*value-1)*Fraction(2, 3)**k
+        return value
+
+    def expanded(word):
+        return ''.join('O'*k+'E' for k in word)
+
+    def suffix_value(steps, v):
+        z = v-1
+        for step in reversed(steps):
+            z = 2*z+1 if step == 'E' else Fraction(2, 3)*z
+        return z
+
+    u, w = (0, 3, 0), (1, 0, 3)
+    v = Fraction(65, 64)
+    assert back(u, v) == back(w, v) == Fraction(103, 27)
+    assert back(u+(0,), v) == Fraction(56, 9)
+    assert back(w+(0,), v) == Fraction(439, 81)
+    assert expanded(u)[-6:] != expanded(w)[-6:]
+    assert expanded(u)[-6:].count('E') == expanded(w)[-6:].count('E') == 3
+    for m, cap in ((2, 6), (3, 4), (4, 3)):
+        lines = sorted((sum(y), expanded(y), Fraction(2**m)*Fraction(2, 3)**sum(y),
+                        back(y, Fraction(0))) for y in product(range(cap+1), repeat=m))
+        for i, (_, first, a, b) in enumerate(lines):
+            groups = defaultdict(list)
+            for _, other, c, d in lines[i+1:]:
+                if a != c and d-b > a-c:
+                    groups[(d-b)/(a-c)].append(other)
+            for tail, others in groups.items():
+                q = (tail.denominator & -tail.denominator).bit_length()-1
+                paths = [first, *others]
+                assert q >= 3 and len(paths) <= 2+(q-3)*(q-2)//2
+                assert len({x[-q:] for x in paths}) == len(paths)
+                buckets = defaultdict(list)
+                for path in paths:
+                    k = path[-q:].count('E')
+                    assert 1 <= k < q
+                    buckets[k].append(path)
+                for k, bucket in buckets.items():
+                    if k <= 2:
+                        assert len(bucket) == 1
+                    x, y = bucket[0], bucket[-1]
+                    h = len(y)-len(x)
+                    assert h < q-k and y[:-q] == x[:-q]+'O'*h
+                    assert suffix_value(y[-q:], tail) == Fraction(3, 2)**h*suffix_value(x[-q:], tail)
+
+
 def check_joint():
+    check_equal_suffixes()
     check_tail_inverse()
     check_cross_length_templates()
     check_joint_arcs()
