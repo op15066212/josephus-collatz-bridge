@@ -1208,6 +1208,96 @@ def check_threshold_pool():
         assert 1+4*gamma/3 > Fraction(60, 59)
 
 
+def check_last_crossings():
+    """Check the center bit and charge last descents on exact threshold cells."""
+    for k in range(24):
+        for a, b in ((13, 49), (34, 117)):
+            words = {tuple(((x+(j+1)*a)//b - (x+j*a)//b)
+                           for j in range(2*k+1)) for x in range(b)}
+            assert len(words) == 2*k+2
+            ones = sum(word[k] for word in words)
+            assert ones == ((k+1)*a)//b - (-(k+1)*a)//b
+
+    for steps in product((-2, -1, 0, 1, 3), repeat=5):
+        levels = [7]
+        for delta in steps:
+            levels.append(levels[-1]+delta)
+        if min(levels) < 1:
+            continue
+        runs: list[list[int]] = []
+        for h in levels:
+            if runs and runs[-1][0] == h:
+                runs[-1][1] += 1
+            else:
+                runs.append([h, 1])
+        peak, end = max(levels), levels[-1]
+        split = next(j for j, (h, _) in enumerate(runs) if h == peak)
+        for i in range(levels[0], peak):
+            assert next(j for j, (h, _) in enumerate(runs) if h > i) <= split
+        for p, q in ((1, 5), (2, 9)):
+            # Cell width 1/(2p). The last run has one fewer input.
+            deficit = sum(max(0, p*h-q*(size-int(j == len(runs)-1)))
+                          for j, (h, size) in enumerate(runs) if j >= split)
+            missing = single = 0
+            for i in range(end, peak):
+                j = max(j for j, (h, _) in enumerate(runs) if h > i)
+                assert j >= split
+                h, left = runs[j]
+                low, right = runs[j+1]
+                if h-low == 1:
+                    single += p*h
+                for cell in range(p*i, 2*p*i):
+                    if h-low == 1 or min(left, right) <= cell//(2*q):
+                        missing += 1
+            assert missing <= 8*deficit + single + 4*p*len(runs)
+
+
+def check_phase_runs():
+    """Enumerate starting residues, then compare records on consecutive lifts."""
+    for n in range(1, 4):
+        for counts in product(range(3), repeat=n):
+            stride = 2**(sum(counts)+n)
+            def walk(x):
+                ends = [x]
+                for a in counts:
+                    for _ in range(a):
+                        if x % 2 == 0:
+                            return []
+                        x = (3*x+1)//2
+                    if x % 2:
+                        return []
+                    x //= 2
+                    ends.append(x)
+                return ends
+
+            u, = [x for x in range(1, stride+1) if walk(x)]
+            for q in (1, 2, 3):
+                limit = 1+(n+1)*(3*q-1)
+                start = 4*limit
+                previous = []
+                blocks = 0
+                longest = 0
+                residues: list[int] = []
+                for s in range(start, 2*start+1):
+                    ends = walk(u+s*stride)
+                    record = []
+                    for y in ends:
+                        d = 1
+                        while d <= 2*y:
+                            d = (3*d+1)//2
+                        cell = sum((3*y)**q*2**j >= d**q*3**j for j in range(1, q))
+                        record.append((d, cell, bool(record) and 3*(3*y-d) < y))
+                    if record != previous:
+                        blocks += 1
+                        residues.clear()
+                    previous = record
+                    residues.append(ends[-1] % 4)
+                    longest = max(longest, len(residues))
+                    if len(residues) >= 4:
+                        assert len(set(residues[-4:])) == 4
+                assert blocks <= limit and longest >= 4
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -1384,6 +1474,8 @@ if __name__ == "__main__":
     check_ordered_layers()
     check_first_crossing_loss()
     check_threshold_pool()
+    check_last_crossings()
+    check_phase_runs()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
