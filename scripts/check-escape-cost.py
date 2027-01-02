@@ -1692,6 +1692,53 @@ def check_cluster_tail():
             assert bisect_left(starts, n+1) > k
 
 
+def check_cluster_transfer():
+    """倒推与正推独立比较，含仿射相消及左端点。"""
+    from itertools import combinations, product
+    B = Fraction(3, 2)
+
+    def transfer(word, tail):
+        for a in reversed(word):
+            tail = 1+(2*tail-1)/B**a
+        return tail
+
+    for m in range(1, 5):
+        table = {}
+        for word in product(range(3), repeat=m):
+            y = Fraction(0)
+            for a in word:
+                y = (B**a*(1+y)-1)/2
+            slope = B**sum(word)/2**m
+            assert transfer(word, 0) == y/slope
+            assert transfer(word, 1)-transfer(word, 0) == 1/slope
+            table[word] = (1/slope, y/slope)
+        for u, w in combinations(table, 2):
+            if u[0] == w[0]:
+                continue
+            a, b = table[u]
+            c, d = table[w]
+            if a == c:
+                assert b != d
+                continue
+            v = (d-b)/(a-c)
+            if m == 1:
+                assert v == Fraction(1, 2)
+                continue
+            power = m+min(sum(u), sum(w))-min(u[0], w[0])
+            assert v.denominator & -v.denominator == 2**power
+    for v in (1, Fraction(17, 16), 2):
+        delta = transfer((0, 3), v)-transfer((1, 1), v)
+        assert (delta > 0)-(delta < 0) == (v < Fraction(17, 16))-(v > Fraction(17, 16))
+    for p, q in ((5, 17), (17, 59), (47, 163)):
+        # 以 1 的左极限起读，两种累计修正分别停在零点的两侧。
+        for correction in (0, 2):
+            floors = [(4*q-1+4*p*j+(correction if j else 0))//(4*q)
+                      for j in range(q+1)]
+            assert floors[0] == 0
+            assert all(floors[j] == 1+p*j//q for j in range(1, q))
+            assert floors[q] == p+int(correction > 0)
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1904,6 +1951,7 @@ def check_joint():
     check_moving_tail()
     check_cluster_height()
     check_cluster_tail()
+    check_cluster_transfer()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
