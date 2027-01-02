@@ -1609,6 +1609,55 @@ def check_moving_tail():
                         assert (available >= c*(u+s)) == (event >= j)
 
 
+def check_cluster_height():
+    """有限窗整数系数，簇内负项和截断误差，独立核层号。"""
+    for p, q in ((5, 17), (17, 59), (47, 163)):
+        for length in (2, 5, 9):
+            cuts = sorted([0]+[(-j*p) % q for j in range(1, length+1)])
+            values = [(i*i+3*i) % 7 for i in range(length+1)]
+            jumps = {cuts[i]: values[i]-values[i-1] for i in range(1, length+1)}
+            weights = [jumps[(-j*p) % q] for j in range(1, length+1)]
+            coeff = [sum(weights[j:]) for j in range(length)]
+            constant = values[0]-sum(w*(j*p//q) for j, w in enumerate(weights, 1))
+
+            def potential(word):
+                return sum(w*sum(word[:j]) for j, w in enumerate(coeff))
+
+            for t in range(q):
+                bits = [int((t+j*p) % q >= q-p) for j in range(length+1)]
+                label = values[sum(cut <= t for cut in cuts)-1]
+                assert label == (constant+sum(coeff)*bits[0]
+                                 + potential(bits[1:])-potential(bits))
+    for template in ((1,), (2, 0, -1), (-1, 1), (1, -2)):
+        drift = sum(template)
+        height = count = index = 0
+        for gap in range(4, 32):
+            count += 1
+            for delta in template:
+                height += delta
+                assert abs(height-count*drift) <= sum(map(abs, template))
+            assert height == count*drift
+            index += len(template)
+            for j in range(index, index+gap):
+                assert height+j % 3-count*drift in (0, 1, 2)
+            index += gap
+    levels = [1]
+    while levels[-1] <= 200000:
+        levels.append((3*levels[-1]+1)//2)
+
+    def level(y):
+        return next(j for j, d in enumerate(levels) if d > 2*y)
+
+    for x in range(1, 1025):
+        a, y = 0, x
+        while y % 2:
+            a += 1
+            y = (3*y+1)//2
+        y //= 2
+        bit = int(3*(3*y-levels[level(y)]) < y)
+        assert level(y)-level(x) == a-2+bit
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1728,6 +1777,7 @@ def check_joint():
     check_bounded_surplus()
     check_label_periods()
     check_moving_tail()
+    check_cluster_height()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
