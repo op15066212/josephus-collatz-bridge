@@ -1469,6 +1469,42 @@ def check_joint_arcs():
         assert len({(bit(t), int(1 <= t < cut+1)) for t in range(size)}) == 4
 
 
+def check_bounded_surplus():
+    """检验切点类计数、有限平移和只有短字单读的反例。"""
+    c = Fraction(117, 200)
+    r = 1+c
+    gap = Fraction(12, 5)-(r**3-r)
+    assert gap == Fraction(24987, 8000000)
+    for radius in (1, 3, 8, 23):
+        error = (r*r-1)*radius+(r+1)*(2*radius+1+c*(radius+1))
+        q = int(error/gap)+1
+        assert (r*r-1)*(c*q+radius)+(r+1)*(c*q+2*radius+1+c*(radius+1)) < Fraction(12, 5)*q
+    for p, q in ((5, 17), (17, 59), (29, 101)):
+        size, step = 4*q, 4*p
+        for h in range(1, min(18, q-2)):
+            reads = defaultdict(set)
+            for i in range(2*q):
+                b = tuple((i+j)*p % q >= q-p for j in range(h))
+                reads[b].add(tuple((i+j) % 2 if bit else 0 for j, bit in enumerate(b)))
+            assert len(reads) == h+1
+            assert all(len(a) == 1+int(any(b)) for b, a in reads.items())
+            if h >= 4:
+                assert sum(map(len, reads.values())) == 2*h+2
+            # 第二条切点轨道平移三格。用三个独立坐标直接读字。
+            points = {0, size-step, 2, (2+3*step) % size}
+            cuts = {(v-j*step) % size for v in points for j in range(h)}
+            words = {tuple((z >= size-step, z >= 2, z >= (2+3*step) % size)
+                           for j in range(h) for z in [(t+j*step) % size])
+                     for t in cuts}
+            assert len(words) == len(cuts) == h+1+h+min(h, 3)
+            for drift in (-4, 4):
+                events = {i for i in range(q) for v in (0, 2)
+                          if (v-1-i*step if drift > 0 else 1+i*step-v) % size < abs(drift)}
+                direct = {i for i in range(q) for v in points
+                          if (v-1-i*step if drift > 0 else 1+i*step-v) % size < abs(drift)}
+                assert direct <= {(i+j) % q for i in events for j in range(-3, 4)}
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1521,6 +1557,7 @@ def check_three_arc_repeats():
 
 def check_joint():
     check_joint_arcs()
+    check_bounded_surplus()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
