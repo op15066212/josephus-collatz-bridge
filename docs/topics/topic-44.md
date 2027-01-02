@@ -1,4 +1,4 @@
-# 主题 44：未下降起点的数量为什么会振荡？
+# 主题 44：未下降起点的计数增长与相位振荡
 
 [文档 D00130](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00130) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

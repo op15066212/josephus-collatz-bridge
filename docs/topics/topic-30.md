@@ -1,4 +1,4 @@
-# 主题 30：约瑟夫首次失配对内的实际首降分类
+# 主题 30：约瑟夫首次失配区间内的五类首降结果
 
 [文档 D00116](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00116) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 21：一口气算很多步
+# 主题 21：特殊起点族的多步迭代公式
 
 [文档 D00107](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00107) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 45：同步汇合能省多少？不同步时最早何时相遇？
+# 主题 45：同步汇合的步数节省与异步首次相遇
 
 [文档 D00131](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00131) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

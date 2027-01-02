@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>数学成果总榜 · 约瑟夫与考拉兹</title>
   <meta name="description" content="一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？ 研究愿景 · 我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。">
-  <link rel="stylesheet" href="ranking.css?v=survivor-route">
+  <link rel="stylesheet" href="ranking.css?v=routes2">
   <link rel="stylesheet" href="reader.css">
-  <script defer src="reading-list.js?v=a9c381ab21bb03bb"></script>
-  <script defer src="reader.js?v=5782e92f449bd0d1" data-body="reading-body.js?v=5dc9008c422e11b9"></script>
-  <script defer src="ranking.js"></script>
+  <script defer src="reading-list.js?v=93cee0cacd119577"></script>
+  <script defer src="reader.js?v=5782e92f449bd0d1" data-body="reading-body.js?v=944d2c12ce0a5365"></script>
+  <script defer src="ranking.js?v=routes2"></script>
 </head>
 <body>
 <header id="top"><nav aria-label="主要导航">
   <a class="brand" href="./"><i aria-hidden="true">∑</i> 整数轨道研究</a>
-  <a href="#rank" aria-current="page">单题榜</a><a href="#combinations">组合排行榜</a><a href="documents.html">文档索引</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/RESEARCH.md" title="按问题查找研究">D00008 · 专题索引 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
+  <a href="#rank" aria-current="page">单题榜</a><a href="combinations.html">组合排行榜</a><a href="documents.html">文档索引</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/RESEARCH.md" title="按问题查找研究">D00008 · 专题索引 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
 </nav></header>
 <main>
   <div class="hero" id="vision">
@@ -30,15 +30,15 @@
         <p class="eyebrow">生存 · #49 + #4 + #28</p>
         <p><strong>一个世界为了永久逃离，必须付出什么代价？</strong></p>
         <p><strong>一个世界为了永远逃离自身已经形成的结构，可能必须不断增加某种代价；而它自身的生成规则，又限制了它能够承担的代价。</strong></p>
-        <p>原路线最有创造力的部分，在于 #49、#4、#28 三者之间的相互制约。</p>
+        <p>取到不了 1 的最小正整数。若轨道重复，须另查非平凡周期。若从不重复，轨道必定无界，此时才使用联合记录下界。</p>
         <p>假设存在永久幸存者，它必须满足的这些必要条件，能否同时成立？</p>
         <div class="capacity-map">
           <p>假设存在永久幸存者<br>↓<br>必须避免已知结构</p>
           <div class="paths">
-            <p><a href="#D00090">#4 避免较小来源合流</a><br>限制可用的轨道</p>
-            <p><a href="#D00114">#28 维持足够的信息复杂度</a><br>要求产生更多不同记录</p>
+            <p><a href="#D00090">#4 最小反例与较小来源合流理论</a><br>必须避开与较小来源合流的轨道</p>
+            <p><a href="#D00114">#28 重置语言、联合记录与逃逸代价</a><br>必须产生足够多的不同记录</p>
           </div>
-          <p>↓<br><a href="#D00135">#49 共同相位世界</a><br>将两种要求放到同一结构中</p>
+          <p>↓<br><a href="#D00135">#49 约瑟夫环与考拉兹的共同相位结构</a><br>将两种要求放到同一结构中</p>
           <p><strong>可用的结构容量够不够容纳必须产生的信息复杂度？</strong></p>
           <div class="paths">
             <p><strong>不够</strong> → 产生矛盾<br>排除一类轨道</p>
@@ -83,8 +83,8 @@
     </div>
     <div class="route-media">
       <figure>
-        <a href="assets/survivor-route.png"><img src="assets/survivor-route.png" width="916" height="1086" alt="原路线图：从共同相位世界分出最小反例与记录复杂度两条线，汇合后检验永久幸存者的必要条件。"></a>
-        <figcaption><a href="assets/survivor-route.png">放大查看原路线截图</a></figcaption>
+        <a href="assets/survivor-route.svg"><img src="assets/survivor-route.svg" width="880" height="1550" alt="从最小反例分出周期与无界两支，仅在无界分支比较合流限制和联合记录下界。"></a>
+        <figcaption><a href="assets/survivor-route.svg">放大路线图</a> · <a href="assets/survivor-route.png">PNG</a></figcaption>
       </figure>
     <a class="diagram" href="experiment.html"><svg viewBox="0 0 300 132" role="img" aria-label="从 7 出发，峰值 52，第 11 步首次降至 5，第 16 步到 1">
       <path d="M12 21H284M12 57H284M12 94H284" stroke="currentColor" stroke-dasharray="2 5" opacity=".32"/>
@@ -93,22 +93,9 @@
       <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
     </div>
   </div>
-  <section id="combinations" aria-labelledby="combo-title">
-    <h2 id="combo-title">组合排行榜</h2>
-    <p>按长期理论创造力与解释力排列八条路线。点击主题可查看证据与局限。 <a href="#rank">跳到单题榜 ↓</a></p>
-    <ol>
-      <li><h3>第1名　生存 · 永久逃离的代价</h3><p>一个世界为了永久逃离，必须付出什么代价？</p><div><a href="#topic-49">#49 约瑟夫环与考拉兹的共同相位结构</a> + <a href="#topic-4">#4 最小反例与较小来源合流理论</a> + <a href="#topic-28">#28 重置语言、联合记录与逃逸代价</a></div><div class="support">支撑研究　<a href="#topic-55">#55 首次合流的有限状态生成与最终多项式规律</a> + <a href="#topic-56">#56 生存词增长常数与零密度定理</a></div></li>
-      <li><h3>第2名　认识 · 预测未来的代价</h3><p>一个世界需要保留多少信息，才能预测自己的未来？</p><div><a href="#topic-49">#49 约瑟夫环与考拉兹的共同相位结构</a> + <a href="#topic-39">#39 观察、记忆、预测与最小充分结构</a> + <a href="#topic-28">#28 重置语言、联合记录与逃逸代价</a></div><div class="support">支撑研究　<a href="#topic-56">#56 生存词增长常数与零密度定理</a> + <a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a></div></li>
-      <li><h3>第3名　存在 · 从局部到整体</h3><p>每个局部都可以成立的世界，为什么可能无法整体存在？</p><div><a href="#topic-4">#4 最小反例与较小来源合流理论</a> + <a href="#topic-27">#27 旋转分层与双向同余排斥</a> + <a href="#topic-28">#28 重置语言、联合记录与逃逸代价</a></div><div class="support">支撑研究　<a href="#topic-50">#50 有限圆环容量与有界性的等价归约</a> + <a href="#topic-55">#55 首次合流的有限状态生成与最终多项式规律</a> + <a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a></div></li>
-      <li><h3>第4名　永久避开较小来源的代价</h3><p>前一次躲过合流留下的同余限制，是否与下一次避让冲突？</p><div><a href="#topic-4">#4 最小反例与较小来源合流理论</a> + <a href="#topic-40">#40 有多少数能从更小的起点到达？</a> + <a href="#topic-45">#45 同步汇合能省多少？不同步时最早何时相遇？</a></div></li>
-      <li><h3>第5名　有限世界与周期闭合</h3><p>独立检查周期分支。周期长度、峰谷高度、排名和相位能否同时闭合？</p><div><a href="#topic-49">#49 约瑟夫环与考拉兹的共同相位结构</a> + <a href="#topic-50">#50 有限圆环容量与有界性的等价归约</a> + <a href="#topic-37">#37 周期长度指数与约瑟夫纪录界</a> + <a href="#topic-35">#35 闭路折半相位包络界</a></div></li>
-      <li><h3>第6名　无理旋转对整数轨道的约束</h3><p>哪些重置字必须反复出现？能否证明其中一个字的所有整数实现都违反避让条件？</p><div><a href="#topic-25">#25 整数轨道的重置—旋转—高度理论</a> + <a href="#topic-27">#27 旋转分层与双向同余排斥</a> + <a href="#topic-46">#46 报三记录的出现次数能偏离多少？</a></div></li>
-      <li><h3>第7名　逆向来源的分叉与重叠</h3><p>多条逆向来路共享一段路径时，扣除重叠后还剩多少种独立选择？</p><div><a href="#topic-4">#4 最小反例与较小来源合流理论</a> + <a href="#topic-53">#53 两条较小来路能否拥有完全相同的时钟差？</a> + <a href="#topic-54">#54 三条分支共用一段逆路，至少要备几种选择？</a></div></li>
-      <li><h3>第8名　从有限验证到全称结论</h3><p>有限越界集或离层下降条件能否覆盖每个起点？分别检查固定起点与统一期限。</p><div><a href="#topic-41">#41 把所有起点的问题归约到一列有限越界集</a> + <a href="#topic-48">#48 连续离开约瑟夫层，怎样保证净下降？</a> + <a href="#topic-51">#51 固定起点的短返回切点与下降期限障碍</a></div></li>
-    </ol>
-  </section>
   <h2>单题排行榜</h2>
-  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-57">#57 覆盖阈值</a><a href="#topic-39">#39 预测状态</a><a href="#topic-28">#28 全起点记录</a><a href="#topic-41">#41 越界门槛</a><a href="#topic-46">#46 重叠禁块</a><a href="#topic-45">#45 跨指数求和</a></div>
+  <p><a href="combinations.html">组合排行榜 · 八条研究路线 →</a></p>
+  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a><a href="#topic-39">#39 观察、记忆、预测与最小充分结构</a><a href="#topic-28">#28 重置语言、联合记录与逃逸代价</a><a href="#topic-41">#41 全体起点的有限越界集归约与分量计数</a><a href="#topic-46">#46 互异轨道上重置字的频数偏差界</a><a href="#topic-45">#45 同步汇合的步数节省与异步首次相遇</a></div>
   <details class="rules" id="rules"><summary>怎样排名？</summary>
     <p>前十名综合考虑数学深度、对核心问题的推进、后续研究潜力和跨领域复用价值。第 11 名起，其余主题按加权分降序排列。</p>
     <p>生存 21 分，认识 19 分，存在 20 分。七项证据依次占 5、9.2、5.8、3.8、6.2、6、4 分。每项按 0 到 4 档折算。权重由本榜选定。</p><p>逐项减半或增加一半，共 20 次。按加权分比较，56 对相邻主题有 45 对至少换序一次。分差很小时，请对照名次范围和证据。</p>
@@ -136,8 +123,8 @@
 <p class="lookup-note"><strong>单题榜</strong>　前十名按研究价值综合排序，分数和权重试验名次供参考。　展开主题，比较它对生存、认识、存在的贡献，再看证据与局限。57 个主题，142 条登记，含 4 条待证。<a href="#D00718">查评分、文献与未入原创榜原因</a></p>
 <p><a href="#D00138">按主题阅读：57 篇文章与逐项成果</a></p>
     <div id="document-result" role="status" hidden><span></span><a></a></div>
-    <p class="lookup-note">本轮补录　<a href="#topic-55">#55 最小来源</a> · <a href="#topic-56">#56 生存词增长</a> · <a href="#topic-57">#57 覆盖阈值</a> · <a href="#topic-39">#39 记忆与反弹</a></p>
-    <p class="lookup-note">相关证明与复算　<a href="#D00114">#28 A6 逐时纸带代价</a> · <a href="#D00135">#49 两类排名</a> · <a href="#D00126">#40 五筛交集</a> · <a href="#D00827">#54 连续低位界</a></p>
+    <p class="lookup-note">本轮补录　<a href="#topic-55">#55 首次合流的有限状态生成与最终多项式规律</a> · <a href="#topic-56">#56 生存词增长常数与零密度定理</a> · <a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a> · <a href="#topic-39">#39 观察、记忆、预测与最小充分结构</a></p>
+    <p class="lookup-note">相关证明与复算　<a href="#D00114">#28 重置语言、联合记录与逃逸代价</a>（A6 逐时纸带代价） · <a href="#D00135">#49 约瑟夫环与考拉兹的共同相位结构</a>（两类排名） · <a href="#D00126">#40 具有较小来源的目标密度与最小反例筛选</a>（五筛交集） · <a href="#D00827">#54 三条逆向分支共用尾段的最少候选数</a>（连续低位界）</p>
     <p id="empty" hidden></p>
     <article id="topic-28" data-score="94.80" data-core="4/4/4" data-axes="3/4/3/3/3/4/4" data-tier="4" data-kind="数学命题" data-direction="重置、旋转与高度" data-new>
       <details open>
@@ -296,10 +283,10 @@
       <details>
         <summary><span class="position" aria-label="第11名">第11名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #41</span><span class="level">四层 · 研究候选</span><span>新方法 / 全域归约</span><em>更新</em></span>
-          <strong>把所有起点的问题归约到一列有限越界集</strong></span><span class="score" aria-label="加权总分 81.40">81.40</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>全体起点的有限越界集归约与分量计数</strong></span><span class="score" aria-label="加权总分 81.40">81.40</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 50.50/60</b> · 生存 4/4 · 认识 2/4 · 存在 4/4。每一级的越界都必须由同一个幸存者通过，逐级非空仍不够。</p><p><b>证据 30.90/40</b> · 权重试验名次 7–12。逆向覆盖把全域条件接到同一子序列的两种比例，外部密度假设未消去。</p><ul><li><b>少特设 3</b> · 子序列有条件</li><li><b>保区别 3</b> · 保留同一列</li><li><b>跨域稳定 4</b> · 覆盖和逆向条件互译</li><li><b>高压缩 4</b> · 无限目标转集合列</li><li><b>可重复检验 3</b> · 检查分量表</li><li><b>可形式验证 2</b> · 外部假设另核</li><li><b>可持续修正 3</b> · 两点前提单列</li></ul></div><p class="lookup-note"><b>新意待核</b> · 有限越界集要对同一个起点控制极限，密度结论不够。<a href="#D00718">评分与对照 T</a></p>
-          <div class="aliases"><b>相关名称</b> 越界集覆盖 · 稀疏换位定理 · 原起点越界门槛 · 全部补法 · 奇段桥 · 逆树覆盖 · 首尾获胜等价</div>
+          <div class="aliases"><b>相关名称</b> 把所有起点的问题归约到一列有限越界集 · 越界集覆盖 · 稀疏换位定理 · 原起点越界门槛 · 全部补法 · 奇段桥 · 逆树覆盖 · 首尾获胜等价</div>
           <p><b>是什么</b>在奇起点前补折半段，把它放进报三检验集。再看前几轮没有越界的起点，分别从全体和高处报三偶根抽样，按连通分量计数。</p>
           <p><b>为什么值得研究</b>两种主分量占比沿同一列高度同时趋近各自上限（约 59.30% 和 73.82%），或都不趋近。另有条件性检验：两边各抽一个点，不必标出 1，只看它们能否在框内连通。</p>
           <p><b>还有什么限制</b>尚未证明存在达到上限的序列。两张分量表接近不代表两点连通概率趋于 1。两点检验依赖外部定时低点、典型轨道和前驱密度结论，未在本仓独立复核。</p>
@@ -312,10 +299,10 @@
       <details>
         <summary><span class="position" aria-label="第12名">第12名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #45</span><span class="level">三层 · 探索</span><span>新方法 / 轨道汇合</span><em>更新</em></span>
-          <strong>同步汇合能省多少？不同步时最早何时相遇？</strong></span><span class="score" aria-label="加权总分 79.30">79.30</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>同步汇合的步数节省与异步首次相遇</strong></span><span class="score" aria-label="加权总分 79.30">79.30</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 45.00/60</b> · 生存 3/4 · 认识 3/4 · 存在 3/4。时钟是否同步决定可用相遇证据，不能混合两类代价。</p><p><b>证据 34.30/40</b> · 权重试验名次 8–13。同步、异步及有限预算分开，最大倍率判据有正反向，计数脚本可另验。</p><ul><li><b>少特设 3</b> · 有预算的前缀</li><li><b>保区别 4</b> · 同步异步与等价门槛</li><li><b>跨域稳定 3</b> · 合流接无界性</li><li><b>高压缩 4</b> · 全前缀判据</li><li><b>可重复检验 4</b> · 脚本和有限表</li><li><b>可形式验证 2</b> · 纸笔判据</li><li><b>可持续修正 4</b> · 换时钟重查</li></ul></div><p class="lookup-note"><b>新意待核</b> · 最早异步相遇允许两条时钟不同。<a href="#D00718">评分与对照 B</a></p>
-          <div class="aliases"><b>相关名称</b> 同步压缩 · 最大倍率判据 · 最大倍率来路 · 双倍时限 · 相遇时钟 · 负整数回程 · 不限时追赶密度 · 201 轮时差 · 跨指数求和 · 移动窗口均值 · 负回程例外判据</div>
+          <div class="aliases"><b>相关名称</b> 同步汇合能省多少？不同步时最早何时相遇？ · 同步压缩 · 最大倍率判据 · 最大倍率来路 · 双倍时限 · 相遇时钟 · 负整数回程 · 不限时追赶密度 · 201 轮时差 · 跨指数求和 · 移动窗口均值 · 负回程例外判据</div>
           <p><b>是什么</b>在 3^e 整除 x、2^m 整除 x+1 的起点中，看有多少能被较小数赶上前 m 轮报三上升段。不限追赶时间，固定 m 时，这些极限比例对 e 可求和；即使每个 e 都取所有段长的上确界，任意连续 L 个指数上的平均值也一致趋零。</p>
           <p><b>为什么值得研究</b>若有无界轨道，就有一个起点，每个前缀的倍率都不输给同终点、至多两倍轮数的来路；反过来也成立。当 e=100，追赶比例低于 0.0021524%，倍率胜出至少多走 201 轮，且能取等。</p>
           <p><b>还有什么限制</b>先固定 e、m 求极限比例。允许段长变化时，平均趋零不代表每个指数都有效；尚未排除同一条无界轨道反复满足负回程条件。纸笔推导，未形式化。</p>
@@ -328,10 +315,10 @@
       <details>
         <summary><span class="position" aria-label="第13名">第13名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #25</span><span class="level">四层 · 研究候选</span><span>数学命题 / 理论框架</span></span>
-          <strong>整数轨道的重置—旋转—高度理论</strong></span><span class="score" aria-label="加权总分 79.25">79.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>报三座号、重置相位与高度辨识</strong></span><span class="score" aria-label="加权总分 79.25">79.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 44.50/60</b> · 生存 2/4 · 认识 4/4 · 存在 3/4。重置后要同时跟踪落点与高度，最少颜色直接度量观测代价。</p><p><b>证据 34.75/40</b> · 权重试验名次 8–15。同排座号比较两种递推，允许换落点时还要保留除法位置。对照系统单列。</p><ul><li><b>少特设 3</b> · 带约束的任意置换</li><li><b>保区别 4</b> · 精确最小读数</li><li><b>跨域稳定 4</b> · 座号双向读迭代</li><li><b>高压缩 3</b> · 成链替换</li><li><b>可重复检验 3</b> · 可回放落点</li><li><b>可形式验证 3</b> · OrbitMass</li><li><b>可持续修正 4</b> · 真实与对照系统分开</li></ul></div><p class="lookup-note"><b>新意待核</b> · 把重置高度接到真实轨道需额外对应，旋转复杂度本身不够。<a href="#D00718">评分与对照 S</a></p>
-          <div class="aliases"><b>相关名称</b> 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理</div>
+          <div class="aliases"><b>相关名称</b> 整数轨道的重置—旋转—高度理论 · 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理</div>
           <p><b>是什么</b>同一排报三座位，读右邻原座号得到约瑟夫递推；若右邻出局就改读其出局名次，得到加速考拉兹映射。沿同一取整链，可以精确计算还要几种标记才能确定下一次除法。</p>
           <p><b>为什么值得研究</b>允许除法落点在链内互换，向上最多挪 m 步、向下不限。要让每个输入的下一次除法位置都不变，最少恰好要 m+1 种颜色。这对每个报数 q≥3 都成立。</p>
           <p><b>还有什么限制</b>这是对照系统的纸笔定理。只保留链根、入度和全部越界记录，换两个落点就能造新圈。改动系统不是原猜想的反例。尚未排除标准规则下的无界轨道或非平凡周期。</p>
@@ -344,10 +331,10 @@
       <details>
         <summary><span class="position" aria-label="第14名">第14名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #10</span><span class="level">三层 · 探索</span><span>方法 / 编码与增长</span></span>
-          <strong>奇偶记录与有界性判据</strong></span><span class="score" aria-label="加权总分 79.00">79.00</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>奇偶编码、起点还原与有界性判据</strong></span><span class="score" aria-label="加权总分 79.00">79.00</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 44.75/60</b> · 生存 2/4 · 认识 3/4 · 存在 4/4。有限编码能还原余类，从逐段可解到整条轨道有界还要额外条件。</p><p><b>证据 34.25/40</b> · 权重试验名次 9–14。CountRecovery 区分可逆记录和混淆例，有限反演不能决定无限轨道。</p><ul><li><b>少特设 3</b> · 受限记录</li><li><b>保区别 4</b> · 可逆与混淆见证</li><li><b>跨域稳定 3</b> · 反演接有界性</li><li><b>高压缩 4</b> · 整段判据</li><li><b>可重复检验 3</b> · 窗口构造</li><li><b>可形式验证 3</b> · CountRecovery</li><li><b>可持续修正 4</b> · 可单验碰撞</li></ul></div><p class="lookup-note"><b>新意待核</b> · 完整奇偶词与有限反演不给固定轨道的一致上界。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 奇偶记录 · 起点还原 · 步数反查</div>
+          <div class="aliases"><b>相关名称</b> 奇偶记录与有界性判据 · 奇偶记录 · 起点还原 · 步数反查</div>
           <p><b>是什么</b>判断一段考拉兹记录能不能唯一确定起点。</p>
           <p><b>为什么值得研究</b>证明了哪些记录可以倒推，也找到了无论起点多大都可能混淆的情形。</p>
           <p><b>还有什么限制</b>能还原有限步的起点，仍不能保证以后一定到 1。</p>
@@ -360,10 +347,10 @@
       <details>
         <summary><span class="position" aria-label="第15名">第15名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #34</span><span class="level">四层 · 研究候选</span><span>新方法 / 带内振幅与逃逸</span><em>复评 ↑7</em></span>
-          <strong>折半记录在 4∶3 高度带内最多能留几项？</strong></span><span class="score" aria-label="加权总分 73.60">73.60</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>4∶3 高度带内的六项构造与七项刚性</strong></span><span class="score" aria-label="加权总分 73.60">73.60</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.00/60</b> · 生存 3/4 · 认识 3/4 · 存在 2/4。窄带内停留上限可取到，离带后需重算。</p><p><b>证据 33.60/40</b> · 权重试验名次 15–21。CriticalBand 的六项构造与七项刚性相互核界，只限 4∶3 带。</p><ul><li><b>少特设 2</b> · 固定窄带</li><li><b>保区别 4</b> · 六项取等七项刚性</li><li><b>跨域稳定 3</b> · 高度转逃逸约束</li><li><b>高压缩 3</b> · 任意高构造</li><li><b>可重复检验 4</b> · 双向例证</li><li><b>可形式验证 3</b> · CriticalBand</li><li><b>可持续修正 4</b> · 一般方向另证</li></ul></div><p class="lookup-note"><b>新意待核</b> · 高度带限制真实振幅，不能把短字数当作状态数。<a href="#D00718">评分与对照 S</a></p>
-          <div class="aliases"><b>相关名称</b> 高度带逃逸 · 临界高度带</div>
+          <div class="aliases"><b>相关名称</b> 折半记录在 4∶3 高度带内最多能留几项？ · 高度带逃逸 · 临界高度带</div>
           <p><b>是什么</b>单独折半后的正整数加一作为高度。连续七项若最高不超过最低的 4/3，就只能全是 2。</p>
           <p><b>为什么值得研究</b>任意高处都能构造符合带宽的六项。上限和取等例子一起确定了临界长度。</p>
           <p><b>还有什么限制</b>七项排除与六项构造有 Lean 证明；一般方向判据仍是纸笔推导，也没有排除反复出带再返回。</p>
@@ -376,8 +363,9 @@
       <details>
         <summary><span class="position" aria-label="第16名">第16名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #51</span><span class="level">四层 · 数学成果候选</span></span>
-          <strong>固定起点的短返回切点与下降期限障碍</strong></span><span class="score" aria-label="加权总分 73.55">73.55</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>固定起点的短返回切点与首降时间下界</strong></span><span class="score" aria-label="加权总分 73.55">73.55</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
+          <div class="aliases"><b>相关名称</b> 固定起点的短返回切点与下降期限障碍</div>
           <div class="awm"><p><b>三问 40.25/60</b> · 生存 3/4 · 认识 2/4 · 存在 3/4。短返回切点给出期限障碍，退出与首降仍须分辨。</p><p><b>证据 33.30/40</b> · 权重试验名次 15–19。对给定余三起点定位切点，M51-RETURN-02 反驳退出即下降，可单独核验短块。</p><ul><li><b>少特设 3</b> · 模四余三的任意短段</li><li><b>保区别 4</b> · 首次切点精确</li><li><b>跨域稳定 3</b> · 层内切点约束首降</li><li><b>高压缩 3</b> · 短段参数化</li><li><b>可重复检验 3</b> · 整族构造</li><li><b>可形式验证 3</b> · 隔离检查</li><li><b>可持续修正 4</b> · 退出未降反例</li></ul></div><p class="lookup-note"><b>新意待核</b> · 固定起点的短返回切点保留真实时钟，退出未必已降。<a href="#D00718">评分与对照 P</a></p>
           <p><b>是什么</b>对固定的任意 3 mod 4 起点，定位首次入层和最大连续短块的有限切点，并证明此前所有标准步不跌破原起点。</p>
           <p><b>还缺什么</b>固定入层时刻不产生统一下降期限；切点之后是否能低于原起点仍待证明。</p>
@@ -390,10 +378,10 @@
       <details>
         <summary><span class="position" aria-label="第17名">第17名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #40</span><span class="level">四层 · 研究候选</span><span>新方法 / 最小反例计数</span></span>
-          <strong>有多少数能从更小的起点到达？</strong></span><span class="score" aria-label="加权总分 73.30">73.30</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>具有较小来源的目标密度与最小反例筛选</strong></span><span class="score" aria-label="加权总分 73.30">73.30</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.75/60</b> · 生存 4/4 · 认识 1/4 · 存在 3/4。较小来路的密度压缩最小反例候选，零密度仍允许例外。</p><p><b>证据 32.55/40</b> · 权重试验名次 14–24。密度窗和较小来源逐点判定分开；整数量与测试能交叉复算。</p><ul><li><b>少特设 3</b> · 增长窗有条件</li><li><b>保区别 3</b> · 比例不等于逐点</li><li><b>跨域稳定 3</b> · 前驱约束最小反例</li><li><b>高压缩 3</b> · 多个窗口</li><li><b>可重复检验 4</b> · 计数程序及测试</li><li><b>可形式验证 3</b> · 逆层部分 Lean</li><li><b>可持续修正 4</b> · 固定窗与增长窗分验</li></ul></div><p class="lookup-note"><b>新意待核</b> · 全区间前驱计数不保证指定较小来源。<a href="#D00718">评分与对照 K</a></p>
-          <div class="aliases"><b>相关名称</b> 较小来源密度 · 较小起点到达</div>
+          <div class="aliases"><b>相关名称</b> 有多少数能从更小的起点到达？ · 较小来源密度 · 较小起点到达</div>
           <p><b>是什么</b>对正整数按奇轮和折半追踪，存在严格较小来源的目标占比趋于一个介于 46.69% 和 46.95% 之间的常数。</p>
           <p><b>为什么值得研究</b>最小反例不能有这样的来源。即使筛选窗口不断增长，只要剩余二进制位数趋于无穷，未降者中的占比仍趋于同一常数。</p>
           <p><b>还有什么限制</b>推导和整数证书没有覆盖每个具体目标。没有较小来源，不等于不会到达 1。</p>
@@ -406,10 +394,10 @@
       <details>
         <summary><span class="position" aria-label="第18名">第18名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #33</span><span class="level">四层 · 研究候选</span><span>数学命题 / 周期纪录约束</span></span>
-          <strong>闭路纪录整倍分支的精确约分</strong></span><span class="score" aria-label="加权总分 72.85">72.85</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>闭路折半数与约瑟夫上纪录的整倍约分</strong></span><span class="score" aria-label="加权总分 72.85">72.85</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.25/60</b> · 生存 3/4 · 认识 2/4 · 存在 3/4。整倍分支的约分条件约束整条闭路。</p><p><b>证据 32.60/40</b> · 权重试验名次 17–20。整倍分支在高度条件下精确约分，未覆盖其余分支。</p><ul><li><b>少特设 2</b> · 整倍及高度条件</li><li><b>保区别 4</b> · 精确约分</li><li><b>跨域稳定 3</b> · 纪录约束计数</li><li><b>高压缩 3</b> · 任意倍数</li><li><b>可重复检验 4</b> · 步序脚本对照</li><li><b>可形式验证 3</b> · lattice_refined</li><li><b>可持续修正 3</b> · 可核整除分支</li></ul></div><p class="lookup-note"><b>新意待核</b> · 整倍分支还要求特定约分条件。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 整倍计数约分 · 计数锁定</div>
+          <div class="aliases"><b>相关名称</b> 闭路纪录整倍分支的精确约分 · 整倍计数约分 · 计数锁定</div>
           <p><b>是什么</b>正整数闭路中，上纪录 u 整除折半数 n（u ∣ n），且最低高度 M 满足 3n≤2M 时，可将折半数与奇数合并轮数约分。</p>
           <p><b>为什么值得研究</b>约分后折半数呈上纪录 u 的精确整数倍结构，与非整倍分支构成互补。</p>
           <p><b>还有什么限制</b>依赖闭路与高度前提，不排除非平凡周期；只对所引 Lean 声明负责。</p>
@@ -422,10 +410,10 @@
       <details>
         <summary><span class="position" aria-label="第19名">第19名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #30</span><span class="level">四层 · 研究候选</span><span>数学命题 / 模 32 轨道分类</span></span>
-          <strong>约瑟夫首次失配对内的实际首降分类</strong></span><span class="score" aria-label="加权总分 72.35">72.35</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>约瑟夫首次失配区间内的五类首降结果</strong></span><span class="score" aria-label="加权总分 72.35">72.35</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 34.75/60</b> · 生存 2/4 · 认识 3/4 · 存在 2/4。保留失配对的余类可精确识别局部首降。</p><p><b>证据 37.60/40</b> · 权重试验名次 16–23。PairDrop 把正起点的失配对压到模 32，五类与端点分离分开验。</p><ul><li><b>少特设 4</b> · 全部正起点</li><li><b>保区别 4</b> · 首降五类精确</li><li><b>跨域稳定 3</b> · 失配定位下降</li><li><b>高压缩 3</b> · 模 32 整列</li><li><b>可重复检验 4</b> · 端点反例</li><li><b>可形式验证 4</b> · mismatch_drop_iff</li><li><b>可持续修正 4</b> · 同索引分离可拆</li></ul></div><p class="lookup-note"><b>新意待核</b> · 失配对内的首降步分类不能从赢家公式直接读出。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 失配首降 · 约瑟夫首次失配</div>
+          <div class="aliases"><b>相关名称</b> 约瑟夫首次失配对内的实际首降分类 · 失配首降 · 约瑟夫首次失配</div>
           <p><b>是什么</b>区分两个迭代端点何时不同，与考拉兹轨道何时首次低于起点。</p>
           <p><b>为什么值得研究</b>对所有正起点刻画首次失配对内的首降：只可能在第 1、3、6、8 步，或这段内未下降；等价压缩为模 32 余数类。</p>
           <p><b>还有什么限制</b>10 条 Lean 定理仅标准公理，前 32000 个起点和 24 个长同步样例复算通过。只描述首次失配对内，不决定五个例外类之后何时下降。文献首创性未核。</p>
@@ -438,10 +426,10 @@
       <details>
         <summary><span class="position" aria-label="第20名">第20名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #46</span><span class="level">四层 · 研究候选</span><span>数学命题 / 有限轨道分布</span><em>更新</em></span>
-          <strong>报三记录的出现次数能偏离多少？</strong></span><span class="score" aria-label="加权总分 72.30">72.30</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>互异轨道上重置字的频数偏差界</strong></span><span class="score" aria-label="加权总分 72.30">72.30</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 45.00/60</b> · 生存 3/4 · 认识 3/4 · 存在 3/4。互异轨道的频数偏差约束长期记录，重复样本可破坏估计。</p><p><b>证据 27.30/40</b> · 权重试验名次 17–22。真实字频和旋转预测可对读，删去互异条件后重复样本会破坏误差界。</p><ul><li><b>少特设 2</b> · 样本互异</li><li><b>保区别 3</b> · 重复样本会失效</li><li><b>跨域稳定 3</b> · 旋转约束字频</li><li><b>高压缩 2</b> · 固定字长</li><li><b>可重复检验 3</b> · 64 次手验</li><li><b>可形式验证 2</b> · 纸笔估计</li><li><b>可持续修正 4</b> · 重复情形单列</li></ul></div><p class="lookup-note"><b>新意待核</b> · 固定字频的误差还依赖样本互异及逼近假设。<a href="#D00718">评分与对照 S</a></p>
-          <div class="aliases"><b>相关名称</b> 重置频率 · 重叠禁块的联合计费定理 · 低点切分 · 分布误差</div>
+          <div class="aliases"><b>相关名称</b> 报三记录的出现次数能偏离多少？ · 重置频率 · 重叠禁块的联合计费定理 · 低点切分 · 分布误差</div>
           <p><b>是什么</b>固定一段重置字，比较它在真实轨道里的出现次数和旋转区间长度给出的预测。</p>
           <p><b>为什么值得研究</b>样本互异时，固定字长的计数误差一致有界。连续取样 64 次，若报三赢家在前半区的次数不在 27 至 30 之间，轨道必到 1。符合范围则不能判定升降。</p>
           <p><b>还有什么限制</b>纸笔结果。常数可以依赖字长；有重复的轨道不能直接套用互异样本的结论。</p>
@@ -454,10 +442,10 @@
       <details>
         <summary><span class="position" aria-label="第21名">第21名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #54</span><span class="level">三层 · 探索</span><span>新方法 / 圆周覆盖</span><em>更新</em></span>
-          <strong>三条分支共用一段逆路，至少要备几种选择？</strong></span><span class="score" aria-label="加权总分 72.25">72.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>三条逆向分支共用尾段的最少候选数</strong></span><span class="score" aria-label="加权总分 72.25">72.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 39.50/60</b> · 生存 1/4 · 认识 3/4 · 存在 4/4。共同逆路要求三个开头共用一段尾，逐个可接不足以保证同尾。</p><p><b>证据 32.75/40</b> · 权重试验名次 14–25。把任意基点的要求化成圆周间隙，分别证明可行与不可能。保留择时条件。</p><ul><li><b>少特设 3</b> · 任意 K≥520 且允许再择时</li><li><b>保区别 4</b> · 同尾与分尾的界限</li><li><b>跨域稳定 3</b> · 逆树转圆覆盖再回到整除</li><li><b>高压缩 4</b> · 无限基点化为格点证书</li><li><b>可重复检验 3</b> · 逐段整数脚本</li><li><b>可形式验证 2</b> · 分段证明未形式化</li><li><b>可持续修正 4</b> · 固定高位反例</li></ul></div><p class="lookup-note"><b>新意待核</b> · 逆树已有研究。这里还要求三开头共享尾段，并对所有圆上基点给出保证。<a href="#D00718">评分与文献</a></p>
-          <div class="aliases"><b>相关名称</b> 六点形状 · 共同尾段 · 规范余数 · D00827 · check-six-offsets.py</div>
+          <div class="aliases"><b>相关名称</b> 三条分支共用一段逆路，至少要备几种选择？ · 六点形状 · 共同尾段 · 规范余数 · D00827 · check-six-offsets.py</div>
           <p><b>是什么</b>提前锁定一部分折半信息后，再放开两步需要六个候选尾段，三步需要五个，四步只需四个。只放开一步无法统一保证。</p>
           <p><b>为什么值得研究</b>找到可行的路径后，还能算出少给一个候选为什么会失败。</p>
           <p><b>还有什么限制</b>对所有允许的深度参数和低位类取最坏情形。允许选择更高位和观察时刻，要求覆盖任意基点。</p>
@@ -470,10 +458,10 @@
       <details>
         <summary><span class="position" aria-label="第22名">第22名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #48</span><span class="level">四层 · 研究候选</span><span>新方法 / 跨层净下降</span></span>
-          <strong>连续离开约瑟夫层，怎样保证净下降？</strong></span><span class="score" aria-label="加权总分 70.55">70.55</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>连续离层次数与轨道净下降条件</strong></span><span class="score" aria-label="加权总分 70.55">70.55</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.25/60</b> · 生存 3/4 · 认识 2/4 · 存在 3/4。连续跨层净降要求相邻比较使用同一对象。</p><p><b>证据 30.30/40</b> · 权重试验名次 19–25。离层时保留原样本，联合控制次数与净降，比例估计仍有规模条件。</p><ul><li><b>少特设 2</b> · 给定高度和规模</li><li><b>保区别 3</b> · 原始样本不可重置</li><li><b>跨域稳定 3</b> · 离层推出净降</li><li><b>高压缩 3</b> · 多个离层段</li><li><b>可重复检验 4</b> · 交叉计数</li><li><b>可形式验证 3</b> · MultiExit 部分</li><li><b>可持续修正 3</b> · 比例另核</li></ul></div><p class="lookup-note"><b>新意待核</b> · 跨层净降必须比较进入前后的同一个数。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 多次离层 · 净下降</div>
+          <div class="aliases"><b>相关名称</b> 连续离开约瑟夫层，怎样保证净下降？ · 多次离层 · 净下降</div>
           <p><b>是什么</b>固定原来的一批起点，跟踪每次单独折半后指标是否改变。不把到达下一层的数重新当作均匀样本。</p>
           <p><b>为什么值得研究</b>在给定的起点高度和样本规模下，可同时控制离层次数与净下降幅度，并给出例外比例上界。</p>
           <p><b>还有什么限制</b>确定性下降判据有 Lean 证明；例外比例仍是纸笔推导，不能把大多数起点的结论推广到每个起点。</p>
@@ -486,10 +474,10 @@
       <details>
         <summary><span class="position" aria-label="第23名">第23名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #14</span><span class="level">三层 · 探索</span><span>方法 / 周期拼接</span></span>
-          <strong>看能不能回到起点</strong></span><span class="score" aria-label="加权总分 70.00">70.00</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>周期候选路径的端点闭合条件</strong></span><span class="score" aria-label="加权总分 70.00">70.00</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 4/4。闭路要逐步合法，端点相等不足以保证闭合。</p><p><b>证据 30.00/40</b> · 权重试验名次 19–26。PeriodBridge 分开端点吻合与整条可走，单正标签及零尾可单验。</p><ul><li><b>少特设 3</b> · 单正标签族</li><li><b>保区别 3</b> · 必要与充分</li><li><b>跨域稳定 3</b> · 闭字转周期</li><li><b>高压缩 3</b> · 零尾统一</li><li><b>可重复检验 3</b> · 按端点回代</li><li><b>可形式验证 3</b> · PeriodBridge</li><li><b>可持续修正 3</b> · 单核标签分支</li></ul></div><p class="lookup-note"><b>新意待核</b> · 单正标签及零尾需保留闭字顺序，不能只比周期长度。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 周期端点</div>
+          <div class="aliases"><b>相关名称</b> 看能不能回到起点 · 周期端点</div>
           <p><b>是什么</b>先检查一串走法的开头和结尾能不能接上。</p>
           <p><b>为什么值得研究</b>接不上的走法肯定绕不成圈。</p>
           <p><b>还有什么限制</b>首尾看起来接得上，中间每一步还得真能走通。</p>
@@ -502,10 +490,10 @@
       <details>
         <summary><span class="position" aria-label="第24名">第24名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #42</span><span class="level">四层 · 研究候选</span><span>新工具 / 有限字判定</span></span>
-          <strong>不符合旋转规律的记录，多久能到达 1？</strong></span><span class="score" aria-label="加权总分 69.85">69.85</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>非旋转重置字到达 1 的最坏时限</strong></span><span class="score" aria-label="加权总分 69.85">69.85</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 40.00/60</b> · 生存 3/4 · 认识 3/4 · 存在 2/4。短字偏离旋转规律能给到达期限，受窗口条件限制。</p><p><b>证据 29.85/40</b> · 权重试验名次 20–26。在限定字长范围给最坏时钟和取等起点，超范围没有期限保证。</p><ul><li><b>少特设 1</b> · 固定字长范围</li><li><b>保区别 4</b> · 最坏时限及取等</li><li><b>跨域稳定 3</b> · 异常字推出期限</li><li><b>高压缩 3</b> · 按字长合并</li><li><b>可重复检验 4</b> · 最坏样本与枚举</li><li><b>可形式验证 2</b> · 计算辅助</li><li><b>可持续修正 3</b> · 分段可重查</li></ul></div><p class="lookup-note"><b>新意待核</b> · 有限标签的期限依赖实际轨道条件。<a href="#D00718">评分与对照 S</a></p>
-          <div class="aliases"><b>相关名称</b> 非旋转时限 · 最小禁块 · 越界时限</div>
+          <div class="aliases"><b>相关名称</b> 不符合旋转规律的记录，多久能到达 1？ · 非旋转时限 · 最小禁块 · 越界时限</div>
           <p><b>是什么</b>对长度 2 至 27766 的非旋转重置字，逐段给出到达 1 的最坏取样次数和取等起点。</p>
           <p><b>为什么值得研究</b>长度 8737 至 27766 的最坏时限恰为字长加 52。它把记录中的异常转成可检查的轨道期限。</p>
           <p><b>还有什么限制</b>计算辅助结论。取样不是标准步，不能把加 52 推到任意长度，也没证明所有起点都会出现异常。</p>
@@ -518,10 +506,10 @@
       <details>
         <summary><span class="position" aria-label="第25名">第25名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #43</span><span class="level">四层 · 研究候选</span><span>新工具 / 首次下降</span></span>
-          <strong>什么时候只用倍率就能判断首次下降？</strong></span><span class="score" aria-label="加权总分 69.60">69.60</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>首次下降的倍率判据与加法修正</strong></span><span class="score" aria-label="加权总分 69.60">69.60</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 34.75/60</b> · 生存 2/4 · 认识 3/4 · 存在 2/4。倍率接近边界时必须保留加法修正。</p><p><b>证据 34.85/40</b> · 权重试验名次 22–26。逐字保留加法修正，区分 Lean 范围和更长计算范围，倍率不能单独替代首降。</p><ul><li><b>少特设 3</b> · 任意长度前缀</li><li><b>保区别 4</b> · 修正后判别</li><li><b>跨域稳定 3</b> · 倍率接真实首降</li><li><b>高压缩 3</b> · 前缀参数化</li><li><b>可重复检验 4</b> · 两档范围复算</li><li><b>可形式验证 3</b> · MultiExit 部分</li><li><b>可持续修正 4</b> · 超出核验段分离</li></ul></div><p class="lookup-note"><b>新意待核</b> · 首降需比较加法修正，不能只按倍率作结论。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 停时倍率修正 · Terras 系数停时 · 首次倍率下穿</div>
+          <div class="aliases"><b>相关名称</b> 什么时候只用倍率就能判断首次下降？ · 停时倍率修正 · Terras 系数停时 · 首次倍率下穿</div>
           <p><b>是什么</b>把每种奇偶走法的加一误差单独计入，得到任意长度的计数修正，并核对倍率首次低于 1 与真实下降是否一致。</p>
           <p><b>为什么值得研究</b>对所有大于 1 的起点，5754 个加速步内的判定已有 Lean 证明；计算辅助核验另推进到 75234 轮。</p>
           <p><b>还有什么限制</b>两个范围的证据等级不同。这不是说每个起点都在 75234 轮内下降，也不是无限时域的证明。</p>
@@ -534,10 +522,10 @@
       <details>
         <summary><span class="position" aria-label="第26名">第26名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #52</span><span class="level">三层 · 探索</span><span>新方法 / 轨道汇合</span><em>更新</em></span>
-          <strong>两条轨道首次相遇前，逆推关系能变号多少次？</strong></span><span class="score" aria-label="加权总分 67.35">67.35</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>85x+1 轨道首次相遇前的任意次逆推变号</strong></span><span class="score" aria-label="加权总分 67.35">67.35</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 34.50/60</b> · 生存 1/4 · 认识 3/4 · 存在 3/4。任意多次变号击破固定预算，变号还要沿同一逆路实现。</p><p><b>证据 32.85/40</b> · 权重试验名次 21–29。固定系数 85，用一次交换生成任意次变号，正向复算和预算反例可分开检验。</p><ul><li><b>少特设 3</b> · 固定系数下任意次数</li><li><b>保区别 4</b> · 同两层不同可达性</li><li><b>跨域稳定 2</b> · 仿射字与整数轨迹</li><li><b>高压缩 4</b> · 一个重复段生成无限族</li><li><b>可重复检验 4</b> · 逆枚举与正向重放</li><li><b>可形式验证 2</b> · 纸笔递推及整数证书</li><li><b>可持续修正 4</b> · 74 拍最短猜测被推翻</li></ul></div><p class="lookup-note"><b>新意待核</b> · 固定相联起点，按标准步同钟，奇步计数相差一。<a href="#D00718">评分与对照 B</a></p>
-          <div class="aliases"><b>相关名称</b> 逆推变号 · 轨道交换 · 有限树 · D00825 · check-signed-meetings.py</div>
+          <div class="aliases"><b>相关名称</b> 两条轨道首次相遇前，逆推关系能变号多少次？ · 逆推变号 · 轨道交换 · 有限树 · D00825 · check-signed-meetings.py</div>
           <p><b>是什么</b>从 x 与 170x+1 出发，奇数乘 85 加 1，偶数折半。每个 k≥0 都有一类正起点在第 36(k+1) 拍首次相等，逆推关系的常数恰好变号 k 次。</p>
           <p><b>为什么值得研究</b>两条路径交换位置后可以重复拼接。相同的前两层可选路径仍可能通向不同结局。</p>
           <p><b>还有什么限制</b>每次重解起点。未证明时间最短，也不能据此推断乘数 3 时所有轨道收敛。</p>
@@ -550,10 +538,10 @@
       <details>
         <summary><span class="position" aria-label="第27名">第27名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #32</span><span class="level">四层 · 研究候选</span><span>数学命题 / 周期纪录约束</span></span>
-          <strong>闭路高度的非整倍纪录代价</strong></span><span class="score" aria-label="加权总分 67.05">67.05</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>非整倍分支的闭路最低高度上界</strong></span><span class="score" aria-label="加权总分 67.05">67.05</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 35.50/60</b> · 生存 3/4 · 认识 1/4 · 存在 3/4。非整倍闭路受峰值次序限制。</p><p><b>证据 31.55/40</b> · 权重试验名次 24–28。非整倍分支把旋转纪录转为闭路上界，整倍分支可独立撤换。</p><ul><li><b>少特设 3</b> · 任意非整倍纪录</li><li><b>保区别 3</b> · 严格上界前提</li><li><b>跨域稳定 3</b> · 旋转约束闭路</li><li><b>高压缩 3</b> · 多类纪录</li><li><b>可重复检验 4</b> · 整数核对</li><li><b>可形式验证 3</b> · gap_lattice</li><li><b>可持续修正 3</b> · 整倍另查</li></ul></div><p class="lookup-note"><b>新意待核</b> · 非整倍纪录的代价需要保留峰值次序。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 非整倍纪录代价 · 单列分裂</div>
+          <div class="aliases"><b>相关名称</b> 闭路高度的非整倍纪录代价 · 非整倍纪录代价 · 单列分裂</div>
           <p><b>是什么</b>正整数闭路且折半数 n 不被相邻约瑟夫上纪录 u 整除时，闭路最低高度 M 满足额外严格上界。</p>
           <p><b>为什么值得研究</b>利用旋转上纪录整数性，在非整倍分支压低通用高度界，与整除分支互补。</p>
           <p><b>还有什么限制</b>依赖闭路、高度与相邻纪录；只覆盖 Lean 声明分支，不排除所有非平凡循环。</p>
@@ -566,10 +554,10 @@
       <details>
         <summary><span class="position" aria-label="第28名">第28名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #38</span><span class="level">四层 · 研究候选</span><span>数学命题 / 相连轨道的首降</span></span>
-          <strong>两步相连的起点：首降时差与精确分类</strong></span><span class="score" aria-label="加权总分 66.80">66.80</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>两步相连起点的首降时差与余类分类</strong></span><span class="score" aria-label="加权总分 66.80">66.80</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 34.75/60</b> · 生存 2/4 · 认识 3/4 · 存在 2/4。两步相连时可以分类比较首降时差。</p><p><b>证据 32.05/40</b> · 权重试验名次 25–29。PairedResidues 把两步相连的首降对归入整列，时差无界不等于永不下降。</p><ul><li><b>少特设 2</b> · 两步相连族</li><li><b>保区别 4</b> · 首降对精确分类</li><li><b>跨域稳定 3</b> · 终点约束起点</li><li><b>高压缩 3</b> · 多列解</li><li><b>可重复检验 3</b> · 整列回查</li><li><b>可形式验证 3</b> · PairedResidues</li><li><b>可持续修正 4</b> · 最小代表与后缀分开</li></ul></div><p class="lookup-note"><b>新意待核</b> · 起点相隔两步的精确分类另有前缀条件。<a href="#D00718">评分与对照 B</a></p>
-          <div class="aliases"><b>相关名称</b> 两步相连首降 · 首降图册</div>
+          <div class="aliases"><b>相关名称</b> 两步相连的起点：首降时差与精确分类 · 两步相连首降 · 首降图册</div>
           <p><b>是什么</b>取正奇数 q，从 16q−1 走两步就到 24q−1。两边首降时差可以任意大；首降恰为第 19 步和第 8 步，当且仅当 q 除以 256 余 29 或 77。</p>
           <p><b>为什么值得研究</b>不只找到单个解，还能找出整列解。例如首降对 (32,8) 在模 65536 下至少有五类，每类从最小正代表起都成立。</p>
           <p><b>还有什么限制</b>原构造、(19,8) 分类和插入位置的同余解类已用 Lean 证明。不同位置的参数不重合，不等于轨道一定按时首降；一般下界仍是纸笔证明。</p>
@@ -582,10 +570,10 @@
       <details>
         <summary><span class="position" aria-label="第29名">第29名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #03</span><span class="level">四层 · 研究候选</span><span>数学命题 / 获胜与归约</span></span>
-          <strong>从两次队尾获胜到到达 1</strong></span><span class="score" aria-label="加权总分 63.75">63.75</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>两次队尾获胜的到达 1 判据</strong></span><span class="score" aria-label="加权总分 63.75">63.75</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 35.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 3/4。两次队尾获胜给到达证书，两次条件必须在同一路上兑现。</p><p><b>证据 28.75/40</b> · 权重试验名次 29–32。计完整轮及额外折半，把两次获胜转为终止证书。次数窗限制迁移。</p><ul><li><b>少特设 2</b> · 额外折半有窗</li><li><b>保区别 3</b> · 完整轮次</li><li><b>跨域稳定 3</b> · 获胜推出终止</li><li><b>高压缩 3</b> · 窗内多类</li><li><b>可重复检验 3</b> · 逐轮计数</li><li><b>可形式验证 3</b> · JOW 等源码</li><li><b>可持续修正 3</b> · 隔离次数窗</li></ul></div><p class="lookup-note"><b>新意待核</b> · 两次队尾获胜还需同一轨道的匹配，单独求赢家不足。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 两次获胜判据 · 两次队尾获胜</div>
+          <div class="aliases"><b>相关名称</b> 从两次队尾获胜到到达 1 · 两次获胜判据 · 两次队尾获胜</div>
           <p><b>是什么</b>把沿途的数字当作参加报数游戏的人数，看哪两次都是队尾的人赢。</p>
           <p><b>为什么值得研究</b>有时不用一直算到 1，光看这两次获胜就能知道一定会到 1。</p>
           <p><b>还有什么限制</b>要按完整轮次算，中间额外对半分 1 到 27766 次才在保证范围内。还没证明每条轨道都会遇到这样的两次获胜。</p>
@@ -598,10 +586,10 @@
       <details>
         <summary><span class="position" aria-label="第30名">第30名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #26</span><span class="level">四层 · 研究候选</span><span>新工具 / 判据</span></span>
-          <strong>只查一个长度的高度判据</strong></span><span class="score" aria-label="加权总分 63.65">63.65</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>单一窗口对整段高度条件的判定</strong></span><span class="score" aria-label="加权总分 63.65">63.65</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 35.50/60</b> · 生存 3/4 · 认识 1/4 · 存在 3/4。单个窗口可替代一族高度检查，仍有窗口存在的前提。</p><p><b>证据 28.15/40</b> · 权重试验名次 27–33。WindowTest 在适用窗口用一个极值下标代替多长度检验，窗口存在另证。</p><ul><li><b>少特设 2</b> · 指定高度窗</li><li><b>保区别 3</b> · 按极值而非任意长度</li><li><b>跨域稳定 3</b> · 相位推出高度</li><li><b>高压缩 4</b> · 单窗替多窗</li><li><b>可重复检验 2</b> · 代入极值</li><li><b>可形式验证 3</b> · OrbitMass</li><li><b>可持续修正 3</b> · 窗口假设可定位</li></ul></div><p class="lookup-note"><b>新意待核</b> · 单一窗口假设与几乎处处结论量词不同。<a href="#D00718">评分与对照 T</a></p>
-          <div class="aliases"><b>相关名称</b> 单点窗口检验 · 高度门槛</div>
+          <div class="aliases"><b>相关名称</b> 只查一个长度的高度判据 · 单点窗口检验 · 高度门槛</div>
           <p><b>是什么</b>在 1 到 N 内找出重置率小数部分最大的下标 u，只检验 u 就够了。</p>
           <p><b>为什么值得研究</b>一个高度条件可以同时认证整段长度范围，避免把每个长度当成孤立问题。</p>
           <p><b>还有什么限制</b>指标的选取仍需依据；检验不过不等于轨道会上升。检验通过也不保证未来一直满足高度条件。</p>
@@ -614,10 +602,10 @@
       <details>
         <summary><span class="position" aria-label="第31名">第31名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #29</span><span class="level">四层 · 研究候选</span><span>新方法 / 期限判据</span></span>
-          <strong>寻找首个超期者的通用最小候选集</strong></span><span class="score" aria-label="加权总分 62.25">62.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>首个超期者的固定点判据与最小候选集</strong></span><span class="score" aria-label="加权总分 62.25">62.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 2/4。首个超期者要通过固定点筛，超期后仍可能下降。</p><p><b>证据 32.25/40</b> · 权重试验名次 29–32。单调期限的固定点条件可移到一般搜索，DeadlineSearch 和反例分开。</p><ul><li><b>少特设 4</b> · 任意不减期限</li><li><b>保区别 3</b> · 首个与一般超期者</li><li><b>跨域稳定 3</b> · 轨道到一般搜索</li><li><b>高压缩 3</b> · 统一期限族</li><li><b>可重复检验 3</b> · 重放最小候选</li><li><b>可形式验证 3</b> · DeadlineSearch</li><li><b>可持续修正 4</b> · 反例模块</li></ul></div><p class="lookup-note"><b>新意待核</b> · 最小超期者筛选依赖可比较的期限。<a href="#D00718">评分与对照 T</a></p>
-          <div class="aliases"><b>相关名称</b> 期限搜索 · 超期实验 · 最小通过者</div>
+          <div class="aliases"><b>相关名称</b> 寻找首个超期者的通用最小候选集 · 期限搜索 · 超期实验 · 最小通过者</div>
           <p><b>是什么</b>把“最小通过者”M(d)与不减期限f组合，证明首个超期者必须满足 M(f(x))=x；并刻画跨所有期限及固定上界的最小候选集。</p>
           <p><b>为什么值得研究</b>这把约瑟夫—考拉兹的逐前缀测试抽象成无需 Mathlib、可复用的 Lean 工具；包含期限有上界/无上界时的不同最小性判据。</p>
           <p><b>还有什么限制</b>21 条 Lean 定理仅用标准公理；135726 组有限子集实验通过。只形式化通用接口，未形式化 Python，也未证明实际轨道总有有限截止。文献首创性未核。</p>
@@ -630,10 +618,10 @@
       <details>
         <summary><span class="position" aria-label="第32名">第32名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #31</span><span class="level">四层 · 研究候选</span><span>数学命题 / 轨道汇合与首降</span></span>
-          <strong>错步汇合后的任意大首次下降时间差</strong></span><span class="score" aria-label="加权总分 61.55">61.55</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>错开一步汇合的轨道与无界首降时差</strong></span><span class="score" aria-label="加权总分 61.55">61.55</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 2/4。即便后来会合，首次下降的期限也可能相距任意远。</p><p><b>证据 31.55/40</b> · 权重试验名次 30–33。OffsetMerge 的一步错位族有唯一交点和无界时差，不能指定任意起点。</p><ul><li><b>少特设 3</b> · 任意时差构造</li><li><b>保区别 3</b> · 错步与首降</li><li><b>跨域稳定 3</b> · 合流限制下降判断</li><li><b>高压缩 2</b> · 指定族</li><li><b>可重复检验 3</b> · 交点复算</li><li><b>可形式验证 4</b> · unbounded_gap</li><li><b>可持续修正 4</b> · 唯一交点与时差分验</li></ul></div><p class="lookup-note"><b>新意待核</b> · 错步会合的首降时差不受同步合流预算控制。<a href="#D00718">评分与对照 B</a></p>
-          <div class="aliases"><b>相关名称</b> 错步汇合 · 无界首降时差</div>
+          <div class="aliases"><b>相关名称</b> 错步汇合后的任意大首次下降时间差 · 错步汇合 · 无界首降时差</div>
           <p><b>是什么</b>构造两条时钟错开一步的整数轨道，在首次下降前汇合；两边有限首降时刻之差可大于任意给定 N。</p>
           <p><b>为什么值得研究</b>把“两步相连的起点”推广为一步错位；新增 Lean 定理还证明两个有限前缀里唯一的交点是第 6 步与第 7 步。</p>
           <p><b>还有什么限制</b>4 条 Lean 定理仅标准公理，513 组逐前缀交点、2048 组轨道和 134 组大参数构造复算。只给出一族无界时差，不分类所有差值、不证明全体轨道下降。文献首创性未核。</p>
@@ -646,10 +634,10 @@
       <details>
         <summary><span class="position" aria-label="第33名">第33名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #53</span><span class="level">三层 · 探索</span><span>新方法 / 来源识别</span><em>更新</em></span>
-          <strong>两条较小来路能否拥有完全相同的时钟差？</strong></span><span class="score" aria-label="加权总分 61.40">61.40</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>相同时钟差下较小来源的多重性</strong></span><span class="score" aria-label="加权总分 61.40">61.40</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 29.50/60</b> · 生存 1/4 · 认识 3/4 · 存在 2/4。两个时钟差相同仍会混淆不同来源。</p><p><b>证据 31.90/40</b> · 权重试验名次 29–34。两种计数之差相同仍会漏掉来源。下界按奇点计算，取等例另核标准步。</p><ul><li><b>少特设 3</b> · 任意满足未降条件的两条路</li><li><b>保区别 4</b> · 同差双解与最短边界</li><li><b>跨域稳定 2</b> · 标准步与奇点表</li><li><b>高压缩 3</b> · 按指数和统一筛除</li><li><b>可重复检验 4</b> · 逐步重放和反向解码</li><li><b>可形式验证 2</b> · 有理界与整数穷举</li><li><b>可持续修正 4</b> · 奇点与偶点相遇分开</li></ul></div><p class="lookup-note"><b>新意待核</b> · Applegate 与 Lagarias 研究逆树叶数。本题保留两种计数和未降条件。<a href="#D00718">评分与文献</a></p>
-          <div class="aliases"><b>相关名称</b> 同差重数 · 首次接回 · 21 条奇边 · D00826 · check-clock-collisions.py</div>
+          <div class="aliases"><b>相关名称</b> 两条较小来路能否拥有完全相同的时钟差？ · 同差重数 · 首次接回 · 21 条奇边 · D00826 · check-clock-collisions.py</div>
           <p><b>是什么</b>把较小来源的两条路径接到同一个奇点，奇步数和折半数都一样，仍可能有两个来源。修正起点后至少需要 21 条奇边，且能取等。</p>
           <p><b>为什么值得研究</b>计数若只按两个差值去重，会把不同来路算成一条。</p>
           <p><b>还有什么限制</b>要求两路在修正后均未降过给定门槛。首次碰到偶数可以更早。</p>
@@ -662,10 +650,10 @@
       <details>
         <summary><span class="position" aria-label="第34名">第34名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #44</span><span class="level">四层 · 研究候选</span><span>数学命题 / 停时计数</span></span>
-          <strong>未下降起点的数量为什么会振荡？</strong></span><span class="score" aria-label="加权总分 58.50">58.50</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>未下降起点的计数增长与相位振荡</strong></span><span class="score" aria-label="加权总分 58.50">58.50</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 2/4。有限期未降人数的振荡不决定永久幸存。</p><p><b>证据 28.50/40</b> · 权重试验名次 34–36。同一计数法跨 3x+1 与 5x+1，归一化仍振荡，须保留相位。</p><ul><li><b>少特设 3</b> · 整块计数有前提</li><li><b>保区别 3</b> · 振荡与趋势</li><li><b>跨域稳定 3</b> · 两种倍率共用计数法</li><li><b>高压缩 3</b> · 长度参数化</li><li><b>可重复检验 3</b> · 分裂树复核</li><li><b>可形式验证 2</b> · 纸笔渐近</li><li><b>可持续修正 3</b> · 主项与相位可拆</li></ul></div><p class="lookup-note"><b>新意待核</b> · 有限期限下的计数振荡不由对数密度决定。<a href="#D00718">评分与对照 T</a></p>
-          <div class="aliases"><b>相关名称</b> 存活词相位 · 分裂树 · 两种漂移</div>
+          <div class="aliases"><b>相关名称</b> 未下降起点的数量为什么会振荡？ · 存活词相位 · 分裂树 · 两种漂移</div>
           <p><b>是什么</b>按奇偶前缀计数，求出分裂树的规模及归一化计数随长度变化的相位。</p>
           <p><b>为什么值得研究</b>同一方法能处理 3x+1 的未下降和 5x+1 的未上升。除去主要增长因子后，计数仍不趋于单个常数。</p>
           <p><b>还有什么限制</b>纸笔推导使用对数线性形式下界。结论针对整块计数，不能预测某条无限轨道。</p>
@@ -678,10 +666,10 @@
       <details>
         <summary><span class="position" aria-label="第35名">第35名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #06</span><span class="level">三层 · 探索</span><span>工具 / 分支筛选</span></span>
-          <strong>按奇偶分组</strong></span><span class="score" aria-label="加权总分 58.05">58.05</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>奇偶前缀分组与余类提升</strong></span><span class="score" aria-label="加权总分 58.05">58.05</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 29.50/60</b> · 生存 1/4 · 认识 3/4 · 存在 2/4。同一奇偶前缀可整类提升，不能保证同一后缀。</p><p><b>证据 28.55/40</b> · 权重试验名次 34–37。CollatzIterate 按奇偶分支作整类提升，前缀相同不保证终止。</p><ul><li><b>少特设 3</b> · 固定有限前缀可变长</li><li><b>保区别 3</b> · 同组不保终止</li><li><b>跨域稳定 2</b> · 余类对读词</li><li><b>高压缩 3</b> · 仿射整族</li><li><b>可重复检验 3</b> · 按分支回放</li><li><b>可形式验证 3</b> · CollatzIterate</li><li><b>可持续修正 3</b> · 单支可重查</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 分支的仿射提升依赖固定前缀。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 按奇偶分支</div>
+          <div class="aliases"><b>相关名称</b> 按奇偶分组 · 按奇偶分支</div>
           <p><b>是什么</b>把接下来走法一样的数放在一起。</p>
           <p><b>为什么值得研究</b>一次证明就能管无穷多个数。</p>
           <p><b>还有什么限制</b>有些组还得一直往下分，没证明分到哪一步就够了。</p>
@@ -694,10 +682,10 @@
       <details>
         <summary><span class="position" aria-label="第36名">第36名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #19</span><span class="level">三层 · 探索</span><span>方法 / 增长估计</span></span>
-          <strong>看数字变长还是变短</strong></span><span class="score" aria-label="加权总分 57.55">57.55</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>二进制位长变化与轨道不回返条件</strong></span><span class="score" aria-label="加权总分 57.55">57.55</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.50/60</b> · 生存 3/4 · 认识 1/4 · 存在 2/4。逐段位长有不回返条件，能否一直维持尚待证明。</p><p><b>证据 27.05/40</b> · 权重试验名次 33–37。EvenLoss 将位长变化转为不回返条件，二进制 10 和 11 表明逆推失败。</p><ul><li><b>少特设 3</b> · 局部时钟可变</li><li><b>保区别 3</b> · 异长排回返</li><li><b>跨域稳定 2</b> · 整数与位长</li><li><b>高压缩 2</b> · 位长类</li><li><b>可重复检验 2</b> · 10 与 11</li><li><b>可形式验证 3</b> · EvenLoss</li><li><b>可持续修正 4</b> · 同长异数</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 局部增长估计需区分倍率与加法余项。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 二进制位数</div>
+          <div class="aliases"><b>相关名称</b> 看数字变长还是变短 · 二进制位数</div>
           <p><b>是什么</b>把数写成一串 0 和 1，观察这串数字有多长。</p>
           <p><b>为什么值得研究</b>如果能证明绕一圈后长度不同，就不可能回到原数。</p>
           <p><b>还有什么限制</b>位数相同的数也可能不同，比如二进制的 10 和 11。</p>
@@ -710,10 +698,10 @@
       <details>
         <summary><span class="position" aria-label="第37名">第37名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #47</span><span class="level">三层 · 探索</span><span>新方法 / 末位获胜</span></span>
-          <strong>首降终点能反推出报三末位获胜吗？</strong></span><span class="score" aria-label="加权总分 56.15">56.15</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>首降终点与报三末位获胜的反推限制</strong></span><span class="score" aria-label="加权总分 56.15">56.15</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 24.50/60</b> · 生存 1/4 · 认识 3/4 · 存在 1/4。首降终点不足以恢复赢家身份。</p><p><b>证据 31.65/40</b> · 权重试验名次 34–39。首降终点与报三赢家分开试验，两个时钟族分别给零命中和两类命中。</p><ul><li><b>少特设 2</b> · 两步相连</li><li><b>保区别 4</b> · 零命中与精确两类</li><li><b>跨域稳定 3</b> · 首降反查赢家</li><li><b>高压缩 2</b> · 指定时钟族</li><li><b>可重复检验 4</b> · 两批有限分类</li><li><b>可形式验证 3</b> · EndpointTransfer</li><li><b>可持续修正 3</b> · 判据与统计分验</li></ul></div><p class="lookup-note"><b>新意待核</b> · 从首降终点反推赢家需要额外条件。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 首降终点筛选 · 末位获胜反查</div>
+          <div class="aliases"><b>相关名称</b> 首降终点能反推出报三末位获胜吗？ · 首降终点筛选 · 末位获胜反查</div>
           <p><b>是什么</b>在两步相连的起点族里，检查首降终点能否写成 2m+1，且 m 人报三时末位获胜。</p>
           <p><b>为什么值得研究</b>首降时刻为（32，8）的 113 类都不命中；（37，8）的 698 类里恰有两类命中。还能估计命中类占比的衰减。</p>
           <p><b>还有什么限制</b>整列反查判据有 Lean 证明，具体分类用有限核验。这里统计整类是否命中，不是单个起点的概率。</p>
@@ -726,10 +714,10 @@
       <details>
         <summary><span class="position" aria-label="第38名">第38名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #37</span><span class="level">三层 · 探索</span><span>新方法 / 周期长度估计</span></span>
-          <strong>周期长度指数与约瑟夫纪录界</strong></span><span class="score" aria-label="加权总分 55.25">55.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>周期长度指数与最低高度的条件渐近界</strong></span><span class="score" aria-label="加权总分 55.25">55.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.50/60</b> · 生存 3/4 · 认识 1/4 · 存在 2/4。周期长度有渐近限制，需核对所用时钟。</p><p><b>证据 24.75/40</b> · 权重试验名次 36–39。周期长度指数给两档渐近界，撤去 Rhin 输入须撤回较强一档。</p><ul><li><b>少特设 2</b> · 给定指数</li><li><b>保区别 3</b> · 两档条件分离</li><li><b>跨域稳定 3</b> · 对数界转纪录约束</li><li><b>高压缩 2</b> · 同一指数族</li><li><b>可重复检验 2</b> · 代入界</li><li><b>可形式验证 2</b> · 条件推导</li><li><b>可持续修正 3</b> · 可撤 Rhin 输入</li></ul></div><p class="lookup-note"><b>新意待核</b> · 标准周期长度与纪录界需核对折半时钟。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 闭路长度指数 · 双对数下界</div>
+          <div class="aliases"><b>相关名称</b> 周期长度指数与约瑟夫纪录界 · 闭路长度指数 · 双对数下界</div>
           <p><b>是什么</b>把周期长度指数作为变量，研究闭路最低高度对相邻约瑟夫上纪录的约束。</p>
           <p><b>为什么值得研究</b>给出两档条件渐近界；1.992改进版引用Rhin渐近输入。</p>
           <p><b>还有什么限制</b>未Lean形式化；结论依赖周期、增长门槛与外部输入，不是无条件界。</p>
@@ -742,10 +730,10 @@
       <details>
         <summary><span class="position" aria-label="第39名">第39名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #36</span><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
-          <strong>闭路相位分支与端点修正</strong></span><span class="score" aria-label="加权总分 54.25">54.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>旋转相位分支与闭路平均界的端点修正</strong></span><span class="score" aria-label="加权总分 54.25">54.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 30.00/60</b> · 生存 2/4 · 认识 2/4 · 存在 2/4。端点修正区分可用分支和失效规模。</p><p><b>证据 24.25/40</b> · 权重试验名次 38–39。保留相位分支的可走端点，改进平均界另需充分大条件。</p><ul><li><b>少特设 2</b> · 充分大且有增长界</li><li><b>保区别 3</b> · 不可只裁两端</li><li><b>跨域稳定 2</b> · 相位对端点</li><li><b>高压缩 3</b> · 按分支合并</li><li><b>可重复检验 2</b> · 仅常数可代验</li><li><b>可形式验证 2</b> · 渐近为纸笔</li><li><b>可持续修正 3</b> · 延长块可拆</li></ul></div><p class="lookup-note"><b>新意待核</b> · 端点修正取决于具体分支。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 闭路端点修正 · 周期压力</div>
+          <div class="aliases"><b>相关名称</b> 闭路相位分支与端点修正 · 闭路端点修正 · 周期压力</div>
           <p><b>是什么</b>按旋转相位分支保留实际可走端点，改进闭路折半记录平均界。</p>
           <p><b>为什么值得研究</b>n≥c₀(M+1)^(1/15)、M充分大时，得到2M+1&lt;2.0099su。</p>
           <p><b>还有什么限制</b>未Lean形式化；未知常数与充分大门槛不是有效全域界。</p>
@@ -758,10 +746,10 @@
       <details>
         <summary><span class="position" aria-label="第40名">第40名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #35</span><span class="level">三层 · 探索</span><span>新方法 / 周期平均估计</span></span>
-          <strong>闭路折半相位包络界</strong></span><span class="score" aria-label="加权总分 46.20">46.20</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>闭路折半相位的旋转包络与整圈平均界</strong></span><span class="score" aria-label="加权总分 46.20">46.20</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 25.25/60</b> · 生存 2/4 · 认识 1/4 · 存在 2/4。相位平均限制带有最低高度条件的周期。</p><p><b>证据 20.95/40</b> · 权重试验名次 40–41。用整圈平均代替逐点估计，最低高度十万是额外条件。</p><ul><li><b>少特设 2</b> · 最低高度限定</li><li><b>保区别 2</b> · 平均与最坏值</li><li><b>跨域稳定 2</b> · 相位对高度</li><li><b>高压缩 3</b> · 整圈合并</li><li><b>可重复检验 2</b> · 代入常数</li><li><b>可形式验证 2</b> · 纸笔界</li><li><b>可持续修正 2</b> · 保留阈值</li></ul></div><p class="lookup-note"><b>新意待核</b> · 折半相位包络不等同于局部极小点个数。<a href="#D00718">评分与对照 H</a></p>
-          <div class="aliases"><b>相关名称</b> 闭路包络 · 谷底密度</div>
+          <div class="aliases"><b>相关名称</b> 闭路折半相位包络界 · 闭路包络 · 谷底密度</div>
           <p><b>是什么</b>在闭路折半记录中引入旋转包络，把逐点最坏值界改为整圈平均界。</p>
           <p><b>为什么值得研究</b>最低高度至少100000条件下，推导2M&lt;2.033su。</p>
           <p><b>还有什么限制</b>未Lean形式化；脚本只复核常数，结论依赖闭路与高度前提。</p>
@@ -774,10 +762,10 @@
       <details>
         <summary><span class="position" aria-label="第41名">第41名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #12</span><span class="level">三层 · 探索</span><span>方法 / 复合映射</span></span>
-          <strong>两种规则轮着算</strong></span><span class="score" aria-label="加权总分 44.75">44.75</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>考拉兹与约瑟夫复合映射的连续下降</strong></span><span class="score" aria-label="加权总分 44.75">44.75</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 20.00/60</b> · 生存 1/4 · 认识 1/4 · 存在 2/4。交替两条规则限制可接续次序。</p><p><b>证据 24.75/40</b> · 权重试验名次 40–41。JnextC 固定两步加一步的次序，可批量推演，交替系统不能代替原系统。</p><ul><li><b>少特设 2</b> · 固定次序</li><li><b>保区别 3</b> · 混合不代原轨道</li><li><b>跨域稳定 2</b> · 两种递推对读</li><li><b>高压缩 3</b> · 连续多步</li><li><b>可重复检验 2</b> · 两步再一步</li><li><b>可形式验证 3</b> · JnextC</li><li><b>可持续修正 2</b> · 次序改变须重查</li></ul></div><p class="lookup-note"><b>新意待核</b> · 映射交替次序有约束，不能由任一单步结论代替。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 复合映射下降</div>
+          <div class="aliases"><b>相关名称</b> 两种规则轮着算 · 复合映射下降</div>
           <p><b>是什么</b>先按考拉兹走两步，再按约瑟夫的规则走一步。</p>
           <p><b>为什么值得研究</b>能看出两种规则搭配时，数字能连续变小多久。</p>
           <p><b>还有什么限制</b>两种规则混着算，结果不能直接当成只按考拉兹规则算的结果。</p>
@@ -790,10 +778,10 @@
       <details>
         <summary><span class="position" aria-label="第42名">第42名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #01</span><span class="level">二层 · 应用</span><span>工具 / 同余比较</span></span>
-          <strong>找走法相同的数</strong></span><span class="score" aria-label="加权总分 35.30">35.30</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>共同奇偶前缀的平移与整除条件</strong></span><span class="score" aria-label="加权总分 35.30">35.30</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 14.50/60</b> · 生存 0/4 · 认识 2/4 · 存在 1/4。同一前缀可以平移，末端以后仍须另判。</p><p><b>证据 20.80/40</b> · 权重试验名次 42–44。平移与整除约束只保共同前缀。7、15 可手算，后缀不受约束。</p><ul><li><b>少特设 2</b> · 整除前提</li><li><b>保区别 3</b> · 前缀与后缀</li><li><b>跨域稳定 2</b> · 平移对照走法</li><li><b>高压缩 2</b> · 一类同前缀</li><li><b>可重复检验 2</b> · 7 与 15</li><li><b>可形式验证 1</b> · 仅卡片可转写</li><li><b>可持续修正 2</b> · 改变整除条件</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 同余提升比较有限前缀，尚缺与标准奇偶向量定理的独立差异。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 平移与整除 · 共同奇偶前缀</div>
+          <div class="aliases"><b>相关名称</b> 找走法相同的数 · 平移与整除 · 共同奇偶前缀</div>
           <p><b>是什么</b>比如 7 和 15，开头都是先乘 3 加 1，再除以 2。我们研究它们能一起走多久。</p>
           <p><b>为什么值得研究</b>算过一个数，就能少算一批数。</p>
           <p><b>还有什么限制</b>只能保证开头几步相同，后来可能各走各的。</p>
@@ -806,10 +794,10 @@
       <details>
         <summary><span class="position" aria-label="第43名">第43名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #17</span><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
-          <strong>两步后看大小</strong></span><span class="score" aria-label="加权总分 34.85">34.85</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>两步下降的模 4 分类</strong></span><span class="score" aria-label="加权总分 34.85">34.85</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 15.50/60</b> · 生存 2/4 · 认识 0/4 · 存在 1/4。两步比较只能局部排除。</p><p><b>证据 19.35/40</b> · 权重试验名次 42–46。模四分支辨别两步内的局部下降。未降不能断言以后不降。</p><ul><li><b>少特设 2</b> · 两步窗口</li><li><b>保区别 3</b> · 未降非反例</li><li><b>跨域稳定 1</b> · 同轨道</li><li><b>高压缩 2</b> · 模四归类</li><li><b>可重复检验 2</b> · 分支手算</li><li><b>可形式验证 1</b> · 仅卡片</li><li><b>可持续修正 2</b> · 后缀另查</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 由有限余类和大小条件直接比较。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 两步下降</div>
+          <div class="aliases"><b>相关名称</b> 两步后看大小 · 两步下降</div>
           <p><b>是什么</b>看一个数除以 4 余几，就能判断两步后会不会变小。</p>
           <p><b>为什么值得研究</b>能很快筛掉一批容易处理的数。</p>
           <p><b>还有什么限制</b>两步后没变小，以后仍可能变小，不能就此判定它是例外。</p>
@@ -822,10 +810,10 @@
       <details>
         <summary><span class="position" aria-label="第44名">第44名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #02</span><span class="level">二层 · 应用</span><span>应用 / 局部下降</span></span>
-          <strong>三步变小</strong></span><span class="score" aria-label="加权总分 34.00">34.00</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>大于 1 且模 4 余 1 的起点三步下降</strong></span><span class="score" aria-label="加权总分 34.00">34.00</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 15.50/60</b> · 生存 2/4 · 认识 0/4 · 存在 1/4。三步下降排除一类起点，只查模四余一。</p><p><b>证据 18.50/40</b> · 权重试验名次 43–48。四余一整类共用三步式。须排除 1，余三另查。</p><ul><li><b>少特设 2</b> · 四余一</li><li><b>保区别 2</b> · 严格下降要大于 1</li><li><b>跨域稳定 2</b> · 三步推出筛除</li><li><b>高压缩 2</b> · 同一余类</li><li><b>可重复检验 2</b> · 5、9、13</li><li><b>可形式验证 1</b> · 未列专证</li><li><b>可持续修正 2</b> · 另查余三</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 直接展开四余一的三步算式，严格下降须排除1。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 四余一起点 · 三步下降</div>
+          <div class="aliases"><b>相关名称</b> 三步变小 · 四余一起点 · 三步下降</div>
           <p><b>是什么</b>像 5、9、13 这样比 4 的倍数多 1 的数，走三步就变小。</p>
           <p><b>为什么值得研究</b>这一整组都不可能是最小的例外。</p>
           <p><b>还有什么限制</b>只管 5、9、13 这一类，像 7 和 11 就不适用。</p>
@@ -838,10 +826,10 @@
       <details>
         <summary><span class="position" aria-label="第45名">第45名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #22</span><span class="level">一层 · 学习</span><span>基础 / 初等分解</span></span>
-          <strong>数一数能对半分几次</strong></span><span class="score" aria-label="加权总分 32.80">32.80</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>二进赋值与连续折半次数</strong></span><span class="score" aria-label="加权总分 32.80">32.80</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 14.50/60</b> · 生存 0/4 · 认识 2/4 · 存在 1/4。赋值决定本段折半长度，跨奇步需新信息。</p><p><b>证据 18.30/40</b> · 权重试验名次 43–47。抽取二因子给出完整折半串，40 到 5 可手算，奇步另行处理。</p><ul><li><b>少特设 3</b> · 任意偶数串</li><li><b>保区别 2</b> · 保留奇端点</li><li><b>跨域稳定 1</b> · 同一折半</li><li><b>高压缩 2</b> · 跳过一串</li><li><b>可重复检验 2</b> · 40 到 5</li><li><b>可形式验证 1</b> · 未列证明</li><li><b>可持续修正 2</b> · 奇步重算</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 二进赋值给出折半次数。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 奇偶分解</div>
+          <div class="aliases"><b>相关名称</b> 数一数能对半分几次 · 奇偶分解</div>
           <p><b>是什么</b>例如 40 → 20 → 10 → 5，可以连续对半分三次。</p>
           <p><b>为什么值得研究</b>能一下跳到下一个奇数，少算中间几步。</p>
           <p><b>还有什么限制</b>遇到奇数就得换规则，不能一直除以 2。</p>
@@ -854,10 +842,10 @@
       <details>
         <summary><span class="position" aria-label="第46名">第46名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #11</span><span class="level">一层 · 学习</span><span>复核 / 外部对照</span></span>
-          <strong>复算别人的结果</strong></span><span class="score" aria-label="加权总分 32.30">32.30</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>标准步数换算与文献结果复算</strong></span><span class="score" aria-label="加权总分 32.30">32.30</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 9.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 1/4。对齐时钟才能比较两份推演。</p><p><b>证据 22.55/40</b> · 权重试验名次 44–47。AcceleratedBridge 统一两种时钟后复核，不能外推未比较的输入。</p><ul><li><b>少特设 1</b> · 指定外部样本</li><li><b>保区别 3</b> · 计步单位</li><li><b>跨域稳定 2</b> · 加速与标准步</li><li><b>高压缩 2</b> · 合并步还原</li><li><b>可重复检验 2</b> · 逐步对算</li><li><b>可形式验证 3</b> · AcceleratedBridge</li><li><b>可持续修正 2</b> · 范围受样本限</li></ul></div><p class="lookup-note"><b>外部复核</b> · 只复核加速步与标准步的换算。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 外部结果复算</div>
+          <div class="aliases"><b>相关名称</b> 复算别人的结果 · 外部结果复算</div>
           <p><b>是什么</b>把别人合在一起算的几步拆开，再算一遍。</p>
           <p><b>为什么值得研究</b>先统一怎么算一步，才知道两边的结果是否真的一样。</p>
           <p><b>还有什么限制</b>两边算得一样，只说明这部分对得上，没查过的数仍不知道。</p>
@@ -870,10 +858,10 @@
       <details>
         <summary><span class="position" aria-label="第47名">第47名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #05</span><span class="level">二层 · 应用</span><span>应用 / 有限分类</span></span>
-          <strong>列出前十步走法</strong></span><span class="score" aria-label="加权总分 31.75">31.75</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>模 8 余 7 起点的八种十步路径</strong></span><span class="score" aria-label="加权总分 31.75">31.75</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 15.00/60</b> · 生存 1/4 · 认识 1/4 · 存在 1/4。十步只列出有限分支，不能区分长期命运。</p><p><b>证据 16.75/40</b> · 权重试验名次 45–48。八余七的十步压成八种走法，可按起点列举。固定十步不管下一步。</p><ul><li><b>少特设 1</b> · 固定十步</li><li><b>保区别 2</b> · 八种分支</li><li><b>跨域稳定 1</b> · 同一规则</li><li><b>高压缩 3</b> · 八路归类</li><li><b>可重复检验 2</b> · 从 7 加 8</li><li><b>可形式验证 1</b> · 仅卡片</li><li><b>可持续修正 2</b> · 第十一步另查</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 固定十步的枚举由前缀公式生成。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 八余七的走法 · 十步分类</div>
+          <div class="aliases"><b>相关名称</b> 列出前十步走法 · 八余七的走法 · 十步分类</div>
           <p><b>是什么</b>从 7 开始，每次加 8，得到 7、15、23……这些数的前十步只有八种走法。</p>
           <p><b>为什么值得研究</b>把八种都查一遍，就不会漏掉这一组里的走法。</p>
           <p><b>还有什么限制</b>只看了前十步，第十一步以后还会有新走法。</p>
@@ -886,10 +874,10 @@
       <details>
         <summary><span class="position" aria-label="第48名">第48名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #16</span><span class="level">二层 · 应用</span><span>工具 / 逐位生成</span></span>
-          <strong>一步记一位</strong></span><span class="score" aria-label="加权总分 29.65">29.65</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>轨道分支的逐位编码与存储上界</strong></span><span class="score" aria-label="加权总分 29.65">29.65</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 9.50/60</b> · 生存 0/4 · 认识 2/4 · 存在 0/4。逐步保存分支提供编码上界，未证最少位数。</p><p><b>证据 20.15/40</b> · 权重试验名次 45–48。一步一位可逐段回查错误，仍需原规则解释每一位。</p><ul><li><b>少特设 3</b> · 任意有限步</li><li><b>保区别 2</b> · 逐位顺序</li><li><b>跨域稳定 2</b> · 走法转位串</li><li><b>高压缩 3</b> · 任意步拼接</li><li><b>可重复检验 1</b> · 缺回放样本</li><li><b>可形式验证 1</b> · 描述级</li><li><b>可持续修正 3</b> · 可定位出错位</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 把一次分支写成一位，未增加轨道结论。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 逐位生成</div>
+          <div class="aliases"><b>相关名称</b> 一步记一位 · 逐位生成</div>
           <p><b>是什么</b>每走一步就记一位数字，最后拼起来。</p>
           <p><b>为什么值得研究</b>可以把长过程拆开检查，找错时不用从头再算。</p>
           <p><b>还有什么限制</b>能接着写下一位，不等于知道什么时候会结束。</p>
@@ -902,10 +890,10 @@
       <details>
         <summary><span class="position" aria-label="第49名">第49名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #13</span><span class="level">二层 · 应用</span><span>工具 / 报数递推</span></span>
-          <strong>报数绕回队首</strong></span><span class="score" aria-label="加权总分 27.40">27.40</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>报数回绕点与淘汰排名递推</strong></span><span class="score" aria-label="加权总分 27.40">27.40</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 9.50/60</b> · 生存 0/4 · 认识 2/4 · 存在 0/4。回绕点决定一次排名更新。</p><p><b>证据 17.90/40</b> · 权重试验名次 49–50。绕回条件把逐人模拟化为分段计算，尚不决定赢家。</p><ul><li><b>少特设 2</b> · 给定报数</li><li><b>保区别 2</b> · 队首和队尾</li><li><b>跨域稳定 2</b> · 人数对索引</li><li><b>高压缩 3</b> · 成段跳算</li><li><b>可重复检验 1</b> · 未列算例</li><li><b>可形式验证 1</b> · 未列源码</li><li><b>可持续修正 2</b> · 回绕边界</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 经典报数递推需换算编号和回绕点。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 约瑟夫绕回</div>
+          <div class="aliases"><b>相关名称</b> 报数绕回队首 · 约瑟夫绕回</div>
           <p><b>是什么</b>算出什么时候会从队尾重新数到队首。</p>
           <p><b>为什么值得研究</b>能成段算出谁会出局，不用挨个模拟。</p>
           <p><b>还有什么限制</b>知道何时绕回队首，还不知道最后谁能赢。</p>
@@ -918,10 +906,10 @@
       <details>
         <summary><span class="position" aria-label="第50名">第50名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #21</span><span class="level">二层 · 应用</span><span>应用 / 特殊输入</span></span>
-          <strong>一口气算很多步</strong></span><span class="score" aria-label="加权总分 25.60">25.60</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>特殊起点族的多步迭代公式</strong></span><span class="score" aria-label="加权总分 25.60">25.60</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 10.00/60</b> · 生存 1/4 · 认识 1/4 · 存在 0/4。特殊输入可以合并步数，不能保证形状延续。</p><p><b>证据 15.60/40</b> · 权重试验名次 49–50。特殊输入的一条合成式代替多步，输入形状是必要限制。</p><ul><li><b>少特设 2</b> · 特殊输入</li><li><b>保区别 1</b> · 只验终点</li><li><b>跨域稳定 2</b> · 多步对闭式</li><li><b>高压缩 3</b> · 整族多步</li><li><b>可重复检验 1</b> · 无代入例</li><li><b>可形式验证 1</b> · 仅描述</li><li><b>可持续修正 2</b> · 形状改变须重查</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 指定特殊输入的多步合成沿用仿射迭代。<a href="#D00718">评分与对照 P</a></p>
-          <div class="aliases"><b>相关名称</b> 特殊输入族</div>
+          <div class="aliases"><b>相关名称</b> 一口气算很多步 · 特殊输入族</div>
           <p><b>是什么</b>对某些有规律的数，可以直接算出走很多步后的结果。</p>
           <p><b>为什么值得研究</b>能省下重复计算，还能检查一整组例子。</p>
           <p><b>还有什么限制</b>只有符合特定规律的起点才能这样算。</p>
@@ -934,10 +922,10 @@
       <details>
         <summary><span class="position" aria-label="第51名">第51名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #24</span><span class="level">一层 · 学习</span><span>基础 / 基础递推</span></span>
-          <strong>弄清最基本的变化</strong></span><span class="score" aria-label="加权总分 22.35">22.35</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>奇数幂的奇偶性与加一后的整除性质</strong></span><span class="score" aria-label="加权总分 22.35">22.35</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 4.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 0/4。幂的奇偶只提供基础读数。</p><p><b>证据 17.60/40</b> · 权重试验名次 51–52。任意自然指数下三的幂为奇数，可直接验算，不能推到净下降。</p><ul><li><b>少特设 4</b> · 所有自然指数</li><li><b>保区别 2</b> · 奇偶两态</li><li><b>跨域稳定 1</b> · 基本运算</li><li><b>高压缩 1</b> · 单步事实</li><li><b>可重复检验 2</b> · 直接代入</li><li><b>可形式验证 1</b> · 描述可转写</li><li><b>可持续修正 1</b> · 不推下降</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 迭代定义直接给出。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 基础递推</div>
+          <div class="aliases"><b>相关名称</b> 弄清最基本的变化 · 基础递推</div>
           <p><b>是什么</b>例如 3 连乘多少次都是奇数，加 1 就能对半分。</p>
           <p><b>为什么值得研究</b>推算更长的走法时，不必每次都从头证明。</p>
           <p><b>还有什么限制</b>知道下一步能对半分，不保证分完就比原来小。</p>
@@ -950,10 +938,10 @@
       <details>
         <summary><span class="position" aria-label="第52名">第52名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #07</span><span class="level">二层 · 应用</span><span>工具 / 计数反演</span></span>
-          <strong>从总数倒推明细</strong></span><span class="score" aria-label="加权总分 21.70">21.70</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>子集反演与分项计数还原</strong></span><span class="score" aria-label="加权总分 21.70">21.70</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 4.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 0/4。反演恢复分量，未涉及轨道延续。</p><p><b>证据 16.95/40</b> · 权重试验名次 51–52。子集反演可从合计复原分量，须先有分组数据，未给逐点例证。</p><ul><li><b>少特设 2</b> · 须有分组总数</li><li><b>保区别 2</b> · 重复与净数</li><li><b>跨域稳定 2</b> · 总量对分量</li><li><b>高压缩 2</b> · 同类反演</li><li><b>可重复检验 1</b> · 未列算例</li><li><b>可形式验证 1</b> · 无独立证明入口</li><li><b>可持续修正 2</b> · 须核原计数</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 已知分组数的代数还原，缺少独立新命题。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 子集反演</div>
+          <div class="aliases"><b>相关名称</b> 从总数倒推明细 · 子集反演</div>
           <p><b>是什么</b>知道各组加起来有多少，倒推每一项占多少。</p>
           <p><b>为什么值得研究</b>能查出同一项有没有被多算。</p>
           <p><b>还有什么限制</b>要先知道各组的总数，不能靠它判断最后会不会到 1。</p>
@@ -966,10 +954,10 @@
       <details>
         <summary><span class="position" aria-label="第53名">第53名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #18</span><span class="level">二层 · 应用</span><span>工具 / 区间门槛</span></span>
-          <strong>找出范围的尽头</strong></span><span class="score" aria-label="加权总分 20.25">20.25</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>递推分组的区间端点与门槛</strong></span><span class="score" aria-label="加权总分 20.25">20.25</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 4.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 0/4。给定分组后才可找端点。</p><p><b>证据 15.50/40</b> · 权重试验名次 53。用下一组首项界定本组末项，边界规则依赖分组。</p><ul><li><b>少特设 2</b> · 指定分法</li><li><b>保区别 2</b> · 包含端点</li><li><b>跨域稳定 1</b> · 同一分组</li><li><b>高压缩 2</b> · 组间复用</li><li><b>可重复检验 1</b> · 未列样本</li><li><b>可形式验证 1</b> · 无独立入口</li><li><b>可持续修正 2</b> · 须保相邻关系</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 局部端点取整只作工具。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 递推门槛</div>
+          <div class="aliases"><b>相关名称</b> 找出范围的尽头 · 递推门槛</div>
           <p><b>是什么</b>从下一组的开头，倒推出这一组在哪里结束。</p>
           <p><b>为什么值得研究</b>知道查到哪里可以停，也不容易漏掉最后一个数。</p>
           <p><b>还有什么限制</b>只对这套分组规则有效，换个分法就得重新找边界。</p>
@@ -982,10 +970,10 @@
       <details>
         <summary><span class="position" aria-label="第54名">第54名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #09</span><span class="level">二层 · 应用</span><span>工具 / 状态分解</span></span>
-          <strong>查哪一组影响最大</strong></span><span class="score" aria-label="加权总分 19.05">19.05</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>统计总量的状态贡献分解</strong></span><span class="score" aria-label="加权总分 19.05">19.05</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 4.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 0/4。分量排序只定位统计贡献。</p><p><b>证据 14.30/40</b> · 权重试验名次 54–55。拆分贡献便于定位错组，统计窗口和因果解释仍需另验。</p><ul><li><b>少特设 1</b> · 指定统计窗</li><li><b>保区别 2</b> · 分量贡献</li><li><b>跨域稳定 1</b> · 同一分解</li><li><b>高压缩 1</b> · 逐组拆分</li><li><b>可重复检验 1</b> · 未列原表</li><li><b>可形式验证 1</b> · 只有描述</li><li><b>可持续修正 3</b> · 可回查单组</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 统计窗口内的贡献分解不能给全轨道界。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 状态贡献</div>
+          <div class="aliases"><b>相关名称</b> 查哪一组影响最大 · 状态贡献</div>
           <p><b>是什么</b>把总结果拆开，看看每一组分别贡献了多少。</p>
           <p><b>为什么值得研究</b>结果不对时，能更快找到该查哪一组。</p>
           <p><b>还有什么限制</b>知道哪组影响大，还得另外查清是什么原因。</p>
@@ -998,10 +986,10 @@
       <details>
         <summary><span class="position" aria-label="第55名">第55名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #15</span><span class="level">三层 · 探索</span><span>工具 / 赢家编码</span></span>
-          <strong>换个办法找赢家</strong></span><span class="score" aria-label="加权总分 18.40">18.40</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>约瑟夫队尾获胜的固定点编码</strong></span><span class="score" aria-label="加权总分 18.40">18.40</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 4.75/60</b> · 生存 0/4 · 认识 1/4 · 存在 0/4。改写赢家公式只改变求值途径。</p><p><b>证据 13.65/40</b> · 权重试验名次 54–56。固定点编码换写赢家，缺少未知轨道命中保证和独立复算例。</p><ul><li><b>少特设 2</b> · 指定赢家</li><li><b>保区别 1</b> · 只作换写</li><li><b>跨域稳定 2</b> · 人数转编码</li><li><b>高压缩 2</b> · 同族换算</li><li><b>可重复检验 1</b> · 缺具体输入</li><li><b>可形式验证 1</b> · 无独立入口</li><li><b>可持续修正 1</b> · 只能声明局限</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 已有报三显式公式，编码变化本身不足。<a href="#D00718">评分与对照 J</a></p>
-          <div class="aliases"><b>相关名称</b> 固定点编码</div>
+          <div class="aliases"><b>相关名称</b> 换个办法找赢家 · 固定点编码</div>
           <p><b>是什么</b>把队尾能赢的人数换成另一种数字写法。</p>
           <p><b>为什么值得研究</b>换个写法，有时更容易看出它和考拉兹走法的关系。</p>
           <p><b>还有什么限制</b>只是换了写法，还不能保证一定会碰到这样的获胜人数。</p>
@@ -1014,10 +1002,10 @@
       <details>
         <summary><span class="position" aria-label="第56名">第56名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #20</span><span class="level">二层 · 应用</span><span>工具 / 集合识别</span></span>
-          <strong>判断一个数算不算在内</strong></span><span class="score" aria-label="加权总分 17.20">17.20</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>给定数集的成员判定与整除条件</strong></span><span class="score" aria-label="加权总分 17.20">17.20</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 5.00/60</b> · 生存 0/4 · 认识 0/4 · 存在 1/4。成员检查只能检验给定对象。</p><p><b>证据 12.20/40</b> · 权重试验名次 54–56。整除测试省去列举，只判定所属集合，不提供未来走法。</p><ul><li><b>少特设 2</b> · 指定集合</li><li><b>保区别 1</b> · 只验归属</li><li><b>跨域稳定 1</b> · 内部除法</li><li><b>高压缩 2</b> · 同类批查</li><li><b>可重复检验 1</b> · 缺具体集合</li><li><b>可形式验证 1</b> · 描述级</li><li><b>可持续修正 1</b> · 未给后继</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 限定集合的成员测试不含存在性证明。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 集合判定</div>
+          <div class="aliases"><b>相关名称</b> 判断一个数算不算在内 · 集合判定</div>
           <p><b>是什么</b>用几次除法，判断一个数是否属于要找的那一组。</p>
           <p><b>为什么值得研究</b>不用把整组数都列出来再找。</p>
           <p><b>还有什么限制</b>只能判断是否在这一组里，不能判断以后能不能到 1。</p>
@@ -1030,10 +1018,10 @@
       <details>
         <summary><span class="position" aria-label="第57名">第57名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #23</span><span class="level">一层 · 学习</span><span>基础 / 集合排除</span></span>
-          <strong>排除一个不可能的值</strong></span><span class="score" aria-label="加权总分 15.00">15.00</span><span class="sign" aria-hidden="true"></span></summary>
+          <strong>集合约束下的单值排除</strong></span><span class="score" aria-label="加权总分 15.00">15.00</span><span class="sign" aria-hidden="true"></span></summary>
         <div class="body">
           <div class="awm"><p><b>三问 5.00/60</b> · 生存 0/4 · 认识 0/4 · 存在 1/4。单值排除不保证整组相容。</p><p><b>证据 10.00/40</b> · 权重试验名次 57。仅排除单个非法值，入口未列可迁移的分类或独立证明。</p><ul><li><b>少特设 1</b> · 单个值</li><li><b>保区别 1</b> · 单向排除</li><li><b>跨域稳定 1</b> · 同集合</li><li><b>高压缩 1</b> · 一次排除</li><li><b>可重复检验 1</b> · 未给值</li><li><b>可形式验证 1</b> · 只有描述</li><li><b>可持续修正 1</b> · 缺旁支证据</li></ul></div><p class="lookup-note"><b>既有工具或基础推演</b> · 按定义排除非法取值。<a href="#D00718">评分与对照 L</a></p>
-          <div class="aliases"><b>相关名称</b> 集合排除</div>
+          <div class="aliases"><b>相关名称</b> 排除一个不可能的值 · 集合排除</div>
           <p><b>是什么</b>证明一个看似可能的答案其实不符合条件。</p>
           <p><b>为什么值得研究</b>以后遇到同样的情况，就不用再试这个答案。</p>
           <p><b>还有什么限制</b>只排除了这一个答案，其他可能还要分别查。</p>

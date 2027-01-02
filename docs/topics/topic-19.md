@@ -1,4 +1,4 @@
-# 主题 19：看数字变长还是变短
+# 主题 19：二进制位长变化与轨道不回返条件
 
 [文档 D00105](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00105) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

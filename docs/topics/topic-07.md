@@ -1,4 +1,4 @@
-# 主题 7：从总数倒推明细
+# 主题 7：子集反演与分项计数还原
 
 [文档 D00093](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00093) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

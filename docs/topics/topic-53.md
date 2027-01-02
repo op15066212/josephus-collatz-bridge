@@ -1,4 +1,4 @@
-# 主题 53：两条较小来路能否拥有完全相同的时钟差？
+# 主题 53：相同时钟差下较小来源的多重性
 
 [文档 D00826](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00826) · [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-53)
 

@@ -1,4 +1,4 @@
-# 主题 46：报三记录的出现次数能偏离多少？
+# 主题 46：互异轨道上重置字的频数偏差界
 
 [文档 D00132](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00132) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

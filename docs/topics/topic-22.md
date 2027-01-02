@@ -1,4 +1,4 @@
-# 主题 22：数一数能对半分几次
+# 主题 22：二进赋值与连续折半次数
 
 [文档 D00108](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00108) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

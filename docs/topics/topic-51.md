@@ -1,4 +1,4 @@
-# 主题 51：固定起点的短返回切点与下降期限障碍
+# 主题 51：固定起点的短返回切点与首降时间下界
 
 [文档 D00137](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00137) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

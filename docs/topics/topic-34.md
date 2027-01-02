@@ -1,4 +1,4 @@
-# 主题 34：折半记录在 4∶3 高度带内最多能留几项？
+# 主题 34：4∶3 高度带内的六项构造与七项刚性
 
 [文档 D00120](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00120) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

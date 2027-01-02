@@ -1,4 +1,4 @@
-# 主题 43：什么时候只用倍率就能判断首次下降？
+# 主题 43：首次下降的倍率判据与加法修正
 
 [文档 D00129](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00129) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

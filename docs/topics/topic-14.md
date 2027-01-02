@@ -1,4 +1,4 @@
-# 主题 14：看能不能回到起点
+# 主题 14：周期候选路径的端点闭合条件
 
 [文档 D00100](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00100) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

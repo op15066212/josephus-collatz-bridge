@@ -1,4 +1,4 @@
-# 主题 35：闭路折半相位包络界
+# 主题 35：闭路折半相位的旋转包络与整圈平均界
 
 [文档 D00121](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00121) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 1：找走法相同的数
+# 主题 1：共同奇偶前缀的平移与整除条件
 
 [文档 D00087](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00087) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 32：闭路高度的非整倍纪录代价
+# 主题 32：非整倍分支的闭路最低高度上界
 
 [文档 D00118](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00118) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

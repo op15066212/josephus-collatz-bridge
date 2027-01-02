@@ -1,4 +1,4 @@
-# 主题 5：列出前十步走法
+# 主题 5：模 8 余 7 起点的八种十步路径
 
 [文档 D00091](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00091) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

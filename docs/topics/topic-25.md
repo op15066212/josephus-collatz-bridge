@@ -1,4 +1,4 @@
-# 主题 25：整数轨道的重置—旋转—高度理论
+# 主题 25：报三座号、重置相位与高度辨识
 
 [文档 D00111](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00111) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 29：寻找首个超期者的通用最小候选集
+# 主题 29：首个超期者的固定点判据与最小候选集
 
 [文档 D00115](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00115) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

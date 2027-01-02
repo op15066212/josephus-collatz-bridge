@@ -1,4 +1,4 @@
-# 主题 16：一步记一位
+# 主题 16：轨道分支的逐位编码与存储上界
 
 [文档 D00102](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00102) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -431,17 +431,17 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/tools/DeadlineSearch/README.md"
   },
   "D00087": {
-    "title": "主题 #1：找走法相同的数",
+    "title": "主题 #1：共同奇偶前缀的平移与整除条件",
     "file": "docs/topics/topic-01.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-01.md"
   },
   "D00088": {
-    "title": "主题 #2：三步变小",
+    "title": "主题 #2：大于 1 且模 4 余 1 的起点三步下降",
     "file": "docs/topics/topic-02.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-02.md"
   },
   "D00089": {
-    "title": "主题 #3：从两次队尾获胜到到达 1",
+    "title": "主题 #3：两次队尾获胜的到达 1 判据",
     "file": "docs/topics/topic-03.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-03.md"
   },
@@ -451,17 +451,17 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-04.md"
   },
   "D00091": {
-    "title": "主题 #5：列出前十步走法",
+    "title": "主题 #5：模 8 余 7 起点的八种十步路径",
     "file": "docs/topics/topic-05.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-05.md"
   },
   "D00092": {
-    "title": "主题 #6：按奇偶分组",
+    "title": "主题 #6：奇偶前缀分组与余类提升",
     "file": "docs/topics/topic-06.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-06.md"
   },
   "D00093": {
-    "title": "主题 #7：从总数倒推明细",
+    "title": "主题 #7：子集反演与分项计数还原",
     "file": "docs/topics/topic-07.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-07.md"
   },
@@ -471,92 +471,92 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-08.md"
   },
   "D00095": {
-    "title": "主题 #9：查哪一组影响最大",
+    "title": "主题 #9：统计总量的状态贡献分解",
     "file": "docs/topics/topic-09.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-09.md"
   },
   "D00096": {
-    "title": "主题 #10：奇偶记录与有界性判据",
+    "title": "主题 #10：奇偶编码、起点还原与有界性判据",
     "file": "docs/topics/topic-10.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-10.md"
   },
   "D00097": {
-    "title": "主题 #11：复算别人的结果",
+    "title": "主题 #11：标准步数换算与文献结果复算",
     "file": "docs/topics/topic-11.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-11.md"
   },
   "D00098": {
-    "title": "主题 #12：两种规则轮着算",
+    "title": "主题 #12：考拉兹与约瑟夫复合映射的连续下降",
     "file": "docs/topics/topic-12.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-12.md"
   },
   "D00099": {
-    "title": "主题 #13：报数绕回队首",
+    "title": "主题 #13：报数回绕点与淘汰排名递推",
     "file": "docs/topics/topic-13.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-13.md"
   },
   "D00100": {
-    "title": "主题 #14：看能不能回到起点",
+    "title": "主题 #14：周期候选路径的端点闭合条件",
     "file": "docs/topics/topic-14.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-14.md"
   },
   "D00101": {
-    "title": "主题 #15：换个办法找赢家",
+    "title": "主题 #15：约瑟夫队尾获胜的固定点编码",
     "file": "docs/topics/topic-15.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-15.md"
   },
   "D00102": {
-    "title": "主题 #16：一步记一位",
+    "title": "主题 #16：轨道分支的逐位编码与存储上界",
     "file": "docs/topics/topic-16.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-16.md"
   },
   "D00103": {
-    "title": "主题 #17：两步后看大小",
+    "title": "主题 #17：两步下降的模 4 分类",
     "file": "docs/topics/topic-17.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-17.md"
   },
   "D00104": {
-    "title": "主题 #18：找出范围的尽头",
+    "title": "主题 #18：递推分组的区间端点与门槛",
     "file": "docs/topics/topic-18.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-18.md"
   },
   "D00105": {
-    "title": "主题 #19：看数字变长还是变短",
+    "title": "主题 #19：二进制位长变化与轨道不回返条件",
     "file": "docs/topics/topic-19.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-19.md"
   },
   "D00106": {
-    "title": "主题 #20：判断一个数算不算在内",
+    "title": "主题 #20：给定数集的成员判定与整除条件",
     "file": "docs/topics/topic-20.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-20.md"
   },
   "D00107": {
-    "title": "主题 #21：一口气算很多步",
+    "title": "主题 #21：特殊起点族的多步迭代公式",
     "file": "docs/topics/topic-21.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-21.md"
   },
   "D00108": {
-    "title": "主题 #22：数一数能对半分几次",
+    "title": "主题 #22：二进赋值与连续折半次数",
     "file": "docs/topics/topic-22.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-22.md"
   },
   "D00109": {
-    "title": "主题 #23：排除一个不可能的值",
+    "title": "主题 #23：集合约束下的单值排除",
     "file": "docs/topics/topic-23.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-23.md"
   },
   "D00110": {
-    "title": "主题 #24：弄清最基本的变化",
+    "title": "主题 #24：奇数幂的奇偶性与加一后的整除性质",
     "file": "docs/topics/topic-24.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-24.md"
   },
   "D00111": {
-    "title": "主题 #25：整数轨道的重置—旋转—高度理论",
+    "title": "主题 #25：报三座号、重置相位与高度辨识",
     "file": "docs/topics/topic-25.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-25.md"
   },
   "D00112": {
-    "title": "主题 #26：只查一个长度的高度判据",
+    "title": "主题 #26：单一窗口对整段高度条件的判定",
     "file": "docs/topics/topic-26.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-26.md"
   },
@@ -571,52 +571,52 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-28.md"
   },
   "D00115": {
-    "title": "主题 #29：寻找首个超期者的通用最小候选集",
+    "title": "主题 #29：首个超期者的固定点判据与最小候选集",
     "file": "docs/topics/topic-29.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-29.md"
   },
   "D00116": {
-    "title": "主题 #30：约瑟夫首次失配对内的实际首降分类",
+    "title": "主题 #30：约瑟夫首次失配区间内的五类首降结果",
     "file": "docs/topics/topic-30.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-30.md"
   },
   "D00117": {
-    "title": "主题 #31：错步汇合后的任意大首次下降时间差",
+    "title": "主题 #31：错开一步汇合的轨道与无界首降时差",
     "file": "docs/topics/topic-31.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-31.md"
   },
   "D00118": {
-    "title": "主题 #32：闭路高度的非整倍纪录代价",
+    "title": "主题 #32：非整倍分支的闭路最低高度上界",
     "file": "docs/topics/topic-32.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-32.md"
   },
   "D00119": {
-    "title": "主题 #33：闭路纪录整倍分支的精确约分",
+    "title": "主题 #33：闭路折半数与约瑟夫上纪录的整倍约分",
     "file": "docs/topics/topic-33.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-33.md"
   },
   "D00120": {
-    "title": "主题 #34：折半记录在 4∶3 高度带内最多能留几项？",
+    "title": "主题 #34：4∶3 高度带内的六项构造与七项刚性",
     "file": "docs/topics/topic-34.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-34.md"
   },
   "D00121": {
-    "title": "主题 #35：闭路折半相位包络界",
+    "title": "主题 #35：闭路折半相位的旋转包络与整圈平均界",
     "file": "docs/topics/topic-35.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-35.md"
   },
   "D00122": {
-    "title": "主题 #36：闭路相位分支与端点修正",
+    "title": "主题 #36：旋转相位分支与闭路平均界的端点修正",
     "file": "docs/topics/topic-36.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-36.md"
   },
   "D00123": {
-    "title": "主题 #37：周期长度指数与约瑟夫纪录界",
+    "title": "主题 #37：周期长度指数与最低高度的条件渐近界",
     "file": "docs/topics/topic-37.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-37.md"
   },
   "D00124": {
-    "title": "主题 #38：两步相连的起点：首降时差与精确分类",
+    "title": "主题 #38：两步相连起点的首降时差与余类分类",
     "file": "docs/topics/topic-38.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-38.md"
   },
@@ -626,47 +626,47 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-39.md"
   },
   "D00126": {
-    "title": "主题 #40：有多少数能从更小的起点到达？",
+    "title": "主题 #40：具有较小来源的目标密度与最小反例筛选",
     "file": "docs/topics/topic-40.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-40.md"
   },
   "D00127": {
-    "title": "主题 #41：把所有起点的问题归约到一列有限越界集",
+    "title": "主题 #41：全体起点的有限越界集归约与分量计数",
     "file": "docs/topics/topic-41.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-41.md"
   },
   "D00128": {
-    "title": "主题 #42：不符合旋转规律的记录，多久能到达 1？",
+    "title": "主题 #42：非旋转重置字到达 1 的最坏时限",
     "file": "docs/topics/topic-42.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-42.md"
   },
   "D00129": {
-    "title": "主题 #43：什么时候只用倍率就能判断首次下降？",
+    "title": "主题 #43：首次下降的倍率判据与加法修正",
     "file": "docs/topics/topic-43.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-43.md"
   },
   "D00130": {
-    "title": "主题 #44：未下降起点的数量为什么会振荡？",
+    "title": "主题 #44：未下降起点的计数增长与相位振荡",
     "file": "docs/topics/topic-44.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-44.md"
   },
   "D00131": {
-    "title": "主题 #45：同步汇合能省多少？不同步时最早何时相遇？",
+    "title": "主题 #45：同步汇合的步数节省与异步首次相遇",
     "file": "docs/topics/topic-45.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-45.md"
   },
   "D00132": {
-    "title": "主题 #46：报三记录的出现次数能偏离多少？",
+    "title": "主题 #46：互异轨道上重置字的频数偏差界",
     "file": "docs/topics/topic-46.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-46.md"
   },
   "D00133": {
-    "title": "主题 #47：首降终点能反推出报三末位获胜吗？",
+    "title": "主题 #47：首降终点与报三末位获胜的反推限制",
     "file": "docs/topics/topic-47.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-47.md"
   },
   "D00134": {
-    "title": "主题 #48：连续离开约瑟夫层，怎样保证净下降？",
+    "title": "主题 #48：连续离层次数与轨道净下降条件",
     "file": "docs/topics/topic-48.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-48.md"
   },
@@ -681,7 +681,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-50.md"
   },
   "D00137": {
-    "title": "主题 #51：固定起点的短返回切点与下降期限障碍",
+    "title": "主题 #51：固定起点的短返回切点与首降时间下界",
     "file": "docs/topics/topic-51.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-51.md"
   },
@@ -706,17 +706,17 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ShortExitCycle.md"
   },
   "D00825": {
-    "title": "主题 #52：两条轨道首次相遇前，逆推关系能变号多少次？",
+    "title": "主题 #52：85x+1 轨道首次相遇前的任意次逆推变号",
     "file": "docs/topics/topic-52.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-52.md"
   },
   "D00826": {
-    "title": "主题 #53：两条较小来路能否拥有完全相同的时钟差？",
+    "title": "主题 #53：相同时钟差下较小来源的多重性",
     "file": "docs/topics/topic-53.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-53.md"
   },
   "D00827": {
-    "title": "主题 #54：三条分支共用一段逆路，至少要备几种选择？",
+    "title": "主题 #54：三条逆向分支共用尾段的最少候选数",
     "file": "docs/topics/topic-54.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-54.md"
   },

@@ -1,4 +1,4 @@
-# 主题 31：错步汇合后的任意大首次下降时间差
+# 主题 31：错开一步汇合的轨道与无界首降时差
 
 [文档 D00117](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00117) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

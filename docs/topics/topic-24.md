@@ -1,4 +1,4 @@
-# 主题 24：弄清最基本的变化
+# 主题 24：奇数幂的奇偶性与加一后的整除性质
 
 [文档 D00110](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00110) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

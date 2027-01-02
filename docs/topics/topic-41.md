@@ -1,4 +1,4 @@
-# 主题 41：把所有起点的问题归约到一列有限越界集
+# 主题 41：全体起点的有限越界集归约与分量计数
 
 [文档 D00127](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00127) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

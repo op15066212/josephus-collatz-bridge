@@ -1,4 +1,4 @@
-# 主题 13：报数绕回队首
+# 主题 13：报数回绕点与淘汰排名递推
 
 [文档 D00099](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00099) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

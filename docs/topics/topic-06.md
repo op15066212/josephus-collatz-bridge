@@ -1,4 +1,4 @@
-# 主题 6：按奇偶分组
+# 主题 6：奇偶前缀分组与余类提升
 
 [文档 D00092](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00092) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

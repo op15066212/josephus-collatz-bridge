@@ -1,4 +1,4 @@
-# 主题 9：查哪一组影响最大
+# 主题 9：统计总量的状态贡献分解
 
 [文档 D00095](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00095) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

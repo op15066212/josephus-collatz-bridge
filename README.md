@@ -10,7 +10,7 @@
 
 **研究追问**　简单规则如何产生复杂世界，而复杂世界又为什么无法任意逃离自身的结构。
 
-[在研究主页查看愿景与总榜](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#vision)
+[组合排行榜](https://op15066212.github.io/josephus-collatz-bridge/combinations.html) · [57 个主题](docs/topics/topic-index.md) · [在研究主页查看愿景与总榜](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#vision)
 
 我们用约瑟夫环和考拉兹轨道检验这个问题。逃离可能意味着进入未知的循环，也可能意味着永不重复。代价是什么、是否必然增长，仍待回答。
 
@@ -33,8 +33,8 @@
 
 [双域 2.0 的八种未来与四条来路](https://github.com/op15066212/dual-domain-agent/blob/main/orbit-cases.md)列出原始数据和独立复算方法。两例都把奇数乘三加一与紧接的折半合成一轮。
 
-- 从[主题 39 的账本辨识](docs/topics/topic-39.md)与[主题 49 的共同相位](docs/topics/topic-49.md)出发，用[数学工具箱的相位记录](https://github.com/op15066212/math-toolbox/blob/main/phase_runs.py)找八个起点。记录相同，接下来三轮却覆盖全部八种奇偶顺序。
-- 从[主题 4 的相邻轨道汇合](docs/topics/topic-04.md)出发，用[工具箱的来源反查](https://github.com/op15066212/math-toolbox/blob/main/trajectory.py)找出走 18 轮、其中 12 个奇轮到达 246260 的四个起点。只有 121471 在这段路上始终严格高于起点。
+- 从[#39 观察、记忆、预测与最小充分结构](docs/topics/topic-39.md)与[#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md)出发，用[数学工具箱的相位记录](https://github.com/op15066212/math-toolbox/blob/main/phase_runs.py)找八个起点。记录相同，接下来三轮却覆盖全部八种奇偶顺序。
+- 从[#4 最小反例与较小来源合流理论](docs/topics/topic-04.md)出发，用[工具箱的来源反查](https://github.com/op15066212/math-toolbox/blob/main/trajectory.py)找出走 18 轮、其中 12 个奇轮到达 246260 的四个起点。只有 121471 在这段路上始终严格高于起点。
 
 两例说明有限观察的边界。它们没有判定一条轨道的长期命运。
 
@@ -55,17 +55,17 @@
 
 > **一个世界为了永远逃离自身已经形成的结构，可能必须不断增加某种代价；而它自身的生成规则，又限制了它能够承担的代价。**
 
-原路线最有创造力的部分，在于 #49、#4、#28 三者之间的相互制约。
+取到不了 1 的最小正整数。若轨道重复，须另查非平凡周期。若从不重复，轨道必定无界，此时才使用联合记录下界。
 
 **假设存在永久幸存者，它必须满足的这些必要条件，能否同时成立？**
 
 假设存在永久幸存者，它必须避免已知结构。
 
-| [#4 避免较小来源合流](docs/topics/topic-04.md) | [#28 维持足够的信息复杂度](docs/topics/topic-28.md) |
+| [#4 最小反例与较小来源合流理论](docs/topics/topic-04.md) | [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md) |
 |---|---|
-| 限制可用的轨道 | 要求产生更多不同记录 |
+| 必须避开与较小来源合流的轨道 | 必须产生足够多的不同记录 |
 
-↓ [#49 共同相位世界](docs/topics/topic-49.md) 将两种要求放到同一结构中。
+↓ [#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md) 将两种要求放到同一结构中。
 
 **可用的结构容量够不够容纳必须产生的信息复杂度？**
 
@@ -77,9 +77,11 @@
 
 这个问题仍然开放。假设存在无界的最小反例轨道，在同一条轨道、同一固定尾部上，数长度为 n 的「报三重置位与奇轮数」联合记录。若必须出现的种数下界 L(n) 超过所有允许记录的种数上界 U(n)，就能排除该类轨道。反过来，L(n)≤U(n) 只说明这两个界没有冲突。还要检验同一个正整数起点能否实现所有长度。[最终进入非平凡周期](docs/topics/topic-08.md)的情形另查，不能套用无界轨道的 2n+1 下界。
 
-[查看原路线截图](https://op15066212.github.io/josephus-collatz-bridge/assets/survivor-route.png) · [在研究主页查看当前主线](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#mainline)
+[查看高清路线图](https://op15066212.github.io/josephus-collatz-bridge/assets/survivor-route.png) · [在研究主页查看当前主线](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#mainline)
 
-![原路线图从共同相位世界出发，分别考察最小反例与记录复杂度，再检验永久幸存者的必要条件是否相容。](assets/survivor-route.png)
+[可编辑的 SVG 源图](assets/survivor-route.svg)
+
+![从最小反例分出周期与无界两支，仅在无界分支比较合流限制和联合记录下界。](assets/survivor-route.svg)
 
 ### 一个世界需要保留多少信息，才能预测自己的未来？
 
@@ -96,6 +98,21 @@
 **世界能够创造的差异，与我们为了理解它而不能遗忘的差异，究竟是不是同一种结构的两种表现？**
 
 按长期理论创造力与解释力，前三条依次研究生存（#49 + #4 + #28）、认识（#49 + #39 + #28）和存在（#4 + #27 + #28）。第三条追问每个局部都可以成立的世界，为什么可能无法整体存在。
+
+### 组合排行榜
+
+[独立页面](https://op15066212.github.io/josephus-collatz-bridge/combinations.html) · [单题榜](https://op15066212.github.io/josephus-collatz-bridge/index.html#rank)
+
+| 排名 | 研究方向 | 主题组合 | 最先检验的问题 |
+|---:|---|---|---|
+| 1 | 生存 · 永久逃离的代价 | [#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md) + [#4 最小反例与较小来源合流理论](docs/topics/topic-04.md) + [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md) | 一个世界为了永久逃离，必须付出什么代价？ 支撑研究含[#55 首次合流的有限状态生成与最终多项式规律](docs/topics/topic-55.md) + [#56 生存词增长常数与零密度定理](docs/topics/topic-56.md) |
+| 2 | 认识 · 预测未来的代价 | [#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md) + [#39 观察、记忆、预测与最小充分结构](docs/topics/topic-39.md) + [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md) | 一个世界需要保留多少信息，才能预测自己的未来？ 支撑研究含[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md) + [#57 目标覆盖阈值与最优接缝策略](docs/topics/topic-57.md) |
+| 3 | 存在 · 从局部到整体 | [#4 最小反例与较小来源合流理论](docs/topics/topic-04.md) + [#27 旋转分层与双向同余排斥](docs/topics/topic-27.md) + [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md) | 每个局部都可以成立的世界，为什么可能无法整体存在？ 支撑研究含[#50 有限圆环容量与有界性的等价归约](docs/topics/topic-50.md) + [#55 首次合流的有限状态生成与最终多项式规律](docs/topics/topic-55.md) + [#57 目标覆盖阈值与最优接缝策略](docs/topics/topic-57.md) |
+| 4 | 永久避开较小来源的代价 | [#4 最小反例与较小来源合流理论](docs/topics/topic-04.md) + [#40 具有较小来源的目标密度与最小反例筛选](docs/topics/topic-40.md) + [#45 同步汇合的步数节省与异步首次相遇](docs/topics/topic-45.md) | 前一次躲过合流留下的同余限制，是否与下一次避让冲突？ |
+| 5 | 有限世界与周期闭合 | [#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md) + [#50 有限圆环容量与有界性的等价归约](docs/topics/topic-50.md) + [#37 周期长度指数与最低高度的条件渐近界](docs/topics/topic-37.md) + [#35 闭路折半相位的旋转包络与整圈平均界](docs/topics/topic-35.md) | 独立检查周期分支。周期长度、峰谷高度、排名和相位能否同时闭合？ |
+| 6 | 无理旋转对整数轨道的约束 | [#25 报三座号、重置相位与高度辨识](docs/topics/topic-25.md) + [#27 旋转分层与双向同余排斥](docs/topics/topic-27.md) + [#46 互异轨道上重置字的频数偏差界](docs/topics/topic-46.md) | 哪些重置字必须反复出现？能否证明其中一个字的所有整数实现都违反避让条件？ |
+| 7 | 逆向来源的分叉与重叠 | [#4 最小反例与较小来源合流理论](docs/topics/topic-04.md) + [#53 相同时钟差下较小来源的多重性](docs/topics/topic-53.md) + [#54 三条逆向分支共用尾段的最少候选数](docs/topics/topic-54.md) | 多条逆向来路共享一段路径时，扣除重叠后还剩多少种独立选择？ |
+| 8 | 从有限验证到全称结论 | [#41 全体起点的有限越界集归约与分量计数](docs/topics/topic-41.md) + [#48 连续离层次数与轨道净下降条件](docs/topics/topic-48.md) + [#51 固定起点的短返回切点与首降时间下界](docs/topics/topic-51.md) | 有限越界集或离层下降条件能否覆盖每个起点？分别检查固定起点与统一期限。 |
 
 [两条主线的研究原文、两张结构图与三个猜想](RESEARCH.md#两条主线在哪里相遇)
 
@@ -122,11 +139,11 @@
 
 [跨系统对照 · A6 纸带上的 1 如何随时间增长](docs/topics/topic-28.md) · [逐步复算](scripts/check-a6-ink.py)
 
-[#4 · 多少起点会一起汇入，峰值能重复几次](docs/topics/topic-04.md) · [#28 · 至少 2n+1 种联合记录](docs/topics/topic-28.md) · [#49 · 两种覆盖率](docs/topics/topic-49.md) · [整数复算](scripts/check-escape-cost.py)
+[#4 最小反例与较小来源合流理论 · 多少起点会一起汇入，峰值能重复几次](docs/topics/topic-04.md) · [#28 重置语言、联合记录与逃逸代价 · 至少 2n+1 种联合记录](docs/topics/topic-28.md) · [#49 约瑟夫环与考拉兹的共同相位结构 · 两种覆盖率](docs/topics/topic-49.md) · [整数复算](scripts/check-escape-cost.py)
 
-[#49 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 · 五筛交集](docs/topics/topic-40.md) · [#54 · 为什么需要读 2900 位](docs/topics/topic-54.md)
+[#49 约瑟夫环与考拉兹的共同相位结构 · 给定高度只查两类排名](docs/topics/topic-49.md) · [#40 具有较小来源的目标密度与最小反例筛选 · 五筛交集](docs/topics/topic-40.md) · [#54 三条逆向分支共用尾段的最少候选数 · 为什么需要读 2900 位](docs/topics/topic-54.md)
 
-[新增 #53 · 同差来源](docs/topics/topic-53.md) · [#54 · 六点逆路覆盖](docs/topics/topic-54.md) · [同尺重排与漏项核对](docs/ResearchRegister.md)
+[新增 #53 · 同差来源](docs/topics/topic-53.md) · [#54 三条逆向分支共用尾段的最少候选数 · 六点逆路覆盖](docs/topics/topic-54.md) · [同尺重排与漏项核对](docs/ResearchRegister.md)
 
 [新专题 #52 · 任意次变号与首次相遇](docs/topics/topic-52.md) · [整数复算程序](scripts/check-signed-meetings.py)
 
@@ -214,7 +231,7 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 
-[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。原 54 题保留编号，补入三题后共 57 个主题，142 条登记含 4 条待证。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。[单题榜](index.html#rank)前三为 [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md)、[#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md)、[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md)。[组合排行榜](index.html#combinations)另列八条路线。加权分与 20 次权重试验单列供比较。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜仅接纳经核定的新数学结论，目前空缺。
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。原 54 题保留编号，补入三题后共 57 个主题，142 条登记含 4 条待证。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。[单题榜](index.html#rank)前三为 [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md)、[#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md)、[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md)。[组合排行榜](https://op15066212.github.io/josephus-collatz-bridge/combinations.html)另列八条路线。加权分与 20 次权重试验单列供比较。新增 [#55 首次合流的有限状态生成与最终多项式规律](docs/topics/topic-55.md)、[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md)、[#57 目标覆盖阈值与最优接缝策略](docs/topics/topic-57.md)。原创榜仅接纳经核定的新数学结论，目前空缺。
 
 [主题文章目录](docs/topics/topic-index.md) 收录总榜 57 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 

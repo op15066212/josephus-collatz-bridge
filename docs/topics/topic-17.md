@@ -1,4 +1,4 @@
-# 主题 17：两步后看大小
+# 主题 17：两步下降的模 4 分类
 
 [文档 D00103](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00103) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

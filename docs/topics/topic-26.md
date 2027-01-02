@@ -1,4 +1,4 @@
-# 主题 26：只查一个长度的高度判据
+# 主题 26：单一窗口对整段高度条件的判定
 
 [文档 D00112](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00112) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

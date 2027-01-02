@@ -1,4 +1,4 @@
-# 主题 2：三步变小
+# 主题 2：大于 1 且模 4 余 1 的起点三步下降
 
 [文档 D00088](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00088) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 20：判断一个数算不算在内
+# 主题 20：给定数集的成员判定与整除条件
 
 [文档 D00106](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00106) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

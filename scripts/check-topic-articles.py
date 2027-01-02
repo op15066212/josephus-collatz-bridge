@@ -128,13 +128,34 @@ def main() -> None:
             "missing public topic index")
     require('href="#D00138"' in ranking, "ranking does not link the topic index")
     routes = re.findall(r"^\| (\d) \| (#\d+(?: \+ #\d+)+) \| (.*?) \| (.*?) \|$", read(ROOT / "RESEARCH.md"), re.M)
-    groups = re.findall(r"<li><h3>第(\d)名　(.*?)</h3><p>(.*?)</p><div>(.*?)</div>", ranking)
+    combinations = read(ROOT / "combinations.html")
+    groups = re.findall(r'<tr id="route-\d"><td>(\d)</td><th scope="row">(.*?)</th>'
+                        r'<td class="members">(.*?)</td><td>(.*?)</td>', combinations)
     require(len(routes) == len(groups) == 8, "missing combination")
-    for (pos, ids, name, question), (rank, heading, prompt, links) in zip(routes, groups):
-        expected = " + ".join(f'<a href="#topic-{n}">#{n} {titles[int(n)]}</a>'
-                              for n in re.findall(r"\d+", ids))
-        require((pos, name, question, expected) == (rank, heading, prompt, links),
+    for (pos, ids, name, question), (rank, heading, links, prompt) in zip(routes, groups):
+        expected = "".join(f'<a href="index.html#topic-{n}">#{n} {titles[int(n)]}</a>'
+                           for n in re.findall(r"\d+", ids))
+        require((pos, name, question, expected) == (rank, heading, prompt.split("<div")[0], links),
                 f"combination drift {pos}")
+    overview = read(ROOT / "README.md")
+    diagram = re.sub(r"<[^>]*>", "", read(ROOT / "assets/survivor-route.svg"))
+    for n in (8, 49, 4, 28, 55, 56):
+        require(f"#{n} {titles[n]}" in diagram, f"route diagram title drift #{n}")
+    for pos, ids, name, question in routes:
+        row = f"| {pos} | {name} | " + " + ".join(
+            f"[#{n} {titles[int(n)]}](docs/topics/topic-{int(n):02d}.md)"
+            for n in re.findall(r"\d+", ids))
+        require(row + " | " + question in overview, f"README route drift {pos}")
+    for page in (ranking, combinations):
+        for number, label in re.findall(r">#(\d+) ([^<]+)</a>", page):
+            require(unescape(label) == titles[int(number)], f"topic label drift #{number}")
+    for source in ("README.md", "RESEARCH.md", "docs/ResetLanguage.md", "docs/topics/topic-39.md"):
+        for number, label in re.findall(r"\[#(\d+) ([^]\n]+)\]", read(ROOT / source)):
+            require(label.split(" · ")[0] == titles[int(number)], f"{source}: label drift #{number}")
+    directory = read(ROOT / "RESEARCH.md")
+    for n, title in titles.items():
+        require(f"[{title}](topic-{n:02d}.md)" in idx, f"index title drift #{n}")
+        require(f"/#topic-{n}) | {title} |" in directory, f"directory drift #{n}")
     check_scores(register, ranking, idx)
     check_local_links(index, idx)
     require({f.name for f in TOPICS.glob("topic-*.md")} ==

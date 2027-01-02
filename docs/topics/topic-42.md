@@ -1,4 +1,4 @@
-# 主题 42：不符合旋转规律的记录，多久能到达 1？
+# 主题 42：非旋转重置字到达 1 的最坏时限
 
 [文档 D00128](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00128) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

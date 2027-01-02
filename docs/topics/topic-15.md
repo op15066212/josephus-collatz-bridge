@@ -1,4 +1,4 @@
-# 主题 15：换个办法找赢家
+# 主题 15：约瑟夫队尾获胜的固定点编码
 
 [文档 D00101](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00101) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

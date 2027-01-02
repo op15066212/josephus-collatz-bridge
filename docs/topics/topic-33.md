@@ -1,4 +1,4 @@
-# 主题 33：闭路纪录整倍分支的精确约分
+# 主题 33：闭路折半数与约瑟夫上纪录的整倍约分
 
 [文档 D00119](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00119) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

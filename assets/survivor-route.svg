@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1550" width="880" height="1550" role="img" aria-labelledby="title desc">
+<title id="title">生存 · 永久逃离的代价</title>
+<desc id="desc">固定同一条假设无界的最小反例轨道，在同一尾部比较记录需求和可用容量。容量矛盾仍待证明。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#172a48;font-size:25px}
+.head{font-size:38px;font-weight:700}.title{font-size:27px;font-weight:700}.hint{fill:#405574;font-size:23px}.blue{fill:#334bc0}.teal{fill:#076358}.white{fill:white}
+</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4 0 8Z" fill="#65799d"/></marker></defs>
+<rect width="880" height="1550" fill="#f7f9fe"/>
+<text x="440" y="60" class="head">最小反例能一直逃离吗？</text>
+<text x="440" y="108">假设有正整数到不了 1，取其中最小的 x</text>
+<g stroke="#65799d" stroke-width="3" fill="none" marker-end="url(#a)">
+<path d="M440 135V160H227V189"/><path d="M440 135V160H653V189"/>
+<path d="M653 356V387H440V413"/>
+<path d="M440 552V580H227V608"/><path d="M440 552V580H653V608"/>
+<path d="M227 845V877H440V904"/><path d="M653 845V877H440V904"/>
+<path d="M440 1068V1098H227V1124"/><path d="M440 1068V1098H653V1124"/>
+</g>
+<rect x="23" y="199" width="407" height="157" rx="18" fill="#fff0de"/>
+<text x="227" y="242" class="title">轨道重复</text>
+<text x="227" y="285">进入非平凡周期</text>
+<text x="227" y="326" class="hint">#8 非平凡周期的分类排除</text>
+<rect x="450" y="199" width="407" height="157" rx="18" fill="#dff4ed"/>
+<text x="653" y="242" class="title teal">轨道从不重复</text>
+<text x="653" y="285">有限高度内的整数有限</text>
+<text x="653" y="326" class="hint">所以轨道必定无界</text>
+<rect x="27" y="423" width="826" height="129" rx="18" fill="#233974"/>
+<text x="440" y="475" class="title white">#49 约瑟夫环与考拉兹的共同相位结构</text>
+<text x="440" y="520" class="white">在同一尾部，记录报三重置位与此前的连续奇轮数</text>
+<rect x="23" y="618" width="407" height="227" rx="18" fill="#e7edff"/>
+<rect x="450" y="618" width="407" height="227" rx="18" fill="#dff4ed"/>
+<text x="227" y="665" class="title blue">#4 最小反例与较小来源<tspan x="227" dy="37">合流理论</tspan></text>
+<text x="653" y="665" class="title teal">#28 重置语言、联合记录<tspan x="653" dy="37">与逃逸代价</tspan></text>
+<text x="227" y="759">不能与小于 x 的起点合流</text>
+<text x="227" y="804" class="hint">待求　可用记录种数上界 U(n)</text>
+<text x="653" y="759">长度 n 的联合记录</text>
+<text x="653" y="804" class="hint">已知　至少有 2n + 1 种</text>
+<rect x="27" y="915" width="826" height="153" rx="18" fill="white" stroke="#aebdda" stroke-width="2"/>
+<text x="440" y="961" class="title">同一条轨道能同时满足两项条件吗？</text>
+<text x="440" y="1005">每个候选都能找到 n，使 2n + 1 &gt; U(n) 吗？</text>
+<text x="440" y="1043" class="hint">关键缺口　证明上界并找到发生矛盾的长度</text>
+<text x="227" y="1174" class="title blue">若能找到</text>
+<text x="227" y="1216">排除对应的无界候选</text>
+<text x="653" y="1174" class="title teal">若两界相容</text>
+<text x="653" y="1216">还须同一起点实现所有长度</text>
+<path d="M40 1262H840" stroke="#cbd5ea" stroke-width="2"/>
+<text x="440" y="1316" class="title">哪些证据能用来限制容量？</text>
+<text x="440" y="1365" class="blue">#55 首次合流的有限状态生成与最终多项式规律</text>
+<text x="440" y="1404" class="hint">反查奇偶前缀是否暴露较小来源</text>
+<text x="440" y="1460" class="teal">#56 生存词增长常数与零密度定理</text>
+<text x="440" y="1501" class="hint">跨起点的计数不能直接给出单条轨道的容量上界</text>
+</svg>

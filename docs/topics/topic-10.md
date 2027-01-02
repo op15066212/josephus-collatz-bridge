@@ -1,4 +1,4 @@
-# 主题 10：奇偶记录与有界性判据
+# 主题 10：奇偶编码、起点还原与有界性判据
 
 [文档 D00096](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00096) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 38：两步相连的起点：首降时差与精确分类
+# 主题 38：两步相连起点的首降时差与余类分类
 
 [文档 D00124](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00124) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

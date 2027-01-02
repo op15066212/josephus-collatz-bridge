@@ -1,4 +1,4 @@
-# 主题 37：周期长度指数与约瑟夫纪录界
+# 主题 37：周期长度指数与最低高度的条件渐近界
 
 [文档 D00123](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00123) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

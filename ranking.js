@@ -97,6 +97,10 @@ function reset() {
   filter();
 }
 function reveal() {
+  if (location.hash === '#combinations') {
+    location.replace('combinations.html');
+    return;
+  }
   const key = location.hash.slice(1);
   const target = byId(key.replace(/^(?:topic-)?0*([0-9]+)$/, 'topic-$1'));
   if (!target?.matches('article[data-tier]')) return;

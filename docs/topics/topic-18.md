@@ -1,4 +1,4 @@
-# 主题 18：找出范围的尽头
+# 主题 18：递推分组的区间端点与门槛
 
 [文档 D00104](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00104) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

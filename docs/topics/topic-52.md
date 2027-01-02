@@ -1,4 +1,4 @@
-# 主题 52：两条轨道首次相遇前，逆推关系能变号多少次？
+# 主题 52：85x+1 轨道首次相遇前的任意次逆推变号
 
 [文档 D00825](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00825) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

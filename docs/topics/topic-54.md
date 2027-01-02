@@ -1,4 +1,4 @@
-# 主题 54：三条分支共用一段逆路，至少要备几种选择？
+# 主题 54：三条逆向分支共用尾段的最少候选数
 
 [文档 D00827](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00827) · [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-54)
 

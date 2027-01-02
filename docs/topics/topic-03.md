@@ -1,4 +1,4 @@
-# 主题 3：从两次队尾获胜到到达 1
+# 主题 3：两次队尾获胜的到达 1 判据
 
 [文档 D00089](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00089) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

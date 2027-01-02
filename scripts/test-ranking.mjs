@@ -32,7 +32,7 @@ function check() {
   };
   const areas = values(direction), types = values(kind);
   let cases = 0;
-  for (const [word, allowed] of [['',data],['时间',data.filter(c=>['topic-31','topic-45','topic-52'].includes(c.id))],['#999999',[]]]) {
+  for (const [word, allowed] of [['',data],['时间',data.filter(c=>['topic-31','topic-45','topic-51','topic-52'].includes(c.id))],['#999999',[]]]) {
     get('reset').click();
     set(query,word,'input');
     const freshModes = recent ? [false,true] : [false];
@@ -90,7 +90,7 @@ async function compareFacets(frame) {
   if (isPublic) samples.push({recent:true}, {recent:true, time:true});
   for (const {time,...chosen} of samples) {
     const table = constructTable({
-      data: time ? data.filter(c=>['topic-31','topic-45','topic-52'].includes(c.id)) : data,
+      data: time ? data.filter(c=>['topic-31','topic-45','topic-51','topic-52'].includes(c.id)) : data,
       columns: ['direction','kind','recent','level'].map(accessorKey=>({accessorKey,filterFn:'equals'})),
       state: {columnFilters:Object.entries(chosen).map(([id,value])=>({id,value}))},
       features: tableFeatures({
@@ -195,15 +195,22 @@ try {
         if (i > 10) assert(Number(cards[i-1].score) > Number(card.score));
       }
       assert.deepEqual(cards.slice(0,10).map(c => c.id), [28,49,56,50,4,55,57,39,27,8].map(n => 'topic-'+n));
-      const routes = frame.locator('#combinations li');
+      const combo = await browser.newPage();
+      await combo.goto(await frame.locator('nav a[href="combinations.html"]').first().evaluate(a => a.href));
+      const routes = combo.locator('#combinations tbody tr');
+      for (const width of [320, 390, 768, 1280]) {
+        await combo.setViewportSize({width, height:844});
+        assert.ok(await combo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
       assert.deepEqual(await routes.evaluateAll(rows => rows.map(row =>
-        [...row.querySelectorAll('div:first-of-type a')].map(link => Number(link.hash.slice(7))))),
+        [...row.querySelectorAll('.members a')].map(link => Number(link.hash.slice(7))))),
         [[49,4,28],[49,39,28],[4,27,28],[4,40,45],[49,50,37,35],[25,27,46],[4,53,54],[41,48,51]]);
       await field.fill('第3名');
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), cards[2].id);
-      await routes.first().locator('a[href="#topic-49"]').click();
-      await frame.locator('#topic-49 details[open]').waitFor({timeout:4000});
+      await routes.first().locator('a[href="index.html#topic-49"]').click();
+      await combo.locator('#topic-49 details[open]').waitFor({timeout:5000});
+      await combo.close();
       await field.fill('#4');
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), 'topic-4');

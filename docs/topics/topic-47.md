@@ -1,4 +1,4 @@
-# 主题 47：首降终点能反推出报三末位获胜吗？
+# 主题 47：首降终点与报三末位获胜的反推限制
 
 [文档 D00133](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00133) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

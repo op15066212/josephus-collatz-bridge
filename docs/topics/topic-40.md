@@ -1,4 +1,4 @@
-# 主题 40：有多少数能从更小的起点到达？
+# 主题 40：具有较小来源的目标密度与最小反例筛选
 
 [文档 D00126](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00126) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 36：闭路相位分支与端点修正
+# 主题 36：旋转相位分支与闭路平均界的端点修正
 
 [文档 D00122](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00122) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 11：复算别人的结果
+# 主题 11：标准步数换算与文献结果复算
 
 [文档 D00097](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00097) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

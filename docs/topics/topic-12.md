@@ -1,4 +1,4 @@
-# 主题 12：两种规则轮着算
+# 主题 12：考拉兹与约瑟夫复合映射的连续下降
 
 [文档 D00098](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00098) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

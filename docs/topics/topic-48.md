@@ -1,4 +1,4 @@
-# 主题 48：连续离开约瑟夫层，怎样保证净下降？
+# 主题 48：连续离层次数与轨道净下降条件
 
 [文档 D00134](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00134) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

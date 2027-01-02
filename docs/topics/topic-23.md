@@ -1,4 +1,4 @@
-# 主题 23：排除一个不可能的值
+# 主题 23：集合约束下的单值排除
 
 [文档 D00109](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00109) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
