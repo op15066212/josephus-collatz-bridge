@@ -1698,8 +1698,32 @@ def check_double_extension():
         assert not tables[0] & tables[1]
 
 
+def check_recurrent_defects():
+    """有限窗直接去重。平移同一偏差不能增加一条轨道。"""
+    assert Fraction(39, 100)*(1+Fraction(200, 117)) > 1
+    for p, q in ((29, 101), (41, 139)):
+        for n in range(8, 28):
+            base = {tuple(int((t+j*p) % q >= q-p) for j in range(n))
+                    for t in range(q)}
+            assert len(base) == n+1
+
+            def added(offsets):
+                return {tuple(int((7+j*p) % q >= q-p)+2*(j in offsets)
+                              for j in range(i, i+n))
+                        for i in range(1-n, max(offsets)+1)}
+
+            single = added({0})
+            assert len(base | single) == 2*n+1
+            for width in (1, 3):
+                double = added({0, width})
+                assert len(base | double) == 2*n+1+width
+                # 边缘只露出一个偏差，可能与另一代表重读。
+                assert 3*n+1-width <= len(base | single | double) <= 3*n+1+width
+
+
 def check_joint():
     check_joint_arcs()
+    check_recurrent_defects()
     check_double_extension()
     check_bounded_surplus()
     check_label_periods()
