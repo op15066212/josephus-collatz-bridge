@@ -1571,6 +1571,44 @@ def check_label_periods():
     assert len(signs) == 2 and delayed
 
 
+def check_moving_tail():
+    """核最后离开门槛与两次有限读取，不能用首次达标代替。"""
+    def walk(x, groups):
+        points = [x]
+        for _ in range(groups):
+            while x % 2:
+                x = (3*x+1)//2
+            x //= 2
+            points.append(x)
+        return points
+
+    assert walk(444, 4) == [444, 222, 111, 283, 319]
+    for start, groups, threshold, offset in ((444, 4, 222, 3), (423, 3, 604, 1),
+                                              (9667, 5, 10327, 4)):
+        points = walk(start, groups)
+        assert 1+max(i for i, x in enumerate(points) if x < threshold) == offset
+        assert min(points[offset:]) >= threshold
+    c = Fraction(117, 200)
+    for radius in (1, 3, 16, 101):
+        for q in (20*radius+10, 37*radius+51):
+            for s in (q, 2*q):
+                shift = s-q
+                first = -(-117*s//200)
+                assert first-1 < c*s <= first
+                assert s+first <= 9*q
+                # 最晚允许的首事件给第二段最坏起点。远处事件只在模型中使用。
+                for i in (-radius, 0, shift+radius+first-1):
+                    u = i+radius+1
+                    assert 0 <= u < 4*q
+                    length = -(-117*(u+s)//200)
+                    assert length-1 < c*(u+s) <= length
+                    assert u+s+length <= 10*q-2*radius
+                    j = i+shift+2*radius+1+length
+                    for event in (j-1, j, 100*q):
+                        available = event-shift-i-2*radius-1
+                        assert (available >= c*(u+s)) == (event >= j)
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1665,6 +1703,7 @@ def check_joint():
     check_double_extension()
     check_bounded_surplus()
     check_label_periods()
+    check_moving_tail()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
