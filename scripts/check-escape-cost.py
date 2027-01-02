@@ -2031,8 +2031,65 @@ def check_tail_inverse():
             seen.add((total, intercept))
 
 
+def check_cross_length_templates():
+    """相同标量、不同路径；核相同前缀和跨长度区间的端点。"""
+    B = Fraction(3, 2)
+
+    def back(word, value):
+        for k in reversed(word):
+            value = 1+(2*value-1)/B**k
+        return value
+
+    def expand(word):
+        return ''.join('O'*k+'E' for k in word)
+
+    paths = [(2, 0, 0), (0, 1, 2), (0, 0, 4)]
+    v = Fraction(43, 32)
+    for y, residue, after in zip(paths, (3, 50, 60),
+                                  (Fraction(91, 9), Fraction(230, 27), Fraction(604, 81))):
+        assert back(y, v) == Fraction(16, 3)
+        assert back((0,)+y, v) == Fraction(32, 3)
+        assert back(y+(0,), v) == after
+        for j in range(len(y)+1):
+            assert back(y[:j], back(y[j:], v)) == back(y, v)
+        bits = expand(y)
+        for x in range(1, 2**len(bits)+1):
+            z = x
+            for bit in bits:
+                if z % 2 != (bit == 'O'):
+                    break
+                z = (3*z+1)//2 if z % 2 else z//2
+            else:
+                assert x == residue
+                continue
+            assert x != residue
+
+    for past in product(range(3), repeat=4):
+        bounds = [0]
+        for a in reversed(past):
+            bounds.append(bounds[-1]+1+a)
+        for pos in range(1, bounds[-1]+1):
+            assert sum(x < pos <= y for x, y in zip(bounds, bounds[1:])) == 1
+        for m in range(2, 5):
+            u = past[-m:]
+            for w in product(range(3), repeat=m):
+                net = sum(w)-sum(u)
+                if not net:
+                    continue
+                point = (back(w, 0)-back(u, 0))/(2**m/B**sum(u)-2**m/B**sum(w))
+                if point <= 1:
+                    continue
+                den = point.denominator
+                q = (den & -den).bit_length()-1
+                p = next(i for i, (a, b) in enumerate(zip(expand(u), expand(w))) if a != b)
+                assert p == bounds[m]+min(0, net)-q
+                if u[0] != w[0]:
+                    assert bounds[m-1] < q-min(0, net) <= bounds[m]
+
+
 def check_joint():
     check_tail_inverse()
+    check_cross_length_templates()
     check_joint_arcs()
     check_rotation_tail_order()
     check_offset_ties()
