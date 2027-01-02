@@ -7,11 +7,56 @@ import sys
 import unittest
 
 
+def check_partial_reset():
+    """核对提升目标的分布、命中接缝及条件成本。"""
+    from fractions import Fraction
+
+    for d in range(2, 6):
+        m = 3**d
+        states = range(2, m, 3)
+        for t in range(d):
+            n, q = 3**(t+1), 3**(d-t-1)
+            for r in states:
+                targets = [r]
+                for _ in range(t):
+                    following = []
+                    for z in targets:
+                        for y in (z, z+m, z+2*m):
+                            v = (2*y-1)//3
+                            if v % 3 == 0:
+                                v = (8*y-1)//3
+                            following.append((v if v % 3 == 2 else 2*v) % m)
+                    targets = following
+                lifted = sorted(z+i*m for z in targets for i in range(3))
+                assert lifted == list(range(lifted[0] % (3*q), 3*m, 3*q))
+                assert len(lifted) == n
+
+    for d, t, k in ((3, 0, 1), (4, 2, 27), (5, 4, 11), (11, 5, 7)):
+        m, n, q = 3**d, 3**(t+1), 3**(d-t-1)
+        for x in range(2, m, 3) if d < 6 else (2, 5, m-1):
+            hits = {}
+            y = (3*x+1)*pow(2, -1, 3*m) % (3*m)
+            for j in range(k*q):
+                assert y not in hits
+                assert (2*pow(4, j, 3*m)*y-1)//3 % m == x
+                hits[y] = j
+                y = y*pow(4, -1, 3*m) % (3*m)
+            offsets = set()
+            for r in range(2, 3*q, 3):
+                js = sorted(hits[y] for y in range(r, 3*m, 3*q) if y in hits)
+                assert len(js) == k and js == [js[0]+i*q for i in range(k)]
+                offsets.add(js[0])
+                assert 2*sum(js) <= k*((k+1)*q-2)
+            assert offsets == set(range(q))
+    assert Fraction(3*6*729, 7)+8*243-5 == Fraction(26695, 7)
+
+
 def main():
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "test_structures.py").is_file():
         raise SystemExit("用法 python -B scripts/check-budget-research.py <可信数学工具箱目录>")
     if not __debug__:
         raise SystemExit("请关闭 -O，保留断言")
+    check_partial_reset()
     root = Path(sys.argv[1]).resolve()
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(root))
