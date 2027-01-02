@@ -1106,7 +1106,7 @@ f₃ 与 f₄ 也一样。
 
 以 AWM 为唯一核心理论。用 #49 对齐状态和相位，分别检验无界与周期两条分支。信息与辨识、来源与合流、旋转与高度三组工具都要回到同一候选轨道上复核。
 
-按长期理论创造力和解释力排序，前三项分别研究**生存、认识、存在**。前两项是相互连接的核心主线，第三项检验局部记录能否拼成同一条真实轨道。路线顺序与 [54 个单题的评分](docs/ResearchRegister.md)分开，不代表成功概率。
+按长期理论创造力和解释力排序，前三项分别研究**生存、认识、存在**。前两项是相互连接的核心主线，第三项检验局部记录能否拼成同一条真实轨道。路线顺序与 [57 个单题的评分](docs/ResearchRegister.md)分开，不代表成功概率。
 
 | 优先级 | 主题组合 | 核心研究方向 | 最先检验的问题 |
 |---|---|---|---|
@@ -1385,11 +1385,11 @@ f₃ 与 f₄ 也一样。
 
 [新增 #52 · 轨道交换与搜索边界](docs/topics/topic-52.md)
 
-[主题文章目录](docs/topics/topic-index.md) · 54 篇独立 Markdown，逐项介绍主题成果、证据与仍未解决的问题。
+[主题文章目录](docs/topics/topic-index.md) · 57 篇独立 Markdown，逐项介绍主题成果、证据与仍未解决的问题。
 
 ## 全量重排与本轮补登记
 
-**[54 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [116 条登记，含 3 条待证](docs/topics/topic-index.md)。双域协同 2.0 加权榜把 60 分分给核心问题（直接性 36、代价 24），40 分分给 AWM 七项证据。前三位为 [#4 共同来路](docs/topics/topic-04.md)、[#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)。54 个总分互异，名次范围给出 18 次权重试验的影响。原创榜暂无已核准条目。
+**[57 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [142 条登记，含 4 条待证](docs/topics/topic-index.md)。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。前三为 [#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)、[#49 共同相位](docs/topics/topic-49.md)。57 个总分互异，名次范围来自 20 次权重试验。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜暂无已核准条目。
 
 v4 补齐的公开证明如下。
 

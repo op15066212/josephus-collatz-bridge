@@ -696,7 +696,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GlobalCorrespondence.md"
   },
   "D00718": {
-    "title": "成果登记与排序 v5",
+    "title": "成果登记与排序 v8",
     "file": "docs/ResearchRegister.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResearchRegister.md"
   },
@@ -739,5 +739,20 @@ window.publicDocs = {
     "title": "混沌与尺度常数的待验证问题",
     "file": "docs/ChaosQuestions.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ChaosQuestions.md"
+  },
+  "D00832": {
+    "title": "主题 #55：同预算合流时，谁是最小来源？",
+    "file": "docs/topics/topic-55.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-55.md"
+  },
+  "D00833": {
+    "title": "主题 #56：筛去较大来源后，剩下的词增长多快？",
+    "file": "docs/topics/topic-56.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-56.md"
+  },
+  "D00834": {
+    "title": "主题 #57：多少目标余类能在预算内到达？",
+    "file": "docs/topics/topic-57.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-57.md"
   }
 };

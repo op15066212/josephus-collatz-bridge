@@ -21,6 +21,8 @@ def read(path: Path) -> str:
 
 
 def doc_id(topic: int) -> str:
+    if topic >= 55:
+        return f"D{777 + topic:05d}"
     return f"D{773 + topic:05d}" if topic >= 52 else f"D{86 + topic:05d}"
 
 
@@ -38,14 +40,14 @@ def check_scores(register: str, ranking: str, index: str) -> None:
     """Independently reproduce the visible fixed-point scores, ranks and sensitivity."""
     rows = re.findall(
         r"^\| (\d+) \| \[#(\d+) (.*?)\]\(topics/topic-(\d+)\.md\) \| (\d+\.\d{2}) "
-        r"\| ([0-4]/[0-4]) \| ([0-4](?:/[0-4]){6}) \| ([\d–]+) \| ([^|]+) \|", register, re.M)
-    require(len(rows) == 54 and {int(r[1]) for r in rows} == set(range(1, 55)), "missing or duplicate topic")
+        r"\| ([0-4]/[0-4]/[0-4]) \| ([0-4](?:/[0-4]){6}) \| ([\d–]+) \| ([^|]+) \|", register, re.M)
+    require(len(rows) == 57 and {int(r[1]) for r in rows} == set(range(1, 58)), "missing or duplicate topic")
     axes = {row[1]: tuple(map(int, (row[5] + "/" + row[6]).split("/"))) for row in rows}
     names = "少特设 保区别 跨域稳定 高压缩 可重复检验 可形式验证 可持续修正".split()
     # One unit is 0.05 points. Keep all comparisons exact.
-    weights = (180, 120, 25, 46, 29, 19, 31, 30, 20)
-    require(sum(weights[:2]) == 300 and sum(weights) == 500, "weight budget")
-    require("180、120、25、46、29、19、31、30、20" in register, "weight documentation")
+    weights = (105, 95, 100, 25, 46, 29, 19, 31, 30, 20)
+    require(sum(weights[:3]) == 300 and sum(weights) == 500, "weight budget")
+    require("105、95、100、25、46、29、19、31、30、20" in register, "weight documentation")
     totals = {n: sum(a*w for a, w in zip(profile, weights)) for n, profile in axes.items()}
     scores = list(totals.values())
     require(len(set(scores)) == len(rows), "duplicate scores: revisit evidence before publishing")
@@ -76,18 +78,18 @@ def check_scores(register: str, ranking: str, index: str) -> None:
         require(f">第{rank}名</span>" in body and f">{exact}</span>" in body and
                 f"<strong>{title}</strong>" in body, f"visible ranking drift #{n}")
         require(f"| #{n} | 第 {rank} 名 · {exact} |" in index, f"topic index score drift #{n}")
-        direct, cost = axes[n][:2]
-        points = 9*direct + 6*cost
+        survival, knowledge, existence = axes[n][:3]
+        points = sum(w*x for w, x in zip(weights[:3], axes[n]))
         require(interval == span and f"权重试验名次 {span}。" in body and why in unescape(body) and
-                f"核心 {points}/60" in body and f"证据 {(totals[n]-20*points)/20:.2f}/40" in body and
-                f"直接性 {direct}/4 · 代价 {cost}/4" in body, f"rationale or sensitivity drift #{n}")
+                f"三问 {points/20:.2f}/60" in body and f"证据 {(totals[n]-points)/20:.2f}/40" in body and
+                f"生存 {survival}/4 · 认识 {knowledge}/4 · 存在 {existence}/4" in body, f"rationale or sensitivity drift #{n}")
         evidence = register.split(f"### #{n} {title}\n", 1)
         require(len(evidence) == 2, f"evidence absent #{n}")
         parts = re.findall(r"<li><b>([^<]+)</b> · ([^<]+)</li>", body)
         require(len(parts) == 7, f"missing sub-scores #{n}")
-        if axes[n][7] == 4:
+        if axes[n][8] == 4:
             require(parts[5][1] in audited, f"missing formal audit anchor #{n}")
-        for (label, anchor), key, mark in zip(parts, names, axes[n][2:]):
+        for (label, anchor), key, mark in zip(parts, names, axes[n][3:]):
             require(label == f"{key} {mark}" and f"{label}（{unescape(anchor)}）" in evidence[1].strip().split("\n\n", 1)[0],
                     f"evidence mismatch #{n} {key}")
     print(f"{len(rows)} unique weighted totals, 2 decimals, {flips} sensitive adjacent pairs")
@@ -157,7 +159,7 @@ def main() -> None:
         require(seen == dict(entries[n]), f"#{n}: article's registered results differ from register")
         pending += sum(seen.values())
         check_local_links(path, body)
-    require(len(all_keys) == 116 and pending == 3, "review registration and pending counts")
+    require(len(all_keys) == 142 and pending == 4, "review registration and pending counts")
     print(f"{len(titles)} topic articles; {len(all_keys)} registered entries "
           f"({pending} pending); all ranking and catalog links agree")
 

@@ -132,7 +132,7 @@
 
 **考拉兹猜想仍未解决。** 两种递推从同一个奇数出发会暂时重合，从偶数出发就会分开。这里研究怎样用报三游戏的记录，判断一段考拉兹轨道是否下降。
 
-[成果总榜 · 54 个主题](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
+[成果总榜 · 57 个主题](https://op15066212.github.io/josephus-collatz-bridge/) · [五站演算](https://op15066212.github.io/josephus-collatz-bridge/experiment.html) · [离线总榜](index.html) · [专题索引](RESEARCH.md) · [来源与假设](REFERENCES.md) · [自动核验](.github/workflows/lean.yml)
 
 **[七个研究方向](RESEARCH.md#按研究方向找主题)** · [首尾获胜的等价](docs/LayerMinimum.md) · [分布误差的新界](docs/WinnerWindows.md) · [相遇时钟](docs/MeetingSpectrum.md)
 
@@ -214,9 +214,9 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 
-[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。保留前 52 题，新增两题后共 54 个主题，116 条登记含 3 条待证。双域协同 2.0 加权榜把 60 分分给核心问题（直接性 36、代价 24），40 分分给 AWM 七项证据。前三位为 [#4 共同来路](docs/topics/topic-04.md)、[#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)。54 个总分互异，名次范围给出 18 次权重试验的影响。原创榜仅接纳经核定的新数学结论，目前空缺。
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。原 54 题保留编号，补入三题后共 57 个主题，142 条登记含 4 条待证。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。前三为 [#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)、[#49 共同相位](docs/topics/topic-49.md)。57 个总分互异，名次范围来自 20 次权重试验。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜仅接纳经核定的新数学结论，目前空缺。
 
-[主题文章目录](docs/topics/topic-index.md) 收录总榜 54 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
+[主题文章目录](docs/topics/topic-index.md) 收录总榜 57 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 
 在仓库根目录运行 `npm --prefix scripts ci --ignore-scripts`，再运行 `npm --prefix scripts test`。使用 Node.js 26 LTS（CI 锁定 26.15.1）和已安装的 Chrome。Playwright 操作页面，TanStack Table Core 独立复算分组，axe-core 检查筛选区的部分无障碍规则。依赖版本见 [锁文件](scripts/package-lock.json)，不在访客浏览器加载。搜索与重置图标来自 [Primer Octicons 19.15.3](https://github.com/primer/octicons/tree/v19.15.3)，保留原路径数据，添加无障碍和样式属性；MIT 许可见 [ranking.css](ranking.css)。
 总榜输入文档号（如 D00078）后按回车，或点击搜索结果上方的正式标题，即可在站内阅读。主题编号（如 #28）仍定位到成果卡片。分享正文可直接用 [D00078](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00078) 这样的链接。

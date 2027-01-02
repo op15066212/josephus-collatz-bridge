@@ -185,11 +185,11 @@ try {
         core: node.dataset.core.split('/').map(Number),
         axes: node.dataset.axes.split('/').map(Number),
       })));
-      assert.equal(cards.length, 54);
+      assert.equal(cards.length, 57);
       for (const [i, card] of cards.entries()) {
         const [a,b,c,d,e,f,g] = card.axes;
-        const [direct, cost] = card.core;
-        const cents = 900*direct + 600*cost + 125*a + 230*b + 145*c + 95*d + 155*e + 150*f + 100*g;
+        const [survival, knowledge, existence] = card.core;
+        const cents = 525*survival + 475*knowledge + 500*existence + 125*a + 230*b + 145*c + 95*d + 155*e + 150*f + 100*g;
         assert.equal(card.score, (cents/100).toFixed(2));
         assert.equal(card.rank, '第'+(i+1)+'名');
         if (i) assert(Number(cards[i-1].score) > Number(card.score));
@@ -238,7 +238,7 @@ try {
       await frame.locator('#reading .original').filter({hasText:'D00825'}).waitFor();
       await frame.locator('.prose').getByText('M52-SWAP', {exact:true}).first().waitFor();
       assert.match(await frame.locator('.prose').innerText(), /M52-BUDGET/);
-      for (const [key, entry] of [['D00826', 'M53-MIN'], ['D00827', 'M54-LOWER'], ['D00827', 'M54-ORDER'], ['D00135', 'M49-SEAT-57'], ['D00126', 'M40-FIVE'], ['D00090', 'M04-FOREST'], ['D00090', 'M04-PEAK'], ['D00114', 'M28-JOINT'], ['D00114', 'M28-A6'], ['D00135', 'M49-SEAT-58']]) {
+      for (const [key, entry] of [['D00832', 'M55-CUT'], ['D00833', 'M56-CHAOS'], ['D00834', 'M57-HIT'], ['D00125', 'M39-CELLS'], ['D00114', 'M28-CROSS'], ['D00090', 'M04-PREFIX'], ['D00826', 'M53-MIN'], ['D00827', 'M54-LOWER'], ['D00827', 'M54-ORDER'], ['D00135', 'M49-SEAT-57'], ['D00126', 'M40-FIVE'], ['D00090', 'M04-FOREST'], ['D00090', 'M04-PEAK'], ['D00114', 'M28-JOINT'], ['D00114', 'M28-A6'], ['D00135', 'M49-SEAT-58']]) {
         await frame.evaluate(id => { location.hash = id; }, key);
         await frame.locator('.prose').getByText(entry, {exact:true}).first().waitFor();
       }

@@ -67,7 +67,8 @@ def link_group(title: str, href: str, related: int | None) -> str:
 
 
 def footer(topic: int) -> str:
-    doc = f"#D{773 + topic:05d}" if topic >= 52 else f"#D{86 + topic:05d}"
+    offset = 777 if topic >= 55 else 773 if topic >= 52 else 86
+    doc = f"#D{offset + topic:05d}"
     parts = [f'<a class="topic-article" href="{doc}">读主题文章与成果</a>']
     used = {SITE + "index.html" + doc}
     groups: dict[str, list[str]] = {key: [] for key, _ in GROUPS}
