@@ -1297,6 +1297,40 @@ def check_phase_runs():
                         assert len(set(residues[-4:])) == 4
                 assert blocks <= limit and longest >= 4
 
+    # All starts in layer 16, including the inadmissible ones.
+    stair = [1]
+    while stair[-1] <= 1200:
+        stair.append((3*stair[-1]+1)//2)
+    assert stair[15:17] == [710, 1065]
+    paths = []
+    for x in range(355, 533):
+        y = x
+        for bit in (1, 1, 0, 0):
+            if y % 2 != bit:
+                break
+            y = (3*y+1)//2 if bit else y//2
+        else:
+            paths.append((x, 2*y, y))
+    assert [p[0] for p in paths] == list(range(355, 532, 16))
+    assert 2*531**13 < 3*515**13 and 2*531**14 >= 3*515**14
+    sizes = []
+    for q in range(1, 29):
+        labels = []
+        for path in paths:
+            cells = []
+            for y in path:
+                i = next(j for j, v in enumerate(stair) if v > 2*y)
+                j = sum((3*y)**q * 2**k >= stair[i]**q * 3**k for k in range(1, q))
+                cells.append((i, j))
+            labels.append(tuple(cells))
+        sizes.append(len(set(labels)))
+        assert sizes[-1] <= 1+3*q
+        assert (sizes[-1] == 12) == (len(set(zip(labels, (p[-1] % 2 for p in paths)))) == sizes[-1])
+        if q == 10:
+            assert labels[-2] == labels[-1] == ((16, 9), (17, 2), (15, 5))
+    assert sizes[:10] == [3, 5, 6, 8, 11, 11, 8, 12, 12, 11]
+    assert sizes[10:] == [12]*18
+
 
 def check_repeat_descent():
     def remaining(x):
