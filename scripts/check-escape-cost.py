@@ -2400,8 +2400,46 @@ def check_path_span():
         assert Fraction(5, 4)**extra <= B**(q-first)
 
 
+def check_trial_budget():
+    """记录解码器真实入口，包括空解集中的试读。"""
+    from unittest.mock import patch
+
+    original = decode_block
+    calls = []
+
+    def counted(h, r, z, tail):
+        calls.append((h, r, z))
+        return original(h, r, z, tail)
+
+    rejected_all = False
+    with patch.dict(recover_equal_paths.__globals__, decode_block=counted):
+        for b in (1, 5, 7, 11, 13):
+            for q in (1, 3, 6, 9):
+                v = 1+Fraction(1, b << q)
+                for m in (1, 3, 7):
+                    for n in (2, 5, 8, 20, 41):
+                        calls.clear()
+                        paths = list(recover_equal_paths(m, v, 1+Fraction(n, 9*b)))
+                        assert len(paths) <= len(calls) < 3*q
+                        rejected_all |= bool(calls and not paths)
+                        for h, r, z in calls:
+                            assert h == q and (b*3**(q-r)) % z.denominator == 0
+        assert rejected_all
+        calls.clear()
+        assert list(recover_equal_paths(3, Fraction(17, 16), Fraction(44, 9))) == [
+            'EOOEE', 'EEOOOOE']
+        assert calls == [(4, 2, Fraction(13, 9)), (4, 1, Fraction(2, 9)),
+                         (4, 1, Fraction(1, 3))]
+        for h in (3, 5, 11, 19):
+            v = 1+Fraction(2**h, 3**h-2**(h+1))
+            calls.clear()
+            assert list(recover_equal_paths(7, v, v)) == [('O'*h+'E')*7]
+            assert not calls
+
+
 def check_joint():
     check_path_span()
+    check_trial_budget()
     check_equal_suffixes()
     check_path_denominators()
     check_linear_paths()
