@@ -1003,6 +1003,68 @@ def check_pooled_layers():
             assert source % 2 and (3*source+1)//2 == u//2
 
 
+def check_ordered_layers():
+    """One run per constant layer, including the terminal point."""
+    def tri(i):
+        return i*(i+1)//2
+
+    for start in (1, 6, 12):
+        for steps in product((-2, -1, 0, 1, 3), repeat=6):
+            height = start
+            bill = start
+            missed = crossed = inverted = 0
+            drops = []
+            for step in steps:
+                if step > 0:
+                    missed += sum(range(height+1, height+step))
+                    crossed += step*sum(1+b for b in drops)
+                if step < 0:
+                    if step == -1:
+                        inverted += drops.count(2)
+                    drops.append(-step)
+                height += step
+                if height < 1:
+                    break
+                if step:
+                    bill += height
+            else:
+                d, u = len(drops), drops.count(2)
+                bound = (tri(height)-tri(start-1)+height*(2*d+u)
+                         + d*d+2*d*u)
+                assert bill+missed+crossed+inverted == bound
+
+    stair = [1]
+    while stair[-1] <= 2*10**12:
+        stair.append((3*stair[-1]+1)//2)
+
+    def level(x):
+        return sum(v <= 2*x for v in stair)
+
+    def group(x):
+        while x % 2:
+            x = (3*x+1)//2
+        return x//2
+
+    assert [group(x) for x in (63, 364, 182)] == [364, 182, 91]
+    assert [level(x) for x in (63, 364, 182, 91)] == [11, 16, 14, 12]
+    assert group(5) == 4 and group(4) == 2 and (4-1)//3 == 1
+    hits = 0
+    for seed in range(3, 4096, 2):
+        values = [seed]
+        for _ in range(30):
+            x = values[-1]
+            y = group(x)
+            if y < seed or y in values:
+                break
+            if x % 2 == 0 and values[-2] % 2 and x < 3*seed+1:
+                break
+            if x < 3*seed+1 and level(x)-level(y) == 2:
+                assert values[-2] == 2*x
+                assert level(values[-2]) > level(x)
+                hits += 1
+            values.append(y)
+    assert hits > 0
+
 
 def check_repeat_descent():
     def remaining(x):
@@ -1177,6 +1239,7 @@ if __name__ == "__main__":
     check_joint()
     check_repeat_descent()
     check_pooled_layers()
+    check_ordered_layers()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
