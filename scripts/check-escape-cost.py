@@ -1427,7 +1427,50 @@ def check_repeat_descent():
             assert 2*8**s*x == 9**s*start+10*(9**s-8**s)
 
 
+def check_joint_arcs():
+    # Integer grid with four cosets. The new cut lies strictly inside either b-cell.
+    for p, q in ((5, 17), (11, 38), (29, 101)):
+        size, step = 4*q, 4*p
+        cut = size-step
+
+        def bit(t):
+            return int(t % size >= cut)
+
+        assert all(int(t >= step) == 1-bit(t-step) for t in range(size))
+        labels = ['C' if bit(t) else 'B' if step <= t < size//2 else 'A'
+                  for t in range(size)]
+        pairs = [labels[t]+labels[(t+step) % size] for t in range(size)]
+        assert list(dict.fromkeys(pairs)) == ['AB', 'AA', 'BA', 'BC', 'AC', 'CA']
+        for beta in (1, cut-1, cut+1, size-1):
+            previous = [set(range(size)), set(range(size))]
+            for n in range(1, min(22, q//2)):
+                tables = [defaultdict(set), defaultdict(set)]
+                records = set()
+                for t in range(size):
+                    points = [(t+j*step) % size for j in range(n)]
+                    b = tuple(map(bit, points))
+                    a = tuple(bit(z)+int(z >= beta) for z in points)
+                    records.add((b, a))
+                    tables[0][b].add(a[0])
+                    tables[1][b[::-1]].add(a[-1])
+                assert len(records) == 2*n+1
+                for side, sign in enumerate((1, -1)):
+                    table = tables[side]
+                    assert sorted(map(len, table.values())) == [1]*n+[2]
+                    bad = {t for t in range(size) if len(table[tuple(
+                        bit(t+sign*j*step) for j in range(n))]) == 2}
+                    cuts = {(-j*step + side*(n-1)*step) % size for j in range(n+1)}
+                    lo, hi = max(x for x in cuts if x < beta), min(
+                        (x for x in cuts if x > beta), default=size)
+                    assert bad == set(range(lo, hi)) <= previous[side]
+                    previous[side] = bad
+                assert {beta-1, beta} <= previous[0] & previous[1]
+        # One additional cut in each cell forces four joint symbols, even with binary a.
+        assert len({(bit(t), int(1 <= t < cut+1)) for t in range(size)}) == 4
+
+
 def check_joint():
+    check_joint_arcs()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
         for n in range(1, q//2):
