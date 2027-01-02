@@ -954,6 +954,56 @@ def check_periodic_cost():
     assert 3*8**4 == 12288 and 9**4 == 6561
 
 
+def pooled_layers(length):
+    # Count unchanged transitions anywhere in layers 90..120.
+    stair = [1]
+    for _ in range(120):
+        stair.append((3*stair[-1]+1)//2)
+    hits = []
+    for layer in range(90, 121):
+        low, high = (stair[layer-1]+1)//2, (stair[layer]-1)//2
+        # y=(a*x+b)/d. Intersect all constraints in original x.
+        stack = [(0, 1, 0, 1, low, high)]
+        while stack:
+            depth, a, b, d, left, right = stack.pop()
+            if depth == length:
+                x = left+((-b*pow(a, -1, d)-left) % d)
+                while x <= right:
+                    y = x
+                    for _ in range(length):
+                        while y % 2:
+                            y = (3*y+1)//2
+                        y //= 2
+                        assert low <= y <= high
+                    hits.append((layer, x))
+                    x += d
+                continue
+            for factor, shift, divisor in ((3, 1, 4), (9, 5, 8)):
+                aa, bb, dd = a*factor, b*factor+shift*d, d*divisor
+                lo = max(left, -((bb-low*dd)//aa))
+                hi = min(right, (high*dd-bb)//aa)
+                if lo <= hi:
+                    stack.append((depth+1, aa, bb, dd, lo, hi))
+    return hits
+
+
+def check_pooled_layers():
+    assert pooled_layers(25) == [
+        (115, 123287611935192050795), (117, 269086918837958450283),
+        (118, 418435517114544876651), (119, 656108883022073155577),
+        (120, 928315052526922951787)]
+    assert not pooled_layers(26)
+    for seed in range(3, 4096, 2):
+        u = seed
+        while u % 2:
+            u = (3*u+1)//2
+        u //= 2
+        if u % 2 == 0:
+            source = (u-1)//3
+            assert source % 2 and (3*source+1)//2 == u//2
+
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -1126,6 +1176,7 @@ if __name__ == "__main__":
     check_peaks()
     check_joint()
     check_repeat_descent()
+    check_pooled_layers()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
