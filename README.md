@@ -38,6 +38,15 @@
 
 两例说明有限观察的边界。它们没有判定一条轨道的长期命运。
 
+### 从整数来源到覆盖阈值
+
+从同一条路径出发，先问谁能更早合流，再数筛选后剩下多少种记录，最后考察哪些目标仍可到达。各篇保留推导、算例和适用条件。
+
+- [同预算合流与首次下降前的来源筛选](docs/BudgetMergers.md) · [在线阅读](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00828)。从奇偶词反推整数来源，分类二至七个偶轮的首次合流。重点区分较小来源、同预算来源与全程高于起点三个条件。
+- [同预算筛选后的词数增长率](docs/SurvivorGrowth.md) · [在线阅读](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00829)。考察跨起点的词数。增长率满足 1.93181 < λ < 1.953。密度为零的例外集仍可能无限。
+- [目标余类覆盖阈值与接缝证书](docs/TargetCoverage.md) · [在线阅读](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00830)。沿用上一篇的记号，b(T,k) 是 T 步、k 个奇轮的目标模 3^k 的可达余类数，λ 是所有预算合计的生存词增长率。逐步改进得到 0.552709 < θ ≤ 0.6091。固定读入位数的误差不包括逼近 θ 的误差。
+- [混沌与尺度常数的待验证问题](docs/ChaosQuestions.md) · [在线阅读](https://op15066212.github.io/josephus-collatz-bridge/index.html#D00831)。这是一条研究线索。前几篇给出可比较的量，尚未建立与混沌常数的联系。
+
 ## 当前主线的问题
 
 **两条核心主线共用 #49 和 #28。** 一条问世界如何逃离，另一条问世界如何被认识。

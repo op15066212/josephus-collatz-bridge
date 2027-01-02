@@ -719,5 +719,25 @@ window.publicDocs = {
     "title": "主题 #54：三条分支共用一段逆路，至少要备几种选择？",
     "file": "docs/topics/topic-54.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-54.md"
+  },
+  "D00828": {
+    "title": "同预算合流与首次下降前的来源筛选",
+    "file": "docs/BudgetMergers.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/BudgetMergers.md"
+  },
+  "D00829": {
+    "title": "同预算筛选后的词数增长率",
+    "file": "docs/SurvivorGrowth.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/SurvivorGrowth.md"
+  },
+  "D00830": {
+    "title": "目标余类覆盖阈值与接缝证书",
+    "file": "docs/TargetCoverage.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/TargetCoverage.md"
+  },
+  "D00831": {
+    "title": "混沌与尺度常数的待验证问题",
+    "file": "docs/ChaosQuestions.md",
+    "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ChaosQuestions.md"
   }
 };
