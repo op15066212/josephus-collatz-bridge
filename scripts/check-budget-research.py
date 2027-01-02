@@ -113,6 +113,65 @@ def check_sliding_reset():
     assert 3*10+weights[0]+correction == Fraction(1087778, 729)
 
 
+def check_fixed_span():
+    """11 位有限步初态差。用环递推造势，再按尾长直接查全部近优动作。"""
+    from growth import _all_tail_totals, _tail_cycle
+
+    d, scale, rounds = 11, 10**14, 120
+    m = 3**d
+    n = m//3
+    cycle = _tail_cycle(d)
+    h = [0]*n
+    spans = []
+    for _ in range(rounds):
+        totals = _all_tail_totals(cycle, h, scale)
+        if len(spans) < d-1:
+            assert all(v % 3 == 0 for v in totals)
+        low = min(totals)
+        h = [(v-low+1)//3 for v in totals]
+        spans.append(max(h))
+    max_height = max(h)
+    values = []
+    policy = []
+    margin = 10**9
+    for y in range(2, 3*m, 3):
+        # b=0 或 2 至少一种可行。h 最小值为零。
+        best = max_cost = max_height+4*scale
+        second = max_cost+margin+1
+        chosen = -1
+        base = scale
+        while base <= best+margin:
+            z = (2*y-1)//3
+            if z % 3:
+                head = int(z % 3 == 1)
+                x = ((z << head) % m)//3
+                cost = base+head*scale+h[x]
+                if chosen < 0 or cost < best:
+                    if chosen >= 0:
+                        second = min(second, best)
+                    chosen, best = x, cost
+                else:
+                    second = min(second, cost)
+            y = (4*y) % (3*m)
+            base += 2*scale
+        assert chosen >= 0 and best <= max_cost and second > best+margin
+        policy.append(chosen)
+        values.append(best)
+    gaps = [sum(values[i::n])-3*h[i] for i in range(n)]
+    assert _all_tail_totals(cycle, h, scale) == [sum(values[i::n]) for i in range(n)]
+    reach = {n-1}
+    for _ in range(10):
+        reach = {i for i in range(n) if any(x in reach for x in policy[i::n])}
+    assert len(reach) == n
+    assert spans[9] == 15*scale
+    assert max(spans[:9]+spans[10:]) <= 14*scale
+    assert 3*scale*10**13 > 5527093036340*max(gaps)
+    assert (min(gaps), max(gaps)) == (542780803629509, 542780803629518)
+    assert max(h) == 1315710620299177
+    radius = 10*3**10*(max(gaps)-min(gaps)) + rounds
+    assert radius < margin and (max(h)+radius)*10**6 < 13157107*scale
+
+
 def main():
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "test_structures.py").is_file():
         raise SystemExit("用法 python -B scripts/check-budget-research.py <可信数学工具箱目录>")
@@ -124,6 +183,7 @@ def main():
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(root))
     import test_structures
+    check_fixed_span()
     from trajectory import first_losses
     from growth import survivor_counts, return_lengths
 
