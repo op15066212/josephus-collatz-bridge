@@ -1108,7 +1108,7 @@ f₃ 与 f₄ 也一样。
 
 按长期理论创造力和解释力排序，前三项分别研究**生存、认识、存在**。前两项是相互连接的核心主线，第三项检验局部记录能否拼成同一条真实轨道。路线顺序与 [57 个单题的评分](docs/ResearchRegister.md)分开，不代表成功概率。
 
-[组合排行榜与完整题名](README.md#组合排行榜) · [独立页面](https://op15066212.github.io/josephus-collatz-bridge/combinations.html)
+[研究地图](https://op15066212.github.io/josephus-collatz-bridge/map.html) · [组合排行榜与完整题名](README.md#组合排行榜) · [独立页面](https://op15066212.github.io/josephus-collatz-bridge/combinations.html)
 
 | 优先级 | 主题组合 | 核心研究方向 | 最先检验的问题 |
 |---|---|---|---|

@@ -4,6 +4,8 @@ from collections import Counter, defaultdict
 from html import unescape
 from pathlib import Path
 import re
+import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 
@@ -156,6 +158,7 @@ def main() -> None:
     for n, title in titles.items():
         require(f"[{title}](topic-{n:02d}.md)" in idx, f"index title drift #{n}")
         require(f"/#topic-{n}) | {title} |" in directory, f"directory drift #{n}")
+    subprocess.run([sys.executable, "-B", str(ROOT / "scripts/build-research-map.py")], check=True)
     check_scores(register, ranking, idx)
     check_local_links(index, idx)
     require({f.name for f in TOPICS.glob("topic-*.md")} ==

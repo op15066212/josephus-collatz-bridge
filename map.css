@@ -1,0 +1,20 @@
+#atlas { padding-block:1.5rem }
+#atlas h1 { font-size:2rem }
+#atlas h2 { font-size:1.18rem; margin:0 }
+#atlas .tools,.pick,.links { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
+#atlas .tools { justify-content:space-between; margin-bottom:1rem }
+.pick { max-width:100% }
+.pick select { width:min(21rem,100%); font-size:.93rem }
+#selection { border:1px solid var(--line); border-left:5px solid var(--brand); background:var(--surface); border-radius:12px; padding:1rem 1.3rem }
+#selection a { text-decoration:underline }
+.links { margin-top:.55rem; font-size:.92rem }
+.links strong,.foot,.mobile { color:var(--muted) }
+.network { overflow:auto; margin-top:1rem; border-radius:20px; border:1px solid var(--line) }
+.network svg { display:block; width:100%; min-width:950px; background:#f7f9ff }
+.network a:hover circle,.network a:focus-visible circle,.network a.current circle { stroke:#15223a; stroke-width:5px }
+.network a.current rect { stroke:#15223a; stroke-width:2px }
+.network .dim:not(:focus-within):not(:hover) { opacity:.32 }
+.mobile { display:none }
+.foot,.mobile { font-size:.89rem; margin-top:1rem }
+@media(max-width:1040px) { .mobile { display:block } }
+@media(max-width:600px) { .pick { display:grid; grid-template-columns:1fr auto; width:100% } .pick label { grid-column:1/-1 } .pick select { width:100% } }

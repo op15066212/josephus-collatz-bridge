@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>研究地图 · 约瑟夫与考拉兹</title>
+  <link rel="stylesheet" href="ranking.css?v=routes2">
+  <link rel="stylesheet" href="map.css">
+  <script defer src="map.js"></script>
+</head>
+<body>
+<header><nav aria-label="主要导航">
+  <a class="brand" href="index.html">∑ 整数轨道研究</a>
+  <a href="map.html" aria-current="page">研究地图</a><a href="index.html#rank">单题榜</a><a href="combinations.html">组合排行榜</a><a href="documents.html">文档索引</a>
+</nav></header>
+<main id="atlas">
+  <div class="tools">
+    <div><h1>研究地图</h1><p>选路线看组合，选站点看交集。连线表示共同研究，不表示证明顺序。</p></div>
+    <div class="pick"><label for="topics">查找主题</label><select id="topics"><option value="">全部 57 个主题</option></select><a href="#all">全图</a></div>
+  </div>
+  <section id="selection" aria-live="polite" aria-atomic="true">
+    <h2>八条路线如何相连？</h2>
+    <p><a href="#topic-28">从 #28 出发</a>　比较生存、认识和存在三条路线。也可以<a href="combinations.html">按排名阅读组合表</a>。</p>
+  </section>
+  <p class="mobile">左右滑动查看站点，也可以从上方选择主题。</p>
+  <div class="network" tabindex="0" role="region" aria-label="可横向滚动的路线图">
+    <!--network-->
+  </div>
+  <p class="foot">图中只画已纳入组合的主题。其余主题仍可从上方查找。　<a href="assets/research-map.svg">查看矢量图</a> · <a href="assets/survivor-route.svg">生存路线的推理过程</a></p>
+</main>
+<script type="application/json" id="map-data"><!--data--></script>
+</body>
+</html>

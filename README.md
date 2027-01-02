@@ -10,7 +10,7 @@
 
 **研究追问**　简单规则如何产生复杂世界，而复杂世界又为什么无法任意逃离自身的结构。
 
-[组合排行榜](https://op15066212.github.io/josephus-collatz-bridge/combinations.html) · [57 个主题](docs/topics/topic-index.md) · [在研究主页查看愿景与总榜](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#vision)
+[研究地图](https://op15066212.github.io/josephus-collatz-bridge/map.html) · [组合排行榜](https://op15066212.github.io/josephus-collatz-bridge/combinations.html) · [57 个主题](docs/topics/topic-index.md) · [在研究主页查看愿景与总榜](https://op15066212.github.io/josephus-collatz-bridge/?view=vision#vision)
 
 我们用约瑟夫环和考拉兹轨道检验这个问题。逃离可能意味着进入未知的循环，也可能意味着永不重复。代价是什么、是否必然增长，仍待回答。
 
@@ -98,6 +98,14 @@
 **世界能够创造的差异，与我们为了理解它而不能遗忘的差异，究竟是不是同一种结构的两种表现？**
 
 按长期理论创造力与解释力，前三条依次研究生存（#49 + #4 + #28）、认识（#49 + #39 + #28）和存在（#4 + #27 + #28）。第三条追问每个局部都可以成立的世界，为什么可能无法整体存在。
+
+### 研究地图
+
+[打开交互地图](https://op15066212.github.io/josephus-collatz-bridge/map.html) · [查看 #28 连接的路线](https://op15066212.github.io/josephus-collatz-bridge/map.html#topic-28) · [生存路线](https://op15066212.github.io/josephus-collatz-bridge/map.html#route-1)
+
+每行是一条研究路线。实心站点是核心主题，空心站点是支撑研究。虚线连接不同路线上的同一主题。横线只表示组合关系。
+
+[![八条研究路线的主题交集](assets/research-map.svg)](https://op15066212.github.io/josephus-collatz-bridge/map.html)
 
 ### 组合排行榜
 
@@ -228,6 +236,8 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 [原问题的等价表述](OrbitMass.lean#L6936)仍需要排除非平凡周期，并排除同一正整数能产生任意长的增长路径。有限例子、密度结果或等价变换均不足以完成这两步。
 
 ### 总榜评分与筛选复核
+
+修改组合表或题名后运行 `python -B scripts/build-research-map.py --write` 同步网页与仓库地图。
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 

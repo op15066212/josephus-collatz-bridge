@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 592" role="group" aria-label="八条路线的研究主题与交集">
+<style>text{font-family:"Microsoft YaHei","PingFang SC",sans-serif} .stop{font:700 17px Arial,sans-serif;text-anchor:middle}</style>
+<rect width="1100" height="592" rx="24" fill="#f7f9ff"/>
+<text x="30" y="44" font-size="23" font-weight="700" fill="#172a48">研究地图</text>
+<text x="1064" y="43" text-anchor="end" font-size="17" fill="#425575">● 核心主题　○ 支撑研究　┊ 同一主题跨路线出现</text>
+<path d="M380 92V482" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M474 92V352" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M568 92V222" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M850 92V222" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M944 92V157" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M1038 157V222" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M662 222V417" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M756 222V352" stroke="#8698bd" stroke-width="3" stroke-dasharray="5 5"/>
+<g data-route="1"><a href="#route-1" aria-label="路线 1 生存 · 永久逃离的代价"><rect x="16" y="66" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="92" r="17" fill="#264bb5"/><text class="stop" x="43" y="98" fill="white">1</text><text x="72" y="98" font-size="18" font-weight="600" fill="#18243c">生存 · 永久逃离的代价</text></a><path d="M346 92H944" fill="none" stroke="#264bb5" stroke-width="6"/>
+<a href="#topic-4" aria-label="#4 最小反例与较小来源合流理论 · 核心主题"><title>#4 最小反例与较小来源合流理论 · 核心主题</title><circle cx="380" cy="92" r="22" fill="#264bb5" stroke="#264bb5" stroke-width="3"/><text class="stop" x="380" y="98" fill="white">#4</text></a>
+<a href="#topic-49" aria-label="#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题"><title>#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题</title><circle cx="474" cy="92" r="22" fill="#264bb5" stroke="#264bb5" stroke-width="3"/><text class="stop" x="474" y="98" fill="white">#49</text></a>
+<a href="#topic-28" aria-label="#28 重置语言、联合记录与逃逸代价 · 核心主题"><title>#28 重置语言、联合记录与逃逸代价 · 核心主题</title><circle cx="568" cy="92" r="22" fill="#264bb5" stroke="#264bb5" stroke-width="3"/><text class="stop" x="568" y="98" fill="white">#28</text></a>
+<a href="#topic-55" aria-label="#55 首次合流的有限状态生成与最终多项式规律 · 支撑研究"><title>#55 首次合流的有限状态生成与最终多项式规律 · 支撑研究</title><circle cx="850" cy="92" r="22" fill="white" stroke="#264bb5" stroke-width="3"/><text class="stop" x="850" y="98" fill="#264bb5">#55</text></a>
+<a href="#topic-56" aria-label="#56 生存词增长常数与零密度定理 · 支撑研究"><title>#56 生存词增长常数与零密度定理 · 支撑研究</title><circle cx="944" cy="92" r="22" fill="white" stroke="#264bb5" stroke-width="3"/><text class="stop" x="944" y="98" fill="#264bb5">#56</text></a>
+</g>
+<g data-route="2"><a href="#route-2" aria-label="路线 2 认识 · 预测未来的代价"><rect x="16" y="131" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="157" r="17" fill="#087369"/><text class="stop" x="43" y="163" fill="white">2</text><text x="72" y="163" font-size="18" font-weight="600" fill="#18243c">认识 · 预测未来的代价</text></a><path d="M346 157H1038" fill="none" stroke="#087369" stroke-width="6"/>
+<a href="#topic-49" aria-label="#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题"><title>#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题</title><circle cx="474" cy="157" r="22" fill="#087369" stroke="#087369" stroke-width="3"/><text class="stop" x="474" y="163" fill="white">#49</text></a>
+<a href="#topic-28" aria-label="#28 重置语言、联合记录与逃逸代价 · 核心主题"><title>#28 重置语言、联合记录与逃逸代价 · 核心主题</title><circle cx="568" cy="157" r="22" fill="#087369" stroke="#087369" stroke-width="3"/><text class="stop" x="568" y="163" fill="white">#28</text></a>
+<a href="#topic-39" aria-label="#39 观察、记忆、预测与最小充分结构 · 核心主题"><title>#39 观察、记忆、预测与最小充分结构 · 核心主题</title><circle cx="756" cy="157" r="22" fill="#087369" stroke="#087369" stroke-width="3"/><text class="stop" x="756" y="163" fill="white">#39</text></a>
+<a href="#topic-56" aria-label="#56 生存词增长常数与零密度定理 · 支撑研究"><title>#56 生存词增长常数与零密度定理 · 支撑研究</title><circle cx="944" cy="157" r="22" fill="white" stroke="#087369" stroke-width="3"/><text class="stop" x="944" y="163" fill="#087369">#56</text></a>
+<a href="#topic-57" aria-label="#57 目标覆盖阈值与最优接缝策略 · 支撑研究"><title>#57 目标覆盖阈值与最优接缝策略 · 支撑研究</title><circle cx="1038" cy="157" r="22" fill="white" stroke="#087369" stroke-width="3"/><text class="stop" x="1038" y="163" fill="#087369">#57</text></a>
+</g>
+<g data-route="3"><a href="#route-3" aria-label="路线 3 存在 · 从局部到整体"><rect x="16" y="196" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="222" r="17" fill="#9b4522"/><text class="stop" x="43" y="228" fill="white">3</text><text x="72" y="228" font-size="18" font-weight="600" fill="#18243c">存在 · 从局部到整体</text></a><path d="M346 222H1038" fill="none" stroke="#9b4522" stroke-width="6"/>
+<a href="#topic-4" aria-label="#4 最小反例与较小来源合流理论 · 核心主题"><title>#4 最小反例与较小来源合流理论 · 核心主题</title><circle cx="380" cy="222" r="22" fill="#9b4522" stroke="#9b4522" stroke-width="3"/><text class="stop" x="380" y="228" fill="white">#4</text></a>
+<a href="#topic-28" aria-label="#28 重置语言、联合记录与逃逸代价 · 核心主题"><title>#28 重置语言、联合记录与逃逸代价 · 核心主题</title><circle cx="568" cy="222" r="22" fill="#9b4522" stroke="#9b4522" stroke-width="3"/><text class="stop" x="568" y="228" fill="white">#28</text></a>
+<a href="#topic-27" aria-label="#27 旋转分层与双向同余排斥 · 核心主题"><title>#27 旋转分层与双向同余排斥 · 核心主题</title><circle cx="662" cy="222" r="22" fill="#9b4522" stroke="#9b4522" stroke-width="3"/><text class="stop" x="662" y="228" fill="white">#27</text></a>
+<a href="#topic-50" aria-label="#50 有限圆环容量与有界性的等价归约 · 支撑研究"><title>#50 有限圆环容量与有界性的等价归约 · 支撑研究</title><circle cx="756" cy="222" r="22" fill="white" stroke="#9b4522" stroke-width="3"/><text class="stop" x="756" y="228" fill="#9b4522">#50</text></a>
+<a href="#topic-55" aria-label="#55 首次合流的有限状态生成与最终多项式规律 · 支撑研究"><title>#55 首次合流的有限状态生成与最终多项式规律 · 支撑研究</title><circle cx="850" cy="222" r="22" fill="white" stroke="#9b4522" stroke-width="3"/><text class="stop" x="850" y="228" fill="#9b4522">#55</text></a>
+<a href="#topic-57" aria-label="#57 目标覆盖阈值与最优接缝策略 · 支撑研究"><title>#57 目标覆盖阈值与最优接缝策略 · 支撑研究</title><circle cx="1038" cy="222" r="22" fill="white" stroke="#9b4522" stroke-width="3"/><text class="stop" x="1038" y="228" fill="#9b4522">#57</text></a>
+</g>
+<g data-route="4"><a href="#route-4" aria-label="路线 4 永久避开较小来源的代价"><rect x="16" y="261" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="287" r="17" fill="#7441a1"/><text class="stop" x="43" y="293" fill="white">4</text><text x="72" y="293" font-size="18" font-weight="600" fill="#18243c">永久避开较小来源的代价</text></a><path d="M346 287H850" fill="none" stroke="#7441a1" stroke-width="6"/>
+<a href="#topic-4" aria-label="#4 最小反例与较小来源合流理论 · 核心主题"><title>#4 最小反例与较小来源合流理论 · 核心主题</title><circle cx="380" cy="287" r="22" fill="#7441a1" stroke="#7441a1" stroke-width="3"/><text class="stop" x="380" y="293" fill="white">#4</text></a>
+<a href="#topic-40" aria-label="#40 具有较小来源的目标密度与最小反例筛选 · 核心主题"><title>#40 具有较小来源的目标密度与最小反例筛选 · 核心主题</title><circle cx="568" cy="287" r="22" fill="#7441a1" stroke="#7441a1" stroke-width="3"/><text class="stop" x="568" y="293" fill="white">#40</text></a>
+<a href="#topic-45" aria-label="#45 同步汇合的步数节省与异步首次相遇 · 核心主题"><title>#45 同步汇合的步数节省与异步首次相遇 · 核心主题</title><circle cx="850" cy="287" r="22" fill="#7441a1" stroke="#7441a1" stroke-width="3"/><text class="stop" x="850" y="293" fill="white">#45</text></a>
+</g>
+<g data-route="5"><a href="#route-5" aria-label="路线 5 有限世界与周期闭合"><rect x="16" y="326" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="352" r="17" fill="#ad335c"/><text class="stop" x="43" y="358" fill="white">5</text><text x="72" y="358" font-size="18" font-weight="600" fill="#18243c">有限世界与周期闭合</text></a><path d="M346 352H944" fill="none" stroke="#ad335c" stroke-width="6"/>
+<a href="#topic-49" aria-label="#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题"><title>#49 约瑟夫环与考拉兹的共同相位结构 · 核心主题</title><circle cx="474" cy="352" r="22" fill="#ad335c" stroke="#ad335c" stroke-width="3"/><text class="stop" x="474" y="358" fill="white">#49</text></a>
+<a href="#topic-50" aria-label="#50 有限圆环容量与有界性的等价归约 · 核心主题"><title>#50 有限圆环容量与有界性的等价归约 · 核心主题</title><circle cx="756" cy="352" r="22" fill="#ad335c" stroke="#ad335c" stroke-width="3"/><text class="stop" x="756" y="358" fill="white">#50</text></a>
+<a href="#topic-37" aria-label="#37 周期长度指数与最低高度的条件渐近界 · 核心主题"><title>#37 周期长度指数与最低高度的条件渐近界 · 核心主题</title><circle cx="850" cy="352" r="22" fill="#ad335c" stroke="#ad335c" stroke-width="3"/><text class="stop" x="850" y="358" fill="white">#37</text></a>
+<a href="#topic-35" aria-label="#35 闭路折半相位的旋转包络与整圈平均界 · 核心主题"><title>#35 闭路折半相位的旋转包络与整圈平均界 · 核心主题</title><circle cx="944" cy="352" r="22" fill="#ad335c" stroke="#ad335c" stroke-width="3"/><text class="stop" x="944" y="358" fill="white">#35</text></a>
+</g>
+<g data-route="6"><a href="#route-6" aria-label="路线 6 无理旋转对整数轨道的约束"><rect x="16" y="391" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="417" r="17" fill="#256a86"/><text class="stop" x="43" y="423" fill="white">6</text><text x="72" y="423" font-size="18" font-weight="600" fill="#18243c">无理旋转对整数轨道的约束</text></a><path d="M346 417H756" fill="none" stroke="#256a86" stroke-width="6"/>
+<a href="#topic-25" aria-label="#25 报三座号、重置相位与高度辨识 · 核心主题"><title>#25 报三座号、重置相位与高度辨识 · 核心主题</title><circle cx="568" cy="417" r="22" fill="#256a86" stroke="#256a86" stroke-width="3"/><text class="stop" x="568" y="423" fill="white">#25</text></a>
+<a href="#topic-27" aria-label="#27 旋转分层与双向同余排斥 · 核心主题"><title>#27 旋转分层与双向同余排斥 · 核心主题</title><circle cx="662" cy="417" r="22" fill="#256a86" stroke="#256a86" stroke-width="3"/><text class="stop" x="662" y="423" fill="white">#27</text></a>
+<a href="#topic-46" aria-label="#46 互异轨道上重置字的频数偏差界 · 核心主题"><title>#46 互异轨道上重置字的频数偏差界 · 核心主题</title><circle cx="756" cy="417" r="22" fill="#256a86" stroke="#256a86" stroke-width="3"/><text class="stop" x="756" y="423" fill="white">#46</text></a>
+</g>
+<g data-route="7"><a href="#route-7" aria-label="路线 7 逆向来源的分叉与重叠"><rect x="16" y="456" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="482" r="17" fill="#76541b"/><text class="stop" x="43" y="488" fill="white">7</text><text x="72" y="488" font-size="18" font-weight="600" fill="#18243c">逆向来源的分叉与重叠</text></a><path d="M346 482H568" fill="none" stroke="#76541b" stroke-width="6"/>
+<a href="#topic-4" aria-label="#4 最小反例与较小来源合流理论 · 核心主题"><title>#4 最小反例与较小来源合流理论 · 核心主题</title><circle cx="380" cy="482" r="22" fill="#76541b" stroke="#76541b" stroke-width="3"/><text class="stop" x="380" y="488" fill="white">#4</text></a>
+<a href="#topic-53" aria-label="#53 相同时钟差下较小来源的多重性 · 核心主题"><title>#53 相同时钟差下较小来源的多重性 · 核心主题</title><circle cx="474" cy="482" r="22" fill="#76541b" stroke="#76541b" stroke-width="3"/><text class="stop" x="474" y="488" fill="white">#53</text></a>
+<a href="#topic-54" aria-label="#54 三条逆向分支共用尾段的最少候选数 · 核心主题"><title>#54 三条逆向分支共用尾段的最少候选数 · 核心主题</title><circle cx="568" cy="482" r="22" fill="#76541b" stroke="#76541b" stroke-width="3"/><text class="stop" x="568" y="488" fill="white">#54</text></a>
+</g>
+<g data-route="8"><a href="#route-8" aria-label="路线 8 从有限验证到全称结论"><rect x="16" y="521" width="330" height="52" rx="12" fill="white"/><circle cx="43" cy="547" r="17" fill="#365e42"/><text class="stop" x="43" y="553" fill="white">8</text><text x="72" y="553" font-size="18" font-weight="600" fill="#18243c">从有限验证到全称结论</text></a><path d="M346 547H850" fill="none" stroke="#365e42" stroke-width="6"/>
+<a href="#topic-41" aria-label="#41 全体起点的有限越界集归约与分量计数 · 核心主题"><title>#41 全体起点的有限越界集归约与分量计数 · 核心主题</title><circle cx="662" cy="547" r="22" fill="#365e42" stroke="#365e42" stroke-width="3"/><text class="stop" x="662" y="553" fill="white">#41</text></a>
+<a href="#topic-48" aria-label="#48 连续离层次数与轨道净下降条件 · 核心主题"><title>#48 连续离层次数与轨道净下降条件 · 核心主题</title><circle cx="756" cy="547" r="22" fill="#365e42" stroke="#365e42" stroke-width="3"/><text class="stop" x="756" y="553" fill="white">#48</text></a>
+<a href="#topic-51" aria-label="#51 固定起点的短返回切点与首降时间下界 · 核心主题"><title>#51 固定起点的短返回切点与首降时间下界 · 核心主题</title><circle cx="850" cy="547" r="22" fill="#365e42" stroke="#365e42" stroke-width="3"/><text class="stop" x="850" y="553" fill="white">#51</text></a>
+</g>
+</svg>
