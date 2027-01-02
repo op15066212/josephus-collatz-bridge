@@ -4,15 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>约瑟夫与考拉兹 · 五站演算</title>
-  <link rel="stylesheet" href="bridge.css">
+  <link rel="stylesheet" href="bridge.css?v=frame1">
   <script defer src="bridge.js"></script>
+  <link rel="stylesheet" href="site.css?v=frame1">
 </head>
 <body>
-<main>
+<header class="site-header" id="top">
+  <nav class="site-nav" aria-label="主要导航">
+    <a class="site-brand" href="index.html"><i aria-hidden="true">∑</i>整数轨道研究</a>
+    <div class="site-links">
+      <a data-page="rank" href="index.html#rank">单题榜</a>
+      <a data-page="map" href="map.html">研究地图</a>
+      <a data-page="routes" href="combinations.html">组合排行榜</a>
+      <a data-page="docs" href="documents.html">文档索引</a>
+      <a data-page="experiment" href="experiment.html" aria-current="page">五站演算</a>
+      <a data-page="vision" href="index.html#vision">研究愿景</a>
+    </div>
+    <a class="site-repo" href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
+  </nav>
+</header>
+<main id="lab">
   <header>
-    <p class="eyebrow"><a href="index.html">← 成果总榜</a>　<a href="index.html?view=vision#vision">核心问题与研究愿景</a>　/　五站演算　<a href="documents.html#D00085">D00085</a></p>
-    <h1>约瑟夫与考拉兹</h1>
-    <p>两种递推在哪一步分开？从同一个起点出发，逐轮核对指标与实际涨跌。</p>
+    <div class="page-heading"><h1>五站演算</h1>
+      <p>从同一个起点出发，逐轮比较约瑟夫递推与考拉兹轨道。<a href="documents.html#D00085">D00085</a></p>
+    </div>
+    <div class="panel">
     <form id="experiment">
       <label for="seed">起点</label>
       <input id="seed" inputmode="numeric" required maxlength="12" pattern="[1-9][0-9]{0,11}" value="7" aria-describedby="range">
@@ -21,6 +37,7 @@
     </form>
     <div class="examples">例子：<button type="button">4</button><button type="button">5</button><button type="button">7</button><button type="button">27</button></div>
     <noscript>演算需要 JavaScript。<a href="README.md">阅读纸笔示例</a></noscript>
+    </div>
   </header>
   <nav aria-label="五个检查站">
     <a href="#parity">01 奇偶</a><a href="#ledger">02 分歧</a><a href="#block">03 分块</a>
@@ -61,7 +78,7 @@
     <p class="reading" id="first"></p>
     <p>所有大于 1 的正整数都能严格下降一次，等价于所有正整数都到达 1。这个全称命题仍未证明。</p>
   </section>
-  <footer><a href="index.html">成果总榜</a><a href="SyracuseLedger.lean">Lean 块证明</a><a href="docs/ResetRotation.md">指标推导</a><a href="RESEARCH.md">研究索引</a><a href="#seed">回到起点 ↑</a></footer>
+  <footer><a href="index.html">单题榜</a><a href="SyracuseLedger.lean">Lean 块证明</a><a href="docs/ResetRotation.md">指标推导</a><a href="RESEARCH.md">研究索引</a><a href="#seed">回到起点 ↑</a></footer>
 </main>
 </body>
 </html>

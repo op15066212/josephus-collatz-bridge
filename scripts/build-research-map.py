@@ -34,11 +34,19 @@ def render():
            '<rect width="1100" height="592" rx="24" fill="#f7f9ff"/>',
            '<text x="30" y="44" font-size="23" font-weight="700" fill="#172a48">研究地图</text>',
            '<text x="1064" y="43" text-anchor="end" font-size="17" fill="#425575">● 核心主题　○ 支撑研究　┊ 同一主题跨路线出现</text>']
-    tracks, stops = [], {}
+    tracks, stops, compact = [], {}, []
     for i, (key, route) in enumerate(routes.items()):
         color, y = colors[i], 92 + i*65
         if set(map(str, positions[i])) != set(route["core"] + route["support"]):
             raise ValueError(f"Update the map layout for route {key}")
+        compact.append(f'<section data-route="{key}"><h3><a href="#route-{key}">'
+                       f'{key}　{escape(route["title"])}</a></h3>')
+        for role, label in (("core", "核心"), ("support", "支撑")):
+            if route[role]:
+                links = "".join(f'<a href="#topic-{n}" aria-label="#{n} {escape(names[n])}">#{n}</a>'
+                                for n in route[role])
+                compact.append(f'<div><span>{label}</span>{links}</div>')
+        compact.append('</section>')
         xs = [380 + 94*c for c in cols[i]]
         tracks.append(f'<g data-route="{key}"><a href="#route-{key}" aria-label="路线 {key} {route["title"]}">'
                       f'<rect x="16" y="{y-26}" width="330" height="52" rx="12" fill="white"/>'
@@ -65,6 +73,7 @@ def render():
     drawing = '\n'.join(svg) + '\n'
     data = json.dumps(dict(names=names, routes=routes), ensure_ascii=False).replace('<', r'\u003c')
     page = (ROOT / 'scripts/map-template.html').read_text('utf8').replace('<!--network-->', drawing).replace('<!--data-->', data)
+    page = page.replace('<!--compact-->', '\n'.join(compact))
     return {'assets/research-map.svg': drawing, 'map.html': page}
 
 

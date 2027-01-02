@@ -237,7 +237,7 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 ### 总榜评分与筛选复核
 
-修改组合表或题名后运行 `python -B scripts/build-research-map.py --write` 同步网页与仓库地图。
+全站导航由 `scripts/build-site-nav.py` 统一维护。修改导航后先运行 `python -B scripts/build-site-nav.py --write`，再重建地图。修改组合表或题名后运行 `python -B scripts/build-research-map.py --write` 同步网页与仓库地图。
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 

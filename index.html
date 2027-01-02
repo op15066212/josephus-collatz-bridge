@@ -5,25 +5,38 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>数学成果总榜 · 约瑟夫与考拉兹</title>
   <meta name="description" content="一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？ 研究愿景 · 我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。">
-  <link rel="stylesheet" href="ranking.css?v=routes2">
-  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="ranking.css?v=frame1">
+  <link rel="stylesheet" href="reader.css?v=frame1">
   <script defer src="reading-list.js?v=93cee0cacd119577"></script>
-  <script defer src="reader.js?v=5782e92f449bd0d1" data-body="reading-body.js?v=d98f8dbe30acdcdc"></script>
+  <script defer src="reader.js?v=7968eb2612f48f14" data-body="reading-body.js?v=1063a476d60c44e6"></script>
   <script defer src="ranking.js?v=routes2"></script>
+  <link rel="stylesheet" href="site.css?v=frame1">
 </head>
 <body>
-<header id="top"><nav aria-label="主要导航">
-  <a class="brand" href="./"><i aria-hidden="true">∑</i> 整数轨道研究</a>
-  <a href="#rank" aria-current="page">单题榜</a><a href="map.html">研究地图</a>　<a href="combinations.html">组合排行榜</a><a href="documents.html">文档索引</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/RESEARCH.md" title="按问题查找研究">D00008 · 专题索引 ↗</a><a href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
-</nav></header>
+<header class="site-header" id="top">
+  <nav class="site-nav" aria-label="主要导航">
+    <a class="site-brand" href="index.html"><i aria-hidden="true">∑</i>整数轨道研究</a>
+    <div class="site-links">
+      <a data-page="rank" href="#rank" aria-current="page">单题榜</a>
+      <a data-page="map" href="map.html">研究地图</a>
+      <a data-page="routes" href="combinations.html">组合排行榜</a>
+      <a data-page="docs" href="documents.html">文档索引</a>
+      <a data-page="experiment" href="experiment.html">五站演算</a>
+      <a data-page="vision" href="#vision">研究愿景</a>
+    </div>
+    <a class="site-repo" href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
+  </nav>
+</header>
 <main>
-  <div class="hero" id="vision">
-    <div><div class="eyebrow">约瑟夫问题　×　考拉兹猜想　<a href="documents.html#D00003">D00003</a></div>
-      <h1>核心研究 · 开放问题</h1>
+  <div id="vision">
+    <div class="page-heading"><h1>研究愿景</h1><p>约瑟夫问题与考拉兹猜想 · <a href="assets/survivor-route.svg">生存路线图</a> · <a href="documents.html#D00003">D00003</a></p></div>
+    <div class="vision-grid">
+    <div class="vision-copy">
+      <h2>核心研究 · 开放问题</h2>
       <p><strong>一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？</strong></p>
-      <div class="eyebrow">研究愿景</div>
-      <p><strong>我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。</strong></p>
-      <div class="eyebrow">研究追问</div>
+
+      <p>我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。</p>
+      <h2>研究追问</h2>
       <p><strong>简单规则如何产生复杂世界，而复杂世界又为什么无法任意逃离自身的结构。</strong></p>
       <section id="mainline" aria-labelledby="mainline-title">
         <h2 id="mainline-title">当前主线的问题</h2>
@@ -32,19 +45,6 @@
         <p><strong>一个世界为了永远逃离自身已经形成的结构，可能必须不断增加某种代价；而它自身的生成规则，又限制了它能够承担的代价。</strong></p>
         <p>取到不了 1 的最小正整数。若轨道重复，须另查非平凡周期。若从不重复，轨道必定无界，此时才使用联合记录下界。</p>
         <p>假设存在永久幸存者，它必须满足的这些必要条件，能否同时成立？</p>
-        <div class="capacity-map">
-          <p>假设存在永久幸存者<br>↓<br>必须避免已知结构</p>
-          <div class="paths">
-            <p><a href="#D00090">#4 最小反例与较小来源合流理论</a><br>必须避开与较小来源合流的轨道</p>
-            <p><a href="#D00114">#28 重置语言、联合记录与逃逸代价</a><br>必须产生足够多的不同记录</p>
-          </div>
-          <p>↓<br><a href="#D00135">#49 约瑟夫环与考拉兹的共同相位结构</a><br>将两种要求放到同一结构中</p>
-          <p><strong>可用的结构容量够不够容纳必须产生的信息复杂度？</strong></p>
-          <div class="paths">
-            <p><strong>不够</strong> → 产生矛盾<br>排除一类轨道</p>
-            <p><strong>两界尚未冲突</strong><br>继续检验同一起点能否实现</p>
-          </div>
-        </div>
         <p><strong>为了逃离而必须保留的可能性，是否超过了为了逃离而实际能够保留的可能性？</strong></p>
         <p>永久逃离的容量矛盾仍待证明。对同一条假设无界的最小反例轨道，固定尾部和长度 n，比较同一种联合记录的需求下界与容量上界。容量足够时，还要检验同一个正整数起点能否实现所有长度。最终进入非平凡周期的情形另查。</p>
         <p class="eyebrow">认识 · #49 + #39 + #28</p>
@@ -55,7 +55,8 @@
         <p>一个世界为了创造不同的未来，至少需要产生多少差异？</p>
         <p>一个观察者为了辨认这些不同的未来，至少需要保留多少差异？</p>
         <p><strong>世界能够创造的差异，与我们为了理解它而不能遗忘的差异，究竟是不是同一种结构的两种表现？</strong></p>
-        <p>第三条路线研究存在 · #4 + #27 + #28。每个局部都可以成立的世界，为什么可能无法整体存在？</p>
+        <p class="eyebrow">存在 · #4 + #27 + #28</p>
+        <p><strong>每个局部都可以成立的世界，为什么可能无法整体存在？</strong></p>
         <p><a href="#D00008">阅读 AWM 六问与三个猜想 · 命运、逃离与最小充分结构</a></p>
 
       </section>
@@ -77,32 +78,33 @@
       <p>我们用约瑟夫环和考拉兹轨道检验这个问题。逃离可能意味着进入未知的循环，也可能意味着永不重复。代价是什么、是否必然增长，仍待回答。</p>
       <p>已有成果用来检验这些可能性。从核心问题引出的推论须逐项证明，并注明成立条件。</p>
       <p><a href="#D00090">汇入起点与峰值重数</a> · <a href="#D00114">联合记录下界</a> · <a href="#D00135">排名与覆盖率</a></p>
-      <h2>数学成果总榜</h2>
-      <p>7 个研究方向，<b>57</b> 个主题。按双域协同 2.0 评估。三问合计 60 分，AWM 七项证据占 40 分。</p>
-      <p class="note">考拉兹和强哥德巴赫猜想仍未解决。原创榜暂空，文献待核与已知结论分列。</p>
+
     </div>
     <div class="route-media">
       <figure>
         <a href="assets/survivor-route.svg"><img src="assets/survivor-route.svg" width="880" height="1550" alt="从最小反例分出周期与无界两支，仅在无界分支比较合流限制和联合记录下界。"></a>
         <figcaption><a href="assets/survivor-route.svg">放大路线图</a> · <a href="assets/survivor-route.png">PNG</a></figcaption>
       </figure>
-    <a class="diagram" href="experiment.html"><svg viewBox="0 0 300 132" role="img" aria-label="从 7 出发，峰值 52，第 11 步首次降至 5，第 16 步到 1">
-      <path d="M12 21H284M12 57H284M12 94H284" stroke="currentColor" stroke-dasharray="2 5" opacity=".32"/>
-      <polyline points="12,93.8 29,69.8 46,87.4 63,50.6 80,77.8 97,21.8 114,63.4 131,84.2 148,41.0 165,73.0 182,89.0 199,97.0 216,79.4 233,92.2 250,98.6 267,101.8 284,103.4" fill="none" stroke="currentColor" stroke-width="2.1"/>
-      <circle cx="12" cy="93.8" r="4" fill="#bb4e24"/><circle cx="29" cy="69.8" r="2.25" fill="currentColor"/><circle cx="46" cy="87.4" r="2.25" fill="currentColor"/><circle cx="63" cy="50.6" r="2.25" fill="currentColor"/><circle cx="80" cy="77.8" r="2.25" fill="currentColor"/><circle cx="97" cy="21.8" r="4" fill="#bb4e24"/><circle cx="114" cy="63.4" r="2.25" fill="currentColor"/><circle cx="131" cy="84.2" r="2.25" fill="currentColor"/><circle cx="148" cy="41.0" r="2.25" fill="currentColor"/><circle cx="165" cy="73.0" r="2.25" fill="currentColor"/><circle cx="182" cy="89.0" r="2.25" fill="currentColor"/><circle cx="199" cy="97.0" r="4" fill="#bb4e24"/><circle cx="216" cy="79.4" r="2.25" fill="currentColor"/><circle cx="233" cy="92.2" r="2.25" fill="currentColor"/><circle cx="250" cy="98.6" r="2.25" fill="currentColor"/><circle cx="267" cy="101.8" r="2.25" fill="currentColor"/><circle cx="284" cy="103.4" r="4" fill="#bb4e24"/>
-      <g fill="currentColor" font-size="12" text-anchor="middle"><text x="12" y="117">7</text><text x="97" y="12">52</text><text x="199" y="121">5 · 首降</text><text x="284" y="124">1</text></g></svg><span>跟着 7 走到 1　→</span></a>
+    </div>
     </div>
   </div>
-  <h2>单题排行榜</h2>
-  <p><a href="map.html">研究地图</a> · <a href="combinations.html">组合排行榜 · 八条研究路线 →</a></p>
-  <div class="bulletin" role="group" aria-label="近期更新"><strong>近期更新</strong><a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a><a href="#topic-39">#39 观察、记忆、预测与最小充分结构</a><a href="#topic-28">#28 重置语言、联合记录与逃逸代价</a><a href="#topic-41">#41 全体起点的有限越界集归约与分量计数</a><a href="#topic-46">#46 互异轨道上重置字的频数偏差界</a><a href="#topic-45">#45 同步汇合的步数节省与异步首次相遇</a></div>
+  <section id="rank" aria-label="成果排名">
+    <div class="page-heading">
+      <h1>单题榜</h1>
+      <p>57 个主题，142 条登记，含 4 条待证。前十按研究价值排序，其余按加权分排序。</p>
+    </div>
+    <div class="rank-tools">
   <details class="rules" id="rules"><summary>怎样排名？</summary>
     <p>前十名综合考虑数学深度、对核心问题的推进、后续研究潜力和跨领域复用价值。第 11 名起，其余主题按加权分降序排列。</p>
     <p>生存 21 分，认识 19 分，存在 20 分。七项证据依次占 5、9.2、5.8、3.8、6.2、6、4 分。每项按 0 到 4 档折算。权重由本榜选定。</p><p>逐项减半或增加一半，共 20 次。按加权分比较，56 对相邻主题有 45 对至少换序一次。分差很小时，请对照名次范围和证据。</p>
     <p>旧层级只供筛选。已有结果、形式化核验和新意待核的命题不入原创榜。<a href="#D00718">逐项比较与反例</a> · <a href="#D00007">文献原文</a></p>
+    <p>考拉兹和强哥德巴赫猜想仍未解决。原创榜暂空，文献待核与已知结论分列。</p>
+    <p>输入文档号（如 D00078）按回车读原文，输入 #45 查主题，输入“第24名”查名次。筛选数字表示保留其他条件时的匹配数。</p>
   </details>
-  <section id="rank" aria-label="成果排名">
-    <div class="filters" hidden>
+      <a href="#D00138">主题目录</a>
+      <a href="#D00718">评分依据</a>
+    </div>
+    <div class="filters panel" hidden>
       <div class="tiers" role="group" aria-label="筛选研究层级">
         <button type="button" data-level="0" aria-pressed="true">全部 <b>57</b></button>
         <button type="button" data-level="5" aria-pressed="false">五 · 重大突破 <b>0</b></button>
@@ -112,22 +114,17 @@
         <button type="button" data-level="1" aria-pressed="false">一 · 学习 <b>4</b></button>
       </div>
       <div class="controls">
-        <div class="search-field"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg><input id="query" type="search" aria-label="按固定编号、标题、别名或证明文件名搜索" placeholder="搜 D00078、#45 或最大倍率"></div>
+        <div class="search-field"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg><input id="query" type="search" aria-label="按固定编号、标题、别名或证明文件名搜索" placeholder="搜题名、#45 或 D00078"></div>
         <select id="direction" aria-label="研究方向"><option value="">全部方向</option><option value="约瑟夫递推与获胜">约瑟夫递推与获胜 · 4</option><option value="奇偶编码与分块">奇偶编码与分块 · 10</option><option value="重置、旋转与高度">重置、旋转与高度 · 9</option><option value="周期与闭路排除">周期与闭路排除 · 8</option><option value="下降与停时">下降与停时 · 10</option><option value="来源、汇合与最小反例">来源、汇合与最小反例 · 9</option><option value="计数工具与外部复核">计数工具与外部复核 · 7</option></select>
         <select id="kind" aria-label="成果类型"><option value="">全部类型</option><option>数学命题</option><option>新工具</option><option>新方法</option><option>方法</option><option>工具</option><option>应用</option><option>复核</option><option>基础</option></select>
         <button id="recent" aria-pressed="false">近期更新 · 17</button><button id="reset"><svg aria-hidden="true" class="control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M14.384 4.57a.752.752 0 0 0 1.061 0 .752.752 0 0 0 0-1.061l-.884-.884.883-.884A.75.75 0 0 0 14.384.68l-.884.884-.884-.884a.75.75 0 0 0-1.06 1.061l.883.884-.883.884a.75.75 0 0 0 1.06 1.061l.884-.884.884.884ZM.75 3a.75.75 0 0 0 0 1.5H9A.75.75 0 0 0 9 3H.75ZM3 7.75A.75.75 0 0 1 3.75 7h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 3 7.75Zm3 4a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"/></svg>重置</button>
         <output id="count" aria-live="polite">57 / 57 项</output>
       </div>
     </div>
-    <p class="lookup-note">输入文档号（如 D00078）按回车读原文。按固定编号查主题（如 #45），按名次搜「第24名」。数字表示只切换该项、保留其他条件后可见的主题数。近期更新是其中一部分，不另计。</p>
-<p class="lookup-note"><strong>单题榜</strong>　前十名按研究价值综合排序，分数和权重试验名次供参考。　展开主题，比较它对生存、认识、存在的贡献，再看证据与局限。57 个主题，142 条登记，含 4 条待证。<a href="#D00718">查评分、文献与未入原创榜原因</a></p>
-<p><a href="#D00138">按主题阅读：57 篇文章与逐项成果</a></p>
     <div id="document-result" role="status" hidden><span></span><a></a></div>
-    <p class="lookup-note">本轮补录　<a href="#topic-55">#55 首次合流的有限状态生成与最终多项式规律</a> · <a href="#topic-56">#56 生存词增长常数与零密度定理</a> · <a href="#topic-57">#57 目标覆盖阈值与最优接缝策略</a> · <a href="#topic-39">#39 观察、记忆、预测与最小充分结构</a></p>
-    <p class="lookup-note">相关证明与复算　<a href="#D00114">#28 重置语言、联合记录与逃逸代价</a>（A6 逐时纸带代价） · <a href="#D00135">#49 约瑟夫环与考拉兹的共同相位结构</a>（两类排名） · <a href="#D00126">#40 具有较小来源的目标密度与最小反例筛选</a>（五筛交集） · <a href="#D00827">#54 三条逆向分支共用尾段的最少候选数</a>（连续低位界）</p>
     <p id="empty" hidden></p>
     <article id="topic-28" data-score="94.80" data-core="4/4/4" data-axes="3/4/3/3/3/4/4" data-tier="4" data-kind="数学命题" data-direction="重置、旋转与高度" data-new>
-      <details open>
+      <details>
         <summary><span class="position" aria-label="第1名">第1名</span>
           <span class="entry"><span class="meta"><span class="topic-id">主题 #28</span><span class="level">四层 · 研究候选</span><span>数学命题 / 符号复杂度</span><em>更新</em></span>
           <strong>重置语言、联合记录与逃逸代价</strong></span><span class="score" aria-label="加权总分 94.80">94.80</span><span class="sign" aria-hidden="true"></span></summary>
@@ -1037,6 +1034,6 @@
   <div class="prose"></div>
   <a href="#rank">← 返回成果总榜</a>
 </section>
-<footer><a href="#top">回到榜首 ↑</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/REFERENCES.md" title="参考资料与核验范围">D00007 · 来源与假设 ↗</a></footer>
+<footer><a href="#top">返回顶部 ↑</a><a href="#D00008">专题索引</a><a href="experiment.html">五站演算</a><a href="https://github.com/op15066212/josephus-collatz-bridge/blob/main/REFERENCES.md" title="参考资料与核验范围">D00007 · 来源与假设 ↗</a></footer>
 </body>
 </html>

@@ -1,59 +1,13 @@
-/* Static HTML remains readable without scripting. */
-:root {
-  color-scheme: light dark;
-  --paper:#f5f7fb; --surface:white; --ink:#18243c; --muted:#53617a; --line:#d9e1ec;
-  --brand:#334bc0; --tint:#edf1ff; --accent:#a44117; --warm:#ffefe3;
-  --green:#11614e; --mint:#e1f6ee; --grid:#d9e2f8; --plot:#bb4e24;
-  --shadow:0 3px 12px rgb(24 44 86 / .035); --radius:18px;
-  --num:ui-monospace,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark) {
-  :root {
-    --paper:#101522; --surface:#191f31; --ink:#eff2ff; --muted:#b6c2db; --line:#333e58;
-    --brand:#adbeff; --tint:#253154; --accent:#ffba94; --warm:#412a26;
-    --green:#89e7c6; --mint:#163d39; --grid:#334269; --plot:#ffad83;
-  }
-}
-* { box-sizing:border-box }
-body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.65 system-ui,'Microsoft YaHei',sans-serif; overflow-wrap:anywhere }
-main [hidden] { display:none }
-a { color:var(--brand); text-decoration:none; text-underline-offset:.25em }
-a:hover { text-decoration:underline }
-:focus-visible { outline:3px solid var(--brand); outline-offset:4px }
-header { background:var(--surface); border-bottom:1px solid var(--line) }
-nav,main,footer { width:min(72rem,92%); margin-inline:auto }
-nav,footer,.meta,.refs,.breakdown,.controls,.bulletin { display:flex; flex-wrap:wrap; align-items:center }
-nav,footer { gap:.25rem clamp(1rem,3vw,2.25rem); font-size:.94rem; font-weight:600; padding-block:.65rem }
-nav a,footer a { color:var(--muted); padding-block:.55rem }
-.brand { margin-right:auto; color:var(--ink); display:flex; gap:.65rem; align-items:center; font-size:1.06rem }
-.brand i { font:600 1.35rem/1.55 Georgia,serif; border-radius:11px; text-align:center; width:2.1rem; color:var(--surface); background:var(--brand) }
-[aria-current] { color:var(--brand) }
-.hero { display:grid; grid-template-columns:1fr minmax(16rem,30%); align-items:center; gap:2rem; padding-block:clamp(1.6rem,4vw,3rem) 1.4rem }
+footer { width:min(72rem,92%); margin-inline:auto }
+footer,.meta,.refs,.breakdown,.controls { display:flex; flex-wrap:wrap; align-items:center }
+footer { gap:.25rem clamp(1rem,3vw,2.25rem); font-size:.94rem; font-weight:600; padding-block:.65rem }
+footer a { color:var(--muted); padding-block:.55rem }
 .eyebrow { color:var(--brand); font-size:.86rem; font-weight:700; letter-spacing:.11em }
-h1 { font-size:clamp(2rem,4vw,3.4rem); line-height:1.2; margin:.45rem 0 .8rem; letter-spacing:-.025em }
 p { margin:.45rem 0 }
-.hero b { color:var(--brand); font:700 1.18em var(--num) }
-.note { color:var(--muted); font-size:.9rem }
-.capacity-map { padding:.8rem; border:1px solid var(--line); border-radius:var(--radius); text-align:center; background:var(--tint) }
-.capacity-map .paths { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem }
-.capacity-map .paths p { padding:.65rem .4rem; border-radius:.7rem; background:var(--surface) }
-.capacity-map a { font-weight:700; text-decoration:underline }
 .route-media { display:grid; gap:1rem; min-width:0; align-self:start }
 .route-media figure { margin:0; text-align:center }
 .route-media img { display:block; width:100%; max-width:458px; height:auto; margin:0 auto .4rem; border-radius:12px; border:1px solid var(--line) }
 #mainline { scroll-margin-top:5rem }
-@media (max-width:30rem) { .capacity-map .paths { grid-template-columns:1fr } }
-.diagram { border:1px solid var(--grid); border-radius:var(--radius); background-color:var(--tint); background-image:radial-gradient(var(--grid) 1px,transparent 1px); background-size:14px 14px; padding:.85rem 1rem .65rem; text-align:right; font-size:.8rem; font-weight:650 }
-.diagram svg { display:block; width:100%; height:8rem; overflow:visible }
-.bulletin { gap:.5rem 1.15rem; font-size:.9rem; padding:.8rem 1.1rem; border:1px solid var(--line); border-radius:14px; background:var(--surface) }
-.bulletin strong { color:var(--accent) }
-.rules { color:var(--muted); font-size:.9rem; margin:.65rem 0 1rem }
-.rules summary { width:fit-content; padding:.35rem 0; color:var(--brand); font-weight:600 }
-.rules ol { padding-left:1.5rem }
-button,select,input { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:.55rem .9rem; min-height:2.8rem; font:inherit; min-width:0 }
-button,select,summary { cursor:pointer }
-input::placeholder { color:var(--muted); opacity:1 }
-button:hover,select:hover,input:hover { border-color:var(--brand) }
 button[aria-pressed=true] { color:var(--surface); background:var(--brand); border-color:var(--brand) }
 .filters { font-size:.92rem; margin-bottom:1.15rem }
 .tiers { display:flex; flex-wrap:wrap; gap:.4rem }
@@ -102,8 +56,6 @@ em { color:var(--accent); background:var(--warm) }
 .topic-link-group b { color:var(--ink); font-size:.81rem; font-weight:600 }
 footer { padding:1.5rem 0 3rem; justify-content:space-between }
 @media (max-width:52rem) {
-  .hero { grid-template-columns:1fr; gap:.6rem }
-  .diagram { display:none }
   .tiers { display:grid; grid-template-columns:repeat(3,1fr) }
   .tiers button { padding-inline:.3rem; white-space:normal; gap:.25rem }
   .body { padding:0 1.25rem 1rem }
@@ -115,18 +67,10 @@ footer { padding:1.5rem 0 3rem; justify-content:space-between }
   .position { border-radius:10px }
 }
 @media (max-width:39rem) {
-  nav { gap:0 .6rem; font-size:.83rem; justify-content:space-between; padding-block:.15rem }
-  nav .brand { display:none }
-  .hero { padding:1rem 0 .45rem }
-  .hero h1 { margin:.2rem 0 .45rem }
-  .hero p { font-size:.86rem; margin:.2rem 0 }
-  .hero .note { font-size:.8rem }
-  .bulletin { display:grid; grid-template-columns:repeat(2,1fr); gap:0 .5rem; font-size:.8rem; padding:.28rem .7rem }
-  .bulletin a { padding-block:.24rem }
-  .bulletin strong { display:none }
   .rules { margin:.15rem 0 .45rem }
   .filters { font-size:.85rem; margin-bottom:.65rem }
   .tiers { grid-template-columns:repeat(2,1fr); gap:.3rem }
+  .meta em { display:none }
   .tiers button { min-height:2.5rem; padding-block:.3rem }
   .controls { margin-top:.5rem; gap:.35rem }
   .controls button { min-height:2.5rem; padding-block:.3rem }
@@ -181,7 +125,7 @@ SOFTWARE.
 .awm li b { color: var(--brand); font-variant-numeric: tabular-nums }
 article .score { white-space: nowrap; font-size: clamp(1rem,2.4vw,1.28rem) }
 
-#combinations { padding-block:1rem 3rem }
+
 #combinations table { width:100%; border-spacing:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; text-align:left }
 #combinations th,#combinations td { padding:1rem; vertical-align:top }
 #combinations thead { color:var(--brand); background:var(--tint) }
@@ -198,6 +142,26 @@ article .score { white-space: nowrap; font-size: clamp(1rem,2.4vw,1.28rem) }
   #combinations tbody,#combinations table { display:block }
   #combinations tbody tr { display:grid; grid-template-columns:2.5rem 1fr; padding:.85rem .6rem }
   #combinations tbody tr+tr { border-top:1px solid var(--line) }
-  #combinations tbody tr > * { width:auto; border:none; padding:.25rem }
+  #combinations tbody tr > *, #combinations td.members { width:auto; border:none; padding:.25rem }
   #combinations tbody tr > :nth-child(n+3) { grid-column:2 }
+}
+
+/* The existing #vision and #mainline links open their own reading view. */
+#vision:not(:target):not(:has(:target)), #vision:target + #rank, #vision:has(:target) + #rank { display:none }
+#vision,#rank { scroll-margin-top:14rem }
+.vision-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(18rem,34%); gap:clamp(1rem,4vw,3.2rem) }
+.vision-copy { max-width:44rem; line-height:1.9 }
+.vision-copy h2 { font-size:1.3rem; line-height:1.5; margin:1.6rem 0 .65rem }
+.vision-copy>h2:first-child { margin-top:0 }
+.vision-copy p { margin:.7rem 0 }
+.vision-copy .eyebrow { margin:1.45rem 0 .15rem }
+#conjecture { border-left:3px solid var(--brand); padding:0 1.2rem }
+#rank .page-heading { margin-bottom:.45rem }
+.rank-tools { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem; align-items:baseline; font-size:.91rem; margin:0 0 1rem }
+.rank-tools .rules { margin:0 }
+.rank-tools .rules[open] { flex-basis:100%; max-width:48rem }
+.rank-tools a { font-weight:600 }
+@media(max-width:50rem) {
+  .vision-grid { grid-template-columns:minmax(0,1fr) }
+  .route-media { margin-top:.5rem }
 }

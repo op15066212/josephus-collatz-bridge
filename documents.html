@@ -1,11 +1,43 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公开文档索引</title><style>
-body{margin:0 auto;width:min(94%,68rem);background:#f5f7fb;color:#192941;font:16px/1.6 system-ui,sans-serif}a{color:#2548af;text-underline-offset:.2em}nav,form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.7em}nav{justify-content:space-between;margin:1.6em 0}h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:.3em 0}p,small,output{color:#465a73}input,button,select{font:inherit;border:1px solid #8797b0;border-radius:.5em;padding:.6em;color:inherit;background:white;min-width:0}input{flex:1 1 16rem}button{cursor:pointer}form{margin:1em 0}section{overflow:auto;background:white;border-radius:.8em;margin-bottom:2em}table{width:100%;border-collapse:collapse;text-align:left}caption{text-align:left;padding:.8em;font-weight:650}td,th{border-top:1px solid #e1e6f0;padding:.85em .7em}th{background:#ebeff8}td:first-child{font:600 .92em monospace;white-space:nowrap}td:nth-child(2){overflow-wrap:anywhere}small{display:block;font-size:.81em;margin-top:.25em}tr:target{background:#fff3ce}:focus-visible{outline:3px solid #264abe;outline-offset:2px}@media(max-width:38rem){td,th{padding:.72em .44em}td:last-child{font-size:.82rem;width:4em}label{width:100%}}
-</style></head><body><main><nav><a href="index.html">← 单题榜</a>　<a href="map.html">研究地图</a>　<a href="combinations.html">组合排行榜</a>　<a href="index.html?view=vision#vision">核心问题与研究愿景</a><span>文档 D00002</span></nav>
-<h1>公开文档索引</h1><p>每个编号只对应一个正式名称。点编号可定位，点名称打开原件。#45 是主题，D00034 是其中一篇文档。</p>
-<form role="search" hidden><label for="q">查文档</label><input id="q" type="search" placeholder="编号、正式名称或文件名" autocomplete="off"><button type="reset">清空</button><output aria-live="polite"></output></form>
-<section aria-label="文档目录" tabindex="0"><table><caption>共 151 份 · 按固定编号排列</caption><thead><tr><th scope="col">编号</th><th scope="col">正式名称与路径</th><th scope="col">来源</th></tr></thead><tbody>
+#library form:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-bottom:1rem}
+#library input {flex:1 1 16rem}
+#library output,#library small {color:var(--muted)}
+#library section {overflow:auto;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+#library table {width:100%;border-collapse:collapse;text-align:left}
+#library caption {text-align:left;padding:.85rem;font-weight:650}
+#library td,#library th {border-top:1px solid var(--line);padding:.85rem .7rem}
+#library th {background:var(--tint)}
+#library td:first-child {font:600 .92rem var(--num);white-space:nowrap}
+#library small {display:block;font-size:.83rem;margin-top:.25rem}
+#library tr:target {background:var(--warm)}
+@media(max-width:38rem) {
+  #library td,#library th {padding:.65rem .4rem}
+  #library td:last-child {font-size:.82rem;width:4em}
+  #library label,#library input {width:100%}
+}
+</style>
+  <link rel="stylesheet" href="site.css?v=frame1">
+</head><body>
+<header class="site-header" id="top">
+  <nav class="site-nav" aria-label="主要导航">
+    <a class="site-brand" href="index.html"><i aria-hidden="true">∑</i>整数轨道研究</a>
+    <div class="site-links">
+      <a data-page="rank" href="index.html#rank">单题榜</a>
+      <a data-page="map" href="map.html">研究地图</a>
+      <a data-page="routes" href="combinations.html">组合排行榜</a>
+      <a data-page="docs" href="documents.html" aria-current="page">文档索引</a>
+      <a data-page="experiment" href="experiment.html">五站演算</a>
+      <a data-page="vision" href="index.html#vision">研究愿景</a>
+    </div>
+    <a class="site-repo" href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
+  </nav>
+</header>
+<main id="library">
+<div class="page-heading"><h1>文档索引</h1><p>按编号、名称或文件名查找。点击标题读原文，点击编号定位。<a href="index.html#D00008">按专题浏览 →</a></p></div>
+<form class="panel" role="search" hidden><label for="q">查文档</label><input id="q" type="search" placeholder="编号、正式名称或文件名" autocomplete="off"><button type="reset">清空</button><output aria-live="polite"></output></form>
+<section aria-label="文档目录" tabindex="0"><table><caption>共 151 份 · 按固定编号排列 · D00002</caption><thead><tr><th scope="col">编号</th><th scope="col">正式名称与路径</th><th scope="col">来源</th></tr></thead><tbody>
 <tr id="D00001"><td><a href="#D00001">D00001</a></td><td><a href="index.html#D00001">约瑟夫环与考拉兹轨道</a><small>README.md</small></td><td>公开研究</td></tr>
 <tr id="D00002"><td><a href="#D00002">D00002</a></td><td><a href="documents.html">公开文档索引</a><small>documents.html</small></td><td>公开研究</td></tr>
 <tr id="D00003"><td><a href="#D00003">D00003</a></td><td><a href="index.html">数学成果总榜 · 约瑟夫与考拉兹</a><small>index.html</small></td><td>公开研究</td></tr>

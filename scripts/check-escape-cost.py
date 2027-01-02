@@ -1439,6 +1439,21 @@ def check_joint():
             counts = [sum(len({w[:j] for w in group}) for group in words.values())
                       for j in range(n+1)]
             assert counts == list(range(n+1, 2*n+2))
+            # 取等时有且仅有一个首位歧义字，核对三格查表的误差并集。
+            tables = {b: {v[0] for v in group} for b, group in words.items()}
+            assert sorted(map(len, tables.values())) == [1]*n+[2]
+            bad = next(b for b, values in tables.items() if len(values) == 2)
+            prefixes = [tuple((i+j*2*p) % (2*q) >= 2*q-2*p for j in range(n))
+                        for i in range(2*q)]
+            errors = 0
+            for i in range(2*q):
+                indices = [(i+j*2*p) % (2*q) for j in range(3)]
+                predicted = tuple(min(tables[prefixes[z]]) for z in indices)
+                actual = tuple(z >= q for z in indices)
+                if predicted != actual:
+                    errors += 1
+                    assert any(prefixes[z] == bad for z in indices)
+            assert errors <= 3*prefixes.count(bad)
     for x in (27, 6171, 276199, 837799):
         inputs, runs = [], []
         while x not in inputs:

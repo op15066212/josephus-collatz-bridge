@@ -151,6 +151,11 @@ try {
     if (await frame.locator('#document-result').count()) {
       const vision = '我现在认为，最值得我们创造的数学，是一套能够解释不同世界为什么能够逃离、为什么不能逃离，以及逃离必须牺牲什么的理论。';
       const question = '一个由极其简单的规则产生的世界，如果想永远逃离已经认识的结构，它究竟需要付出什么代价？';
+      assert.ok(await frame.locator('#vision').isHidden());
+      assert.ok(await frame.locator('#rank').isVisible());
+      await frame.locator('.site-links [data-page="vision"]').click();
+      await frame.locator('#vision').waitFor();
+      assert.ok(await frame.locator('#rank').isHidden());
       const hero = await frame.locator('#vision').innerText();
       assert.ok(hero.includes(question) && hero.includes('研究愿景') && hero.includes(vision));
       const conjecture = frame.locator('#vision #conjecture');
@@ -198,9 +203,33 @@ try {
       const combo = await browser.newPage();
       await combo.goto(await frame.locator('nav a[href="combinations.html"]').first().evaluate(a => a.href));
       const routes = combo.locator('#combinations tbody tr');
+      const nav = '.site-nav a';
+      const expected = await frame.locator(nav).allTextContents();
+      assert.deepEqual(expected.slice(1, 7), ['单题榜','研究地图','组合排行榜','文档索引','五站演算','研究愿景']);
+      const probe = await browser.newPage();
+      for (const [key, path] of Object.entries({
+        rank:'index.html#rank', map:'map.html', routes:'combinations.html',
+        docs:'documents.html', experiment:'experiment.html', vision:'index.html?view=vision#vision',
+      })) {
+        await probe.goto(new URL(path, combo.url()).href);
+        assert.deepEqual(await probe.locator(nav).allTextContents(), expected);
+        assert.equal(await probe.locator('.site-nav [aria-current="page"]').getAttribute('data-page'), key);
+        for (const width of [320, 390, 768, 1280]) {
+          await probe.setViewportSize({width, height:844});
+          assert.ok(await probe.evaluate(() => document.documentElement.scrollWidth <= innerWidth), key+' overflow '+width);
+        }
+      }
+      await probe.close();
       for (const width of [320, 390, 768, 1280]) {
         await combo.setViewportSize({width, height:844});
         assert.ok(await combo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (width <= 768) {
+          assert.ok(await routes.evaluateAll(rows => rows.every(row => {
+            const members = row.querySelector('.members').getBoundingClientRect();
+            const question = row.lastElementChild.getBoundingClientRect();
+            return Math.abs(members.width-question.width) < 1;
+          })), 'mobile topic links must fill the question column');
+        }
       }
       assert.deepEqual(await routes.evaluateAll(rows => rows.map(row =>
         [...row.querySelectorAll('.members a')].map(link => Number(link.hash.slice(7))))),
@@ -219,6 +248,9 @@ try {
       assert.equal(await combo.locator('#selection a').count(), 5);
       await combo.setViewportSize({width:320, height:844});
       assert.ok(await combo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await combo.locator('.compact-map [data-route="1"] a[href="#topic-55"]').click();
+      await combo.locator('#selection a[href="#route-1"]').waitFor();
+      assert.equal(await combo.locator('.compact-map a.current').count(), 2);
       await combo.selectOption('#topics', '1');
       await combo.getByText('这个主题尚未列入八条组合路线。').waitFor();
       await combo.selectOption('#topics', '4');

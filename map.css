@@ -1,5 +1,4 @@
-#atlas { padding-block:1.5rem }
-#atlas h1 { font-size:2rem }
+#atlas .page-heading { margin:0 }
 #atlas h2 { font-size:1.18rem; margin:0 }
 #atlas .tools,.pick,.links { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
 #atlas .tools { justify-content:space-between; margin-bottom:1rem }
@@ -8,13 +7,24 @@
 #selection { border:1px solid var(--line); border-left:5px solid var(--brand); background:var(--surface); border-radius:12px; padding:1rem 1.3rem }
 #selection a { text-decoration:underline }
 .links { margin-top:.55rem; font-size:.92rem }
-.links strong,.foot,.mobile { color:var(--muted) }
+.links strong,.foot { color:var(--muted) }
 .network { overflow:auto; margin-top:1rem; border-radius:20px; border:1px solid var(--line) }
-.network svg { display:block; width:100%; min-width:950px; background:#f7f9ff }
+.network svg { display:block; width:100%; min-width:0; background:#f7f9ff }
 .network a:hover circle,.network a:focus-visible circle,.network a.current circle { stroke:#15223a; stroke-width:5px }
 .network a.current rect { stroke:#15223a; stroke-width:2px }
 .network .dim:not(:focus-within):not(:hover) { opacity:.32 }
-.mobile { display:none }
-.foot,.mobile { font-size:.89rem; margin-top:1rem }
-@media(max-width:1040px) { .mobile { display:block } }
+.compact-map { display:none }
+.foot { font-size:.89rem; margin-top:1rem }
+@media(max-width:56rem) {
+  .network { display:none }
+  .compact-map { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:.75rem; margin-top:1rem }
+  .compact-map section { background:var(--surface); border:1px solid var(--line); border-radius:1rem; padding:.75rem 1rem }
+  .compact-map h3 { font-size:1rem; margin:0 0 .3rem }
+  .compact-map div { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; margin-top:.35rem }
+  .compact-map span { color:var(--muted); font-size:.9rem; margin-right:.35rem }
+  .compact-map div a { padding:.4rem .65rem; background:var(--tint); border-radius:.55rem; font-weight:650 }
+  .compact-map a.current { text-decoration:underline; text-decoration-thickness:2px }
+  .compact-map .current:not(:hover) { color:var(--ink) }
+  .compact-map section:has(.current) { border-color:var(--brand) }
+}
 @media(max-width:600px) { .pick { display:grid; grid-template-columns:1fr auto; width:100% } .pick label { grid-column:1/-1 } .pick select { width:100% } }

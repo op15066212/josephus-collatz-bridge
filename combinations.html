@@ -4,16 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>组合排行榜 · 约瑟夫与考拉兹</title>
-  <link rel="stylesheet" href="ranking.css?v=routes2">
+  <link rel="stylesheet" href="ranking.css?v=frame1">
+  <link rel="stylesheet" href="site.css?v=frame1">
 </head>
 <body>
-<header><nav aria-label="主要导航">
-  <a class="brand" href="index.html">∑ 整数轨道研究</a>
-  <a href="index.html#rank">单题榜</a><a href="map.html">研究地图</a>　<a href="combinations.html" aria-current="page">组合排行榜</a><a href="documents.html">文档索引</a>
-</nav></header>
+<header class="site-header" id="top">
+  <nav class="site-nav" aria-label="主要导航">
+    <a class="site-brand" href="index.html"><i aria-hidden="true">∑</i>整数轨道研究</a>
+    <div class="site-links">
+      <a data-page="rank" href="index.html#rank">单题榜</a>
+      <a data-page="map" href="map.html">研究地图</a>
+      <a data-page="routes" href="combinations.html" aria-current="page">组合排行榜</a>
+      <a data-page="docs" href="documents.html">文档索引</a>
+      <a data-page="experiment" href="experiment.html">五站演算</a>
+      <a data-page="vision" href="index.html#vision">研究愿景</a>
+    </div>
+    <a class="site-repo" href="https://github.com/op15066212/josephus-collatz-bridge">GitHub ↗</a>
+  </nav>
+</header>
 <main id="combinations">
-  <h1>组合排行榜</h1>
-  <p>按长期理论创造力与解释力排序。点击主题查看对应的单题成果、证据和限制。</p>
+  <div class="page-heading"><h1>组合排行榜</h1>
+  <p>按长期理论创造力与解释力排序。点击主题查看对应的单题成果、证据和限制。</p></div>
   <table aria-label="八条研究路线">
     <thead><tr><th scope="col">排名</th><th scope="col">研究方向</th><th scope="col">主题组合</th><th scope="col">最先检验的问题</th></tr></thead>
     <tbody>

@@ -122,7 +122,13 @@
     const active = !!doc?.file.endsWith('.md');
     home.hidden = footer.hidden = active;
     view.hidden = !active;
-    document.title = active ? id+' · '+doc.title : title;
+    const vision = ['VISION', 'MAINLINE', 'CONJECTURE', 'MAINLINE-TITLE'].includes(id);
+    const current = active ? 'docs' : vision ? 'vision' : 'rank';
+    for (const link of document.querySelectorAll('.site-links a')) {
+      if (link.dataset.page === current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    document.title = active ? id+' · '+doc.title : vision ? '研究愿景 · 整数轨道研究' : title;
     if (!active) { match(); return; }
     const body = view.querySelector('.prose');
     const source = view.querySelector('.original');
