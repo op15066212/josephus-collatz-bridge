@@ -2139,8 +2139,63 @@ def check_equal_suffixes():
                     assert suffix_value(y[-q:], tail) == Fraction(3, 2)**h*suffix_value(x[-q:], tail)
 
 
+def check_linear_paths():
+    """由固定尾值和结果反推所有路径，再独立按组复算。"""
+    B = Fraction(3, 2)
+
+    def recover(m, v, result):
+        q = (v.denominator & -v.denominator).bit_length()-1
+        assert q > 0
+        table = {}
+        for mid in product('OE', repeat=q-1):
+            s = ''.join(mid)+'E'
+            z = v-1
+            for bit in reversed(s):
+                z = z/B if bit == 'O' else 2*z+1
+            key = (s.count('E'), z)
+            assert key not in table
+            table[key] = s
+        r, z, prefix = m, result-1, ''
+        paths = []
+        while r > 0 and z > 0 and (1+z)/2**r <= v:
+            if (r, z) in table:
+                paths.append(prefix+table[r, z])
+            if z.denominator % 2 == 0:
+                break
+            if z.numerator % 2:
+                z = (z-1)/2
+                prefix += 'E'
+                r -= 1
+            else:
+                z *= B
+                prefix += 'O'
+        return paths
+
+    for v, result, words in (
+        (Fraction(553, 512), Fraction(64, 3),
+         [(2,1,0,0,0,0), (0,0,2,0,0,3), (0,0,0,1,2,3), (0,0,0,0,4,3)]),
+        (Fraction(4157, 4096), Fraction(524, 27),
+         [(2,1,1,0,1,0,0), (0,2,0,2,0,1,1), (0,0,0,4,0,2,1),
+          (0,0,1,1,1,4,1), (0,0,2,0,0,6,1)])):
+        q = v.denominator.bit_length()-1
+        paths = recover(len(words[0]), v, result)
+        assert paths == [''.join('O'*k+'E' for k in w) for w in words]
+        rights = set()
+        for word in words:
+            y, right = v, 2*v
+            for a in reversed(word):
+                y = 1+(2*y-1)/B**a
+                right = 1+(2*right-1)/B**a
+            assert y == result
+            rights.add(right)
+        assert len(rights) == len(words)
+        r = paths[0][-q:].count('E')
+        assert Fraction(5, 4)**(len(paths)-r) <= B**(q-r)
+
+
 def check_joint():
     check_equal_suffixes()
+    check_linear_paths()
     check_tail_inverse()
     check_cross_length_templates()
     check_joint_arcs()
