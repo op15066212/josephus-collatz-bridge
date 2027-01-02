@@ -114,10 +114,25 @@ def check_sliding_reset():
 
 
 def check_fixed_span():
-    """11 位有限步初态差。用环递推造势，再按尾长直接查全部近优动作。"""
+    """先核两个分界步的成本，再以严格余量和共同列覆盖所有后续步。"""
     from growth import _all_tail_totals, _tail_cycle
 
-    d, scale, rounds = 11, 10**14, 120
+    # d=2 时从第二步起每项恰增加 19/9。
+    cycle = _tail_cycle(2)
+    v1 = _all_tail_totals(cycle, [0]*3, 1)
+    v2 = _all_tail_totals(cycle, v1, 3)
+    v3 = _all_tail_totals(cycle, v2, 9)
+    assert v1 == [6, 12, 3] and v2 == [36, 54, 30]
+    assert [x-3*y for x, y in zip(v3, v2)] == [57]*3
+    for d, peak, next3 in zip(range(3, 12), (5, 6, 8, 9, 10, 11, 12, 14, 15),
+                              (13, 17, 21, 25, 28, 31, 35, 39, 42), strict=True):
+        check_span_dimension(d, peak, next3)
+
+
+def check_span_dimension(d, peak, next3):
+    from growth import _all_tail_totals, _tail_cycle, return_lengths
+
+    scale, rounds = 10**14, 120
     m = 3**d
     n = m//3
     cycle = _tail_cycle(d)
@@ -127,9 +142,27 @@ def check_fixed_span():
         totals = _all_tail_totals(cycle, h, scale)
         if len(spans) < d-1:
             assert all(v % 3 == 0 for v in totals)
+        if len(spans) == d-1:
+            # 第 d 步尚未舍入的三倍成本。逐提升用正向最短长度表反查。
+            exact = return_lengths(d)
+            assert all(totals[i] == scale*sum(exact[3*i+2+k*m]-(d-1) for k in range(3))
+                       for i in range(n))
+            assert max(totals)-min(totals) == next3*scale
         low = min(totals)
         h = [(v-low+1)//3 for v in totals]
         spans.append(max(h))
+        if len(spans) == d-1:
+            exact = return_lengths(d-1)
+            assert all(v == scale*(exact[3*i+2]-(d-1)) for i, v in enumerate(h))
+            if d == 11:
+                assert exact[177146] == 10 and exact[174632] == 25
+    if d == 3:
+        assert spans[3]+10 < spans[4]
+        v = [0]*n
+        for j in range(1, 6):
+            v = _all_tail_totals(cycle, v, 3**(j-1))
+            if j in (4, 5):
+                assert max(v)-min(v) == {4: 38*9, 5: 116*9}[j]
     max_height = max(h)
     values = []
     policy = []
@@ -160,16 +193,22 @@ def check_fixed_span():
     gaps = [sum(values[i::n])-3*h[i] for i in range(n)]
     assert _all_tail_totals(cycle, h, scale) == [sum(values[i::n]) for i in range(n)]
     reach = {n-1}
-    for _ in range(10):
+    for _ in range(d-1):
         reach = {i for i in range(n) if any(x in reach for x in policy[i::n])}
     assert len(reach) == n
-    assert spans[9] == 15*scale
-    assert max(spans[:9]+spans[10:]) <= 14*scale
-    assert 3*scale*10**13 > 5527093036340*max(gaps)
-    assert (min(gaps), max(gaps)) == (542780803629509, 542780803629518)
-    assert max(h) == 1315710620299177
-    radius = 10*3**10*(max(gaps)-min(gaps)) + rounds
-    assert radius < margin and (max(h)+radius)*10**6 < 13157107*scale
+    assert spans[d-2] == peak*scale and next3 < 3*peak
+    assert max(spans[:d-2]) < peak*scale
+    assert 3*(max(spans[d:])+rounds) < next3*scale
+    spread = max(gaps)-min(gaps)
+    radius = (d-1)*3**(d-1)*spread + rounds
+    inside = radius+(d-1)*spread
+    assert inside < margin and 3*(max(h)+inside) < next3*scale
+    if d == 11:
+        assert max(spans[:9]+spans[10:]) <= 14*scale
+        assert 3*scale*10**13 > 5527093036340*max(gaps)
+        assert (min(gaps), max(gaps)) == (542780803629509, 542780803629518)
+        assert max(h) == 1315710620299177
+        assert (max(h)+inside)*10**6 < 13157107*scale
 
 
 def main():
