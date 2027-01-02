@@ -29,6 +29,15 @@
 
 这套提问方法见[双域协同 2.0 的三槽试验](https://github.com/op15066212/dual-domain-agent/blob/main/guide.md)。[六问原文](https://github.com/op15066212/dual-domain-agent/blob/main/AWM-six-questions.md)和[三个猜想](https://github.com/op15066212/dual-domain-agent/blob/main/AWM-three-conjectures.md)说明问题的由来。这里的数学结论以各自的假设和证明为准。
 
+### 从两个有限实验进入研究
+
+[双域 2.0 的八种未来与四条来路](https://github.com/op15066212/dual-domain-agent/blob/main/orbit-cases.md)列出原始数据和独立复算方法。两例都把奇数乘三加一与紧接的折半合成一轮。
+
+- 从[主题 39 的账本辨识](docs/topics/topic-39.md)与[主题 49 的共同相位](docs/topics/topic-49.md)出发，用[数学工具箱的相位记录](https://github.com/op15066212/math-toolbox/blob/main/phase_runs.py)找八个起点。记录相同，接下来三轮却覆盖全部八种奇偶顺序。
+- 从[主题 4 的相邻轨道汇合](docs/topics/topic-04.md)出发，用[工具箱的来源反查](https://github.com/op15066212/math-toolbox/blob/main/trajectory.py)找出走 18 轮、其中 12 个奇轮到达 246260 的四个起点。只有 121471 在这段路上始终严格高于起点。
+
+两例说明有限观察的边界。它们没有判定一条轨道的长期命运。
+
 ## 当前主线的问题
 
 **两条核心主线共用 #49 和 #28。** 一条问世界如何逃离，另一条问世界如何被认识。
