@@ -1983,7 +1983,56 @@ def check_rotation_tail_order():
             assert back(prefix, Fraction(19, 11)) > point
 
 
+def check_tail_inverse():
+    """按实际斜率检验两种方向、跳隙、前缀外包及分母整除。"""
+    from itertools import product
+    B = Fraction(3, 2)
+
+    def back(word, tail):
+        for k in reversed(word):
+            tail = 1+(2*tail-1)/B**k
+        return tail
+
+    # floor(j*rho) 用 3/2 的整数幂比较。每过一个切点恰一个前缀和加一。
+    for depth in (7, 18, 29):
+        floors = [0]+[2*j-next(k for k in range(1, 2*j+1) if B**k > 2**j)
+                      for j in range(1, depth+1)]
+        cuts = sorted(range(1, depth+1),
+                      key=lambda j: B**(2*j-floors[j])/2**j, reverse=True)
+        for sign in (1, -1):
+            sums = floors.copy()
+            cells = []
+            for cut in [0]+cuts:
+                if cut:
+                    sums[cut] += 1
+                bits = [b-a for a, b in zip(sums, sums[1:])]
+                assert set(bits) <= {0, 1}
+                word = [2+x if sign == 1 else 3-x for x in bits]
+                lo, hi = back(word, Fraction(19, 11)), back(word, 5)
+                cells.append((lo, hi))
+                assert hi-lo == (5-Fraction(19, 11))*2**depth/B**sum(word)
+            if sign == 1:
+                cells.reverse()
+            assert all(a < b and x < y for (a, x), (b, y) in zip(cells, cells[1:]))
+            if depth == 18 and sign == 1:
+                assert all(not (a <= Fraction(1417, 512) <= b) for a, b in cells)
+    for m in (2, 3):
+        seen = set()
+        for word in product(range(4), repeat=m):
+            total = sum(word)
+            intercept = back(word, 0)
+            assert (3**total*intercept).denominator == 1
+            assert (total, intercept) not in seen
+            for other, value in seen:
+                if total != other:
+                    v = (value-intercept)/(2**m/B**total-2**m/B**other)
+                    bound = 2**m*abs(2**total*3**other-2**other*3**total)
+                    assert bound % v.denominator == 0 and bound <= 2**m*6**(3*m)
+            seen.add((total, intercept))
+
+
 def check_joint():
+    check_tail_inverse()
     check_joint_arcs()
     check_rotation_tail_order()
     check_offset_ties()
