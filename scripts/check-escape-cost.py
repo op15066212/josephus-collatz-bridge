@@ -1505,6 +1505,49 @@ def check_bounded_surplus():
                 assert direct <= {(i+j) % q for i in events for j in range(-3, 4)}
 
 
+def check_label_periods():
+    """奇偶障碍与同一切点的双倍平移。"""
+    from itertools import product
+    c = Fraction(117, 200)
+    r = 1+c
+    assert r*r-1 < Fraction(8, 5) < Fraction(13, 8)
+    assert 1+c*(3+2*c) < Fraction(7, 2)
+    rules = [(1, 0), (0, 1), (1, 1)]
+    for a, b, d, f in product(range(1, 7), repeat=4):
+        pairs = [(0, 1), (1, a)]
+        for z in (b, d, f):
+            pairs.append(tuple(x+z*y for x, y in zip(pairs[-2], pairs[-1])))
+        big = [x for x, y in zip(pairs, pairs[1:]) if 5*y[1] >= 8*x[1]]
+        if (a, b, d) == (1, 2, 1):
+            assert len([x for x in big if x in pairs[:3]]) == 1
+        assert len({(p % 2, q % 2) for p, q in big}) >= 2
+        assert sum(all((e*q+k*p) % 2 for p, q in big) for e, k in rules) <= 1
+    # 两种方向，含第二次平移跨零而第一次没有跨零的情形。
+    signs = set()
+    delayed = False
+    for p, q, P, Q in [(2, 7, 9, 31), (3, 10, 11, 37), (5, 17, 22, 75)]:
+        assert abs(p*Q-P*q) == 1
+        step, size = 4*(p+P), 4*(q+Q)
+        drift = q*step-p*size
+        signs.add(drift > 0)
+        for i in range(1, size, 4):
+            def cross(t):
+                return (t % size+drift)//size != 0
+
+            first, second = cross(i), cross(i+q*step)
+            delayed |= second and not first
+            assert not (first and second)
+            for h, hit in ((1, first), (2, first or second)):
+                count = sum((i+j*step) % size >= size-step for j in range(h*q))
+                assert abs(count-h*p) == int(hit)
+                for e, k in rules:
+                    if not hit:
+                        assert (e*h*q+k*count) % 2 == h*(e*q+k*p) % 2
+        hits = [i for i in range(2*(q+Q)) if cross(1+i*step)]
+        assert all(y-x >= Q for x, y in zip(hits, hits[1:]))
+    assert len(signs) == 2 and delayed
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1598,6 +1641,7 @@ def check_joint():
     check_joint_arcs()
     check_double_extension()
     check_bounded_surplus()
+    check_label_periods()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
