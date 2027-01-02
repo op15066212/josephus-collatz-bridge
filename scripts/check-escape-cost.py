@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import product
-from math import gcd
+from math import comb, gcd
 
 if not __debug__:
     raise RuntimeError("Assertions must be enabled")
@@ -933,6 +933,25 @@ def check_periodic_cost():
                     x, y = 3*x+1, 3*y+1
                 x, y = x//2, y//2
             assert y-x == odd_power
+
+    # Variable-length descriptions of all quota-preserving gap choices.
+    costs = [comb(length, twos).bit_length() for length, twos in
+             [(7820, 4729), (8209, 5005), (17335, 11480)]]
+    assert costs == [7564, 7915, 15987]
+    short_code = 1+costs[0]+2*costs[1]
+    long_code = short_code+costs[1]+2*costs[2]
+    assert (short_code, long_code) == (23395, 63284)
+    assert 10*short_code < 301994 and 10*long_code < 654496
+    assert 75000*4 < 301994 and 75000*7 < 654496
+    assert (512+1).bit_length() == 10
+    assert 512*(301994-3*100000) >= 10*100000
+    assert 654496-6*100000 > 301994-3*100000
+    # The most demanding endpoint of the elementary exponent comparison.
+    assert 17339+15*(4000+21) < 20*4000
+    assert 20 < 301994 and 20*4000+1 < 301994*4000//2
+    assert 20*4000+7*75000 < (4000-1)*75000
+    assert 8616 < 10*1000
+    assert 3*8**4 == 12288 and 9**4 == 6561
 
 
 def check_repeat_descent():
