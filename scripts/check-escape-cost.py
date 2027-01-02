@@ -2357,7 +2357,51 @@ def check_linear_paths():
         assert Fraction(5, 4)**(len(paths)-r) <= B**(q-r)
 
 
+def check_path_span():
+    """独立核同组增长、分母间距及跨组总跨度。"""
+    B = Fraction(3, 2)
+
+    def growth(h):
+        return (1+B**h)/2
+
+    for h in range(4):
+        assert (B*growth(h))**683 > B**(500*(h+1))
+    assert (growth(4)/growth(3))**683 > B**500
+    for m, v, result in ((3, Fraction(161, 160), Fraction(24, 5)),
+                         (3, Fraction(65, 64), Fraction(103, 27)),
+                         (3, Fraction(43, 32), Fraction(16, 3)),
+                         (6, Fraction(553, 512), Fraction(64, 3)),
+                         (7, Fraction(4157, 4096), Fraction(524, 27))):
+        paths = list(recover_equal_paths(m, v, result))
+        q = (v.denominator & -v.denominator).bit_length()-1
+        b = v.denominator >> q
+        assert 2 <= len(paths) and 500*len(paths) < 683*q
+        counts = [p[-q:].count('E') for p in paths]
+        assert counts == sorted(counts, reverse=True)
+        first, last = counts[0], counts[-1]
+        groups = defaultdict(list)
+        for k, p in zip(counts, paths):
+            groups[k].append(len(p))
+        total = sum(a[-1]-a[0] for a in groups.values())
+        cost = Fraction(1)
+        for lengths in groups.values():
+            cost *= growth(lengths[-1]-lengths[0])
+        assert cost <= B**(q-first)
+        assert (2 if b > 1 else 1)*(len(paths)-len(groups)) <= total <= 2*(q-first)
+        if b > 1:
+            assert len(paths) <= q-1
+            assert total == 0 and len(paths[-1])-len(paths[0]) == 2
+        den = b*3**(q-first)
+        ceiling = 0
+        while B**ceiling < den:
+            ceiling += 1
+        t = first-last
+        extra = len(paths[-1])-len(paths[0])-t-(t+1)*ceiling
+        assert Fraction(5, 4)**extra <= B**(q-first)
+
+
 def check_joint():
+    check_path_span()
     check_equal_suffixes()
     check_path_denominators()
     check_linear_paths()
