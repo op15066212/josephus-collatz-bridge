@@ -1850,8 +1850,52 @@ def check_phase_swaps():
         assert len(seen) == q
 
 
+def check_offset_ties():
+    """固定未来后比较相邻偏移，核常值尾和下一簇的符号。"""
+    B = Fraction(3, 2)
+    for h in range(1, 10):
+        for u in range(2**h):
+            left, right = u, u+1
+            for _ in range(h):
+                left, right = (3*left+1)//2, (3*right+1)//2
+            assert (right-left == 1) == (u == 2**h-1)
+    for t, word in ((5, (2,)*10), (10, (0,)+(2,)*10)):
+        y = -t
+        for a in word:
+            for _ in range(a):
+                assert y % 2
+                y = (3*y+1)//2
+            assert y % 2 == 0
+            y //= 2
+        assert y == -5
+        assert 2*(-t)+(2*t-1) == -1
+    signs = set()
+    for k in (2, 3, 5):
+        t = (B**k-1)/(B**k-2)
+        assert (B**k*(1-t)-1)/2 == -t
+        for w in product(range(5), repeat=3):
+            if w[0] == k:
+                continue
+            y, slope = -t, Fraction(1)
+            for a in w:
+                y = (B**a*(y+1)-1)/2
+                slope *= B**a/2
+            assert y != -t
+            signs.add(y > -t)
+            # Backward evaluation of V for w followed by the constant tail.
+            v = t
+            for a in reversed(w):
+                v = 1+(2*v-1)/B**a
+            assert v-t == (y+t)/slope
+        for h in (1, 6, 13):
+            s = k*h
+            assert B**s/2**h * B**(-s-h) == Fraction(1, 3**h)
+    assert signs == {False, True}
+
+
 def check_joint():
     check_joint_arcs()
+    check_offset_ties()
     check_phase_swaps()
     check_recurrent_defects()
     check_double_extension()
