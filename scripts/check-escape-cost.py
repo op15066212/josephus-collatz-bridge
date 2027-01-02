@@ -954,10 +954,12 @@ def check_periodic_cost():
     assert 3*8**4 == 12288 and 9**4 == 6561
 
 
-def pooled_layers(length):
-    # Count unchanged transitions anywhere in layers 90..120.
+def pooled_layers(length, jump=0):
+    # Start in 90..120. Optionally change layer only at the middle step.
+    assert jump in (-2, 0, 1) and (not jump or length % 2)
+    middle = length//2
     stair = [1]
-    for _ in range(120):
+    for _ in range(121):
         stair.append((3*stair[-1]+1)//2)
     hits = []
     for layer in range(90, 121):
@@ -970,18 +972,27 @@ def pooled_layers(length):
                 x = left+((-b*pow(a, -1, d)-left) % d)
                 while x <= right:
                     y = x
-                    for _ in range(length):
+                    for i in range(length):
                         while y % 2:
                             y = (3*y+1)//2
                         y //= 2
-                        assert low <= y <= high
+                        idx = layer+(jump if i >= middle else 0)
+                        assert stair[idx-1] <= 2*y < stair[idx]
                     hits.append((layer, x))
                     x += d
                 continue
-            for factor, shift, divisor in ((3, 1, 4), (9, 5, 8)):
+            target = layer+(jump if depth >= middle else 0)
+            bottom, top = (stair[target-1]+1)//2, (stair[target]-1)//2
+            change = jump if depth == middle else 0
+            for odds in (1+change, 2+change):
+                if odds < 0:
+                    continue
+                factor = 3**odds
+                shift = factor-2**odds
+                divisor = 2**(odds+1)
                 aa, bb, dd = a*factor, b*factor+shift*d, d*divisor
-                lo = max(left, -((bb-low*dd)//aa))
-                hi = min(right, (high*dd-bb)//aa)
+                lo = max(left, -((bb-bottom*dd)//aa))
+                hi = min(right, (top*dd-bb)//aa)
                 if lo <= hi:
                     stack.append((depth+1, aa, bb, dd, lo, hi))
     return hits
@@ -993,6 +1004,9 @@ def check_pooled_layers():
         (118, 418435517114544876651), (119, 656108883022073155577),
         (120, 928315052526922951787)]
     assert not pooled_layers(26)
+    for k, up, down in [(11, 93, 526), (12, 0, 15), (13, 0, 0)]:
+        assert len(pooled_layers(2*k+1, 1)) == up
+        assert len(pooled_layers(2*k+1, -2)) == down
     for seed in range(3, 4096, 2):
         u = seed
         while u % 2:
@@ -1032,6 +1046,22 @@ def check_ordered_layers():
                 bound = (tri(height)-tri(start-1)+height*(2*d+u)
                          + d*d+2*d*u)
                 assert bill+missed+crossed+inverted == bound
+                # Local accounting includes both ends of a downward crossing.
+                seen = Counter([start])
+                balance = Counter()
+                x = start
+                for delta in steps:
+                    y = x+delta
+                    if x != y:
+                        seen[y] += 1
+                    if y < x:
+                        balance.update(range(y, x+1))
+                    elif y > x:
+                        balance.subtract(range(x+1, y))
+                    x = y
+                balance.update(range(1, x+1))
+                balance.subtract(range(1, start))
+                assert balance == seen
                 # The two subpaths count the level at the cut twice.
                 levels = [start]
                 for delta in steps:
