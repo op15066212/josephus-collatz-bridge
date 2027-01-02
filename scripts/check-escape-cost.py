@@ -1658,6 +1658,40 @@ def check_cluster_height():
         assert level(y)-level(x) == a-2+bit
 
 
+def check_cluster_tail():
+    """独立核归一化尾和、取整余量以及簇首截断。"""
+    from itertools import product
+    B = Fraction(3, 2)
+    for word in product(range(4), repeat=5):
+        factor, extra, reciprocal = Fraction(1), Fraction(0), Fraction(0)
+        for a in word:
+            extra = (B**a*(extra+1)-1)/2
+            factor *= B**a/2
+            assert 2*extra/factor == 2+reciprocal-1/factor
+            reciprocal += 1/factor
+    for h in (1, 2, 7, 11):
+        for u in range(1, 180):
+            v, w, partial = u, u+3*2**h, Fraction(0)
+            for j in range(h):
+                assert v % 2 == w % 2
+                partial += Fraction(v % 2, 2)/B**(j+1)
+                v, w = (3*v+1)//2, (3*w+1)//2
+            assert v/B**h-u == w/B**h-(u+3*2**h) == partial
+            for _ in range(8):
+                v = (3*v+1)//2
+            assert 0 <= v/B**(h+8)-u-partial <= B**(-h)
+    from bisect import bisect_left
+    starts = [i*i+3*i for i in range(16)]
+    for n in range(starts[-2]+1):
+        k = bisect_left(starts, n)
+        s, t = starts[k:k+2]
+        actual = [n+j for j in range(1, t-n+3)
+                  if bisect_left(starts, n+j)-k == 1]
+        assert actual == list(range(s+1, t+1))
+        if n == s:
+            assert bisect_left(starts, n+1) > k
+
+
 def check_three_arc_repeats():
     """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
     c = Fraction(117, 200)
@@ -1825,6 +1859,7 @@ def check_joint():
     check_label_periods()
     check_moving_tail()
     check_cluster_height()
+    check_cluster_tail()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
