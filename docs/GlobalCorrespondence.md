@@ -6,7 +6,7 @@
 
 ## 唯一核心理论
 
-AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/2f7c0b55/PROMPT.md) 是可替换的协作方法。
+AWM（Algebraic World Model）是唯一核心理论。[双域协同 2.0](https://github.com/op15066212/dual-domain-agent/blob/f8cc6d22ef7fc8a8f59d7adcaf7da4ce6267c99e/PROMPT.md) 是可替换的协作方法。
 
 可说域说明目标、模型和预测，显形域给出作品、运行结果和实际观察。探索与交付是贯穿两域的职责。探索可以从反例或猜想开始，交付要回到原题，逐项核对证据和限制。例如，提出“给定的两个起点会相遇”之后，要分别记录起点、各自走过的标准步数和同一个终点。一个算例只检验这两个起点。
 

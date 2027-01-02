@@ -1469,8 +1469,59 @@ def check_joint_arcs():
         assert len({(bit(t), int(1 <= t < cut+1)) for t in range(size)}) == 4
 
 
+def check_three_arc_repeats():
+    """检查两组切点、相邻格和三次事件，不把有理样本当成无界整数轨道。"""
+    c = Fraction(117, 200)
+    r = 1+c
+    assert 3**200 < 2**317 and r**3-r+Fraction(9, 3000) < Fraction(12, 5)
+    assert r**2-1+(r+1)*(2+c) < 9
+    assert 2+Fraction(5, 12) > Fraction(12, 5)
+    signs = set()
+    for p, m, q, big in ((34, 89, 21, 34), (29, 99, 17, 41),
+                         (8066, 27767, 9126, 27767),
+                         (13860, 33461, 5741, 13860)):
+        # 直接枚举分母距离，独立检查指定分母对。
+        distance = abs((p*q+m//2) % m-m//2)
+        assert min(min(p*i % m, -p*i % m) for i in range(1, big)) == distance
+        step, size = 4*p, 4*m
+        drift = (step*q+size//2) % size-size//2
+        signs.add(drift > 0)
+        for beta in (2, size-step-2, size-step+2, size-2, 4*(m//2)+2):
+            # 所有样本避开端点。先直接编码，再独立判断短弧跨过哪些切点。
+            def label(z):
+                return (z >= size-step, z >= beta)
+
+            def crosses(z, cut):
+                return (cut-z) % size < drift if drift > 0 else (z-cut) % size < -drift
+
+            phases = [(1+i*step) % size for i in range(m)]
+            labels = [label(z) for z in phases]
+            events = set()
+            for cut in (0, beta):
+                hits = [i for i, z in enumerate(phases) if crosses(z, cut)]
+                assert len(hits) == distance
+                assert all(b-a >= big for a, b in zip(hits, hits[1:]+[hits[0]+m]))
+                events.update(hits)
+            for i, z in enumerate(phases):
+                assert crosses(z, size-step) == crosses(phases[(i+1) % m], 0)
+                if labels[i] != labels[(i+q) % m]:
+                    assert i in events or (i+1) % m in events
+            if q >= 3000 and big*5 >= 12*q:
+                for start in (0, m//7, m//2, m-1):
+                    hits = sorted((i-start) % m for i in events)
+                    i, j, k = [h+a*m for a in range(3) for h in hits][:3]
+                    assert k-i >= big
+                    gaps = ((0, i-1), (i+1, j-i-2), (j+1, k-j-2))
+                    assert any(length >= c*(q+offset) for offset, length in gaps)
+                    for offset, length in gaps:
+                        assert all(labels[t % m] == labels[(t+q) % m]
+                                   for t in range(start+offset, start+offset+length))
+    assert signs == {False, True}
+
+
 def check_joint():
     check_joint_arcs()
+    check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
     for p, q in ((7, 24), (16, 55), (23, 79)):
         for n in range(1, q//2):
