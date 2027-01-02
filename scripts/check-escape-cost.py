@@ -2139,6 +2139,107 @@ def check_equal_suffixes():
                     assert suffix_value(y[-q:], tail) == Fraction(3, 2)**h*suffix_value(x[-q:], tail)
 
 
+def decode_block(length, folds, z, tail):
+    """给定步数、折半数和两端减一后的值，恢复以 E 结尾的唯一可能字。"""
+    if not 1 <= folds <= length:
+        return None
+    odds = length-folds
+    power = 3**odds
+    offset = power*z - (1 << length)*tail
+    if offset.denominator != 1 or offset < 0:
+        return None
+    n = offset.numerator
+    bits = []
+    for _ in range(length):
+        if n % 2:
+            if not folds or n < power:
+                return None
+            n = (n-power)//2
+            folds -= 1
+            bits.append('E')
+        else:
+            if not odds:
+                return None
+            n //= 2
+            power //= 3
+            odds -= 1
+            bits.append('O')
+    return ''.join(bits) if n == 0 and bits[-1] == 'E' else None
+
+
+def recover_equal_paths(m, v, result):
+    """枚举形式回代路径。输入正组数、精确尾值和结果，不检查实际轨道可达性。"""
+    if type(m) is not int or m <= 0 or any(type(t) not in (int, Fraction) for t in (v, result)):
+        raise ValueError("expected positive group count and exact rational values")
+    v, result = Fraction(v), Fraction(result)
+    if v <= 1:
+        raise ValueError("tail must exceed one")
+
+    def order(t):
+        return (t.denominator & -t.denominator).bit_length()-1
+
+    q, d = order(v), order(result)
+    z = result-1
+    if d:
+        word = decode_block(q-d, m, z, v-1)
+        if word is not None:
+            yield word
+        return
+    r, prefix = m, []
+    while r and z > 0 and z+1 <= (1 << r)*v:
+        if r <= q and (z+1)*3**(q-r) >= (1 << q)*v:
+            word = decode_block(q, r, z, v-1)
+            if word is not None:
+                yield ''.join(prefix)+word
+        if z.numerator % 2:
+            z = (z-1)/2
+            prefix.append('E')
+            r -= 1
+        else:
+            z = 3*z/2
+            prefix.append('O')
+    if q == 0 and not r and z == v-1:
+        yield ''.join(prefix)
+
+
+def check_block_decoder():
+    """按长度穷举短字，比对反推、短路、长路和非法末步。"""
+    def back(word, v):
+        z = v-1
+        for bit in reversed(word):
+            z = 2*z+1 if bit == 'E' else Fraction(2, 3)*z
+        return z+1
+
+    for v in (Fraction(5, 3), Fraction(3, 2), Fraction(43, 32),
+              Fraction(65, 64), Fraction(129, 128), Fraction(769, 768)):
+        expected = defaultdict(list)
+        for h in range(1, 10):
+            for prefix in product('OE', repeat=h-1):
+                word = ''.join(prefix)+'E'
+                m = word.count('E')
+                y = back(word, v)
+                assert decode_block(h, m, y-1, v-1) == word
+                expected[m, y].append(word)
+        for (m, y), words in expected.items():
+            actual = list(recover_equal_paths(m, v, y))
+            assert [w for w in actual if len(w) <= 9] == words
+            assert all(w.endswith('E') and w.count('E') == m and back(w, v) == y for w in actual)
+    assert decode_block(2, 1, back('EO', Fraction(3))-1, Fraction(2)) is None
+    assert list(recover_equal_paths(1, 2, 1)) == []
+    assert list(recover_equal_paths(2, 3, 12)) == ['EE']
+    assert list(recover_equal_paths(2, Fraction(65, 64), Fraction(65, 16))) == ['EE']
+    for q in (32, 128, 513):
+        v = 1+Fraction(1, 2**q)
+        word = 'O'*(q-1)+'E'
+        assert list(recover_equal_paths(1, v, back(word, v))) == [word]
+    for args in ((0, 2, 2), (1, 1, 1), (1, 1.5, 3)):
+        try:
+            list(recover_equal_paths(*args))
+        except ValueError:
+            continue
+        raise AssertionError(args)
+
+
 def check_linear_paths():
     """由固定尾值和结果反推所有路径，再独立按组复算。"""
     B = Fraction(3, 2)
@@ -2179,6 +2280,7 @@ def check_linear_paths():
           (0,0,1,1,1,4,1), (0,0,2,0,0,6,1)])):
         q = v.denominator.bit_length()-1
         paths = recover(len(words[0]), v, result)
+        assert paths == list(recover_equal_paths(len(words[0]), v, result))
         assert paths == [''.join('O'*k+'E' for k in w) for w in words]
         rights = set()
         for word in words:
@@ -2196,6 +2298,7 @@ def check_linear_paths():
 def check_joint():
     check_equal_suffixes()
     check_linear_paths()
+    check_block_decoder()
     check_tail_inverse()
     check_cross_length_templates()
     check_joint_arcs()
