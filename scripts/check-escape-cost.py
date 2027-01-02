@@ -1510,6 +1510,29 @@ def check_label_periods():
     from itertools import product
     c = Fraction(117, 200)
     r = 1+c
+    # 直接约束间距，不把第二次事件的位置当作间距。
+    assert c*r == Fraction(37089, 40000) < 1
+    for radius in (1, 5, 19, 80):
+        q = int(r*(2*radius+1)/(1-c*r))+1
+        i_max = c*q+radius
+        assert 2*radius+1+c*(i_max+radius+1+q) < q
+    # 每种校验、每种相邻基。仅保留三次校验全奇且分母比小于四的步。
+    vectors = [(1, 0), (0, 1), (1, 1)]
+    for e, k in vectors:
+        keep = set()
+        for (u, v), (x, y), digit in product(vectors, vectors, range(1, 9)):
+            if u*y == v*x:
+                continue
+            triple = [(u, v), (x, y), (u+digit*x, v+digit*y)]
+            if digit < 4 and all((e*q+k*p) % 2 for q, p in triple):
+                keep.add(digit)
+        assert keep == {2}
+    # 全 2 尾可通过奇偶检验，全 4 尾也可，但过不了双倍界。
+    for digit in (2, 4):
+        prev = cur = 1
+        for _ in range(40):
+            prev, cur = cur, prev+digit*cur
+            assert cur % 2 and (cur < 4*prev) == (digit == 2)
     assert r*r-1 < Fraction(8, 5) < Fraction(13, 8)
     assert 1+c*(3+2*c) < Fraction(7, 2)
     rules = [(1, 0), (0, 1), (1, 1)]
