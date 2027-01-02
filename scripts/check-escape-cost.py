@@ -1770,8 +1770,55 @@ def check_recurrent_defects():
                 assert 3*n+1-width <= len(base | single | double) <= 3*n+1+width
 
 
+def check_phase_swaps():
+    """以有限末端替代无穷尾，直接比较取整和高度两种算法。"""
+    B = Fraction(3, 2)
+    levels = [1]
+    while levels[-1] <= 10**10:
+        levels.append((3*levels[-1]+1)//2)
+    found = set()
+    for start in (27, 97, 871, 4095, 9667, 6171):
+        xs = [start]
+        odd = []
+        while xs[-1] > 1:
+            x = xs[-1]
+            a = 0
+            while x % 2:
+                x = (3*x+1)//2
+                a += 1
+            xs.append(x//2)
+            odd.append(a)
+        idx = [next(i for i, d in enumerate(levels) if d > 2*x) for x in xs]
+        bits = [int(3*(3*x-levels[i]) < x) for x, i in zip(xs[1:], idx[1:])]
+        for end in range(2, len(xs)):
+            scale = Fraction(1)
+            for i in range(end-1, -1, -1):
+                scale *= B**odd[i]/2
+                # B^(theta_end - (end-i)*rho + sum(bits[i:end]))
+                phase = Fraction(3*xs[end], levels[idx[end]]) * 2**(end-i) * B**(sum(bits[i:end])-2*(end-i))
+                cutoff = levels[idx[end]] / B**(idx[end]-idx[i])
+                assert phase == 3*xs[end]/scale/cutoff
+                assert phase >= Fraction(3*xs[i], levels[idx[i]])
+                assert (phase >= B) == (2*xs[end]/scale >= cutoff)
+                if phase >= B:
+                    found.add(start)
+    assert found == {27, 97, 871, 4095, 9667, 6171}
+    for p, q in ((5, 17), (17, 59), (31, 107)):
+        seen = set()
+        for z in range(4*q):
+            ideal = [(z+4*i*p)//(4*q) for i in range(q+2)]
+            actual = [(z+4*i*p-Fraction(q+2-i, q+2))//(4*q) for i in range(q+2)]
+            for i in range(1, q+1):
+                if ideal[i] != actual[i]:
+                    assert ideal[i]-ideal[i-1] == actual[i+1]-actual[i] == 1
+                    assert ideal[i+1]-ideal[i] == actual[i]-actual[i-1] == 0
+                    seen.add(i)
+        assert len(seen) == q
+
+
 def check_joint():
     check_joint_arcs()
+    check_phase_swaps()
     check_recurrent_defects()
     check_double_extension()
     check_bounded_surplus()
