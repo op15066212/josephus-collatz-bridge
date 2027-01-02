@@ -1332,6 +1332,44 @@ def check_phase_runs():
     assert sizes[10:] == [12]*18
 
 
+def check_halving_thresholds():
+    """Compute the two grids by exact power comparisons, not by logarithms."""
+    d = 1
+    for level in range(2, 18):
+        e = (3*d+1)//2
+        f = (3*e+1)//2
+        if level >= 10:
+            starts = range(2*((e+3)//4), (f+1)//2, 2)
+            def grid(num, den, q):
+                lo, hi = 0, q
+                a, b = num**q, den**q
+                while hi-lo > 1:
+                    mid = (lo+hi)//2
+                    if a*2**mid >= b*3**mid:
+                        lo = mid
+                    else:
+                        hi = mid
+                return lo
+
+            first = last_bad = 0
+            for q in range(1, f+1):
+                seen = set()
+                for x in starts:
+                    step = e if x >= d else d
+                    assert step > x and (step == d or d <= x)
+                    seen.add((grid(3*x, f, q), step, grid(3*x, 2*step, q)))
+                if len(seen) < len(starts):
+                    last_bad = q
+                elif not first:
+                    first = q
+                if 2*starts[-1]**q >= 3*(starts[-1]-2)**q:
+                    break
+            expected = [(8, 5, 8), (11, 8, 11), (18, 12, 18), (26, 19, 25),
+                        (40, 29, 42), (59, 39, 66), (89, 57, 94), (133, 77, 152)]
+            assert (len(starts), first, last_bad+1) == expected[level-10]
+        d = e
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -1510,6 +1548,7 @@ if __name__ == "__main__":
     check_threshold_pool()
     check_last_crossings()
     check_phase_runs()
+    check_halving_thresholds()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
