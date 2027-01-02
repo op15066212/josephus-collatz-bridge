@@ -1116,6 +1116,47 @@ def check_ordered_layers():
     assert hits > 0
 
 
+def check_first_crossing_loss():
+    """Strict margins in §6.5, including the two-edges-per-run correction."""
+    assert 2**1584 < 3**1000 < 2**1586
+    for z in (Fraction(584, 1000), Fraction(586, 1000)):
+        assert Fraction(215, 1000) < z*z/(1+z) < Fraction(217, 1000)
+    bottom, top = Fraction(824, 1000), Fraction(163, 100)
+    width = Fraction(177, 1000)
+    loss = Fraction(1, 20)
+    assert bottom*215 > width*1000
+    assert top*217 < 2000*width
+    assert Fraction(32, 100)**2/2 > loss
+    cut = Fraction(37, 400)
+    assert 3*cut*(2*(1-cut)-top) > loss
+    assert (top-bottom-2*width)**2/4 > loss
+
+    # First crossings. Compare the total weight of missing edges with
+    # the sum of actual skipped heights and short-run deficits.
+    for steps in product((-2, -1, 0, 1, 2, 3), repeat=5):
+        levels = [3]
+        for delta in steps:
+            levels.append(levels[-1]+delta)
+        if min(levels) < 1:
+            continue
+        skipped = sum(sum(range(a+1, b)) for a, b in zip(levels, levels[1:]))
+        for k in (1, 2):
+            lengths: list[list[int]] = []
+            for h in levels:
+                if lengths and lengths[-1][0] == h:
+                    lengths[-1][1] += 1
+                else:
+                    lengths.append([h, 1])
+            deficit = sum(max(0, h-size) for h, size in lengths if size <= k)
+            missing = 0
+            for edge in range(3, max(levels)):
+                j = next(i for i, (h, _) in enumerate(lengths) if h > edge)
+                if (lengths[j][0]-lengths[j-1][0] > 1 or
+                        min(lengths[j-1][1], lengths[j][1]) <= k):
+                    missing += edge-k
+            assert missing <= 2*(skipped+deficit)
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -1290,6 +1331,7 @@ if __name__ == "__main__":
     check_repeat_descent()
     check_pooled_layers()
     check_ordered_layers()
+    check_first_crossing_loss()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
