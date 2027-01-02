@@ -51,12 +51,75 @@ def check_partial_reset():
     assert Fraction(3*6*729, 7)+8*243-5 == Fraction(26695, 7)
 
 
+def check_sliding_reset():
+    """从每个提升目标正反核对连续尝试的条件分布。"""
+    from collections import Counter
+    from fractions import Fraction
+
+    def greedy(y):
+        for tail in (0, 2):
+            z = ((y << (tail+1))-1)//3
+            if z % 3:
+                head = int(z % 3 == 1)
+                return z << head, head+tail
+        raise AssertionError("无合法预备动作")
+
+    for d in range(1, 5):
+        m = 3**d
+        for y in range(2, 3*m, 3):
+            layer = [y]
+            for s in range(1, d+1):
+                layer = [greedy(v)[0] % m + j*m for v in layer for j in range(3)]
+                stride = 3*m//3**s
+                assert sorted(layer) == list(range(layer[0] % stride, 3*m, stride))
+            assert Counter(greedy(v)[1] for v in layer) == {0: m//3, 1: m//3, 3: m//3}
+
+    # 留出实例。路径带标签，接缝相同后仍须检查下一次读位。
+    d, t, k = 8, 4, 4
+    m = 3**d
+    q = 3**(d-t-1)
+
+    def hits(x, head):
+        y = (3*x+(1 << head))*pow(2, -1-head, 3*m) % (3*m)
+        result = {}
+        for j in range(k*q):
+            assert y not in result
+            result[y] = j
+            y = y*pow(4, -1, 3*m) % (3*m)
+        return result
+
+    x = 47
+    for head in (0, 1):
+        marks = hits(x, head)
+        assert Counter(y % (3*q) for y in marks) == {r: k for r in range(2, 3*q, 3)}
+        for y, j in marks.items():
+            for lift in range(3):
+                marked = y+3*m*lift
+                direct = ((marked << (2*j+1+head))-(1 << head))//3
+                z = marked
+                for _ in range(2*j):
+                    z *= 2
+                assert (2*z-1) % 3 == 0
+                staged = ((2*z-1)//3) << head
+                assert direct == staged and staged % m == x
+                assert greedy(staged)[0] % m == greedy(direct % (3*m))[0] % m
+    assert not (hits(x, 0).keys() & hits(x, 1).keys())
+    assert hits(35, 0)[9218] == 7 and hits(35, 1)[9218] == 96
+
+    m, j_count = 3**11, 486
+    weights = range(2*j_count-1, 0, -2)
+    assert Fraction(sum(weights), m) == Fraction(4, 3)
+    correction = sum(Fraction(sum(weights[::m//(3**s)]), 3**s) for s in range(1, 11))
+    assert 3*10+weights[0]+correction == Fraction(1087778, 729)
+
+
 def main():
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "test_structures.py").is_file():
         raise SystemExit("用法 python -B scripts/check-budget-research.py <可信数学工具箱目录>")
     if not __debug__:
         raise SystemExit("请关闭 -O，保留断言")
     check_partial_reset()
+    check_sliding_reset()
     root = Path(sys.argv[1]).resolve()
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(root))
