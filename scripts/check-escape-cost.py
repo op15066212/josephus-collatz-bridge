@@ -1555,8 +1555,48 @@ def check_three_arc_repeats():
     assert signs == {False, True}
 
 
+def check_double_extension():
+    """有限网格核方向和换标公式。独立枚举所有五格局部表。"""
+    for p, q in ((7, 24), (16, 55), (41, 137)):
+        def bit(t, j):
+            return int((t+j*p) % q >= q-p)
+
+        def block(t, start, length):
+            return tuple(bit(t, start+j) for j in range(length))
+
+        windows = sorted({block(t, -2, 5) for t in range(q)})
+        assert len(windows) == 6
+        # 对每张表检查 f = e + k*b_0 + g + g∘移位，在模二下计算。
+        forms = set()
+        for e, k in product(range(2), repeat=2):
+            for coeff in product(range(2), repeat=4):
+                def g(w):
+                    return sum(c*z for c, z in zip(coeff, w)) % 2
+
+                values = tuple(e ^ (k*w[2]) ^ g(w[:-1]) ^ g(w[1:]) for w in windows)
+                forms.add(values)
+                for w, tag in product(windows, range(2)):
+                    after = tag ^ values[windows.index(w)]
+                    assert after ^ g(w[1:]) == (tag ^ g(w[:-1]) ^ e ^ (k*w[2]))
+        assert forms == set(product(range(2), repeat=6))
+        # 周期三标签：网格每个起始相位分别配三种初值，不假定单个周期遍历三层。
+        for n in range(1, 12):
+            words = {block(t, 0, n) for t in range(q)}
+            triples = {(w, tuple((a+i) % 3 for i in range(n)))
+                       for w in words for a in range(3)}
+            assert len(triples) == 3*(n+1)
+        # 同一字的两读不必按字典序原样延伸。轮换标签和保持标签有相同单格表。
+        tables = []
+        for swap in (0, 1):
+            rows = {(block(t, 0, 2), a, a ^ swap) for t in range(q) for a in (0, 1)}
+            tables.append(rows)
+        assert {(w[0], a) for w, a, _ in tables[0]} == {(w[0], a) for w, a, _ in tables[1]}
+        assert not tables[0] & tables[1]
+
+
 def check_joint():
     check_joint_arcs()
+    check_double_extension()
     check_bounded_surplus()
     check_three_arc_repeats()
     # Sample all 2q phases, the union of two rational orbits.
