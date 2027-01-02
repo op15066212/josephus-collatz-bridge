@@ -1940,8 +1940,52 @@ def check_offset_ties():
     assert signs == {False, True}
 
 
+def check_rotation_tail_order():
+    """核周期网格的跳幅递推、浅切点反例和真实斜率的排除区间。"""
+    B = Fraction(3, 2)
+
+    def back(word, value):
+        for k in reversed(word):
+            value = 1+(2*value-1)/B**k
+        return value
+
+    for p, q in ((5, 17), (17, 59), (29, 101)):
+        bit = [int(i >= q-p) for i in range(q)]
+        for r, s in ((1, 0), (-1, 0), (1, -1), (-1, 1), (0, 0)):
+            table = [2+r*bit[i]+s*bit[(i+p) % q] for i in range(q)]
+            word = [table[i*p % q] for i in range(q)]
+            v = back(word, 0)/(1-2**q/B**sum(word))
+            values = [0]*q
+            for i in reversed(range(q)):
+                v = back(word[i:i+1], v)
+                values[i*p % q] = v
+            jumps = [values[-j*p % q]-values[(-j*p-1) % q] for j in range(q)]
+            for j in range(3, q):
+                assert jumps[j] == 2*jumps[j-1]/B**table[-j*p % q]
+                assert (jumps[j] == 0) == (r == s == 0)
+            if (r, s) == (1, -1):
+                assert jumps[1] < 0 < jumps[2]
+
+    point = Fraction(1417, 512)
+    assert back((2, 3, 2), point) == back((1, 3, 4), point)
+    assert Fraction(19, 11) < point < 5
+    # 在 1−ρ 两侧精确恢复前 18 格，唯一分歧来自 0 的两侧。
+    floors = [0, 0]
+    for j in range(1, 18):
+        k = next(k for k in range(2*j+1) if B**k > 2**j)
+        floors.append(1+2*j-k)
+    for side in (0, 1):
+        floors[1] = side
+        prefix = [2+y-x for x, y in zip(floors, floors[1:])]
+        if side:
+            assert back(prefix, 5) < point
+        else:
+            assert back(prefix, Fraction(19, 11)) > point
+
+
 def check_joint():
     check_joint_arcs()
+    check_rotation_tail_order()
     check_offset_ties()
     check_phase_swaps()
     check_recurrent_defects()
