@@ -2180,26 +2180,88 @@ def recover_equal_paths(m, v, result):
 
     q, d = order(v), order(result)
     z = result-1
-    if d:
-        word = decode_block(q-d, m, z, v-1)
+    if z <= 0:
+        return
+
+    def split_three(n):
+        count = 0
+        while n % 3 == 0:
+            count += 1
+            n //= 3
+        return count, n
+
+    a, b = split_three(v.denominator >> q)
+    e, other = split_three(result.denominator >> d)
+    if b != other:
+        return
+    if a or d:
+        length = m+e-a if a else q-d
+        if length < m or d != max(q-length, 0):
+            return
+        word = decode_block(length, m, z, v-1)
         if word is not None:
             yield word
         return
+    # 只有 r 首次降到 q 以后才需要比较。每步候选总奇轮数增加一。
     r, prefix = m, []
+    power = 1
+    left = (result-1).numerator % result.denominator
+    active = False
+    right = (v-1).numerator % b
+    three = result.denominator//b
+    scale = 1 << q
     while r and z > 0 and z+1 <= (1 << r)*v:
-        if r <= q and (z+1)*3**(q-r) >= (1 << q)*v:
-            word = decode_block(q, r, z, v-1)
-            if word is not None:
-                yield ''.join(prefix)+word
+        if r <= q:
+            if not active:
+                active = True
+                power = 3**(q-r)
+                left = left * power % result.denominator
+            if left == three*right and (z+1)*power >= scale*v:
+                word = decode_block(q, r, z, v-1)
+                if word is not None:
+                    yield ''.join(prefix)+word
+        if active or not z.numerator % 2:
+            left = 3*left % result.denominator
+        right = 2*right % b
         if z.numerator % 2:
             z = (z-1)/2
             prefix.append('E')
+            if active:
+                power *= 3
             r -= 1
         else:
             z = 3*z/2
             prefix.append('O')
     if q == 0 and not r and z == v-1:
         yield ''.join(prefix)
+
+
+def check_path_denominators():
+    """穷举独立回代，覆盖奇分母、短字、首次试读前的奇轮和拒绝。"""
+    for b in (1, 3, 7, 11, 13, 101, 303):
+        for q in (0, 2, 6):
+            v = 1+Fraction(1, b << q)
+            expected = defaultdict(list)
+            for h in range(1, 8):
+                for bits in product('OE', repeat=h-1):
+                    word = ''.join(bits)+'E'
+                    y = v
+                    for bit in reversed(word):
+                        y = 2*y if bit == 'E' else 1+2*(y-1)/3
+                    expected[word.count('E'), y].append(word)
+            for (m, y), words in expected.items():
+                found = list(recover_equal_paths(m, v, y))
+                assert [w for w in found if len(w) <= 7] == words
+                if b % 3 == 0:
+                    assert found == words and len(found) == 1
+                for x, z in zip(found, found[1:]):
+                    k = len(z)-len(x)
+                    assert (3**k-2**k) % b == 0
+    v, y = Fraction(29, 28), Fraction(43, 21)
+    assert 3*(y-1)-4*(v-1) == 3
+    assert decode_block(2, 1, y-1, v-1) is None
+    assert 'EO' not in recover_equal_paths(1, v, y)
+    assert not list(recover_equal_paths(2, Fraction(15, 7), Fraction(15, 11)))
 
 
 def check_block_decoder():
@@ -2297,6 +2359,7 @@ def check_linear_paths():
 
 def check_joint():
     check_equal_suffixes()
+    check_path_denominators()
     check_linear_paths()
     check_block_decoder()
     check_tail_inverse()
