@@ -1157,6 +1157,57 @@ def check_first_crossing_loss():
             assert missing <= 2*(skipped+deficit)
 
 
+def check_threshold_pool():
+    """Count threshold incidences directly on short paths, including skipped levels."""
+    for steps in product((-2, -1, 0, 1, 3), repeat=5):
+        path = [7]
+        for delta in steps:
+            path.append(path[-1]+delta)
+        if min(path) < 1:
+            continue
+        runs: list[list[int]] = []
+        for j, h in enumerate(path):
+            if not runs or h != runs[-1][0]:
+                runs.append([h, 0])
+            runs[-1][1] += int(j < len(steps))
+        s, e, peak = path[0], path[-1], max(path)
+        skipped = sum(sum(range(a+1, b)) for a, b in zip(path, path[1:]))
+        drops = [(a, a-b) for a, b in zip(path, path[1:]) if b < a]
+        potential = e*(e+1)//2-s*(s-1)//2
+        potential += sum((b+1)*a-b*(b+1)//2 for a, b in drops)
+        assert potential == sum(h for h, _ in runs)+skipped
+        for j, (h, _) in enumerate(reversed(drops), 1):
+            assert h <= min(peak, e+2*j)
+
+        # Use 1/5 and 2/9 in place of c. Sum over exact mesh cells.
+        for p, q in ((1, 5), (2, 9)):
+            missing = 0
+            for cell in range(2*p*peak):
+                for i in range(1, peak):
+                    if not p*i <= cell < 2*p*i:
+                        continue
+                    k = cell//(2*q)
+                    if i < s:
+                        missing += 1
+                        continue
+                    j = next(j for j, (h, _) in enumerate(runs) if h > i)
+                    if (runs[j][0]-runs[j-1][0] != 1 or
+                            min(runs[j-1][1], runs[j][1]) <= k):
+                        missing += 1
+            deficit = sum(max(0, p*h-q*length) for h, length in runs)
+            assert missing <= 4*(deficit+p*skipped)+p*s*(s-1)//2
+
+    # A boundary touching two short runs still counts just once per threshold.
+    for peak in range(1, 40):
+        for d in range(1, 32):
+            total = sum(min(peak, 2*j) for j in range(1, d+1))
+            area = Fraction(4*d*d-max(0, 2*d-peak)**2, 4)
+            assert area <= total <= area+peak
+    for ratio in (Fraction(215, 1000), Fraction(217, 1000)):
+        gamma = (1-2*ratio)/(8*(1+2*ratio))
+        assert 1+4*gamma/3 > Fraction(60, 59)
+
+
 def check_repeat_descent():
     def remaining(x):
         z = x+5
@@ -1332,6 +1383,7 @@ if __name__ == "__main__":
     check_pooled_layers()
     check_ordered_layers()
     check_first_crossing_loss()
+    check_threshold_pool()
     check_periodic_cost()
     check_conditional_futures()
     check_pairs()
