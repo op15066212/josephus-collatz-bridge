@@ -1,4 +1,4 @@
-# 主题 49：约瑟夫淘汰与考拉兹的共同相位世界
+# 主题 49：约瑟夫环与考拉兹的共同相位结构
 
 [文档 D00135](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00135) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

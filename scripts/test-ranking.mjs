@@ -192,11 +192,18 @@ try {
         const cents = 525*survival + 475*knowledge + 500*existence + 125*a + 230*b + 145*c + 95*d + 155*e + 150*f + 100*g;
         assert.equal(card.score, (cents/100).toFixed(2));
         assert.equal(card.rank, '第'+(i+1)+'名');
-        if (i) assert(Number(cards[i-1].score) > Number(card.score));
+        if (i > 10) assert(Number(cards[i-1].score) > Number(card.score));
       }
+      assert.deepEqual(cards.slice(0,10).map(c => c.id), [28,49,56,50,4,55,57,39,27,8].map(n => 'topic-'+n));
+      const routes = frame.locator('#combinations li');
+      assert.deepEqual(await routes.evaluateAll(rows => rows.map(row =>
+        [...row.querySelectorAll('div:first-of-type a')].map(link => Number(link.hash.slice(7))))),
+        [[49,4,28],[49,39,28],[4,27,28],[4,40,45],[49,50,37,35],[25,27,46],[4,53,54],[41,48,51]]);
       await field.fill('第3名');
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), cards[2].id);
+      await routes.first().locator('a[href="#topic-49"]').click();
+      await frame.locator('#topic-49 details[open]').waitFor({timeout:4000});
       await field.fill('#4');
       assert.equal(await list.count(), 1);
       assert.equal(await list.first().getAttribute('id'), 'topic-4');

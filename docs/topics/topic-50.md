@@ -1,4 +1,4 @@
-# 主题 50：固定奇起点的有限圆环覆盖与周期桥
+# 主题 50：有限圆环容量与有界性的等价归约
 
 [文档 D00136](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00136) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

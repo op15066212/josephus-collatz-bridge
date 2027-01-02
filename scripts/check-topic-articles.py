@@ -53,7 +53,9 @@ def check_scores(register: str, ranking: str, index: str) -> None:
     require(len(set(scores)) == len(rows), "duplicate scores: revisit evidence before publishing")
     audit = read(ROOT / "Audit.lean")
     audited = {m.split(".")[-1] for m in re.findall(r"^#print axioms (\S+)", audit, re.M)}
-    require(all(x > y for x, y in zip(scores, scores[1:])), "inverted weighted scores")
+    baseline = sorted(axes, key=totals.get, reverse=True)
+    priority = "28 49 56 50 4 55 57 39 27 8".split()
+    require(list(axes) == priority + [n for n in baseline if n not in priority], "research priority drift")
     trials = []
     for axis, weight in enumerate(weights):
         for sign in (-1, 1):
@@ -61,7 +63,7 @@ def check_scores(register: str, ranking: str, index: str) -> None:
                       for n, profile in axes.items()}
             trials.append(sorted(axes, key=varied.get, reverse=True))
     flips = sum(any(t.index(i) > t.index(j) for t in trials)
-                for i, j in zip(list(axes), list(axes)[1:]))
+                for i, j in zip(baseline, baseline[1:]))
     summary = f"{len(rows)-1} 对相邻主题有 {flips} 对至少换序一次"
     require(summary in register and summary in ranking, "outdated sensitivity summary")
     cards = re.findall(r'<article id="topic-(\d+)" data-score="([^"]+)" data-core="([^"]+)" '
@@ -71,8 +73,9 @@ def check_scores(register: str, ranking: str, index: str) -> None:
         pos, n, title, link_id, shown, core, raw, interval, why = row
         topic, score, focus, profile, body = card
         exact = f"{totals[n] // 20}.{totals[n] % 20 * 5:02d}"
-        places = [rank] + [t.index(n)+1 for t in trials]
-        span = str(rank) if min(places) == max(places) else f"{min(places)}–{max(places)}"
+        base_rank = baseline.index(n) + 1
+        places = [base_rank] + [t.index(n)+1 for t in trials]
+        span = str(base_rank) if min(places) == max(places) else f"{min(places)}–{max(places)}"
         require(int(pos) == rank and n == topic and int(n) == int(link_id), f"topic order mismatch #{n}")
         require(score == shown == exact and focus == core and profile == raw, f"score mismatch #{n}")
         require(f">第{rank}名</span>" in body and f">{exact}</span>" in body and
@@ -124,6 +127,14 @@ def main() -> None:
     require(docs.get("D00138") == ("index.html#D00138", "数学成果：主题文章目录", "docs/topics/topic-index.md"),
             "missing public topic index")
     require('href="#D00138"' in ranking, "ranking does not link the topic index")
+    routes = re.findall(r"^\| (\d) \| (#\d+(?: \+ #\d+)+) \| (.*?) \| (.*?) \|$", read(ROOT / "RESEARCH.md"), re.M)
+    groups = re.findall(r"<li><h3>第(\d)名　(.*?)</h3><p>(.*?)</p><div>(.*?)</div>", ranking)
+    require(len(routes) == len(groups) == 8, "missing combination")
+    for (pos, ids, name, question), (rank, heading, prompt, links) in zip(routes, groups):
+        expected = " + ".join(f'<a href="#topic-{n}">#{n} {titles[int(n)]}</a>'
+                              for n in re.findall(r"\d+", ids))
+        require((pos, name, question, expected) == (rank, heading, prompt, links),
+                f"combination drift {pos}")
     check_scores(register, ranking, idx)
     check_local_links(index, idx)
     require({f.name for f in TOPICS.glob("topic-*.md")} ==

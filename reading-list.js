@@ -446,7 +446,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-03.md"
   },
   "D00090": {
-    "title": "主题 #4：最小反例与相邻轨道汇合",
+    "title": "主题 #4：最小反例与较小来源合流理论",
     "file": "docs/topics/topic-04.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-04.md"
   },
@@ -466,7 +466,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-07.md"
   },
   "D00094": {
-    "title": "主题 #8：排除短循环",
+    "title": "主题 #8：非平凡周期的分类排除",
     "file": "docs/topics/topic-08.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-08.md"
   },
@@ -566,7 +566,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-27.md"
   },
   "D00114": {
-    "title": "主题 #28：短记录为什么恰有 n+1 种",
+    "title": "主题 #28：重置语言、联合记录与逃逸代价",
     "file": "docs/topics/topic-28.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-28.md"
   },
@@ -621,7 +621,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-38.md"
   },
   "D00125": {
-    "title": "主题 #39：同一份约瑟夫账本，能辨认出哪些起点？",
+    "title": "主题 #39：观察、记忆、预测与最小充分结构",
     "file": "docs/topics/topic-39.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-39.md"
   },
@@ -671,12 +671,12 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-48.md"
   },
   "D00135": {
-    "title": "主题 #49：约瑟夫淘汰与考拉兹的共同相位世界",
+    "title": "主题 #49：约瑟夫环与考拉兹的共同相位结构",
     "file": "docs/topics/topic-49.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-49.md"
   },
   "D00136": {
-    "title": "主题 #50：固定奇起点的有限圆环覆盖与周期桥",
+    "title": "主题 #50：有限圆环容量与有界性的等价归约",
     "file": "docs/topics/topic-50.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-50.md"
   },
@@ -696,7 +696,7 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/GlobalCorrespondence.md"
   },
   "D00718": {
-    "title": "成果登记与排序 v8",
+    "title": "成果登记与排序 v9",
     "file": "docs/ResearchRegister.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ResearchRegister.md"
   },
@@ -741,17 +741,17 @@ window.publicDocs = {
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/ChaosQuestions.md"
   },
   "D00832": {
-    "title": "主题 #55：同预算合流时，谁是最小来源？",
+    "title": "主题 #55：首次合流的有限状态生成与最终多项式规律",
     "file": "docs/topics/topic-55.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-55.md"
   },
   "D00833": {
-    "title": "主题 #56：筛去较大来源后，剩下的词增长多快？",
+    "title": "主题 #56：生存词增长常数与零密度定理",
     "file": "docs/topics/topic-56.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-56.md"
   },
   "D00834": {
-    "title": "主题 #57：多少目标余类能在预算内到达？",
+    "title": "主题 #57：目标覆盖阈值与最优接缝策略",
     "file": "docs/topics/topic-57.md",
     "href": "https://github.com/op15066212/josephus-collatz-bridge/blob/main/docs/topics/topic-57.md"
   }

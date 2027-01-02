@@ -1,4 +1,4 @@
-# 主题 8：排除短循环
+# 主题 8：非平凡周期的分类排除
 
 [文档 D00094](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00094) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

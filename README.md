@@ -138,7 +138,7 @@
 
 **[约瑟夫—考拉兹完整对应图、已证范围与未接通的桥](docs/GlobalCorrespondence.md)**：含固定起点容量覆盖、整轨道有界与最终周期的双向 Lean 定理。
 
-**近期收录：[约瑟夫淘汰与考拉兹的共同相位世界（#49）](RESEARCH.md#约瑟夫淘汰与考拉兹能不能放进同一个世界)。** 保留标准中间状态与合流，并说明首圈幸存座号能读出哪两步、为何回绕后的淘汰还须保留计数器。
+**近期收录：[约瑟夫环与考拉兹的共同相位结构（#49）](RESEARCH.md#约瑟夫淘汰与考拉兹能不能放进同一个世界)。** 保留标准中间状态与合流，并说明首圈幸存座号能读出哪两步、为何回绕后的淘汰还须保留计数器。
 
 ## 从约瑟夫走到考拉兹
 
@@ -214,7 +214,7 @@ GitHub Actions 在每个 PR 上运行 Lean 核验；直接推送时，提交消�
 
 运行 `python -B scripts/check-topic-articles.py` 对照七项证据、显示分及排名。
 
-[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。原 54 题保留编号，补入三题后共 57 个主题，142 条登记含 4 条待证。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。前三为 [#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)、[#49 共同相位](docs/topics/topic-49.md)。57 个总分互异，名次范围来自 20 次权重试验。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜仅接纳经核定的新数学结论，目前空缺。
+[排名规则与逐题文献对照](docs/ResearchRegister.md) · [原文与证据边界](REFERENCES.md)。原 54 题保留编号，补入三题后共 57 个主题，142 条登记含 4 条待证。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。[单题榜](index.html#rank)前三为 [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md)、[#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md)、[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md)。[组合排行榜](index.html#combinations)另列八条路线。加权分与 20 次权重试验单列供比较。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜仅接纳经核定的新数学结论，目前空缺。
 
 [主题文章目录](docs/topics/topic-index.md) 收录总榜 57 个主题的独立 Markdown；从榜单展开主题也可直接站内阅读。每篇区分主结论、已登记的子成果和待证项。
 

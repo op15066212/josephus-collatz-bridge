@@ -1,4 +1,4 @@
-# 主题 39：同一份约瑟夫账本，能辨认出哪些起点？
+# 主题 39：观察、记忆、预测与最小充分结构
 
 [文档 D00125](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00125) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

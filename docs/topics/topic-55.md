@@ -1,4 +1,4 @@
-# 主题 55：同预算合流时，谁是最小来源？
+# 主题 55：首次合流的有限状态生成与最终多项式规律
 
 [文档 D00832](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00832) · [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-55)
 

@@ -1389,7 +1389,7 @@ f₃ 与 f₄ 也一样。
 
 ## 全量重排与本轮补登记
 
-**[57 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [142 条登记，含 4 条待证](docs/topics/topic-index.md)。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。前三为 [#28 记录下界](docs/topics/topic-28.md)、[#50 有界与周期](docs/topics/topic-50.md)、[#49 共同相位](docs/topics/topic-49.md)。57 个总分互异，名次范围来自 20 次权重试验。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜暂无已核准条目。
+**[57 个主题的 AWM 评分与文献核查](docs/ResearchRegister.md)** · [总榜](index.html#rank) · [142 条登记，含 4 条待证](docs/topics/topic-index.md)。三问分别占生存 21 分、认识 19 分、存在 20 分，AWM 七项证据占 40 分。[单题榜](index.html#rank)前三为 [#28 重置语言、联合记录与逃逸代价](docs/topics/topic-28.md)、[#49 约瑟夫环与考拉兹的共同相位结构](docs/topics/topic-49.md)、[#56 生存词增长常数与零密度定理](docs/topics/topic-56.md)。[组合排行榜](index.html#combinations)另列八条路线。加权分与 20 次权重试验单列供比较。新增 [#55 同预算合流](docs/topics/topic-55.md)、[#56 生存词增长](docs/topics/topic-56.md)、[#57 目标覆盖](docs/topics/topic-57.md)。原创榜暂无已核准条目。
 
 v4 补齐的公开证明如下。
 
@@ -1479,20 +1479,20 @@ v4 补齐的公开证明如下。
 
 ## 按研究方向找主题
 
-按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按本版名次搜“第 6 名”。
+按问题分组，每项只列一次。**主题编号固定，名次会变。** 例如 [#45 同步汇合能省多少？不同步时最早何时相遇？](https://op15066212.github.io/josephus-collatz-bridge/#topic-45) 下有“最大倍率判据”。在[总榜](https://op15066212.github.io/josephus-collatz-bridge/#rank)可搜“#45”、“最大倍率”、“GainRay.md”，或按本版名次搜“第 12 名”。
 
-<details><summary>按固定编号查标题、相关名称和直达链接（54 项）</summary>
+<details><summary>按固定编号查标题、相关名称和直达链接（57 项）</summary>
 
 | 固定编号 | 总榜标题 | 相关名称 |
 |---|---|---|
 | [#01](https://op15066212.github.io/josephus-collatz-bridge/#topic-1) | 找走法相同的数 | 平移与整除 · 共同奇偶前缀 |
 | [#02](https://op15066212.github.io/josephus-collatz-bridge/#topic-2) | 三步变小 | 四余一起点 · 三步下降 |
 | [#03](https://op15066212.github.io/josephus-collatz-bridge/#topic-3) | 从两次队尾获胜到到达 1 | 两次获胜判据 · 两次队尾获胜 |
-| [#04](https://op15066212.github.io/josephus-collatz-bridge/#topic-4) | 最小反例与相邻轨道汇合 | 最小反例筛选 · 相邻汇合 |
+| [#04](https://op15066212.github.io/josephus-collatz-bridge/#topic-4) | 最小反例与较小来源合流理论 | 最小反例与相邻轨道汇合 · 最小反例筛选 · 相邻汇合 |
 | [#05](https://op15066212.github.io/josephus-collatz-bridge/#topic-5) | 列出前十步走法 | 八余七的走法 · 十步分类 |
 | [#06](https://op15066212.github.io/josephus-collatz-bridge/#topic-6) | 按奇偶分组 | 按奇偶分支 |
 | [#07](https://op15066212.github.io/josephus-collatz-bridge/#topic-7) | 从总数倒推明细 | 子集反演 |
-| [#08](https://op15066212.github.io/josephus-collatz-bridge/#topic-8) | 排除短循环 | 短循环排除 · 短周期排除 |
+| [#08](https://op15066212.github.io/josephus-collatz-bridge/#topic-8) | 非平凡周期的分类排除 | 排除短循环 · 短循环排除 · 短周期排除 |
 | [#09](https://op15066212.github.io/josephus-collatz-bridge/#topic-9) | 查哪一组影响最大 | 状态贡献 |
 | [#10](https://op15066212.github.io/josephus-collatz-bridge/#topic-10) | 奇偶记录与有界性判据 | 奇偶记录 · 起点还原 · 步数反查 |
 | [#11](https://op15066212.github.io/josephus-collatz-bridge/#topic-11) | 复算别人的结果 | 外部结果复算 |
@@ -1512,7 +1512,7 @@ v4 补齐的公开证明如下。
 | [#25](https://op15066212.github.io/josephus-collatz-bridge/#topic-25) | 整数轨道的重置—旋转—高度理论 | 重置旋转高度 · 相邻起点涨跌相反 · 旋转带定理 |
 | [#26](https://op15066212.github.io/josephus-collatz-bridge/#topic-26) | 只查一个长度的高度判据 | 单点窗口检验 · 高度门槛 |
 | [#27](https://op15066212.github.io/josephus-collatz-bridge/#topic-27) | 旋转分层与双向同余排斥 | 旋转分层计数 · 高度带密度 |
-| [#28](https://op15066212.github.io/josephus-collatz-bridge/#topic-28) | 短记录为什么恰有 n+1 种 | 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制 |
+| [#28](https://op15066212.github.io/josephus-collatz-bridge/#topic-28) | 重置语言、联合记录与逃逸代价 | 短记录为什么恰有 n+1 种 · 记录复杂度 · 全起点记录 · 同字汇合 · 同步来路 · 同钟来路 · 最短周期锁定 · 全时长限制 |
 | [#29](https://op15066212.github.io/josephus-collatz-bridge/#topic-29) | 寻找首个超期者的通用最小候选集 | 期限搜索 · 超期实验 · 最小通过者 |
 | [#30](https://op15066212.github.io/josephus-collatz-bridge/#topic-30) | 约瑟夫首次失配对内的实际首降分类 | 失配首降 · 约瑟夫首次失配 |
 | [#31](https://op15066212.github.io/josephus-collatz-bridge/#topic-31) | 错步汇合后的任意大首次下降时间差 | 错步汇合 · 无界首降时差 |
@@ -1523,7 +1523,7 @@ v4 补齐的公开证明如下。
 | [#36](https://op15066212.github.io/josephus-collatz-bridge/#topic-36) | 闭路相位分支与端点修正 | 闭路端点修正 · 周期压力 |
 | [#37](https://op15066212.github.io/josephus-collatz-bridge/#topic-37) | 周期长度指数与约瑟夫纪录界 | 闭路长度指数 · 双对数下界 |
 | [#38](https://op15066212.github.io/josephus-collatz-bridge/#topic-38) | 两步相连的起点：首降时差与精确分类 | 两步相连首降 · 首降图册 |
-| [#39](https://op15066212.github.io/josephus-collatz-bridge/#topic-39) | 同一份约瑟夫账本，能辨认出哪些起点？ | 账本分辨与误判 · 四点误判 · 间隙分布 |
+| [#39](https://op15066212.github.io/josephus-collatz-bridge/#topic-39) | 观察、记忆、预测与最小充分结构 | 同一份约瑟夫账本，能辨认出哪些起点？ · 账本分辨与误判 · 四点误判 · 间隙分布 |
 | [#40](https://op15066212.github.io/josephus-collatz-bridge/#topic-40) | 有多少数能从更小的起点到达？ | 较小来源密度 · 较小起点到达 |
 | [#41](https://op15066212.github.io/josephus-collatz-bridge/#topic-41) | 把所有起点的问题归约到一列有限越界集 | 越界集覆盖 · 稀疏换位定理 · 原起点越界门槛 · 全部补法 · 奇段桥 · 逆树覆盖 · 首尾获胜等价 |
 | [#42](https://op15066212.github.io/josephus-collatz-bridge/#topic-42) | 不符合旋转规律的记录，多久能到达 1？ | 非旋转时限 · 最小禁块 · 越界时限 |
@@ -1533,12 +1533,15 @@ v4 补齐的公开证明如下。
 | [#46](https://op15066212.github.io/josephus-collatz-bridge/#topic-46) | 报三记录的出现次数能偏离多少？ | 重置频率 · 重叠禁块的联合计费定理 · 低点切分 · 分布误差 |
 | [#47](https://op15066212.github.io/josephus-collatz-bridge/#topic-47) | 首降终点能反推出报三末位获胜吗？ | 首降终点筛选 · 末位获胜反查 |
 | [#48](https://op15066212.github.io/josephus-collatz-bridge/#topic-48) | 连续离开约瑟夫层，怎样保证净下降？ | 多次离层 · 净下降 |
-| [#49](https://op15066212.github.io/josephus-collatz-bridge/#topic-49) | 约瑟夫淘汰与考拉兹的共同相位世界 | 相位黏合 · 首圈幸存座号 · 回绕边界 |
-| [#50](https://op15066212.github.io/josephus-collatz-bridge/#topic-50) | 固定奇起点的有限圆环覆盖与周期桥 | 有限容量 · 整轨道有界 · 完整单圈读数 |
+| [#49](https://op15066212.github.io/josephus-collatz-bridge/#topic-49) | 约瑟夫环与考拉兹的共同相位结构 | 约瑟夫淘汰与考拉兹的共同相位世界 · 相位黏合 · 首圈幸存座号 · 回绕边界 |
+| [#50](https://op15066212.github.io/josephus-collatz-bridge/#topic-50) | 有限圆环容量与有界性的等价归约 | 固定奇起点的有限圆环覆盖与周期桥 · 有限容量 · 整轨道有界 · 完整单圈读数 |
 | [#51](https://op15066212.github.io/josephus-collatz-bridge/#topic-51) | 固定起点的短返回切点与下降期限障碍 | 首次入层 · 连续短块 · 同一原起点 |
 | [#52](https://op15066212.github.io/josephus-collatz-bridge/#topic-52) | 两条轨道首次相遇前，逆推关系能变号多少次？ | 逆推变号 · 轨道交换 · 有限树 |
 | [#53](https://op15066212.github.io/josephus-collatz-bridge/#topic-53) | 两条较小来路能否拥有完全相同的时钟差？ | 同差重数 · 首次接回 · 21 条奇边 |
 | [#54](https://op15066212.github.io/josephus-collatz-bridge/#topic-54) | 三条分支共用一段逆路，至少要备几种选择？ | 六点形状 · 共同尾段 · 规范余数 |
+| [#55](https://op15066212.github.io/josephus-collatz-bridge/#topic-55) | 首次合流的有限状态生成与最终多项式规律 | 同预算合流时，谁是最小来源？ |
+| [#56](https://op15066212.github.io/josephus-collatz-bridge/#topic-56) | 生存词增长常数与零密度定理 | 筛去较大来源后，剩下的词增长多快？ |
+| [#57](https://op15066212.github.io/josephus-collatz-bridge/#topic-57) | 目标覆盖阈值与最优接缝策略 | 多少目标余类能在预算内到达？ |
 
 </details>
 

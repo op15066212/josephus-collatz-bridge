@@ -1,4 +1,4 @@
-# 主题 56：筛去较大来源后，剩下的词增长多快？
+# 主题 56：生存词增长常数与零密度定理
 
 [文档 D00833](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00833) · [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-56)
 

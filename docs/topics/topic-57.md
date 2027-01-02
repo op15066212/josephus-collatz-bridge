@@ -1,4 +1,4 @@
-# 主题 57：多少目标余类能在预算内到达？
+# 主题 57：目标覆盖阈值与最优接缝策略
 
 [文档 D00834](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00834) · [主题文章目录](topic-index.md) · [返回成果总榜](../../index.html#topic-57)
 

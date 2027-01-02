@@ -1,4 +1,4 @@
-# 主题 4：最小反例与相邻轨道汇合
+# 主题 4：最小反例与较小来源合流理论
 
 [文档 D00090](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00090) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 

@@ -1,4 +1,4 @@
-# 主题 28：短记录为什么恰有 n+1 种
+# 主题 28：重置语言、联合记录与逃逸代价
 
 [文档 D00114](https://op15066212.github.io/josephus-collatz-bridge/documents.html#D00114) · [公开文档索引](https://op15066212.github.io/josephus-collatz-bridge/documents.html)
 
